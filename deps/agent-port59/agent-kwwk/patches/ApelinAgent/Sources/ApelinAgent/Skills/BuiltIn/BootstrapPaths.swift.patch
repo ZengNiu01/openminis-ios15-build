@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/BootstrapPaths.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/BootstrapPaths.swift
+@@ -126,7 +126,7 @@
+         - Writing a path into a file, a note or memory → its logical spelling
+           or a variable, never the jbroot's real path.
+         """,
+-        files: ["ApelinBootstrap.h": bootstrapHeader],
++        files: ["ApelinBootstrap.h": bootstrapHeader]
+     )
+ 
+     /// A C/Objective-C helper the tweak and apelin-bootstrap-paths skills point at.

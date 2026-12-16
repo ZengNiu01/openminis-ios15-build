@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/ProjectContextGitTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/ProjectContextGitTests.swift
+@@ -37,7 +37,7 @@
+         let entries = (0 ..< 14).map { GitStatusToolEntry(path: "Sources/\($0).m", index: "M", worktree: "") }
+         let line = ProjectContext.gitState(
+             GitStatusToolResponse(branch: "main", head: "0123456789abcdef", entries: entries),
+-            root: root,
++            root: root
+         )
+         #expect(line.hasPrefix("on branch main at 0123456; 14 changed: M  Sources/0.m, M  Sources/1.m"))
+         #expect(line.contains("and 2 more"))

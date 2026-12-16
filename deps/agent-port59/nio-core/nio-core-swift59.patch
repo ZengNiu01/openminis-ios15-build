@@ -1,0 +1,565 @@
+--- a/Sources/NIOCore/ByteBuffer-core.swift
++++ b/Sources/NIOCore/ByteBuffer-core.swift
+@@ -789,6 +789,7 @@
+     /// - Parameters:
+     ///   - body: The closure that will accept the yielded bytes.
+     /// - Returns: The value returned by `body`.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @inlinable
+     public mutating func withUnsafeMutableReadableBytes<T, ErrorType: Error>(
+         _ body: (UnsafeMutableRawBufferPointer) throws(ErrorType) -> T
+@@ -798,6 +799,17 @@
+         let range = Range<Int>(uncheckedBounds: (lower: self.readerIndex, upper: self.writerIndex))
+         return try body(.init(rebasing: self._slicedStorageBuffer[range]))
+     }
++    #else
++    @inlinable
++    public mutating func withUnsafeMutableReadableBytes<T>(
++        _ body: (UnsafeMutableRawBufferPointer) throws -> T
++    ) rethrows -> T {
++        self._copyStorageAndRebaseIfNeeded()
++        // this is safe because we always know that readerIndex >= writerIndex
++        let range = Range<Int>(uncheckedBounds: (lower: self.readerIndex, upper: self.writerIndex))
++        return try body(.init(rebasing: self._slicedStorageBuffer[range]))
++    }
++    #endif
+ 
+     #if compiler(>=6.2)
+     /// Provides safe high-performance read-only access to the readable bytes of this buffer.
+@@ -882,6 +894,7 @@
+     /// - Parameters:
+     ///   - body: The closure that will accept the yielded bytes and return the number of bytes written.
+     /// - Returns: The number of bytes written.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @inlinable
+     public mutating func withUnsafeMutableWritableBytes<T, ErrorType: Error>(
+         _ body: (UnsafeMutableRawBufferPointer) throws(ErrorType) -> T
+@@ -889,6 +902,15 @@
+         self._copyStorageAndRebaseIfNeeded()
+         return try body(.init(rebasing: self._slicedStorageBuffer.dropFirst(self.writerIndex)))
+     }
++    #else
++    @inlinable
++    public mutating func withUnsafeMutableWritableBytes<T>(
++        _ body: (UnsafeMutableRawBufferPointer) throws -> T
++    ) rethrows -> T {
++        self._copyStorageAndRebaseIfNeeded()
++        return try body(.init(rebasing: self._slicedStorageBuffer.dropFirst(self.writerIndex)))
++    }
++    #endif
+ 
+     /// This vends a pointer of the `ByteBuffer` at the `writerIndex` after ensuring that the buffer has at least `minimumWritableBytes` of writable bytes available.
+     ///
+@@ -898,6 +920,7 @@
+     ///   - minimumWritableBytes: The number of writable bytes to reserve capacity for before vending the `ByteBuffer` pointer to `body`.
+     ///   - body: The closure that will accept the yielded bytes and return the number of bytes written.
+     /// - Returns: The number of bytes written.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @discardableResult
+     @inlinable
+     public mutating func writeWithUnsafeMutableBytes<ErrorType: Error>(
+@@ -913,7 +936,25 @@
+         self._moveWriterIndex(to: self._writerIndex + _toIndex(bytesWritten))
+         return bytesWritten
+     }
+-
++    #else
++    @discardableResult
++    @inlinable
++    public mutating func writeWithUnsafeMutableBytes(
++        minimumWritableBytes: Int,
++        _ body: (UnsafeMutableRawBufferPointer) throws -> Int
++    ) rethrows -> Int {
++        if minimumWritableBytes > 0 {
++            self.reserveCapacity(minimumWritableBytes: minimumWritableBytes)
++        }
++        let bytesWritten = try self.withUnsafeMutableWritableBytes({
++            (ptr: UnsafeMutableRawBufferPointer) throws -> Int in try body(ptr)
++        })
++        self._moveWriterIndex(to: self._writerIndex + _toIndex(bytesWritten))
++        return bytesWritten
++    }
++    #endif
++
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @available(
+         *,
+         deprecated,
+@@ -930,22 +971,50 @@
+             { (ptr: UnsafeMutableRawBufferPointer) throws(ErrorType) -> Int in try body(ptr) }
+         )
+     }
++    #else
++    @available(
++        *,
++        deprecated,
++        message:
++            "please use writeWithUnsafeMutableBytes(minimumWritableBytes:_:) instead to ensure sufficient write capacity."
++    )
++    @discardableResult
++    @inlinable
++    public mutating func writeWithUnsafeMutableBytes(
++        _ body: (UnsafeMutableRawBufferPointer) throws -> Int
++    ) rethrows -> Int {
++        try self.writeWithUnsafeMutableBytes(
++            minimumWritableBytes: 0,
++            { (ptr: UnsafeMutableRawBufferPointer) throws -> Int in try body(ptr) }
++        )
++    }
++    #endif
+ 
+     /// This vends a pointer to the storage of the `ByteBuffer`. It's marked as _very unsafe_ because it might contain
+     /// uninitialised memory and it's undefined behaviour to read it. In most cases you should use `withUnsafeReadableBytes`.
+     ///
+     /// - warning: Do not escape the pointer from the closure for later use.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @inlinable
+     public func withVeryUnsafeBytes<T, ErrorType: Error>(
+         _ body: (UnsafeRawBufferPointer) throws(ErrorType) -> T
+     ) throws(ErrorType) -> T {
+         try body(.init(self._slicedStorageBuffer))
+     }
++    #else
++    @inlinable
++    public func withVeryUnsafeBytes<T>(
++        _ body: (UnsafeRawBufferPointer) throws -> T
++    ) rethrows -> T {
++        try body(.init(self._slicedStorageBuffer))
++    }
++    #endif
+ 
+     /// This vends a pointer to the storage of the `ByteBuffer`. It's marked as _very unsafe_ because it might contain
+     /// uninitialised memory and it's undefined behaviour to read it. In most cases you should use `withUnsafeMutableWritableBytes`.
+     ///
+     /// - warning: Do not escape the pointer from the closure for later use.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @inlinable
+     public mutating func withVeryUnsafeMutableBytes<T, ErrorType: Error>(
+         _ body: (UnsafeMutableRawBufferPointer) throws(ErrorType) -> T
+@@ -953,6 +1022,15 @@
+         self._copyStorageAndRebaseIfNeeded()  // this will trigger a CoW if necessary
+         return try body(.init(self._slicedStorageBuffer))
+     }
++    #else
++    @inlinable
++    public mutating func withVeryUnsafeMutableBytes<T>(
++        _ body: (UnsafeMutableRawBufferPointer) throws -> T
++    ) rethrows -> T {
++        self._copyStorageAndRebaseIfNeeded()  // this will trigger a CoW if necessary
++        return try body(.init(self._slicedStorageBuffer))
++    }
++    #endif
+ 
+     /// Yields a buffer pointer containing this `ByteBuffer`'s readable bytes.
+     ///
+@@ -961,6 +1039,7 @@
+     /// - Parameters:
+     ///   - body: The closure that will accept the yielded bytes.
+     /// - Returns: The value returned by `body`.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @inlinable
+     public func withUnsafeReadableBytes<T, ErrorType: Error>(
+         _ body: (UnsafeRawBufferPointer) throws(ErrorType) -> T
+@@ -969,6 +1048,16 @@
+         let range = Range<Int>(uncheckedBounds: (lower: self.readerIndex, upper: self.writerIndex))
+         return try body(.init(rebasing: self._slicedStorageBuffer[range]))
+     }
++    #else
++    @inlinable
++    public func withUnsafeReadableBytes<T>(
++        _ body: (UnsafeRawBufferPointer) throws -> T
++    ) rethrows -> T {
++        // This is safe, writerIndex >= readerIndex
++        let range = Range<Int>(uncheckedBounds: (lower: self.readerIndex, upper: self.writerIndex))
++        return try body(.init(rebasing: self._slicedStorageBuffer[range]))
++    }
++    #endif
+ 
+     /// Yields a buffer pointer containing this `ByteBuffer`'s readable bytes. You may hold a pointer to those bytes
+     /// even after the closure returned iff you model the lifetime of those bytes correctly using the `Unmanaged`
+@@ -981,6 +1070,7 @@
+     /// - Parameters:
+     ///   - body: The closure that will accept the yielded bytes and the `storageManagement`.
+     /// - Returns: The value returned by `body`.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @inlinable
+     public func withUnsafeReadableBytesWithStorageManagement<T, ErrorType: Error>(
+         _ body: (UnsafeRawBufferPointer, Unmanaged<AnyObject>) throws(ErrorType) -> T
+@@ -990,8 +1080,20 @@
+         let range = Range<Int>(uncheckedBounds: (lower: self.readerIndex, upper: self.writerIndex))
+         return try body(.init(rebasing: self._slicedStorageBuffer[range]), storageReference)
+     }
++    #else
++    @inlinable
++    public func withUnsafeReadableBytesWithStorageManagement<T>(
++        _ body: (UnsafeRawBufferPointer, Unmanaged<AnyObject>) throws -> T
++    ) rethrows -> T {
++        let storageReference: Unmanaged<AnyObject> = Unmanaged.passUnretained(self._storage)
++        // This is safe, writerIndex >= readerIndex
++        let range = Range<Int>(uncheckedBounds: (lower: self.readerIndex, upper: self.writerIndex))
++        return try body(.init(rebasing: self._slicedStorageBuffer[range]), storageReference)
++    }
++    #endif
+ 
+     /// See `withUnsafeReadableBytesWithStorageManagement` and `withVeryUnsafeBytes`.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @inlinable
+     public func withVeryUnsafeBytesWithStorageManagement<T, ErrorType: Error>(
+         _ body: (UnsafeRawBufferPointer, Unmanaged<AnyObject>) throws(ErrorType) -> T
+@@ -999,6 +1101,15 @@
+         let storageReference: Unmanaged<AnyObject> = Unmanaged.passUnretained(self._storage)
+         return try body(.init(self._slicedStorageBuffer), storageReference)
+     }
++    #else
++    @inlinable
++    public func withVeryUnsafeBytesWithStorageManagement<T>(
++        _ body: (UnsafeRawBufferPointer, Unmanaged<AnyObject>) throws -> T
++    ) rethrows -> T {
++        let storageReference: Unmanaged<AnyObject> = Unmanaged.passUnretained(self._storage)
++        return try body(.init(self._slicedStorageBuffer), storageReference)
++    }
++    #endif
+ 
+     /// Yields a mutable buffer pointer to this `ByteBuffer`'s storage along with a storage management handle.
+     /// It's marked as _very unsafe_ because it might contain uninitialised memory and it's undefined behaviour to read it.
+@@ -1014,6 +1125,7 @@
+     /// - Parameters:
+     ///   - body: The closure that will accept the mutable buffer pointer and storage management.
+     /// - Returns: The value returned by `body`.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @_spi(CustomByteBufferAllocator)
+     @inlinable
+     public mutating func withVeryUnsafeMutableBytesWithStorageManagement<T, ErrorType: Error>(
+@@ -1024,6 +1136,18 @@
+         let storageReference: Unmanaged<AnyObject> = Unmanaged.passUnretained(self._storage)
+         return try body(.init(self._slicedStorageBuffer), storageReference)
+     }
++    #else
++    @_spi(CustomByteBufferAllocator)
++    @inlinable
++    public mutating func withVeryUnsafeMutableBytesWithStorageManagement<T>(
++        _ body: (_ bytes: UnsafeMutableRawBufferPointer, _ storageManagement: Unmanaged<AnyObject>) throws ->
++            T
++    ) rethrows -> T {
++        self._copyStorageAndRebaseIfNeeded()
++        let storageReference: Unmanaged<AnyObject> = Unmanaged.passUnretained(self._storage)
++        return try body(.init(self._slicedStorageBuffer), storageReference)
++    }
++    #endif
+ 
+     @inlinable
+     @inline(never)
+@@ -1471,6 +1595,7 @@
+     /// - Parameters:
+     ///   - body: The modification operation to execute, with this `ByteBuffer` passed `inout` as an argument.
+     /// - Returns: The return value of `body`.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @inlinable
+     public mutating func modifyIfUniquelyOwned<T, ErrorType: Error>(
+         _ body: (inout ByteBuffer) throws(ErrorType) -> T
+@@ -1481,6 +1606,18 @@
+             return nil
+         }
+     }
++    #else
++    @inlinable
++    public mutating func modifyIfUniquelyOwned<T>(
++        _ body: (inout ByteBuffer) throws -> T
++    ) rethrows -> T? {
++        if isKnownUniquelyReferenced(&self._storage) {
++            return try body(&self)
++        } else {
++            return nil
++        }
++    }
++    #endif
+ }
+ 
+ extension ByteBuffer {
+--- a/Sources/NIOCore/ByteBuffer-aux.swift
++++ b/Sources/NIOCore/ByteBuffer-aux.swift
+@@ -461,6 +461,7 @@
+     /// - Parameters:
+     ///   - body: The closure that will accept the yielded bytes and returns the number of bytes it processed.
+     /// - Returns: The number of bytes read.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @discardableResult
+     @inlinable
+     public mutating func readWithUnsafeReadableBytes<ErrorType: Error>(
+@@ -472,6 +473,19 @@
+         self._moveReaderIndex(forwardBy: bytesRead)
+         return bytesRead
+     }
++    #else
++    @discardableResult
++    @inlinable
++    public mutating func readWithUnsafeReadableBytes(
++        _ body: (UnsafeRawBufferPointer) throws -> Int
++    ) rethrows -> Int {
++        let bytesRead = try self.withUnsafeReadableBytes({ (ptr: UnsafeRawBufferPointer) throws -> Int in
++            try body(ptr)
++        })
++        self._moveReaderIndex(forwardBy: bytesRead)
++        return bytesRead
++    }
++    #endif
+ 
+     /// Yields a mutable buffer pointer containing this `ByteBuffer`'s readable bytes. You may modify the yielded bytes.
+     /// Will move the reader index by the number of bytes returned by `body` but leave writer index as it was.
+@@ -481,6 +495,7 @@
+     /// - Parameters:
+     ///   - body: The closure that will accept the yielded bytes and returns the number of bytes it processed.
+     /// - Returns: The number of bytes read.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @discardableResult
+     @inlinable
+     public mutating func readWithUnsafeMutableReadableBytes<ErrorType: Error>(
+@@ -492,6 +507,19 @@
+         self._moveReaderIndex(forwardBy: bytesRead)
+         return bytesRead
+     }
++    #else
++    @discardableResult
++    @inlinable
++    public mutating func readWithUnsafeMutableReadableBytes(
++        _ body: (UnsafeMutableRawBufferPointer) throws -> Int
++    ) rethrows -> Int {
++        let bytesRead = try self.withUnsafeMutableReadableBytes({
++            (ptr: UnsafeMutableRawBufferPointer) throws -> Int in try body(ptr)
++        })
++        self._moveReaderIndex(forwardBy: bytesRead)
++        return bytesRead
++    }
++    #endif
+ 
+     /// Copy `buffer`'s readable bytes into this `ByteBuffer` starting at `index`. Does not move any of the reader or writer indices.
+     ///
+@@ -661,6 +689,7 @@
+     /// - Parameters:
+     ///   - body: The closure that will accept the yielded bytes and returns the number of bytes it processed along with some other value.
+     /// - Returns: The value `body` returned in the second tuple component.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @inlinable
+     public mutating func readWithUnsafeMutableReadableBytes<T, ErrorType: Error>(
+         _ body: (UnsafeMutableRawBufferPointer) throws(ErrorType) -> (Int, T)
+@@ -671,6 +700,18 @@
+         self._moveReaderIndex(forwardBy: bytesRead)
+         return ret
+     }
++    #else
++    @inlinable
++    public mutating func readWithUnsafeMutableReadableBytes<T>(
++        _ body: (UnsafeMutableRawBufferPointer) throws -> (Int, T)
++    ) rethrows -> T {
++        let (bytesRead, ret) = try self.withUnsafeMutableReadableBytes({
++            (ptr: UnsafeMutableRawBufferPointer) throws -> (Int, T) in try body(ptr)
++        })
++        self._moveReaderIndex(forwardBy: bytesRead)
++        return ret
++    }
++    #endif
+ 
+     /// Yields an immutable buffer pointer containing this `ByteBuffer`'s readable bytes. Will move the reader index
+     /// by the number of bytes `body` returns in the first tuple component.
+@@ -680,6 +721,7 @@
+     /// - Parameters:
+     ///   - body: The closure that will accept the yielded bytes and returns the number of bytes it processed along with some other value.
+     /// - Returns: The value `body` returned in the second tuple component.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @inlinable
+     public mutating func readWithUnsafeReadableBytes<T, ErrorType: Error>(
+         _ body: (UnsafeRawBufferPointer) throws(ErrorType) -> (Int, T)
+@@ -690,6 +732,18 @@
+         self._moveReaderIndex(forwardBy: bytesRead)
+         return ret
+     }
++    #else
++    @inlinable
++    public mutating func readWithUnsafeReadableBytes<T>(
++        _ body: (UnsafeRawBufferPointer) throws -> (Int, T)
++    ) rethrows -> T {
++        let (bytesRead, ret) = try self.withUnsafeReadableBytes({
++            (ptr: UnsafeRawBufferPointer) throws -> (Int, T) in try body(ptr)
++        })
++        self._moveReaderIndex(forwardBy: bytesRead)
++        return ret
++    }
++    #endif
+ }
+ 
+ extension ByteBuffer {
+--- a/Sources/NIOCore/ByteBuffer-views.swift
++++ b/Sources/NIOCore/ByteBuffer-views.swift
+@@ -37,6 +37,7 @@
+         self = ByteBufferView(buffer: buffer, range: buffer.readerIndex..<buffer.writerIndex)
+     }
+ 
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @inlinable
+     public func withUnsafeBytes<R, ErrorType: Error>(
+         _ body: (UnsafeRawBufferPointer) throws(ErrorType) -> R
+@@ -50,6 +51,21 @@
+             )
+         }
+     }
++    #else
++    @inlinable
++    public func withUnsafeBytes<R>(
++        _ body: (UnsafeRawBufferPointer) throws -> R
++    ) rethrows -> R {
++        try self._buffer.withVeryUnsafeBytes { (ptr: UnsafeRawBufferPointer) throws -> R in
++            try body(
++                UnsafeRawBufferPointer(
++                    start: ptr.baseAddress!.advanced(by: self._range.lowerBound),
++                    count: self._range.count
++                )
++            )
++        }
++    }
++    #endif
+ 
+     @inlinable
+     public var startIndex: Index {
+@@ -99,6 +115,7 @@
+         }
+     }
+ 
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @inlinable
+     public func withContiguousStorageIfAvailable<R, ErrorType: Error>(
+         _ body: (UnsafeBufferPointer<UInt8>) throws(ErrorType) -> R
+@@ -107,6 +124,16 @@
+             try body(bytes.bindMemory(to: UInt8.self))
+         }
+     }
++    #else
++    @inlinable
++    public func withContiguousStorageIfAvailable<R>(
++        _ body: (UnsafeBufferPointer<UInt8>) throws -> R
++    ) rethrows -> R? {
++        try self.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) throws -> R in
++            try body(bytes.bindMemory(to: UInt8.self))
++        }
++    }
++    #endif
+ 
+     @inlinable
+     public func _customIndexOfEquatableElement(_ element: Element) -> Index?? {
+--- a/Sources/NIOCore/ByteBuffer-binaryEncodedLengthPrefix.swift
++++ b/Sources/NIOCore/ByteBuffer-binaryEncodedLengthPrefix.swift
+@@ -114,6 +114,7 @@
+     ///   - strategy: The strategy to use for encoding the length.
+     ///   - writeData: A closure that takes a buffer, writes some data to it, and returns the number of bytes written.
+     /// - Returns: Number of total bytes written. This is the length of the written data + the number of bytes used to write the length before it.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @discardableResult
+     @inlinable
+     public mutating func writeLengthPrefixed<Strategy: NIOBinaryIntegerEncodingStrategy, ErrorType: Error>(
+@@ -189,6 +190,83 @@
+         let totalBytesWritten = self.writerIndex - lengthPrefixIndex
+         return totalBytesWritten
+     }
++    #else
++    @discardableResult
++    @inlinable
++    public mutating func writeLengthPrefixed<Strategy: NIOBinaryIntegerEncodingStrategy>(
++        strategy: Strategy,
++        writeData: (_ buffer: inout ByteBuffer) throws -> Int
++    ) rethrows -> Int {
++        /// The index at which we write the length
++        let lengthPrefixIndex = self.writerIndex
++        /// The space which we reserve for writing the length
++        let reservedCapacity = strategy.requiredBytesHint
++        self.writeRepeatingByte(0, count: reservedCapacity)
++
++        /// The index at which we start writing the data originally. We may later move the data if the reserved space for the length wasn't right
++        let originalDataStartIndex = self.writerIndex
++        /// The length of the data written
++        let dataLength: Int
++        do {
++            dataLength = try writeData(&self)
++        } catch {
++            // Clean up our write so that it as if we never did it.
++            self.moveWriterIndex(to: lengthPrefixIndex)
++            throw error
++        }
++        /// The index at the end of the written data originally. We may later move the data if the reserved space for the length wasn't right
++        let originalDataEndIndex = self.writerIndex
++
++        // Quick check to make sure the user didn't do something silly
++        precondition(
++            originalDataEndIndex - originalDataStartIndex == dataLength,
++            "writeData returned \(dataLength) bytes, but actually \(originalDataEndIndex - originalDataStartIndex) bytes were written. They must be the same."
++        )
++
++        // We write the length after the data to begin with. We will move it later
++
++        /// The actual number of bytes used to write the length written. The user may write more or fewer bytes than what we reserved
++        let actualIntegerLength = strategy.writeInteger(
++            dataLength,
++            reservedCapacity: reservedCapacity,
++            to: &self
++        )
++
++        switch actualIntegerLength {
++        case reservedCapacity:
++            // Good, exact match, swap the values and then "delete" the trailing bytes by moving the index back
++            self._moveBytes(from: originalDataEndIndex, to: lengthPrefixIndex, size: actualIntegerLength)
++            self.moveWriterIndex(to: originalDataEndIndex)
++        case ..<reservedCapacity:
++            // We wrote fewer bytes. We now have to move the length bytes from the end, and
++            // _then_ shrink the rest of the buffer onto it.
++            self._moveBytes(from: originalDataEndIndex, to: lengthPrefixIndex, size: actualIntegerLength)
++            let newDataStartIndex = lengthPrefixIndex + actualIntegerLength
++            self._moveBytes(
++                from: originalDataStartIndex,
++                to: newDataStartIndex,
++                size: dataLength
++            )
++            self.moveWriterIndex(to: newDataStartIndex + dataLength)
++        case reservedCapacity...:
++            // We wrote more bytes. We now have to create enough space. Once we do, we have the same
++            // implementation as the matching case.
++            let extraSpaceNeeded = actualIntegerLength - reservedCapacity
++            self._createSpace(before: lengthPrefixIndex, requiredSpace: extraSpaceNeeded)
++
++            // Clean up the indices.
++            let newDataEndIndex = originalDataEndIndex + extraSpaceNeeded
++            // We wrote the length after the data, so we have to move those bytes to the space at the front
++            self._moveBytes(from: newDataEndIndex, to: lengthPrefixIndex, size: actualIntegerLength)
++            self.moveWriterIndex(to: newDataEndIndex)
++        default:
++            fatalError("Unreachable")
++        }
++
++        let totalBytesWritten = self.writerIndex - lengthPrefixIndex
++        return totalBytesWritten
++    }
++    #endif
+ 
+     /// Reads a slice which is prefixed with a length. The length will be read using `strategy`, and then that many bytes will be read to create a slice.
+     /// - Returns: The slice, if there are enough bytes to read it fully. In this case, the readerIndex will move to after the slice.
+--- a/Sources/NIOCore/NIOLoopBound.swift
++++ b/Sources/NIOCore/NIOLoopBound.swift
+@@ -186,6 +186,7 @@
+     /// - Returns: The value returned by the `handler` closure.
+     /// - Note: This method is particularly useful when you need to perform read and write operations
+     ///         on the value because it reduces the on EventLoop checks.
++    #if compiler(>=6.0) && !NIO_SWIFT59_RETHROWS
+     @inlinable
+     public func withValue<Success, Failure: Error>(
+         _ handler: (inout Value) throws(Failure) -> Success
+@@ -193,4 +194,13 @@
+         self.eventLoop.preconditionInEventLoop()
+         return try handler(&self._value)
+     }
++    #else
++    @inlinable
++    public func withValue<Success>(
++        _ handler: (inout Value) throws -> Success
++    ) rethrows -> Success {
++        self.eventLoop.preconditionInEventLoop()
++        return try handler(&self._value)
++    }
++    #endif
+ }

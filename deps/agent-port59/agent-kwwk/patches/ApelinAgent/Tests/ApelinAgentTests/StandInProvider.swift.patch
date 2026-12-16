@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/StandInProvider.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/StandInProvider.swift
+@@ -39,7 +39,7 @@
+                 status: 200,
+                 headers: ["Content-Type": "text/event-stream", "Cache-Control": "no-cache"],
+                 body: events.joined(),
+-                ending: ending,
++                ending: ending
+             )
+         }
+ 

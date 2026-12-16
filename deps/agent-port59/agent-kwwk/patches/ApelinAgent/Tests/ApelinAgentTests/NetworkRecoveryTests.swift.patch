@@ -1,0 +1,61 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/NetworkRecoveryTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/NetworkRecoveryTests.swift
+@@ -89,7 +89,7 @@
+         pathWait: 5000,
+         pathPoll: 10,
+         secureConnectionPause: 10,
+-        secureConnectionRetries: 2,
++        secureConnectionRetries: 2
+     )
+ 
+     private static func message(_ content: [AssistantBlock], stopReason: StopReason = .stop) -> AssistantMessage {
+@@ -126,7 +126,7 @@
+         path: NetworkPath = NetworkPath { true },
+         patience: NetworkRecovery.Patience = quick,
+         cancellation: CancellationHandle? = nil,
+-        waits: Counter,
++        waits: Counter
+     ) async throws -> (events: [String], final: AssistantMessage) {
+         let stream = NetworkRecovery.stream(path: path, patience: patience, inner: script.stream) { waits.add($0) }
+         let response = try await stream(model, Context(), StreamOptions(cancellation: cancellation))
+@@ -229,7 +229,7 @@
+             cancellation.cancel()
+         }
+         let (events, final) = try await Self.run(
+-            script, path: NetworkPath { false }, patience: patience, cancellation: cancellation, waits: waits,
++            script, path: NetworkPath { false }, patience: patience, cancellation: cancellation, waits: waits
+         )
+         _ = try await stop.value
+         #expect(final.stopReason == .aborted)
+@@ -241,7 +241,7 @@
+     private static func session(
+         _ home: TemporaryHome,
+         _ faux: FauxProviderRegistration,
+-        network: NetworkPath = NetworkPath { true },
++        network: NetworkPath = NetworkPath { true }
+     ) async throws -> AgentSession {
+         try await AgentSession(
+             configuration: AgentSessionConfiguration(
+@@ -249,11 +249,11 @@
+                 provider: .registered(faux.getModel()),
+                 approval: ApprovalPolicy(mode: .relaxed),
+                 dataRoot: home.dataRoot,
+-                network: network,
++                network: network
+             ),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+     }
+ 
+@@ -262,7 +262,7 @@
+         var failed = fauxAssistantMessage(
+             blocks: text.map { [fauxText($0)] } ?? [],
+             stopReason: .error,
+-            errorMessage: "Error Domain=NSURLErrorDomain Code=\(code)",
++            errorMessage: "Error Domain=NSURLErrorDomain Code=\(code)"
+         )
+         failed.failure = ProviderFailure(message: "failed", transportDomain: NSURLErrorDomain, transportCode: code)
+         return .message(failed)

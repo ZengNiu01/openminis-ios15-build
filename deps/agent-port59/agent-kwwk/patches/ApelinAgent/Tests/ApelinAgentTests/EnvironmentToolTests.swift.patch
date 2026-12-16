@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/EnvironmentToolTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/EnvironmentToolTests.swift
+@@ -52,7 +52,7 @@
+             policy: ApprovalPolicy(mode: .confirm),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            gate: ApprovalGate { _ in },
++            gate: ApprovalGate { _ in }
+         )
+         let offered = Set(runner.agentTools(mcp: []).map(\.name))
+         for tool in [AgentToolName.toolchainList, .sdkList, .toolchainSetup, .sdkImport, .toolchainSelfTest] {
+@@ -185,7 +185,7 @@
+         #expect(sent == .sdkImport(
+             url: "https://github.com/owngoal-dev/iOS-SDKs.git",
+             branch: "sdk/iPhoneOS17.5",
+-            evidence: .user(requestID: asked[0].id, fingerprint: asked[0].fingerprint),
++            evidence: .user(requestID: asked[0].id, fingerprint: asked[0].fingerprint)
+         ))
+         await #expect(throws: ToolArgumentError.self) { _ = try await harness.run(.sdkImport, ["version": "18.2"]) }
+         await #expect(throws: ToolArgumentError.self) { _ = try await harness.run(.sdkImport, ["version": "16.0"]) }

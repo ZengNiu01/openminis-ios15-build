@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Session/ModelLimits.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Session/ModelLimits.swift
+@@ -42,7 +42,7 @@
+     static func automatic(of model: Model) -> AgentModelLimits {
+         AgentModelLimits(
+             contextWindow: model.contextWindow > 0 ? model.contextWindow : nil,
+-            maxOutputTokens: OutputTokenPolicy.automaticLimit(for: model),
++            maxOutputTokens: OutputTokenPolicy.automaticLimit(for: model)
+         )
+     }
+ }

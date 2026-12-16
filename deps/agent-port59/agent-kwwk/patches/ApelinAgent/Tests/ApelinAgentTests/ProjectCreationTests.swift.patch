@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/ProjectCreationTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/ProjectCreationTests.swift
+@@ -59,7 +59,7 @@
+         #expect(await backend.calls == [.createProject(
+             template: "dev.openminis.devkit.dev.tweak/tweak",
+             name: "Lock Screen Clock",
+-            values: ["filter": .string("com.apple.springboard"), "verbose": .boolean(true), "count": .integer(3)],
++            values: ["filter": .string("com.apple.springboard"), "verbose": .boolean(true), "count": .integer(3)]
+         )])
+     }
+ 
+@@ -86,7 +86,7 @@
+             .createProject(
+                 template: "dev.openminis.devkit.dev.tweak/objc-hook",
+                 name: "Settings Tweak",
+-                values: ["filterBundles": .list(["com.apple.springboard", "com.apple.Preferences"]), "displayName": .string("X")],
++                values: ["filterBundles": .list(["com.apple.springboard", "com.apple.Preferences"]), "displayName": .string("X")]
+             ),
+             .createProject(template: "dev.openminis.devkit.dev.tweak/objc-hook", name: "Settings Tweak", values: ["filterBundles": .list([])]),
+         ])

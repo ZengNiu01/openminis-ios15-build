@@ -1,0 +1,10 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PreferenceBundle.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PreferenceBundle.swift
+@@ -82,6 +82,6 @@
+           `{path, file}` layout entry, mode `0644`.
+         Settings reads the row at launch; a change to the entry or the bundle
+         shows after Settings is relaunched.
+-        """,
++        """
+     )
+ }

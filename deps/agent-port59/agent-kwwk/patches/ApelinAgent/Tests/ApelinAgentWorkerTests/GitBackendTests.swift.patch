@@ -1,0 +1,29 @@
+--- a/ApelinAgent/Tests/ApelinAgentWorkerTests/GitBackendTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentWorkerTests/GitBackendTests.swift
+@@ -184,7 +184,7 @@
+         ]))
+         await #expect {
+             _ = try await fixture.backend.gitPush(GitRemoteToolRequest(
+-                context: fixture.context(), branch: "main", url: "https://github.com/owner/fresh.git",
++                context: fixture.context(), branch: "main", url: "https://github.com/owner/fresh.git"
+             ))
+         } throws: { error in
+             let message = (error as? GitToolFailure)?.message ?? ""
+@@ -233,7 +233,7 @@
+             throw ApelinError(
+                 .conflict,
+                 "origin already points to https://example.com/a.git. Push to it without a URL, or name another remote.",
+-                reason: .remoteURLDiffers,
++                reason: .remoteURLDiffers
+             )
+         }
+         await #expect {
+@@ -249,7 +249,7 @@
+         let request = ApprovalRequest(
+             id: "a", toolCallID: "c", tool: "git_push", arguments: "{}", workingDirectory: ".",
+             projectID: "p", fingerprint: "f", reason: "Pushing main to origin publishes its commits.",
+-            detail: .gitPush(remote: "origin", branch: "main"), allowsSessionScope: false,
++            detail: .gitPush(remote: "origin", branch: "main"), allowsSessionScope: false
+         )
+         let payload = EventRelay.approvalPayload(request)
+         let expected: ApelinCore.JSONValue = .object(["gitPush": .object(["remote": .string("origin"), "branch": .string("main")])])

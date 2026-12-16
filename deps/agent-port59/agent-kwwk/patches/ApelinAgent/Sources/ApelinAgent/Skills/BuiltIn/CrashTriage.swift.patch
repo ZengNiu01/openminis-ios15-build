@@ -1,0 +1,10 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/CrashTriage.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/CrashTriage.swift
+@@ -45,6 +45,6 @@
+         If SpringBoard keeps crashing, the safest step is `apelin_package_remove` with
+         this build's installation id, or its package id; say so to the user
+         rather than retrying blindly.
+-        """,
++        """
+     )
+ }

@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "upstreamRevision": "cd6710454f25733900e133c6caf5188952763c36",
+  "files": [
+    {
+      "path": "Sources/NIOCore/AsyncChannel/AsyncChannel.swift",
+      "upstreamSHA256": "b2f75d3dce5545259256f891d82b4a42541e4adb0a46b11ac1a36dbbaa04540e",
+      "overlaySHA256": "0a603d7f5607bb65f3e2dee5d3de4705de10a6acb1db6569d97c52197c30d3cd",
+      "containsPriorRethrowsPort": false
+    },
+    {
+      "path": "Sources/NIOCore/NIODecodedAsyncSequence.swift",
+      "upstreamSHA256": "1244eb08b2a540b5af72fd86cea11025806a4dd9387f2727e7ec6acbd3281b5a",
+      "overlaySHA256": "876681d83cc6c11cfbdf70445e4ecfdb109b7774a753c89c65c9e7bc3037fd2f",
+      "containsPriorRethrowsPort": false
+    },
+    {
+      "path": "Sources/NIOCore/NIOLoopBound.swift",
+      "upstreamSHA256": "0918c6562e97150963b63fa47516513b4c0edab63c0f5ce9da9b79795013173a",
+      "overlaySHA256": "f9f29d46594c34465ebeff0b4eb509a79797e8d8991be484885ad8d9984731a2",
+      "containsPriorRethrowsPort": true
+    },
+    {
+      "path": "Sources/NIOCore/AsyncAwaitSupport.swift",
+      "upstreamSHA256": "784da2db4110b6648e43973ab48982aadaa39c49c6e303abaf87010b6395b8fb",
+      "overlaySHA256": "22aad22d95caa4507abae4c9de0fd022c805e56a7e553a7d71810fde074dc71c",
+      "containsPriorRethrowsPort": false
+    }
+  ],
+  "apiChanges": [
+    {
+      "file": "Sources/NIOCore/AsyncChannel/AsyncChannel.swift",
+      "name": "executeThenClose",
+      "originalSHA256": "d0c76d10099f192c44373d7eb56b263a46711af043cb06f8e8b34bec10605f02",
+      "original": "public func executeThenClose<Result>(\n        isolation actor: isolated (any Actor)? = #isolation,\n        _ body: (_ inbound: NIOAsyncChannelInboundStream<Inbound>, _ outbound: NIOAsyncChannelOutboundWriter<Outbound>)\n            async throws -> sending Result\n    ) async throws -> sending Result {\n        let result: Result\n        do {\n            result = try await body(self._inbound, self._outbound)\n        } catch let bodyError {\n            do {\n                self._outbound.finish()\n                try await self.channel.close().get()\n                throw bodyError\n            } catch {\n                throw bodyError\n            }\n        }\n\n        self._outbound.finish()\n        // We ignore errors from close, since all we care about is that the channel has been closed\n        // at this point.\n        self.channel.close(promise: nil)\n        // `closeFuture` should never be failed, so we could ignore the error. However, do an\n        // assertionFailure to guide bad Channel implementations that are incorrectly failing this\n        // future to stop failing it.\n        do {\n            try await self.channel.closeFuture.get()\n        } catch {\n            assertionFailure(\n                \"\"\"\n                The channel's closeFuture should never be failed, but it was failed with error: \\(error).\n                This is an error in the channel's implementation.\n                Refer to `Channel/closeFuture`'s documentation for more information.\n                \"\"\"\n            )\n        }\n\n        return result\n    }",
+      "reason": "Explicit actor inheritance / region transfer has no equivalent in Swift5.9; old overload remains available.",
+      "modernImplementationUnchanged": true
+    },
+    {
+      "file": "Sources/NIOCore/AsyncChannel/AsyncChannel.swift",
+      "name": "executeThenClose",
+      "originalSHA256": "f476f0b00308d5fc16b933e012e14d38deff6e650a165dcbdfa9d7321e1c3a91",
+      "original": "public func executeThenClose<Result>(\n        isolation actor: isolated (any Actor)? = #isolation,\n        _ body: (_ inbound: NIOAsyncChannelInboundStream<Inbound>) async throws -> sending Result\n    ) async throws -> sending Result where Outbound == Never {\n        let result: Result\n        do {\n            result = try await body(self._inbound)\n        } catch let bodyError {\n            do {\n                self._outbound.finish()\n                try await self.channel.close().get()\n                throw bodyError\n            } catch {\n                throw bodyError\n            }\n        }\n\n        self._outbound.finish()\n        // We ignore errors from close, since all we care about is that the channel has been closed\n        // at this point.\n        self.channel.close(promise: nil)\n        // `closeFuture` should never be failed, so we could ignore the error. However, do an\n        // assertionFailure to guide bad Channel implementations that are incorrectly failing this\n        // future to stop failing it.\n        do {\n            try await self.channel.closeFuture.get()\n        } catch {\n            assertionFailure(\n                \"\"\"\n                The channel's closeFuture should never be failed, but it was failed with error: \\(error).\n                This is an error in the channel's implementation.\n                Refer to `Channel/closeFuture`'s documentation for more information.\n                \"\"\"\n            )\n        }\n\n        return result\n    }",
+      "reason": "Explicit actor inheritance / region transfer has no equivalent in Swift5.9; old overload remains available.",
+      "modernImplementationUnchanged": true
+    },
+    {
+      "file": "Sources/NIOCore/NIODecodedAsyncSequence.swift",
+      "name": "next",
+      "originalSHA256": "68ddd39b931be3286ee152776055554ea7c075def64b6f3102174835d557b38c",
+      "original": "@available(macOS 15.0, iOS 18.0, watchOS 11.0, tvOS 18.0, visionOS 2.0, *)\n        @inlinable\n        public mutating func next(isolation actor: isolated (any Actor)? = #isolation) async throws -> Element? {\n            while true {\n                switch self.state {\n                case .finishedDecoding:\n                    return nil\n                case .canReadFromBaseIterator:\n                    let (decoded, ended) = try self.processor.decodeNext(\n                        decodeMode: .normal,\n                        seenEOF: false\n                    )\n\n                    // We expect `decodeNext()` to only return `ended == true` only if we've notified it\n                    // that we've read the last chunk from the buffer, using `decodeMode: .last`.\n                    assert(!ended)\n\n                    if let decoded {\n                        return decoded\n                    }\n\n                    // Read more data into the buffer so we can decode more messages\n                    guard let nextBuffer = try await self.baseIterator.next(isolation: actor) else {\n                        // Ran out of data to read.\n                        self.state = .baseIteratorIsExhausted\n                        continue\n                    }\n                    self.processor.append(nextBuffer)\n                case .baseIteratorIsExhausted:\n                    let (decoded, ended) = try self.processor.decodeNext(\n                        decodeMode: .last,\n                        seenEOF: true\n                    )\n\n                    if ended {\n                        self.state = .finishedDecoding\n                    }\n\n                    return decoded\n                }\n            }\n\n            fatalError(\"Unreachable code\")\n        }",
+      "reason": "Explicit actor inheritance / region transfer has no equivalent in Swift5.9; old overload remains available.",
+      "modernImplementationUnchanged": true
+    },
+    {
+      "file": "Sources/NIOCore/NIOLoopBound.swift",
+      "name": "makeBoxSendingValue",
+      "originalSHA256": "4af3d345c2273417f6c54a22f9138295047c13ebf6aeb58aacc90d4c2e8a6160",
+      "original": "public static func makeBoxSendingValue(\n        _ value: sending Value,\n        as: Value.Type = Value.self,\n        eventLoop: EventLoop\n    ) -> NIOLoopBoundBox<Value> {\n        // Here, we -- possibly surprisingly -- do not precondition being on the EventLoop. This is okay for a few\n        // reasons:\n        // - This function takes its value as `sending` so we don't need to worry about somebody\n        //   still holding a reference to this.\n        // - Because of Swift's Definitive Initialisation (DI), we know that we did write `self._value` before `init`\n        //   returns.\n        // - The only way to ever write (or read indeed) `self._value` is by proving to be inside the `EventLoop`.\n        .init(_value: value, uncheckedEventLoop: eventLoop)\n    }",
+      "reason": "Explicit actor inheritance / region transfer has no equivalent in Swift5.9; old overload remains available.",
+      "modernImplementationUnchanged": true
+    },
+    {
+      "file": "Sources/NIOCore/AsyncAwaitSupport.swift",
+      "name": "withNIOUnsafeThrowingContinuation",
+      "originalSHA256": "814d064ff5ccccd54eb6f3ffe0c5fb6628440fe37905c6c2bf8ed4ee96f77ace",
+      "original": "@available(macOS 10.15, iOS 13, tvOS 13, watchOS 6, *)\n@inlinable\nfunc withNIOUnsafeThrowingContinuation<T: Sendable>(\n    isolation: isolated (any Actor)? = #isolation,\n    _ fn: (NIOUnsafeContinuation<T, any Error>) -> Void\n) async throws -> T {\n    try await withCheckedThrowingContinuation(isolation: isolation, fn)\n}\n",
+      "legacy": "@available(macOS 10.15, iOS 13, tvOS 13, watchOS 6, *)\n@inlinable\nfunc withNIOUnsafeThrowingContinuation<T: Sendable>(\n    _ fn: (NIOUnsafeContinuation<T, any Error>) -> Void\n) async throws -> T {\n    try await withCheckedThrowingContinuation(fn)\n}\n",
+      "legacySHA256": "d7d6487050dc635b248efaded6d41a4273e3f738b074791f7d1381de3ccc4ce6",
+      "reason": "Existing T:Sendable bound and checked/unsafe mode preserved; use Swift5.9 continuation initializer without actor-isolation parameter."
+    },
+    {
+      "file": "Sources/NIOCore/AsyncAwaitSupport.swift",
+      "name": "withNIOUnsafeThrowingContinuation",
+      "originalSHA256": "cfa135411350df4d1a6424c8d6d84ff945adee1efb1cfb1895e2cdb182cf48a9",
+      "original": "@available(macOS 10.15, iOS 13, tvOS 13, watchOS 6, *)\n@inlinable\nfunc withNIOUnsafeThrowingContinuation<T: Sendable>(\n    isolation: isolated (any Actor)? = #isolation,\n    _ fn: (NIOUnsafeContinuation<T, any Error>) -> Void\n) async throws -> T {\n    try await withUnsafeThrowingContinuation(isolation: isolation, fn)\n}\n",
+      "legacy": "@available(macOS 10.15, iOS 13, tvOS 13, watchOS 6, *)\n@inlinable\nfunc withNIOUnsafeThrowingContinuation<T: Sendable>(\n    _ fn: (NIOUnsafeContinuation<T, any Error>) -> Void\n) async throws -> T {\n    try await withUnsafeThrowingContinuation(fn)\n}\n",
+      "legacySHA256": "4b1ac98309e3a340eec58769a08ff33094a34cee50ab823eeb1a97470e5b2dde",
+      "reason": "Existing T:Sendable bound and checked/unsafe mode preserved; use Swift5.9 continuation initializer without actor-isolation parameter."
+    }
+  ],
+  "patchSHA256": "1950e8006a254f01c00ced1bcea3396c3acc8d3834b006d3d98208880bf0c7e7",
+  "sourcePortAppliedToProduction": false,
+  "swift59SemanticCompilationVerified": false,
+  "retainedLegacyAPIs": [
+    "NIOAsyncChannel.executeThenClose without isolation",
+    "NIODecodedAsyncSequence.Iterator.next()",
+    "NIOLoopBoundBox.makeBoxSendingValue where Value:Sendable"
+  ],
+  "unsupportedLegacyCapability": "Region-transfer of non-Sendable values / explicit inherited actor isolation is not emulated or claimed available."
+}

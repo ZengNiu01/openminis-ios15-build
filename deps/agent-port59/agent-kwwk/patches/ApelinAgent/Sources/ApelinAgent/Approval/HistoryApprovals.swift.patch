@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Approval/HistoryApprovals.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Approval/HistoryApprovals.swift
+@@ -30,7 +30,7 @@
+         localCommit: String,
+         localSubject: String,
+         overwritten: [GitCommitSummary],
+-        overwrittenCount: Int,
++        overwrittenCount: Int
+     ) {
+         self.projectID = projectID
+         self.remote = remote
+@@ -70,7 +70,7 @@
+         commits: [GitCommitSummary],
+         count: Int,
+         upstream: String?,
+-        published: Int,
++        published: Int
+     ) {
+         self.projectID = projectID
+         self.branch = branch

@@ -1,0 +1,42 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/CompactionFallbackTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/CompactionFallbackTests.swift
+@@ -15,18 +15,18 @@
+         #expect(NativeCompactionFallback.returnedNoSummary(Self.noSummary))
+         #expect(NativeCompactionFallback.returnedNoSummary(ProviderFailure(
+             message: "Invalid Anthropic compaction completion: expected compaction stop reason",
+-            rawStopReason: "end_turn",
++            rawStopReason: "end_turn"
+         )))
+         #expect(!NativeCompactionFallback.returnedNoSummary(ProviderFailure(message: "invalid x-api-key", httpStatus: 401)))
+         #expect(!NativeCompactionFallback.returnedNoSummary(ProviderFailure(message: "Overloaded", httpStatus: 529)))
+         #expect(!NativeCompactionFallback.returnedNoSummary(ProviderFailure(
+             message: "The Internet connection appears to be offline.",
+             transportDomain: NSURLErrorDomain,
+-            transportCode: NSURLErrorNotConnectedToInternet,
++            transportCode: NSURLErrorNotConnectedToInternet
+         )))
+         #expect(!NativeCompactionFallback.returnedNoSummary(ProviderFailure(
+             message: "Invalid Anthropic compaction completion: expected compaction stop reason",
+-            rawStopReason: "refusal",
++            rawStopReason: "refusal"
+         )))
+         #expect(!NativeCompactionFallback.returnedNoSummary(CancellationError()))
+     }
+@@ -103,7 +103,7 @@
+     /// keeps as they are, compacted with `native` in front.
+     private static func compact(
+         model: Model,
+-        native: @escaping NativeCompactionFn,
++        native: @escaping NativeCompactionFn
+     ) async -> Result<AgentContextCompactionResult, AgentContextCompactionFailure> {
+         let long = String(repeating: "The build log says the hook loaded. ", count: 1200)
+         let messages: [Message] = ["one", "two", "three"].flatMap { prompt -> [Message] in
+@@ -113,7 +113,7 @@
+             messages: messages,
+             model: model,
+             sessionId: "fallback",
+-            config: AgentContextCompactionConfig(nativeCompaction: native),
++            config: AgentContextCompactionConfig(nativeCompaction: native)
+         )
+     }
+ }

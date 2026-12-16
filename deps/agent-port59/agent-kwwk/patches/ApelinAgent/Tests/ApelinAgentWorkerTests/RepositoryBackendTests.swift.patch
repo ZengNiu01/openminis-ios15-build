@@ -1,0 +1,29 @@
+--- a/ApelinAgent/Tests/ApelinAgentWorkerTests/RepositoryBackendTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentWorkerTests/RepositoryBackendTests.swift
+@@ -10,7 +10,7 @@
+     private static let created = GitRepositoryCreateResponse(
+         fullName: "someone/clock-tweak",
+         cloneURL: "https://github.com/someone/clock-tweak.git",
+-        url: "https://github.com/someone/clock-tweak",
++        url: "https://github.com/someone/clock-tweak"
+     )
+ 
+     private func request(_ fixture: Fixture) -> RepositoryCreateToolRequest {
+@@ -19,7 +19,7 @@
+             owner: nil,
+             name: "clock-tweak",
+             visibility: .private,
+-            description: "A clock",
++            description: "A clock"
+         )
+     }
+ 
+@@ -65,7 +65,7 @@
+             id: "a", toolCallID: "c", tool: "apelin_git_create_repository", arguments: "{}", workingDirectory: ".",
+             projectID: "p", fingerprint: "f", reason: "Creates the empty private repository clock-tweak.",
+             detail: .repositoryCreate(RepositoryCreateApproval(owner: nil, name: "clock-tweak", visibility: .private, description: nil)),
+-            allowsSessionScope: false,
++            allowsSessionScope: false
+         )
+         let payload = EventRelay.approvalPayload(request)
+         let expected: ApelinCore.JSONValue = .object(["repositoryCreate": .object([

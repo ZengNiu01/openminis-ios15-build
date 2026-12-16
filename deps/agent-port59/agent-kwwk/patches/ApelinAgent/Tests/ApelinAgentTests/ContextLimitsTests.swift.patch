@@ -1,0 +1,143 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/ContextLimitsTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/ContextLimitsTests.swift
+@@ -20,7 +20,7 @@
+             provider: "openai-compatible",
+             baseURL: "https://relay.example/v1",
+             contextWindow: 131_072,
+-            maxTokens: 32000,
++            maxTokens: 32000
+         )
+         let limited = AgentModelLimits(contextWindow: 20000, maxOutputTokens: 4096).applied(to: relay)
+         #expect(limited.contextWindow == 20000)
+@@ -49,7 +49,7 @@
+             provider: "openai-compatible",
+             baseURL: "https://api.deepseek.com",
+             contextWindow: 1_000_000,
+-            maxTokens: 384_000,
++            maxTokens: 384_000
+         )
+         #expect(OutputTokenPolicy.automaticLimit(for: deepSeek) == OutputTokenPolicy.openAIMaximumOutputTokens)
+         let small = AgentModelLimits(contextWindow: 65000).applied(to: deepSeek)
+@@ -67,7 +67,7 @@
+             provider: "openrouter",
+             baseURL: "https://openrouter.ai/api/v1",
+             contextWindow: 131_072,
+-            maxTokens: 32000,
++            maxTokens: 32000
+         )
+         #expect(OutputTokenPolicy.automaticLimit(for: openRouter) == nil)
+         let limited = AgentModelLimits(maxOutputTokens: 8000).applied(to: openRouter)
+@@ -103,11 +103,11 @@
+                 provider: provider,
+                 approval: ApprovalPolicy(mode: .relaxed),
+                 dataRoot: home.dataRoot,
+-                modelLimits: AgentModelLimits(contextWindow: 50000, maxOutputTokens: 2048),
++                modelLimits: AgentModelLimits(contextWindow: 50000, maxOutputTokens: 2048)
+             ),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            credentials: credentials,
++            credentials: credentials
+         )
+         // compaction is said in Apelin, at three quarters, against the user's window
+         #expect(await session.automaticCompactionThreshold == 0.75)
+@@ -121,7 +121,7 @@
+             provider: provider,
+             thinking: .off,
+             modelLimits: AgentModelLimits(contextWindow: 90000),
+-            credentials: credentials,
++            credentials: credentials
+         )
+         try await session.prompt("Two", messageID: UUID())
+         await session.waitForIdle()
+@@ -200,11 +200,11 @@
+             .message(fauxAssistantMessage("First: " + long)),
+             .message(fauxAssistantMessage(
+                 blocks: [fauxToolCall(name: "file_list", arguments: ["reason": "Look at the project"])],
+-                stopReason: .toolUse,
++                stopReason: .toolUse
+             )),
+             .message(fauxAssistantMessage(
+                 blocks: [fauxToolCall(name: "file_list", arguments: ["reason": "Look again"])],
+-                stopReason: .toolUse,
++                stopReason: .toolUse
+             )),
+             .message(fauxAssistantMessage("Listed.")),
+         ])
+@@ -219,7 +219,7 @@
+             provider: provider,
+             thinking: .off,
+             modelLimits: AgentModelLimits(contextWindow: used * 100 / 54),
+-            credentials: credentials,
++            credentials: credentials
+         )
+         try await session.prompt("list the files")
+         await session.waitForIdle()
+@@ -264,7 +264,7 @@
+             .message(fauxAssistantMessage("Third: " + long)),
+             .message(fauxAssistantMessage(
+                 blocks: [fauxToolCall(name: "apelin_conversation_compact", arguments: ["reason": "Save space"])],
+-                stopReason: .toolUse,
++                stopReason: .toolUse
+             )),
+             // the summary kwwk asks for
+             .message(fauxAssistantMessage("The user built a tweak; the hook loads.")),
+@@ -282,7 +282,7 @@
+             provider: provider,
+             thinking: .off,
+             modelLimits: AgentModelLimits(contextWindow: used * 2),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+         let before = try await session.log.readTranscript().count
+         try await session.prompt("four")
+@@ -319,7 +319,7 @@
+         await session.close()
+         let journal = try String(
+             contentsOf: home.dataRoot.url.appendingPathComponent("Journal/Agent/\(session.id).log"),
+-            encoding: .utf8,
++            encoding: .utf8
+         )
+         #expect(journal.contains("| Started trigger=tool ") && journal.contains("| Ended outcome=compacted trigger=tool "), "\(journal)")
+     }
+@@ -332,7 +332,7 @@
+         defer { faux.unregister() }
+         let compact = FauxResponseStep.message(fauxAssistantMessage(
+             blocks: [fauxToolCall(name: "apelin_conversation_compact", arguments: ["reason": "Save space"])],
+-            stopReason: .toolUse,
++            stopReason: .toolUse
+         ))
+         faux.setResponses([
+             compact, .message(fauxAssistantMessage("Fine.")),
+@@ -343,7 +343,7 @@
+         let session = try await openSession(
+             home,
+             provider: .registered(faux.getModel()),
+-            limits: AgentModelLimits(contextWindow: 5_000_000),
++            limits: AgentModelLimits(contextWindow: 5_000_000)
+         )
+         try await session.prompt("compact now")
+         await session.waitForIdle()
+@@ -376,7 +376,7 @@
+     private func openSession(
+         _ home: TemporaryHome,
+         provider: ProviderConfiguration,
+-        limits: AgentModelLimits? = nil,
++        limits: AgentModelLimits? = nil
+     ) async throws -> AgentSession {
+         try await AgentSession(
+             configuration: AgentSessionConfiguration(
+@@ -384,11 +384,11 @@
+                 provider: provider,
+                 approval: ApprovalPolicy(mode: .confirm),
+                 dataRoot: home.dataRoot,
+-                modelLimits: limits,
++                modelLimits: limits
+             ),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+     }
+ }

@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Sources/ApelinAgentWorker/ChannelHostBackend+GitRemotes.swift
++++ b/ApelinAgent/Sources/ApelinAgentWorker/ChannelHostBackend+GitRemotes.swift
+@@ -29,7 +29,7 @@
+             name: summary.name,
+             url: summary.url,
+             pushURL: summary.pushURL,
+-            hidesCredential: summary.hidesCredential,
++            hidesCredential: summary.hidesCredential
+         )
+     }
+ }

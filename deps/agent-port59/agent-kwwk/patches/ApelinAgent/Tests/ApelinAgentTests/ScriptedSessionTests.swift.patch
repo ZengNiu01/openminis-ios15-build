@@ -1,0 +1,110 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/ScriptedSessionTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/ScriptedSessionTests.swift
+@@ -16,7 +16,7 @@
+         defer { provider.unregister() }
+         provider.setResponses([.message(fauxAssistantMessage(#"{"title":"Greeting","projectName":null}"#))])
+         let session = try await AgentSession(configuration: AgentSessionConfiguration(
+-            project: home.project, provider: .registered(provider.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot,
++            project: home.project, provider: .registered(provider.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot
+         ),
+         backend: MockBackend(), digests: MockDigestLedger(), credentials: DeliveredCredentialSource())
+         var events = try await session.events(afterSeq: 0)
+@@ -62,7 +62,7 @@
+             : #"{"title":"Greeting","projectName":null}"#
+         provider.setResponses([.message(fauxAssistantMessage(result))])
+         let session = try await AgentSession(configuration: AgentSessionConfiguration(
+-            project: home.project, provider: .registered(provider.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot,
++            project: home.project, provider: .registered(provider.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot
+         ),
+         backend: MockBackend(), digests: MockDigestLedger(), credentials: DeliveredCredentialSource())
+         let events = try await session.events(afterSeq: 0)
+@@ -100,7 +100,7 @@
+         }
+         provider.setResponses(Array(repeating: unnamed, count: AgentSession.maximumTitleMisses + 2))
+         let session = try await AgentSession(configuration: AgentSessionConfiguration(
+-            project: home.project, provider: .registered(provider.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot,
++            project: home.project, provider: .registered(provider.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot
+         ),
+         backend: MockBackend(), digests: MockDigestLedger(), credentials: DeliveredCredentialSource())
+         for _ in 0 ..< AgentSession.maximumTitleMisses + 2 {
+@@ -111,7 +111,7 @@
+ 
+         provider.setResponses([.message(fauxAssistantMessage("```json\n{\"title\":\"Title view\",\"projectName\":null}\n```"))])
+         let named = try await AgentSession(configuration: AgentSessionConfiguration(
+-            project: home.project, provider: .registered(provider.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot,
++            project: home.project, provider: .registered(provider.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot
+         ),
+         backend: MockBackend(), digests: MockDigestLedger(), credentials: DeliveredCredentialSource())
+         await named.generateTitle(for: "Explain the title view")
+@@ -137,7 +137,7 @@
+         defer { original.unregister(); selected.unregister() }
+         selected.setResponses([.message(fauxAssistantMessage("\"Inspect the title view\""))])
+         let session = try await AgentSession(configuration: AgentSessionConfiguration(
+-            project: home.project, provider: .registered(original.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot,
++            project: home.project, provider: .registered(original.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot
+         ),
+         backend: MockBackend(), digests: MockDigestLedger(), credentials: DeliveredCredentialSource())
+         try await session.configure(provider: .registered(selected.getModel()), thinking: .off, credentials: DeliveredCredentialSource())
+@@ -180,7 +180,7 @@
+             project: home.project,
+             provider: .registered(faux.getModel()),
+             approval: ApprovalPolicy(mode: .confirm),
+-            dataRoot: home.dataRoot,
++            dataRoot: home.dataRoot
+         )
+         let session = try await AgentSession(configuration: configuration, backend: backend, digests: ledger, credentials: DeliveredCredentialSource())
+ 
+@@ -294,7 +294,7 @@
+             configuration: AgentSessionConfiguration(project: home.project, provider: .registered(faux.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot),
+             backend: backend,
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+         let stream = try await session.events(afterSeq: 0)
+         try await session.prompt("remove it")
+@@ -327,7 +327,7 @@
+             configuration: AgentSessionConfiguration(project: home.project, provider: .registered(faux.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+         let stream = try await session.events(afterSeq: 0)
+         try await session.prompt("remove it")
+@@ -385,7 +385,7 @@
+             configuration: AgentSessionConfiguration(project: home.project, provider: .registered(faux.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+         let stream = try await session.events(afterSeq: 0)
+         try await session.prompt("remove it")
+@@ -453,7 +453,7 @@
+             configuration: AgentSessionConfiguration(project: home.project, provider: .registered(faux.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+         let stream = try await session.events(afterSeq: 0)
+         try await session.prompt("build it", messageID: UUID())
+@@ -521,7 +521,7 @@
+             configuration: AgentSessionConfiguration(project: home.project, provider: .registered(faux.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+         let stream = try await session.events(afterSeq: 0)
+         try await session.prompt("build it", messageID: UUID())
+@@ -547,7 +547,7 @@
+                 configuration: AgentSessionConfiguration(project: home.project, provider: .githubCopilot(model: "claude-sonnet-5.5"), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot),
+                 backend: MockBackend(),
+                 digests: MockDigestLedger(),
+-                credentials: DeliveredCredentialSource(),
++                credentials: DeliveredCredentialSource()
+             )
+         }
+     }

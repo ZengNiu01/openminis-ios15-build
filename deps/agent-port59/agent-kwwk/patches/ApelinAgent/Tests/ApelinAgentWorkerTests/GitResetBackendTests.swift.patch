@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Tests/ApelinAgentWorkerTests/GitResetBackendTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentWorkerTests/GitResetBackendTests.swift
+@@ -23,7 +23,7 @@
+         lostCommits: (1 ... 12).map { GitCommitLine(commit: String(repeating: "c", count: 40), subject: "Mine \($0)") },
+         changedFileCount: 1,
+         changedFiles: [GitStatusEntry(path: "Sources/Tweak.m", index: " ", worktree: "M")],
+-        projectFile: .repositoryWithProjectID,
++        projectFile: .repositoryWithProjectID
+     )
+ 
+     @Test
+@@ -75,7 +75,7 @@
+         let request = ApprovalRequest(
+             id: "a", toolCallID: "c", tool: "git_reset_to_remote", arguments: "{}", workingDirectory: ".",
+             projectID: "p", fingerprint: "f", reason: "Makes this project exactly origin/main.", detail: .resetToRemote(card),
+-            allowsSessionScope: false,
++            allowsSessionScope: false
+         )
+         let payload = EventRelay.approvalPayload(request)
+         let detail = try #require(payload["detail"]?["resetToRemote"])

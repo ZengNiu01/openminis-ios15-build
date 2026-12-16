@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Session/UserInstructions.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Session/UserInstructions.swift
+@@ -24,7 +24,7 @@
+         let store = CustomInstructionsStore(root: configuration.dataRoot.url)
+         return UserInstructions(
+             allChats: store.read(.allChats),
+-            project: configuration.project.isTemporary ? nil : store.read(.project(configuration.project.id)),
++            project: configuration.project.isTemporary ? nil : store.read(.project(configuration.project.id))
+         )
+     }
+ 

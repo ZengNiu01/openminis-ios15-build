@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Backend/HostFeedbackTypes.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Backend/HostFeedbackTypes.swift
+@@ -70,7 +70,7 @@
+         author: String,
+         openedByUser: Bool,
+         body: String,
+-        footer: String?,
++        footer: String?
+     ) {
+         self.repository = repository
+         self.issue = issue
+@@ -101,7 +101,7 @@
+         title: String?,
+         body: String?,
+         expectedTitle: String,
+-        expectedBody: String,
++        expectedBody: String
+     ) {
+         self.context = context
+         self.number = number

@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Approval/ApprovalGate.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Approval/ApprovalGate.swift
+@@ -16,7 +16,7 @@
+ actor ApprovalGate {
+     private var waiting: [String: (
+         request: ApprovalRequest,
+-        continuation: CheckedContinuation<ApprovalDecision, Never>,
++        continuation: CheckedContinuation<ApprovalDecision, Never>
+     )] = [:]
+     private var sessionFingerprints: Set<String> = []
+     private let emit: @Sendable (AgentSessionEvent) async -> Void

@@ -1,0 +1,10 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/GitHubActions.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/GitHubActions.swift
+@@ -117,6 +117,6 @@
+           32 KB comes in pages, which `offset` reads on.
+         - When none of it says enough, ask the user to open the run on
+           GitHub, where its log is.
+-        """,
++        """
+     )
+ }

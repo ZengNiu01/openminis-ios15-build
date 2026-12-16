@@ -1,0 +1,36 @@
+--- a/ApelinAgent/Sources/ApelinAgentWorker/SessionModelChoice.swift
++++ b/ApelinAgent/Sources/ApelinAgentWorker/SessionModelChoice.swift
+@@ -19,14 +19,14 @@
+         model: String? = nil,
+         reasoningEffort: AgentReasoningEffort? = nil,
+         serviceTier: AgentServiceTier? = nil,
+-        modelLimits: AgentModelLimits? = nil,
++        modelLimits: AgentModelLimits? = nil
+     ) {
+         current = Choice(
+             provider: provider,
+             model: model,
+             reasoningEffort: reasoningEffort,
+             serviceTier: serviceTier,
+-            modelLimits: modelLimits,
++            modelLimits: modelLimits
+         )
+     }
+ 
+@@ -35,14 +35,14 @@
+         model: String?,
+         reasoningEffort: AgentReasoningEffort?,
+         serviceTier: AgentServiceTier?,
+-        modelLimits: AgentModelLimits? = nil,
++        modelLimits: AgentModelLimits? = nil
+     ) {
+         current = Choice(
+             provider: provider,
+             model: model,
+             reasoningEffort: reasoningEffort,
+             serviceTier: serviceTier,
+-            modelLimits: modelLimits,
++            modelLimits: modelLimits
+         )
+     }
+ }

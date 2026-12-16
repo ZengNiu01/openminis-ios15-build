@@ -1,0 +1,37 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/LongLogTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/LongLogTests.swift
+@@ -40,14 +40,14 @@
+             project: home.project,
+             provider: .registered(faux.getModel()),
+             approval: ApprovalPolicy(mode: .confirm),
+-            dataRoot: home.dataRoot,
++            dataRoot: home.dataRoot
+         )
+         func open() async throws -> AgentSession {
+             try await AgentSession(
+                 configuration: configuration,
+                 backend: MockBackend(),
+                 digests: MockDigestLedger(),
+-                credentials: DeliveredCredentialSource(),
++                credentials: DeliveredCredentialSource()
+             )
+         }
+ 
+@@ -166,7 +166,7 @@
+         var unsorted = try SyntheticLog(home: home, sessionID: UUID().uuidString)
+         // valid, with its keys in another order: its kind cannot be read
+         unsorted.appendRaw(
+-            #"{"seq":1,"event":{"userMessage":{"id":"\#(message.uuidString)","text":"Hi","attachments":[]}},"date":"2027-01-15T08:00:00Z"}"#,
++            #"{"seq":1,"event":{"userMessage":{"id":"\#(message.uuidString)","text":"Hi","attachments":[]}},"date":"2027-01-15T08:00:00Z"}"#
+         )
+         try unsorted.append(.thinkingDelta("a"))
+         try unsorted.write()
+@@ -246,7 +246,7 @@
+             fingerprint: id,
+             reason: "Remove it",
+             detail: .none,
+-            allowsSessionScope: false,
++            allowsSessionScope: false
+         )
+     }
+ }

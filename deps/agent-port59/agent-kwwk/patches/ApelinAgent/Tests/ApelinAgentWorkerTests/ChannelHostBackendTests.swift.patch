@@ -1,0 +1,90 @@
+--- a/ApelinAgent/Tests/ApelinAgentWorkerTests/ChannelHostBackendTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentWorkerTests/ChannelHostBackendTests.swift
+@@ -145,7 +145,7 @@
+                 severity: .error,
+                 message: "unknown member",
+                 file: "apelin-project.json",
+-                field: "/configurations/Debug/linkerFlags",
++                field: "/configurations/Debug/linkerFlags"
+             ))),
+             stateEvent(.failed, "the project check failed"),
+         ]))
+@@ -188,7 +188,7 @@
+         fixture.host.on(.projectCheck, reply: ProjectCheckResponse(
+             passed: false,
+             diagnostics: [ProjectDiagnostic(code: "external.build", severity: .error, message: "/external/script is not a regular file", field: "/external")],
+-            buildSystem: .external,
++            buildSystem: .external
+         ))
+         let broken = try await fixture.backend.checkDistribution(DistributionCheckRequest(project: fixture.project, bootstrap: "rootless"))
+         #expect(fixture.host.requests(ProjectCheckRequest.self).last?.purpose == .distribution)
+@@ -259,7 +259,7 @@
+             packageID: "local.apelin.dockflip",
+             version: "0.1",
+             installationID: "0b6f3c2e-0000-4000-8000-000000000001",
+-            projectID: "p-1",
++            projectID: "p-1"
+         )
+         let declared = InstallConflict(relation: .conflicts, packageID: "com.example.old", version: "1.0")
+         fixture.host.on(.installPackage, reply: TaskHandle(taskID: TaskID("install-task"), kind: .install))
+@@ -297,7 +297,7 @@
+             context: fixture.context(),
+             templateID: "dev.openminis.devkit.dev.tweak/objc-hook",
+             name: "Settings Tweak",
+-            values: ["filterBundles": .list(["com.apple.springboard", "com.apple.Preferences"]), "displayName": .string("X")],
++            values: ["filterBundles": .list(["com.apple.springboard", "com.apple.Preferences"]), "displayName": .string("X")]
+         ))
+         let sent = try #require(fixture.host.requests(ProjectCreateRequest.self).first)
+         #expect(sent.values == [
+@@ -421,7 +421,7 @@
+             ChannelHostBackend.targetProcess(
+                 "dtremotedisplayd",
+                 loaded: loaded,
+-                process: LoadTargetProcess(runningAtStart: start, startedDuring: started, watchedSeconds: 30),
++                process: LoadTargetProcess(runningAtStart: start, startedDuring: started, watchedSeconds: 30)
+             )
+         }
+         #expect(ChannelHostBackend.targetProcess("dtremotedisplayd", loaded: false, process: nil) == nil, "a process list the host could not read says nothing")
+@@ -607,7 +607,7 @@
+         _ = try await fixture.backend.uiAction(ApelinAgent.UIActionRequest(
+             context: fixture.context(),
+             targetID: nil,
+-            action: .swipe(fromX: 1, fromY: 2, toX: 3, toY: 4, durationMilliseconds: 1200),
++            action: .swipe(fromX: 1, fromY: 2, toX: 3, toY: 4, durationMilliseconds: 1200)
+         ))
+         #expect(fixture.host.requests(ApelinProtocol.UIActionRequest.self).map(\.action) == [
+             .swipe(fromX: 1, fromY: 2, toX: 3, toY: 4, durationMilliseconds: 1200),
+@@ -633,7 +633,7 @@
+             context: fixture.context(.user(requestID: "approval-7", fingerprint: "f")),
+             invocation: .shell("ls | wc -l"),
+             workingDirectory: "Sources",
+-            timeoutSeconds: 30,
++            timeoutSeconds: 30
+         ))
+         let sent = try #require(fixture.host.requests(AgentRunCodeRequest.self).first)
+         #expect(sent.sessionID == fixture.backend.sessionID)
+@@ -686,13 +686,13 @@
+             service: ApelinService(transport: ChannelTransport(channel: worker)),
+             sessionID: fixture.backend.sessionID,
+             project: fixture.project,
+-            projectURL: fixture.projectURL,
++            projectURL: fixture.projectURL
+         )
+         let request = RunCodeRequest(
+             context: fixture.context(.preset("cat")),
+             invocation: .argv(["cat", "x"]),
+             workingDirectory: ".",
+-            timeoutSeconds: 5,
++            timeoutSeconds: 5
+         )
+         await #expect(throws: HostRefusedPresetError.self) { _ = try await backend.runCode(request) }
+ 
+@@ -801,7 +801,7 @@
+             ("artifact", ApelinCore.JSONValue(encoding: ApelinProtocol.BuildArtifact(
+                 artifactID: "art-1", digest: "sha256:ab", packageID: "wiki.qaq.hello", version: "0.0.1",
+                 buildID: "B-7", bootstrap: "rootless", packagingDigest: "sha256:cd",
+-                path: "/var/mobile/Documents/dev.openminis.devkit/Builds/p/B-7/wiki.qaq.hello_0.0.1_iphoneos-arm64.deb", projectID: "p",
++                path: "/var/mobile/Documents/dev.openminis.devkit/Builds/p/B-7/wiki.qaq.hello_0.0.1_iphoneos-arm64.deb", projectID: "p"
+             ))),
+             stateEvent(.succeeded),
+         ]))

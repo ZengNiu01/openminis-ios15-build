@@ -1,0 +1,38 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Approval/ApprovalTypes.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Approval/ApprovalTypes.swift
+@@ -48,7 +48,7 @@
+         fingerprint: String,
+         reason: String,
+         detail: ApprovalDetail,
+-        allowsSessionScope: Bool,
++        allowsSessionScope: Bool
+     ) {
+         self.id = id
+         self.toolCallID = toolCallID
+@@ -182,7 +182,7 @@
+             architecture: String,
+             bootstrap: String,
+             file: String,
+-            digest: String,
++            digest: String
+         ) {
+             self.buildID = buildID
+             self.packageID = packageID
+@@ -225,7 +225,7 @@
+         tag: String,
+         commit: String,
+         notes: String?,
+-        packages: [PackagePublishApproval.Package],
++        packages: [PackagePublishApproval.Package]
+     ) {
+         self.projectID = projectID
+         self.repository = repository
+@@ -314,7 +314,7 @@
+         title: String?,
+         body: String?,
+         currentTitle: String,
+-        currentBody: String,
++        currentBody: String
+     ) {
+         self.repository = repository
+         self.number = number

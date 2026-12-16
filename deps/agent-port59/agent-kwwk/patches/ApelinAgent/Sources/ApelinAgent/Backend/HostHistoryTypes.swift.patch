@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Backend/HostHistoryTypes.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Backend/HostHistoryTypes.swift
+@@ -21,7 +21,7 @@
+         count: Int? = nil,
+         message: String? = nil,
+         expectedHead: String? = nil,
+-        preview: Bool,
++        preview: Bool
+     ) {
+         self.context = context
+         self.base = base

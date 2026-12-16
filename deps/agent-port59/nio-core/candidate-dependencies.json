@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "packages": [
+    {
+      "identity": "swift-collections",
+      "version": "1.1.4",
+      "revision": "671108c96644956dddcd89dd59c203dcdb36cec7",
+      "sourcePath": "deps/main-swift/src/swift-collections",
+      "inventoryPath": "deps/main-swift/catalog/swift-collections.files.json",
+      "inventory_sha256": "74377faab32bba4d2647d5d0c8aa1593375b53e27f248e215f668e2f0f6e4b99",
+      "files_verified": 592,
+      "allowed_by_NIO_2_98": true,
+      "SwiftPM_resolver_result": false
+    },
+    {
+      "identity": "swift-atomics",
+      "version": "1.2.0",
+      "revision": "cd142fd2f64be2100422d658e7411e39489da985",
+      "sourcePath": "deps/main-swift/src/swift-atomics",
+      "inventoryPath": "deps/main-swift/catalog/swift-atomics.files.json",
+      "inventory_sha256": "ba38b72de3fec61991934afeb6e728c9762db4489bef620b193d4ab3e918eb9c",
+      "files_verified": 147,
+      "allowed_by_NIO_2_98": true,
+      "SwiftPM_resolver_result": false
+    },
+    {
+      "identity": "swift-system",
+      "version": "1.4.0",
+      "revision": "c8a44d836fe7913603e246acab7c528c2e780168",
+      "sourcePath": "deps/main-swift/src/swift-system",
+      "inventoryPath": "deps/main-swift/catalog/swift-system.files.json",
+      "inventory_sha256": "0bc92c00141131a96f5a42c4ed06e495ca270705f47d941305057ac45b30cb8f",
+      "files_verified": 76,
+      "allowed_by_NIO_2_98": true,
+      "SwiftPM_resolver_result": false
+    }
+  ],
+  "status": "range_valid_candidate_not_resolved_not_semantically_compiled",
+  "range_evidence": {
+    "NIO": "deps/agent-swift59/nm/Package.swift:624-626",
+    "kwwk": "deps/agent-swift59/upstream/kwwk/Package.swift:34,56",
+    "HTTP2": "deps/agent-swift59/upstream/swift-nio-http2/Package.swift:39-40"
+  },
+  "target_edges": {
+    "NIOCore": [
+      "NIOConcurrencyHelpers",
+      "_NIOBase64",
+      "CNIOOpenBSD",
+      "CNIODarwin",
+      "CNIOLinux",
+      "CNIOWindows",
+      "CNIOWASI",
+      "_NIODataStructures",
+      "DequeModule",
+      "Atomics"
+    ],
+    "SystemPackage": "Not a direct NIOCore dependency; filesystem targets declare it."
+  }
+}

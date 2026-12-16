@@ -1,0 +1,38 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Tools/PackageRelease.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Tools/PackageRelease.swift
+@@ -51,7 +51,7 @@
+         for ids: [String],
+         arguments: JSONValue,
+         facts: PackageReleaseFacts,
+-        project: ProjectIdentity,
++        project: ProjectIdentity
+     ) throws -> PackageReleaseApproval {
+         guard facts.builds.count == ids.count else {
+             throw ToolDeniedError(message: "Nothing was released: the builds' package records could not be read.")
+@@ -90,7 +90,7 @@
+                 architecture: record.architecture,
+                 bootstrap: record.bootstrap,
+                 file: record.file,
+-                digest: record.digest,
++                digest: record.digest
+             ))
+         }
+         guard problems.isEmpty else {
+@@ -111,7 +111,7 @@
+             tag: tag,
+             commit: commit,
+             notes: notes,
+-            packages: packages,
++            packages: packages
+         )
+     }
+ 
+@@ -165,7 +165,7 @@
+             // the model wrote the notes and has to find the words to change.
+             let refusal = FeedbackRules.Refusal(
+                 "Nothing was released: the notes hold \(kind), which a public release must not carry; leave it out",
+-                matches: FeedbackRules.privateDataMatches(in: notes),
++                matches: FeedbackRules.privateDataMatches(in: notes)
+             )
+             throw ToolArgumentError(refusal.explanation + ".")
+         }

@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Backend/HostRunCodeTypes.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Backend/HostRunCodeTypes.swift
+@@ -40,7 +40,7 @@
+         invocation: RunCodeInvocation,
+         workingDirectory: String,
+         timeoutSeconds: Int,
+-        asRoot: Bool = false,
++        asRoot: Bool = false
+     ) {
+         self.context = context
+         self.invocation = invocation
+@@ -80,7 +80,7 @@
+         stderr: String,
+         truncated: Bool = false,
+         durationMilliseconds: Int = 0,
+-        timedOut: Bool = false,
++        timedOut: Bool = false
+     ) {
+         self.exitCode = exitCode
+         self.stdout = stdout

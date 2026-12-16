@@ -1,0 +1,37 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Session/ProviderConfiguration.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Session/ProviderConfiguration.swift
+@@ -86,7 +86,7 @@
+         _ configuration: ProviderConfiguration,
+         credentials: any CredentialSource,
+         network: NetworkPath = .system,
+-        wait: Duration = exchangeWait,
++        wait: Duration = exchangeWait
+     ) async throws -> ResolvedProvider {
+         let stored = try await storedCredentials(configuration, in: credentials)
+         guard let storeID = configuration.storeID else {
+@@ -108,14 +108,14 @@
+         } catch is Deadline.Exceeded {
+             throw ProviderResolutionError.unresolved(
+                 message: "The model provider did not answer in time.",
+-                reason: network.isSatisfied() ? .timeout : .offline,
++                reason: network.isSatisfied() ? .timeout : .offline
+             )
+         } catch is CancellationError {
+             throw CancellationError()
+         } catch {
+             throw ProviderResolutionError.unresolved(
+                 message: ErrorDescription.localized(error.localizedDescription),
+-                reason: FailureReason.of(error, hasRoute: network.isSatisfied()),
++                reason: FailureReason.of(error, hasRoute: network.isSatisfied())
+             )
+         }
+         guard let resolved else {
+@@ -128,7 +128,7 @@
+     /// none; missing, it is an error.
+     static func storedCredentials(
+         _ configuration: ProviderConfiguration,
+-        in credentials: any CredentialSource,
++        in credentials: any CredentialSource
+     ) async throws -> OAuthCredentials? {
+         guard let storeID = configuration.storeID else { return nil }
+         guard let stored = try await credentials.credentials(for: storeID) else {

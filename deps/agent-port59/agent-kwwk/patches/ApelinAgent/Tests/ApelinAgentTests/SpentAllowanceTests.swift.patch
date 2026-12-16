@@ -1,0 +1,144 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/SpentAllowanceTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/SpentAllowanceTests.swift
+@@ -22,7 +22,7 @@
+ 
+     static let copilotAllowance = StandInProvider.Reply.error(
+         429,
+-        #"{"error":{"message":"You have exceeded your premium request allowance. We have automatically switched you to GPT-4.1 which is included with your plan.","code":"quota_exceeded"}}"#,
++        #"{"error":{"message":"You have exceeded your premium request allowance. We have automatically switched you to GPT-4.1 which is included with your plan.","code":"quota_exceeded"}}"#
+     )
+ 
+     /// What kwwk 0.1.126 reads as a rate limit and asks again eight times
+@@ -31,14 +31,14 @@
+         Shape(name: "GitHub Copilot 429 quota_exceeded", reply: copilotAllowance),
+         Shape(name: "GitHub Copilot 429 monthly limit", api: "anthropic-messages", reply: .error(
+             429,
+-            #"{"error":{"message":"You've reached your monthly chat messages limit. Upgrade to Copilot Pro (30-day free trial) or wait for your limit to reset.","code":"quota_exceeded"}}"#,
++            #"{"error":{"message":"You've reached your monthly chat messages limit. Upgrade to Copilot Pro (30-day free trial) or wait for your limit to reset.","code":"quota_exceeded"}}"#
+         )),
+         Shape(name: "BigModel 429 1308", reply: .error(429, #"{"error":{"code":"1308","message":"已达到 5 小时的使用上限。您的限额将在 2026-11-21 18:21:32 重置。"}}"#)),
+         Shape(name: "Z.ai 429 1310", reply: .error(429, #"{"error":{"code":"1310","message":"Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-11-28 18:21:32"}}"#)),
+         Shape(name: "Z.ai 429 1309", reply: .error(429, #"{"error":{"code":"1309","message":"Your GLM Coding Plan package has expired and is temporarily unavailable."}}"#)),
+         Shape(name: "OpenRouter 429 free models per day", reply: .error(
+             429,
+-            #"{"error":{"message":"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day","code":429}}"#,
++            #"{"error":{"message":"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day","code":429}}"#
+         )),
+     ]
+ 
+@@ -46,44 +46,44 @@
+     static let spent: [Shape] = [
+         Shape(name: "OpenAI 429 insufficient_quota", reply: .error(
+             429,
+-            #"{"error":{"message":"You exceeded your current quota, please check your plan and billing details.","type":"insufficient_quota","param":null,"code":"insufficient_quota"}}"#,
++            #"{"error":{"message":"You exceeded your current quota, please check your plan and billing details.","type":"insufficient_quota","param":null,"code":"insufficient_quota"}}"#
+         )),
+         Shape(name: "OpenAI Responses 429 insufficient_quota", api: "openai-responses", reply: .error(
+             429,
+-            #"{"error":{"message":"You exceeded your current quota, please check your plan and billing details.","type":"insufficient_quota","param":null,"code":"insufficient_quota"}}"#,
++            #"{"error":{"message":"You exceeded your current quota, please check your plan and billing details.","type":"insufficient_quota","param":null,"code":"insufficient_quota"}}"#
+         )),
+         Shape(name: "DeepSeek 402", reply: .error(402, #"{"error":{"message":"Insufficient Balance","type":"unknown_error","param":null,"code":"invalid_request_error"}}"#)),
+         Shape(name: "Anthropic 400 credit", api: "anthropic-messages", reply: .error(
+             400,
+-            #"{"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."}}"#,
++            #"{"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."}}"#
+         )),
+         Shape(name: "Anthropic 429 credit", api: "anthropic-messages", reply: .error(
+             429,
+-            #"{"type":"error","error":{"type":"rate_limit_error","message":"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."}}"#,
++            #"{"type":"error","error":{"type":"rate_limit_error","message":"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."}}"#
+         )),
+         Shape(name: "Claude subscription window", api: "anthropic-messages", reply: .error(
+             429,
+             #"{"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your account's rate limit. Please try again later."}}"#,
+-            headers: ["anthropic-ratelimit-unified-status": "rejected", "anthropic-ratelimit-unified-reset": "1900000000"],
++            headers: ["anthropic-ratelimit-unified-status": "rejected", "anthropic-ratelimit-unified-reset": "1900000000"]
+         )),
+         Shape(name: "GitHub Copilot 402", reply: .error(402, #"{"error":{"message":"You have no quota left.","code":"quota_exceeded"}}"#)),
+         Shape(name: "Gemini 429 RESOURCE_EXHAUSTED, billing", api: "google-generative-ai", reply: .error(
+             429,
+-            #"{"error":{"code":429,"message":"You exceeded your current quota, please check your plan and billing details.","status":"RESOURCE_EXHAUSTED"}}"#,
++            #"{"error":{"code":429,"message":"You exceeded your current quota, please check your plan and billing details.","status":"RESOURCE_EXHAUSTED"}}"#
+         )),
+         Shape(name: "OpenRouter 402", reply: .error(402, #"{"error":{"message":"Insufficient credits. Add more using https://openrouter.ai/settings/credits","code":402}}"#)),
+         Shape(name: "Moonshot 429 exceeded_current_quota_error", reply: .error(
+             429,
+-            #"{"error":{"message":"Your account is suspended due to insufficient balance, please recharge your account","type":"exceeded_current_quota_error"}}"#,
++            #"{"error":{"message":"Your account is suspended due to insufficient balance, please recharge your account","type":"exceeded_current_quota_error"}}"#
+         )),
+         Shape(name: "Kimi For Coding 403", api: "anthropic-messages", reply: .error(
+             403,
+-            #"{"error":{"type":"permission_error","message":"You've reached your 5-hour usage limit. Quota will reset at 2026-11-21 20:00."}}"#,
++            #"{"error":{"type":"permission_error","message":"You've reached your 5-hour usage limit. Quota will reset at 2026-11-21 20:00."}}"#
+         )),
+         Shape(name: "BigModel 429 1113", reply: .error(429, #"{"error":{"code":"1113","message":"余额不足或无可用资源包,请充值。"}}"#)),
+         Shape(name: "Codex 429 usage_limit_reached", api: "openai-responses", reply: .error(
+             429,
+-            #"{"error":{"type":"usage_limit_reached","message":"The usage limit has been reached","resets_in_seconds":7200}}"#,
++            #"{"error":{"type":"usage_limit_reached","message":"The usage limit has been reached","resets_in_seconds":7200}}"#
+         )),
+         Shape(name: "OpenRouter 402 in the stream", reply: .stream([
+             #"data: {"id":"x","choices":[{"index":0,"delta":{"content":"Hello "}}]}"# + "\n\n",
+@@ -96,24 +96,24 @@
+         Shape(name: "Anthropic tokens per minute", api: "anthropic-messages", reply: .error(
+             429,
+             #"{"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed the rate limit for your organization of 50,000 input tokens per minute."}}"#,
+-            headers: ["retry-after": "20"],
++            headers: ["retry-after": "20"]
+         )),
+         Shape(name: "GitHub Copilot rate_limited", reply: .error(
+             429,
+-            #"{"error":{"message":"Sorry, you have been rate-limited. Please wait a moment before trying again.","code":"rate_limited"}}"#,
++            #"{"error":{"message":"Sorry, you have been rate-limited. Please wait a moment before trying again.","code":"rate_limited"}}"#
+         )),
+         Shape(name: "Gemini resource exhausted", api: "google-generative-ai", reply: .error(
+             429,
+-            #"{"error":{"code":429,"message":"Resource has been exhausted (e.g. check quota).","status":"RESOURCE_EXHAUSTED"}}"#,
++            #"{"error":{"code":429,"message":"Resource has been exhausted (e.g. check quota).","status":"RESOURCE_EXHAUSTED"}}"#
+         )),
+         Shape(name: "OpenRouter free models per minute", reply: .error(
+             429,
+-            #"{"error":{"message":"Rate limit exceeded: free-models-per-min.","code":429}}"#,
++            #"{"error":{"message":"Rate limit exceeded: free-models-per-min.","code":429}}"#
+         )),
+         Shape(name: "A Chinese per-minute cap", reply: .error(429, #"{"error":{"code":"1302","message":"已达到每分钟使用上限，请稍后再试。"}}"#)),
+         Shape(name: "OpenAI requests per minute", reply: .error(
+             429,
+-            #"{"error":{"message":"Rate limit reached for gpt-5 in organization org-x on requests per min (RPM): Limit 500, Used 500. Please try again in 120ms.","type":"requests","code":"rate_limit_exceeded"}}"#,
++            #"{"error":{"message":"Rate limit reached for gpt-5 in organization org-x on requests per min (RPM): Limit 500, Used 500. Please try again in 120ms.","type":"requests","code":"rate_limit_exceeded"}}"#
+         )),
+     ]
+ 
+@@ -184,11 +184,11 @@
+                 provider: .registered(server.model()),
+                 approval: ApprovalPolicy(mode: .relaxed),
+                 dataRoot: home.dataRoot,
+-                network: NetworkPath { true },
++                network: NetworkPath { true }
+             ),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+     }
+ 
+@@ -224,7 +224,7 @@
+         #expect(!events.contains(.reconnecting))
+         #expect(events.contains(.error(
+             message: "You have exceeded your premium request allowance. We have automatically switched you to GPT-4.1 which is included with your plan.",
+-            reason: .quota,
++            reason: .quota
+         )))
+         #expect(events.last == .finished(reason: .failed))
+         await session.close()
+@@ -238,7 +238,7 @@
+         let busy = StandInProvider.Reply.error(
+             429,
+             #"{"error":{"message":"Sorry, you have been rate-limited. Please wait a moment before trying again.","code":"rate_limited"}}"#,
+-            headers: ["retry-after": "0"],
++            headers: ["retry-after": "0"]
+         )
+         let server = try #require(await StandInProvider([busy, .completion("Hello.")]))
+         defer { server.stop() }

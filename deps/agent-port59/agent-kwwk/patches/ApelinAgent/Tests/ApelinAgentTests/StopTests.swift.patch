@@ -1,0 +1,70 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/StopTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/StopTests.swift
+@@ -35,7 +35,7 @@
+         /// When the first event `matching` came, waiting up to `limit`.
+         func first(
+             within limit: Duration = .seconds(30),
+-            _ matching: @escaping (AgentSessionEvent) -> Bool,
++            _ matching: @escaping (AgentSessionEvent) -> Bool
+         ) async -> Date? {
+             let deadline = ContinuousClock.now + limit
+             while ContinuousClock.now < deadline {
+@@ -50,7 +50,7 @@
+         /// Whether `ready` came to hold of the events, waiting up to `limit`.
+         func wait(
+             within limit: Duration = .seconds(10),
+-            until ready: @escaping ([AgentSessionEvent]) -> Bool,
++            until ready: @escaping ([AgentSessionEvent]) -> Bool
+         ) async -> Bool {
+             let deadline = ContinuousClock.now + limit
+             while ContinuousClock.now < deadline {
+@@ -69,7 +69,7 @@
+     static func session(
+         _ home: TemporaryHome,
+         _ server: StandInProvider,
+-        network: NetworkPath = NetworkPath { true },
++        network: NetworkPath = NetworkPath { true }
+     ) async throws -> AgentSession {
+         try await AgentSession(
+             configuration: AgentSessionConfiguration(
+@@ -77,11 +77,11 @@
+                 provider: .registered(server.model()),
+                 approval: ApprovalPolicy(mode: .relaxed),
+                 dataRoot: home.dataRoot,
+-                network: network,
++                network: network
+             ),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+     }
+ 
+@@ -99,7 +99,7 @@
+         _ server: StandInProvider,
+         network: NetworkPath = NetworkPath { true },
+         queueing: Bool = false,
+-        until ready: @escaping ([AgentSessionEvent]) -> Bool,
++        until ready: @escaping ([AgentSessionEvent]) -> Bool
+     ) async throws -> (took: TimeInterval?, events: [AgentSessionEvent]) {
+         let home = try TemporaryHome()
+         defer { home.remove() }
+@@ -125,7 +125,7 @@
+         let busy = StandInProvider.Reply.error(
+             429,
+             #"{"error":{"message":"Sorry, you have been rate-limited.","code":"rate_limited"}}"#,
+-            headers: ["retry-after": "30"],
++            headers: ["retry-after": "30"]
+         )
+         let server = try #require(await StandInProvider([busy]))
+         defer { server.stop() }
+@@ -170,7 +170,7 @@
+         let busy = StandInProvider.Reply.error(
+             429,
+             #"{"error":{"message":"Sorry, you have been rate-limited.","code":"rate_limited"}}"#,
+-            headers: ["retry-after": "30"],
++            headers: ["retry-after": "30"]
+         )
+         let server = try #require(await StandInProvider([busy]))
+         defer { server.stop() }

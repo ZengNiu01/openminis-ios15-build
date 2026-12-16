@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Session/Deadline.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Session/Deadline.swift
+@@ -10,7 +10,7 @@
+     /// does not answer its cancellation cannot hold the caller either.
+     static func within<T: Sendable>(
+         _ limit: Duration,
+-        _ operation: @escaping @Sendable () async throws -> T,
++        _ operation: @escaping @Sendable () async throws -> T
+     ) async throws -> T {
+         let race = Race<T>()
+         return try await withTaskCancellationHandler {

@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Sources/ApelinAgentWorker/ConversationReader.swift
++++ b/ApelinAgent/Sources/ApelinAgentWorker/ConversationReader.swift
+@@ -54,7 +54,7 @@
+                 pending.append(ConversationApproval(
+                     approvalID: id,
+                     tool: Self.currentName(payload?["tool"]?.stringValue ?? ""),
+-                    reason: payload?["reason"]?.stringValue ?? "",
++                    reason: payload?["reason"]?.stringValue ?? ""
+                 ))
+                 if seq > afterSeq {
+                     askedAfter = true
+@@ -130,7 +130,7 @@
+             pendingApprovals: state == .ended ? [] : pending,
+             lastSeq: resumeSeq ?? max(lastSeq.rawValue, afterSeq),
+             truncated: truncated,
+-            timedOut: timedOut,
++            timedOut: timedOut
+         )
+     }
+ 

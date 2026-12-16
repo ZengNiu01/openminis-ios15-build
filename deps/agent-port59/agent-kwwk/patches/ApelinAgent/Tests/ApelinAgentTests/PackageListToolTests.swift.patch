@@ -1,0 +1,29 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/PackageListToolTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/PackageListToolTests.swift
+@@ -20,7 +20,7 @@
+         project: "DockFlip",
+         buildID: "build-7",
+         installedAt: Date(timeIntervalSince1970: 1_790_000_000),
+-        removable: true,
++        removable: true
+     )
+     private static let changedElsewhere = ListedInstallation(
+         installationID: "22222222-2222-4222-8222-222222222222",
+@@ -30,7 +30,7 @@
+         project: "Nailong",
+         installedAt: Date(timeIntervalSince1970: 1_780_000_000),
+         removable: false,
+-        reason: "local.apelin.nailong is now version 2.0, not version 1.0 that Apelin installed. Remove it with your preferred package manager.",
++        reason: "local.apelin.nailong is now version 2.0, not version 1.0 that Apelin installed. Remove it with your preferred package manager."
+     )
+ 
+     private func text(_ result: AgentToolResult) -> String {
+@@ -169,7 +169,7 @@
+         await harness.backend.setInstallations([Self.removable, Self.changedElsewhere], truncated: true)
+         await harness.backend.setRemovalRefusal(ApelinError(
+             .notFound,
+-            "Apelin did not install this package. Remove it with your preferred package manager.",
++            "Apelin did not install this package. Remove it with your preferred package manager."
+         ))
+         do {
+             _ = try await harness.run(.packageRemove, ["installation_id": "33333333-3333-4333-8333-333333333333"])

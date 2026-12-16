@@ -1,0 +1,29 @@
+--- a/swift-nio-http2/Package.swift
++++ b/swift-nio-http2/Package.swift
+@@ -1,4 +1,4 @@
+-// swift-tools-version:6.1
++// swift-tools-version: 5.9
+ //===----------------------------------------------------------------------===//
+ //
+ // This source file is part of the SwiftNIO open source project
+@@ -36,8 +36,8 @@
+         .library(name: "NIOHPACK", targets: ["NIOHPACK"]),
+     ],
+     dependencies: [
+-        .package(url: "https://github.com/apple/swift-nio.git", from: "2.82.0"),
+-        .package(url: "https://github.com/apple/swift-atomics.git", from: "1.0.2"),
++        .package(path: "../swift-nio"),
++        .package(path: "../swift-atomics"),
+     ],
+     targets: [
+         .executableTarget(
+@@ -118,7 +118,9 @@
+     case .regular, .test, .executable:
+         var settings = target.swiftSettings ?? []
+         // https://github.com/swiftlang/swift-evolution/blob/main/proposals/0444-member-import-visibility.md
++        #if compiler(>=6.0)
+         settings.append(.enableUpcomingFeature("MemberImportVisibility"))
++        #endif
+         target.swiftSettings = settings
+     case .macro, .plugin, .system, .binary:
+         ()  // not applicable

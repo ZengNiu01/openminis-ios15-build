@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/GitResetToolTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/GitResetToolTests.swift
+@@ -28,7 +28,7 @@
+             changedFiles: ["Sources/Tweak.m", "apelin-project.json"],
+             overwrittenFileCount: 1,
+             overwrittenFiles: ["notes.txt"],
+-            projectFile: "repositoryWithProjectID",
++            projectFile: "repositoryWithProjectID"
+         )
+     }
+ 
+@@ -47,7 +47,7 @@
+             commit: card.remoteCommit,
+             previousHead: card.head,
+             backupBranch: "apelin-backup/20261031-120000",
+-            projectFile: nil,
++            projectFile: nil
+         )
+     }
+ }

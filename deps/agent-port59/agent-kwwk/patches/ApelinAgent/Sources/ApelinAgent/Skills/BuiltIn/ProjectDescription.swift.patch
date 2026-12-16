@@ -1,0 +1,10 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/ProjectDescription.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/ProjectDescription.swift
+@@ -183,6 +183,6 @@
+         }
+         ```
+         """,
+-        files: ["apelin-project.schema.json": ProjectValidation.schemaText],
++        files: ["apelin-project.schema.json": ProjectValidation.schemaText]
+     )
+ }

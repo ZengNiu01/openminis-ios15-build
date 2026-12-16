@@ -1,0 +1,114 @@
+--- a/Sources/NIOPosix/StructuredConcurrencyHelpers.swift
++++ b/Sources/NIOPosix/StructuredConcurrencyHelpers.swift
+@@ -28,6 +28,7 @@
+ //
+ //===----------------------------------------------------------------------===//
+ 
++#if compiler(>=6.0)
+ @inlinable
+ @available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
+ internal func asyncDo<R>(
+@@ -60,4 +61,37 @@
+     }.value
+     return result
+ }
++#else
++@inlinable
++@available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
++internal func asyncDo<R>(
++    _ body: () async throws -> R,
++    finally: @Sendable @escaping ((any Error)?) async throws -> Void
++) async throws -> R {
++    let result: R
++    do {
++        result = try await body()
++    } catch {
++        // `body` failed, we need to invoke `finally` with the `error`.
++
++        // This _looks_ unstructured but isn't really because we unconditionally always await the return.
++        // We need to have an uncancelled task here to assure this is actually running in case we hit a
++        // cancellation error.
++        try await Task {
++            try await finally(error)
++        }.value
++        throw error
++    }
++
++    // `body` succeeded, we need to invoke `finally` with `nil` (no error).
++
++    // This _looks_ unstructured but isn't really because we unconditionally always await the return.
++    // We need to have an uncancelled task here to assure this is actually running in case we hit a
++    // cancellation error.
++    try await Task {
++        try await finally(nil)
++    }.value
++    return result
++}
++#endif
+ #endif  // !os(WASI)
+--- a/Sources/NIOPosix/MultiThreadedEventLoopGroup.swift
++++ b/Sources/NIOPosix/MultiThreadedEventLoopGroup.swift
+@@ -663,6 +663,7 @@
+     ///
+     /// - Note: Outside of top-level code (typically in your main function) or tests, you should generally not use this function to create a new
+     ///         ``MultiThreadedEventLoopGroup`` because creating & destroying threads is expensive. Instead, share an existing one.
++    #if compiler(>=6.0)
+     @available(macOS 10.15, iOS 13, tvOS 13, watchOS 6, *)
+     public static func withEventLoopGroup<Result>(
+         numberOfThreads: Int,
+@@ -691,5 +692,34 @@
+             }
+         }
+     }
++    #else
++    @available(macOS 10.15, iOS 13, tvOS 13, watchOS 6, *)
++    public static func withEventLoopGroup<Result>(
++        numberOfThreads: Int,
++        metricsDelegate: (any NIOEventLoopMetricsDelegate)? = nil,
++        _ body: (MultiThreadedEventLoopGroup) async throws -> Result
++    ) async throws -> Result {
++        let group = MultiThreadedEventLoopGroup(
++            numberOfThreads: numberOfThreads,
++            canBeShutDown: .notByUser,  // We want to prevent direct user shutdowns.
++            metricsDelegate: metricsDelegate,
++            selectorFactory: NIOPosix.Selector<NIORegistration>.init
++        )
++        return try await asyncDo {
++            try await body(group)
++        } finally: { _ in
++            let q = DispatchQueue(label: "MTELG.shutdown")
++            let _: () = try await withCheckedThrowingContinuation { (cont) -> Void in
++                group._shutdownGracefully(queue: q, allowShuttingDownOverride: true) { error in
++                    if let error {
++                        cont.resume(throwing: error)
++                    } else {
++                        cont.resume()
++                    }
++                }
++            }
++        }
++    }
++    #endif
+ }
+ #endif  // !os(WASI)
+--- a/Sources/NIOEmbedded/AsyncTestingChannel.swift
++++ b/Sources/NIOEmbedded/AsyncTestingChannel.swift
+@@ -202,9 +202,18 @@
+     // These two variables are only written once, from a single thread, and never written again, so they're _technically_ thread-safe. Most methods cannot safely
+     // be used from multiple threads, but `isActive`, `isOpen`, `eventLoop`, and `closeFuture` can all safely be used from any thread. Just.
+     // `EmbeddedChannelCore`'s localAddress and remoteAddress fields are protected by a lock so they are safe to access.
++    #if compiler(>=5.10)
+     @usableFromInline
+     nonisolated(unsafe) var channelcore: EmbeddedChannelCore!
++    #else
++    @usableFromInline
++    var channelcore: EmbeddedChannelCore!
++    #endif
++    #if compiler(>=5.10)
+     nonisolated(unsafe) private var _pipeline: ChannelPipeline!
++    #else
++    private var _pipeline: ChannelPipeline!
++    #endif
+ 
+     @usableFromInline
+     internal struct State: Sendable {

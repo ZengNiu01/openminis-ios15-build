@@ -1,0 +1,47 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Session/SystemState.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Session/SystemState.swift
+@@ -17,7 +17,7 @@
+         languages: @escaping @Sendable () -> [String],
+         region: @escaping @Sendable () -> String?,
+         now: @escaping @Sendable () -> Date = { Date() },
+-        timeZone: @escaping @Sendable () -> TimeZone = SystemStateSource.systemTimeZone,
++        timeZone: @escaping @Sendable () -> TimeZone = SystemStateSource.systemTimeZone
+     ) {
+         self.languages = languages
+         self.region = region
+@@ -41,7 +41,7 @@
+             key as CFString,
+             kCFPreferencesAnyApplication,
+             kCFPreferencesCurrentUser,
+-            kCFPreferencesAnyHost,
++            kCFPreferencesAnyHost
+         )
+     }
+ 
+@@ -55,7 +55,7 @@
+             region: {
+                 SystemState.region(locale: value("AppleLocale") as? String)
+                     ?? SystemState.region(language: (value("AppleLanguages") as? [String])?.first)
+-            },
++            }
+         )
+     }
+ }
+@@ -116,7 +116,7 @@
+         asksBeforeScreen: Bool = true,
+         changes: [String] = [],
+         hostRestarted: Bool = false,
+-        installRoot: String? = nil,
++        installRoot: String? = nil
+     ) -> Facts {
+         Facts(
+             languages: source.languages(),
+@@ -127,7 +127,7 @@
+             asksBeforeScreen: asksBeforeScreen,
+             changes: changes,
+             hostRestarted: hostRestarted,
+-            installRoot: installRoot,
++            installRoot: installRoot
+         )
+     }
+ 

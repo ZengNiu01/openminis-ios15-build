@@ -1,0 +1,10 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/DeviceCLI.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/DeviceCLI.swift
+@@ -164,6 +164,6 @@
+         (`com.icli.icli`). Once that repository is among their sources you
+         may also offer to install it as the apelin-package-dependencies
+         skill says. Go on after it is installed.
+-        """,
++        """
+     )
+ }

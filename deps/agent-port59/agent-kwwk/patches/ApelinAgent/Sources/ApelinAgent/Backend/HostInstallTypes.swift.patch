@@ -1,0 +1,29 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Backend/HostInstallTypes.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Backend/HostInstallTypes.swift
+@@ -16,7 +16,7 @@
+         context: HostCallContext,
+         artifactID: String,
+         artifactDigest: String,
+-        packagingDescriptionDigest: String,
++        packagingDescriptionDigest: String
+     ) {
+         self.context = context
+         self.artifactID = artifactID
+@@ -49,7 +49,7 @@
+         succeeded: Bool,
+         message: String = "",
+         conflicts: [InstallConflict]? = nil,
+-        relaunchHint: String? = nil,
++        relaunchHint: String? = nil
+     ) {
+         self.transactionID = transactionID
+         self.installationID = installationID
+@@ -138,7 +138,7 @@
+         buildID: String? = nil,
+         installedAt: Date,
+         removable: Bool,
+-        reason: String? = nil,
++        reason: String? = nil
+     ) {
+         self.installationID = installationID
+         self.packageID = packageID

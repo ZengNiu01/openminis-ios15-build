@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Tools/FeedbackEdit.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Tools/FeedbackEdit.swift
+@@ -57,7 +57,7 @@
+             title: newTitle,
+             body: newBody,
+             currentTitle: issue.title,
+-            currentBody: issue.body,
++            currentBody: issue.body
+         )
+     }
+ }

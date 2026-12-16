@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Backend/HostPublishTypes.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Backend/HostPublishTypes.swift
+@@ -69,7 +69,7 @@
+         architecture: String,
+         file: String,
+         digest: String,
+-        present: Bool,
++        present: Bool
+     ) {
+         self.buildID = buildID
+         self.projectID = projectID
+@@ -114,7 +114,7 @@
+         published: [String],
+         alreadyPublished: [String],
+         commit: String?,
+-        next: String,
++        next: String
+     ) {
+         self.repository = repository
+         self.sourceURL = sourceURL

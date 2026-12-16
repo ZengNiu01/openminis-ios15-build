@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/UserInstructionsTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/UserInstructionsTests.swift
+@@ -15,7 +15,7 @@
+             temporaryID: project.map { String($0.id.dropFirst("temporary:".count)) },
+             provider: .githubCopilot(model: "m"),
+             approval: ApprovalPolicy(mode: .confirm),
+-            dataRoot: home.dataRoot,
++            dataRoot: home.dataRoot
+         )
+         return try AgentSession.systemPrompt(configuration, root: ScopedRoot(root ?? home.projectURL), skills: [])
+     }

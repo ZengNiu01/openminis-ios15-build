@@ -1,0 +1,47 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Backend/HostDiagnosticsTypes.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Backend/HostDiagnosticsTypes.swift
+@@ -62,7 +62,7 @@
+         filterMatches: Bool? = nil,
+         targetProcess: String? = nil,
+         logEvidence: [String] = [],
+-        notes: String = "",
++        notes: String = ""
+     ) {
+         self.loaded = loaded
+         basis = Self.markerBasis
+@@ -199,7 +199,7 @@
+         address: String,
+         symbol: String? = nil,
+         file: String? = nil,
+-        line: Int? = nil,
++        line: Int? = nil
+     ) {
+         self.index = index
+         self.image = image
+@@ -221,7 +221,7 @@
+         reportID: String,
+         matchedImageUUID: String?,
+         crashedThread: [SymbolicatedFrame],
+-        suspects: [String] = [],
++        suspects: [String] = []
+     ) {
+         self.reportID = reportID
+         self.matchedImageUUID = matchedImageUUID
+@@ -285,7 +285,7 @@
+         label: String? = nil,
+         value: String? = nil,
+         frame: [Double] = [],
+-        children: [UIElementNode] = [],
++        children: [UIElementNode] = []
+     ) {
+         self.id = id
+         self.role = role
+@@ -339,7 +339,7 @@
+         performed: Bool,
+         message: String = "",
+         typedTextMatches: Bool? = nil,
+-        fieldValues: [String]? = nil,
++        fieldValues: [String]? = nil
+     ) {
+         self.performed = performed
+         self.message = message

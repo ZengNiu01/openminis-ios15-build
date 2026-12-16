@@ -1,0 +1,78 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/ToolExtensionTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/ToolExtensionTests.swift
+@@ -43,7 +43,7 @@
+     static func manifest(
+         _ id: String,
+         name: String,
+-        tools: [(name: String, parameters: [String: Any])],
++        tools: [(name: String, parameters: [String: Any])]
+     ) throws -> Data {
+         let declared: [[String: Any]] = tools.map { tool in
+             let parameters: [String: Any] = tool.parameters.isEmpty ? ["type": "object"] : tool.parameters
+@@ -127,7 +127,7 @@
+             policy: ApprovalPolicy(mode: .relaxed),
+             backend: backend,
+             digests: MockDigestLedger(),
+-            gate: ApprovalGate { _ in },
++            gate: ApprovalGate { _ in }
+         )
+     }
+ 
+@@ -225,14 +225,14 @@
+         try installed.installShipped()
+         let configuration = AgentSessionConfiguration(
+             project: home.project, provider: .githubCopilot(model: "m"), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot,
+-            installRoot: installed.path, toolExtensionPolicy: InstalledToolExtensions.policy,
++            installRoot: installed.path, toolExtensionPolicy: InstalledToolExtensions.policy
+         )
+         let root = try ScopedRoot(home.projectURL)
+         let section = EnvironmentPrompt.section(EnvironmentPrompt.inputs(
+             configuration,
+             root: root,
+             device: .current,
+-            toolExtensions: installed.offer().extensions,
++            toolExtensions: installed.offer().extensions
+         ))
+         #expect(section.contains("\n- Agent tool extensions, packages the user installs and removes with their package manager, whose tools are among yours. Each runs in its own process as mobile, outside the project, so give it absolute paths; their tools ask in Strict mode:\n  - Assembler 1.0.0 (dev.openminis.devkit.agent-tools.assembler): assemble.\n  - Disassembler 1.1.0 (dev.openminis.devkit.agent-tools.disassembler): disassemble, symbols."))
+         let none = EnvironmentPrompt.section(EnvironmentPrompt.inputs(configuration, root: root, device: .current))
+@@ -256,7 +256,7 @@
+         #expect(ApprovalPolicy(mode: .full).evaluate(facts, root: root) == .allow(.relaxed))
+         #expect(ApprovalPolicy(mode: .confirm).evaluate(facts, root: root) == .ask(
+             reason: "symbols is a tool of Disassembler 1.1.0, an agent tool extension that runs in its own process. Review it before running.",
+-            detail: .none,
++            detail: .none
+         ))
+         #expect(ToolRunner.allowsSessionScope(.toolExtension(symbols), detail: .none), "as an MCP tool's")
+     }
+@@ -273,7 +273,7 @@
+         let gate = ApprovalGate { await requests.add($0) }
+         let runner = try ToolRunner(
+             sessionID: UUID().uuidString, project: home.project, root: ScopedRoot(home.projectURL),
+-            policy: ApprovalPolicy(mode: .confirm), backend: backend, digests: MockDigestLedger(), gate: gate,
++            policy: ApprovalPolicy(mode: .confirm), backend: backend, digests: MockDigestLedger(), gate: gate
+         )
+         let assemble = try Self.tool("assemble", of: runner, offer: offer)
+         let arguments: JSONValue = ["reason": "Encode a return", "arch": "arm64", "source": "ret"]
+@@ -393,7 +393,7 @@
+         let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+         let context = try #require(CGContext(
+             data: nil, width: 4, height: 4, bitsPerComponent: 8, bytesPerRow: 16,
+-            space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue,
++            space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+         ))
+         context.setFillColor(red: 1, green: 0, blue: 0, alpha: 1)
+         context.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+@@ -505,11 +505,11 @@
+         let session = try await AgentSession(
+             configuration: AgentSessionConfiguration(
+                 project: home.project, provider: .registered(provider.getModel()), approval: ApprovalPolicy(mode: .relaxed),
+-                dataRoot: home.dataRoot, installRoot: installed.path, toolExtensionPolicy: InstalledToolExtensions.policy,
++                dataRoot: home.dataRoot, installRoot: installed.path, toolExtensionPolicy: InstalledToolExtensions.policy
+             ),
+             backend: backend,
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+         try await session.prompt("Disassemble dyld.", messageID: UUID())
+         await session.waitForIdle()

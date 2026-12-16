@@ -1,0 +1,18 @@
+--- a/swift-asn1/Package.swift
++++ b/swift-asn1/Package.swift
+@@ -1,4 +1,4 @@
+-// swift-tools-version:6.1
++// swift-tools-version: 5.9
+ //===----------------------------------------------------------------------===//
+ //
+ // This source file is part of the SwiftASN1 open source project
+@@ -57,7 +57,9 @@
+     case .regular, .test, .executable:
+         var settings = target.swiftSettings ?? []
+         // https://github.com/swiftlang/swift-evolution/blob/main/proposals/0444-member-import-visibility.md
++        #if compiler(>=6.0)
+         settings.append(.enableUpcomingFeature("MemberImportVisibility"))
++        #endif
+         target.swiftSettings = settings
+     case .macro, .plugin, .system, .binary:
+         ()  // not applicable

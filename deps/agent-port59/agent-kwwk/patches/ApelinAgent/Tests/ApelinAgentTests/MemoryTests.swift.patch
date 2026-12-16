@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/MemoryTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/MemoryTests.swift
+@@ -27,7 +27,7 @@
+         _ home: TemporaryHome,
+         _ store: MemoryStore,
+         _ backend: MockBackend,
+-        project: ProjectIdentity? = nil,
++        project: ProjectIdentity? = nil
+     ) throws -> ToolRunner {
+         try ToolRunner(sessionID: UUID().uuidString, project: project ?? home.project, root: ScopedRoot(home.projectURL),
+                        policy: ApprovalPolicy(mode: .confirm), backend: backend, digests: MockDigestLedger(),

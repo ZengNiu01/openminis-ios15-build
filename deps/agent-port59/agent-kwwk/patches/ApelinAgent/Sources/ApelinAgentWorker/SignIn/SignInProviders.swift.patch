@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Sources/ApelinAgentWorker/SignIn/SignInProviders.swift
++++ b/ApelinAgent/Sources/ApelinAgentWorker/SignIn/SignInProviders.swift
+@@ -171,7 +171,7 @@
+ public typealias SignInLogin = @Sendable (
+     AgentProvider,
+     OAuthLogin.Callbacks,
+-    SignInOptions,
++    SignInOptions
+ ) async throws -> OAuthCredentials
+ 
+ public enum KWWKSignIn {
+@@ -180,7 +180,7 @@
+         try await OAuthSubscriptions.login(
+             providerId: provider.storeID,
+             callbacks: callbacks,
+-            kimiIdentity: options.kimiIdentity,
++            kimiIdentity: options.kimiIdentity
+         )
+     }
+ 

@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/FileShowTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/FileShowTests.swift
+@@ -152,7 +152,7 @@
+             configuration: AgentSessionConfiguration(project: home.project, provider: .registered(faux.getModel()), approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+         try await session.prompt("Let me see the notes")
+         await session.waitForIdle()

@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/DeepSeekProviderTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/DeepSeekProviderTests.swift
+@@ -100,7 +100,7 @@
+     var request: Request?
+ 
+     func stream(
+-        url: URL, method: String, headers: [String: String], body: Data?, cancellation _: CancellationHandle?,
++        url: URL, method: String, headers: [String: String], body: Data?, cancellation _: CancellationHandle?
+     ) async throws -> (HTTPURLResponse, AsyncThrowingStream<Data, Error>) {
+         #expect(method == "POST")
+         request = Request(url: url, headers: headers, body: body)

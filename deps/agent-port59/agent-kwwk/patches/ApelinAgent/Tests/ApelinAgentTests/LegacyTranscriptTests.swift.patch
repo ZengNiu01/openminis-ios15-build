@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/LegacyTranscriptTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/LegacyTranscriptTests.swift
+@@ -91,7 +91,7 @@
+             project: home.project,
+             provider: .registered(faux.getModel()),
+             approval: ApprovalPolicy(mode: .relaxed),
+-            dataRoot: home.dataRoot,
++            dataRoot: home.dataRoot
+         )
+         let log = try SessionEventLog(sessionsRoot: home.dataRoot.sessions, sessionID: configuration.id)
+         try await log.writeTranscript(Self.recorded(mcp: false))

@@ -1,0 +1,38 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Tools/WebFetch.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Tools/WebFetch.swift
+@@ -142,7 +142,7 @@
+             contentType: type,
+             title: page?.title,
+             text: page?.text ?? text,
+-            truncated: truncated,
++            truncated: truncated
+         )
+     }
+ 
+@@ -213,7 +213,7 @@
+     /// `body`, unless the call outlasts `timeoutSeconds`.
+     private static func withinTimeout<T: Sendable>(
+         _ url: URL,
+-        _ body: @escaping @Sendable () async throws -> T,
++        _ body: @escaping @Sendable () async throws -> T
+     ) async throws -> T {
+         try await withThrowingTaskGroup(of: T.self) { group in
+             group.addTask(operation: body)
+@@ -235,7 +235,7 @@
+         _: URLSession,
+         task _: URLSessionTask,
+         willPerformHTTPRedirection _: HTTPURLResponse,
+-        newRequest _: URLRequest,
++        newRequest _: URLRequest
+     ) async -> URLRequest? {
+         nil
+     }
+@@ -279,7 +279,7 @@
+             offset: start,
+             nextOffset: end < utf8.count ? end : nil,
+             remainingBytes: utf8.count - end,
+-            truncated: truncated,
++            truncated: truncated
+         )
+     }
+ }

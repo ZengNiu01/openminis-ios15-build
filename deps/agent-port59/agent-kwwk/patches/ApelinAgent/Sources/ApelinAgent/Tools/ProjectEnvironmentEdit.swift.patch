@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Tools/ProjectEnvironmentEdit.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Tools/ProjectEnvironmentEdit.swift
+@@ -46,7 +46,7 @@
+         try verify(original: data, result: result, wanted: wanted)
+         return Result(
+             data: ProjectManifestFormat.formatted(result) ?? result,
+-            changed: ["toolchain", "sdk"].filter(changed.contains),
++            changed: ["toolchain", "sdk"].filter(changed.contains)
+         )
+     }
+ 

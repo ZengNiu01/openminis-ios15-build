@@ -1,0 +1,97 @@
+--- a/ApelinAgent/Sources/ApelinAgentWorker/ChannelHostBackend+Conversations.swift
++++ b/ApelinAgent/Sources/ApelinAgentWorker/ChannelHostBackend+Conversations.swift
+@@ -7,7 +7,7 @@
+     // MARK: conversations
+ 
+     func conversationCreate(
+-        _ request: ConversationCreateToolRequest,
++        _ request: ConversationCreateToolRequest
+     ) async throws -> ConversationCreateToolResponse {
+         let choice = await modelChoice.current
+         let target = request.target ?? project
+@@ -24,19 +24,19 @@
+                 serviceTier: choice.serviceTier,
+                 modelLimits: choice.modelLimits,
+                 prompt: request.prompt,
+-                title: request.title,
++                title: request.title
+             ))
+         }
+         return ConversationCreateToolResponse(
+             sessionID: opened.sessionID,
+             taskID: opened.task.taskID.rawValue,
+             project: target,
+-            isThisProject: request.target == nil,
++            isThisProject: request.target == nil
+         )
+     }
+ 
+     func conversationSend(
+-        _ request: ConversationSendToolRequest,
++        _ request: ConversationSendToolRequest
+     ) async throws -> ConversationActionToolResponse {
+         try await conversation("apelin_conversation_send") {
+             _ = try await service.send(AgentPromptRequest(sessionID: request.sessionID, text: request.text))
+@@ -60,7 +60,7 @@
+                     : summary.state == .waitingForApproval ? "waitingForApproval" : "open",
+                 openedBy: summary.parentSessionID,
+                 updatedAt: summary.updatedAt,
+-                isThisConversation: summary.sessionID == sessionID,
++                isThisConversation: summary.sessionID == sessionID
+             )
+         }
+         let note = listed.unreachedProjects.map { count in
+@@ -87,7 +87,7 @@
+                 try await service.agentAttach(AgentAttachRequest(
+                     taskID: summary.task.taskID,
+                     afterSeq: cursor,
+-                    waitMilliseconds: 0,
++                    waitMilliseconds: 0
+                 ))
+             }
+             reader.take(batch)
+@@ -95,7 +95,7 @@
+             cursor = batch.lastSeq
+         }
+         let deadline = Date().addingTimeInterval(
+-            Double(min(ConversationReadToolRequest.maximumWaitSeconds, max(0, request.waitSeconds))),
++            Double(min(ConversationReadToolRequest.maximumWaitSeconds, max(0, request.waitSeconds)))
+         )
+         var timedOut = false
+         while !reader.isSettled {
+@@ -110,7 +110,7 @@
+                 try await service.agentAttach(AgentAttachRequest(
+                     taskID: summary.task.taskID,
+                     afterSeq: reader.lastSeq,
+-                    waitMilliseconds: wait,
++                    waitMilliseconds: wait
+                 ))
+             }
+             reader.take(batch)
+@@ -119,7 +119,7 @@
+     }
+ 
+     func conversationStop(
+-        _ request: ConversationStopToolRequest,
++        _ request: ConversationStopToolRequest
+     ) async throws -> ConversationActionToolResponse {
+         try await conversation("apelin_conversation_stop") { try await service.agentAbort(sessionID: request.sessionID) }
+         guard request.close else {
+@@ -190,7 +190,7 @@
+                 projectID: found.identity.id,
+                 displayName: manifest["displayName"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 } ?? name,
+                 buildSystem: external ? "external" : "apelin",
+-                isThisProject: found.identity.id == project.id,
++                isThisProject: found.identity.id == project.id
+             ))
+         }
+         return ProjectListToolResponse(projects: listed, truncated: false)
+@@ -207,7 +207,7 @@
+     /// projectID.
+     private static func project(
+         named name: String,
+-        in root: URL,
++        in root: URL
+     ) -> (identity: ApelinAgent.ProjectIdentity, manifest: ApelinCore.JSONValue)? {
+         guard let folder = try? ApelinAgent.ProjectName(name) else { return nil }
+         let url = root.appendingPathComponent(name, isDirectory: true)

@@ -1,0 +1,10 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/GitWorkflow.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/GitWorkflow.swift
+@@ -117,6 +117,6 @@
+         - A commit is routine: a short clause at most ("committed as Hook the
+           clock"), never a list of files.
+         - Say plainly when you leave something uncommitted, and why.
+-        """,
++        """
+     )
+ }

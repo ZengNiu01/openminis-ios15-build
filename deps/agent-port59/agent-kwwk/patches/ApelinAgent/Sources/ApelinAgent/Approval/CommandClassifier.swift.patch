@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Approval/CommandClassifier.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Approval/CommandClassifier.swift
+@@ -107,7 +107,7 @@
+         executable: String,
+         argumentPrefix: [String] = [],
+         allowsFurtherArguments: Bool = true,
+-        pathArgumentsStayInProject: Bool = true,
++        pathArgumentsStayInProject: Bool = true
+     ) {
+         self.name = name
+         self.executable = executable
+@@ -146,7 +146,7 @@
+         guard let paths = RunCodePresetRule.pathArguments(
+             Array(further),
+             executable: executable,
+-            subcommand: executable == "git" ? argumentPrefix.first : nil,
++            subcommand: executable == "git" ? argumentPrefix.first : nil
+         ) else {
+             return false
+         }

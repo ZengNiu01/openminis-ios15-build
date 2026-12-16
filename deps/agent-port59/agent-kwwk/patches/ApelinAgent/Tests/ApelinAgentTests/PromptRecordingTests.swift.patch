@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/PromptRecordingTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/PromptRecordingTests.swift
+@@ -122,7 +122,7 @@
+     /// The session's records once one matches, or nil after five seconds.
+     private func recorded(
+         in session: AgentSession,
+-        where matches: (AgentSessionEvent) -> Bool,
++        where matches: (AgentSessionEvent) -> Bool
+     ) async throws -> [SessionEventRecord]? {
+         let deadline = Date().addingTimeInterval(5)
+         while Date() < deadline {

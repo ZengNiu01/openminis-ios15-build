@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/DeviceExecutables.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/DeviceExecutables.swift
+@@ -56,7 +56,7 @@
+         That changes the build description, so Strict mode asks before its
+         next build.
+         """,
+-        files: ["Tool.entitlements": toolEntitlements],
++        files: ["Tool.entitlements": toolEntitlements]
+     )
+ 
+     /// Every key of the cli templates' `Packaging/Tool.entitlements`, the

@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Backend/HostReleaseTypes.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Backend/HostReleaseTypes.swift
+@@ -76,7 +76,7 @@
+         checksums: String,
+         created: Bool,
+         warnings: [String],
+-        next: String,
++        next: String
+     ) {
+         self.repository = repository
+         self.tag = tag

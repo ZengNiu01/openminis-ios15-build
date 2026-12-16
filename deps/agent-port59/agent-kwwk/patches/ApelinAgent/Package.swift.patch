@@ -1,0 +1,76 @@
+--- a/ApelinAgent/Package.swift
++++ b/ApelinAgent/Package.swift
+@@ -1,4 +1,4 @@
+-// swift-tools-version: 6.1
++// swift-tools-version: 5.9
+ // kwwk's manifest declares tools 6.1, so a package that depends on it cannot
+ // declare less.
+ 
+@@ -24,10 +24,7 @@
+         // CLI (`agy`) from the shared SDK and introduces runtime provider
+         // registration hooks. Pinned to the exact release tag (and its commit
+         // in Package.resolved); bump deliberately (#73, #88).
+-        .package(
+-            url: "https://github.com/yellowplushq/kwwk.git",
+-            exact: "0.1.139",
+-        ),
++        .package(path: "../kwwk"),
+         // kwwk's swift-nio, held below 2.104.0. That release made
+         // ByteToMessageHandler's decoder `~Copyable`, and an iOS runtime
+         // before 18 cannot find a conformance that carries such a condition:
+@@ -35,7 +32,7 @@
+         // loopback aborts apelin-agent on iOS 17 when Safari connects. kwwk
+         // asks for 2.65.0, swift-nio-ssl for 2.98.0. Raise the ceiling only
+         // once NIO's noncopyable conformances work on the deployment floor.
+-        .package(url: "https://github.com/apple/swift-nio.git", "2.98.0" ..< "2.104.0"),
++        .package(path: "../swift-nio"),
+         // Apelin's own wire and worker channel. System code only.
+         .package(path: "../ApelinKit"),
+         // The agent tool extensions' manifests and their validation, read
+@@ -63,7 +60,7 @@
+                 // whose tools a session offers.
+                 .product(name: "ApelinToolCore", package: "ApelinToolHost"),
+             ],
+-            path: "Sources/ApelinAgent",
++            path: "Sources/ApelinAgent"
+         ),
+         // apelin-agent's worker: AgentHostBackend over ApelinService (the
+         // worker channel to the session host), keychain credentials and the
+@@ -77,7 +74,7 @@
+                 .product(name: "ApelinProtocol", package: "ApelinKit"),
+             ],
+             path: "Sources/ApelinAgentWorker",
+-            swiftSettings: [.enableUpcomingFeature("ConciseMagicFile")],
++            swiftSettings: [.enableUpcomingFeature("ConciseMagicFile")]
+         ),
+         .testTarget(
+             name: "ApelinAgentWorkerTests",
+@@ -88,7 +85,7 @@
+                 .product(name: "ApelinCore", package: "ApelinKit"),
+                 .product(name: "ApelinProtocol", package: "ApelinKit"),
+             ],
+-            path: "Tests/ApelinAgentWorkerTests",
++            path: "Tests/ApelinAgentWorkerTests"
+         ),
+         .testTarget(
+             name: "ApelinAgentTests",
+@@ -98,7 +95,7 @@
+                 .product(name: "KWWKAI", package: "kwwk"),
+                 .product(name: "ApelinToolCore", package: "ApelinToolHost"),
+             ],
+-            path: "Tests/ApelinAgentTests",
++            path: "Tests/ApelinAgentTests"
+         ),
+         // Talks to a real provider. Every test here is skipped unless
+         // APELIN_LIVE_OAUTH_PATH names a kwwk-format credential file.
+@@ -108,8 +105,8 @@
+                 "ApelinAgent",
+                 .product(name: "KWWKAI", package: "kwwk"),
+             ],
+-            path: "Tests/ApelinAgentLiveTests",
++            path: "Tests/ApelinAgentLiveTests"
+         ),
+     ],
+-    swiftLanguageModes: [.v6],
++    swiftLanguageVersions: [.v5]
+ )

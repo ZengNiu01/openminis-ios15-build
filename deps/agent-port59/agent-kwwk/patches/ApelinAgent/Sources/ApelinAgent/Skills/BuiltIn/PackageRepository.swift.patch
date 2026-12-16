@@ -1,0 +1,10 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PackageRepository.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PackageRepository.swift
+@@ -115,6 +115,6 @@
+           repository shows by the next day.
+         - It is a repository of its own: change it only when the user asks,
+           in a workspace that imported it, and push as the user agrees.
+-        """,
++        """
+     )
+ }

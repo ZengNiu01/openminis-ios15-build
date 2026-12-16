@@ -1,0 +1,29 @@
+--- a/swift-nio-ssl/Package.swift
++++ b/swift-nio-ssl/Package.swift
+@@ -1,4 +1,4 @@
+-// swift-tools-version:6.1
++// swift-tools-version: 5.9
+ //===----------------------------------------------------------------------===//
+ //
+ // This source file is part of the SwiftNIO open source project
+@@ -32,8 +32,8 @@
+ func generateDependencies() -> [Package.Dependency] {
+     if Context.environment["SWIFTCI_USE_LOCAL_DEPS"] == nil {
+         return [
+-            .package(url: "https://github.com/apple/swift-nio.git", from: "2.98.0"),
+-            .package(url: "https://github.com/apple/swift-certificates.git", from: "1.19.4"),
++            .package(path: "../swift-nio"),
++            .package(path: "../swift-certificates"),
+         ]
+     } else {
+         return [
+@@ -181,7 +181,9 @@
+     case .regular, .test, .executable:
+         var settings = target.swiftSettings ?? []
+         // https://github.com/swiftlang/swift-evolution/blob/main/proposals/0444-member-import-visibility.md
++        #if compiler(>=6.0)
+         settings.append(.enableUpcomingFeature("MemberImportVisibility"))
++        #endif
+         target.swiftSettings = settings
+     case .macro, .plugin, .system, .binary:
+         ()  // not applicable

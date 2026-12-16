@@ -1,0 +1,17 @@
+--- a/libwebp/Package.swift
++++ b/libwebp/Package.swift
+@@ -1,4 +1,4 @@
+-// swift-tools-version: 5.5
++// swift-tools-version: 5.9
+ //
+ // SPDX-License-Identifier: BSD-3-Clause
+ // Copyright Contributors to the WebP Codec project
+@@ -18,7 +18,7 @@
+     ),
+   ],
+   dependencies: [
+-    .package(url: "https://github.com/the-swift-collective/libpng.git", from: "1.6.45")
++    .package(path: "../libpng")
+   ],
+   targets: [
+     .target(

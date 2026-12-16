@@ -1,0 +1,38 @@
+--- a/ApelinAgent/Sources/ApelinAgentWorker/SignIn/ProviderModels.swift
++++ b/ApelinAgent/Sources/ApelinAgentWorker/SignIn/ProviderModels.swift
+@@ -77,7 +77,7 @@
+     /// live.
+     static func reasoningEfforts(
+         _ provider: AgentProvider,
+-        credentials: OAuthCredentials,
++        credentials: OAuthCredentials
+     ) -> [String: [AgentReasoningEffort]] {
+         let efforts = WorkBuddyEffortCache.shared.efforts(for: provider.storeID) ?? [:]
+         guard let catalog = catalogKey(provider, credentials: credentials) else { return efforts }
+@@ -94,7 +94,7 @@
+     /// left out.
+     static func serviceTiers(
+         _ provider: AgentProvider,
+-        credentials: OAuthCredentials,
++        credentials: OAuthCredentials
+     ) -> [String: [AgentServiceTier]] {
+         guard let catalog = catalogKey(provider, credentials: credentials) else { return [:] }
+         return Dictionary(uniqueKeysWithValues: ModelsCatalog.models(for: catalog).compactMap { model in
+@@ -110,7 +110,7 @@
+     static func automaticLimits(
+         _ provider: AgentProvider,
+         credentials: OAuthCredentials,
+-        models: [String],
++        models: [String]
+     ) async -> [String: AgentModelLimits] {
+         let manager = OAuthManager(source: DeliveredCredentialSource([provider.storeID: credentials]))
+         var limits: [String: AgentModelLimits] = [:]
+@@ -118,7 +118,7 @@
+             guard let resolved = try? await ProviderRegistration.resolve(
+                 storeID: provider.storeID,
+                 manager: manager,
+-                modelOverride: model,
++                modelOverride: model
+             ) else { continue }
+             limits[model] = AgentModelLimits.automatic(of: resolved.model)
+         }

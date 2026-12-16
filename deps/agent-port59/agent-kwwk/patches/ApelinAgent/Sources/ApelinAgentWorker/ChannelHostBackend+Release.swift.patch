@@ -1,0 +1,29 @@
+--- a/ApelinAgent/Sources/ApelinAgentWorker/ChannelHostBackend+Release.swift
++++ b/ApelinAgent/Sources/ApelinAgentWorker/ChannelHostBackend+Release.swift
+@@ -28,7 +28,7 @@
+             branch: status?.branch,
+             githubRemotes: github,
+             signedIn: settings.map { $0.credentials.contains { $0.host == "github.com" } },
+-            builds: request.buildIDs.map { packageRecord($0) },
++            builds: request.buildIDs.map { packageRecord($0) }
+         )
+     }
+ 
+@@ -46,7 +46,7 @@
+                 digests: release.packages.map(\.digest),
+                 tag: release.tag,
+                 commit: release.commit,
+-                notes: release.notes,
++                notes: release.notes
+             ))
+         } catch let error as ApelinError {
+             throw Self.releaseFailure(message: error.message, reason: error.reason?.rawValue, started: false)
+@@ -101,7 +101,7 @@
+             checksums: result.checksums,
+             created: result.created,
+             warnings: result.warnings,
+-            next: next,
++            next: next
+         )
+     }
+ }

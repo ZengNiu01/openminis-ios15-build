@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Session/SystemPrompt.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Session/SystemPrompt.swift
+@@ -17,7 +17,7 @@
+         userInstructions: String = "",
+         buildSystem: ProjectBuildSystem = .apelin,
+         memory: String = "",
+-        environment: String = "",
++        environment: String = ""
+     ) -> String {
+         var sections: [String] = []
+         sections.append("""

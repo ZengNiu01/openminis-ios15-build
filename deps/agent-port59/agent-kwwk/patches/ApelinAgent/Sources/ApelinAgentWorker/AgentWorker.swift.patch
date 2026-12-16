@@ -1,0 +1,86 @@
+--- a/ApelinAgent/Sources/ApelinAgentWorker/AgentWorker.swift
++++ b/ApelinAgent/Sources/ApelinAgentWorker/AgentWorker.swift
+@@ -44,7 +44,7 @@
+     static func handle(
+         _ request: ChannelRequest,
+         context: WorkerContext,
+-        state: WorkerState,
++        state: WorkerState
+     ) async -> (WireReply, [OwnedDescriptor]) {
+         switch request.request.operation {
+         case .agentOpen:
+@@ -55,7 +55,7 @@
+                 try await state.open(open, taskID: taskID, context: context)
+                 return AgentOpenResponse(
+                     sessionID: context.assignment.sessionID ?? "",
+-                    task: TaskHandle(taskID: taskID, kind: .agent),
++                    task: TaskHandle(taskID: taskID, kind: .agent)
+                 )
+             }
+         case .agentPrompt:
+@@ -74,7 +74,7 @@
+                             thinking: .init(rawValue: prompt.reasoningEffort?.rawValue ?? "off") ?? .off,
+                             serviceTier: AgentWorker.serviceTier(prompt.serviceTier),
+                             modelLimits: prompt.modelLimits,
+-                            credentials: KeychainCredentialSource(accessGroup: keychainAccessGroup),
++                            credentials: KeychainCredentialSource(accessGroup: keychainAccessGroup)
+                         )
+                     } catch let error as ProviderResolutionError {
+                         throw AgentWorker.signInError(error)
+@@ -84,7 +84,7 @@
+                         model: prompt.model,
+                         reasoningEffort: prompt.reasoningEffort,
+                         serviceTier: prompt.serviceTier,
+-                        modelLimits: prompt.modelLimits,
++                        modelLimits: prompt.modelLimits
+                     )
+                 }
+                 guard (prompt.attachments?.count ?? 0) <= 8 else {
+@@ -102,7 +102,7 @@
+                     else {
+                         throw ApelinError(
+                             .badRequest,
+-                            "attachments must be regular files no larger than \(limit >> 20) MB",
++                            "attachments must be regular files no larger than \(limit >> 20) MB"
+                         )
+                     }
+                     let handle = FileHandle(fileDescriptor: descriptor.rawValue, closeOnDealloc: false)
+@@ -338,14 +338,14 @@
+                     provider: AgentWorker.provider(open),
+                     approval: ApprovalPolicy(
+                         mode: AgentWorker.approvalMode(open.approvalMode),
+-                        asksBeforeScreen: ScreenConsent.asks(open.asksBeforeScreen),
++                        asksBeforeScreen: ScreenConsent.asks(open.asksBeforeScreen)
+                     ),
+                     dataRoot: dataRoot,
+                     thinking: .init(rawValue: open.reasoningEffort?.rawValue ?? "off") ?? .off,
+                     serviceTier: AgentWorker.serviceTier(open.serviceTier),
+                     modelLimits: open.modelLimits,
+                     installRoot: context.assignment.installRoot,
+-                    hostRestarted: open.hostRestarted == true,
++                    hostRestarted: open.hostRestarted == true
+                 ),
+                 backend: ChannelHostBackend(
+                     service: context.host,
+@@ -353,10 +353,10 @@
+                     project: identity,
+                     projectURL: projectURL,
+                     projectsURL: dataRoot.projects,
+-                    modelChoice: modelChoice,
++                    modelChoice: modelChoice
+                 ),
+                 digests: ledger,
+-                credentials: keychain,
++                credentials: keychain
+             )
+         } catch let error as ProviderResolutionError {
+             throw AgentWorker.signInError(error, inboxRejected: imported.rejected)
+@@ -372,7 +372,7 @@
+             model: open.model,
+             reasoningEffort: open.reasoningEffort,
+             serviceTier: open.serviceTier,
+-            modelLimits: open.modelLimits,
++            modelLimits: open.modelLimits
+         )
+         if let prompt = open.prompt, !prompt.isEmpty {
+             try await session.prompt(prompt)

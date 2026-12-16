@@ -1,0 +1,36 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Tools/FrameworkTools.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Tools/FrameworkTools.swift
+@@ -43,14 +43,14 @@
+         let symbols = stub.symbols.filter { filter == nil || $0.localizedCaseInsensitiveContains(filter!) }
+         let classes = stub.objcClasses.filter { filter == nil || $0.localizedCaseInsensitiveContains(filter!) }
+         lines.append(
+-            "exported symbols: \(stub.symbols.count)\(filter.map { ", \(symbols.count) matching '\($0)'" } ?? "")",
++            "exported symbols: \(stub.symbols.count)\(filter.map { ", \(symbols.count) matching '\($0)'" } ?? "")"
+         )
+         lines.append(contentsOf: symbols.prefix(300).map { "  \($0)" })
+         if symbols.count > 300 {
+             lines.append("  … \(symbols.count - 300) more; narrow with symbol_filter")
+         }
+         lines.append(
+-            "Objective-C classes: \(stub.objcClasses.count)\(filter.map { ", \(classes.count) matching '\($0)'" } ?? "")",
++            "Objective-C classes: \(stub.objcClasses.count)\(filter.map { ", \(classes.count) matching '\($0)'" } ?? "")"
+         )
+         lines.append(contentsOf: classes.prefix(300).map { "  \($0)" })
+         if classes.count > 300 {
+@@ -372,14 +372,14 @@
+             stub.targets = unique(lists("archs", in: text))
+         }
+         stub.reexports = unique(
+-            lists("re-exports", in: text) + lists("reexported-libraries", in: text).filter { $0.hasPrefix("/") },
++            lists("re-exports", in: text) + lists("reexported-libraries", in: text).filter { $0.hasPrefix("/") }
+         )
+         // Only the exports sections, not undefineds.
+         let exports = sections(of: text, named: ["exports:", "reexports:"])
+         stub.symbols = unique(
+             lists("symbols", in: exports)
+                 + lists("weak-symbols", in: exports)
+-                + lists("thread-local-symbols", in: exports),
++                + lists("thread-local-symbols", in: exports)
+         )
+         stub.objcClasses = unique(lists("objc-classes", in: exports))
+         return stub

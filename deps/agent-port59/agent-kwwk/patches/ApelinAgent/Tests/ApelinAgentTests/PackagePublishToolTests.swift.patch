@@ -1,0 +1,41 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/PackagePublishToolTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/PackagePublishToolTests.swift
+@@ -14,7 +14,7 @@
+         bootstrap: String = "roothide",
+         configuration: String = "Release",
+         version: String = "1.0",
+-        present: Bool = true,
++        present: Bool = true
+     ) -> PackageBuildRecord {
+         let architecture = bootstrap == "roothide" ? "iphoneos-arm64e" : "iphoneos-arm64"
+         return PackageBuildRecord(
+@@ -27,7 +27,7 @@
+             architecture: architecture,
+             file: "/data/Builds/p-clock/\(id)/com.example.clock_\(version)_\(architecture).deb",
+             digest: "sha256:" + String(repeating: bootstrap == "roothide" ? "a" : "b", count: 64),
+-            present: present,
++            present: present
+         )
+     }
+ 
+@@ -47,9 +47,9 @@
+                     architecture: record.architecture,
+                     bootstrap: record.bootstrap,
+                     file: record.file,
+-                    digest: record.digest,
++                    digest: record.digest
+                 )
+-            },
++            }
+         )
+     }
+ 
+@@ -86,7 +86,7 @@
+             policy: ApprovalPolicy(mode: .confirm),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            gate: ApprovalGate { _ in },
++            gate: ApprovalGate { _ in }
+         ).agentTools(mcp: []).map(\.name)
+         #expect(general.contains("apelin_package_publish"), "General Chat too")
+     }

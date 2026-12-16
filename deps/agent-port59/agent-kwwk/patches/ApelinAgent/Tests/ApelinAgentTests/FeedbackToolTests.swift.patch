@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/FeedbackToolTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/FeedbackToolTests.swift
+@@ -10,7 +10,7 @@
+     private static let issue = FeedbackApproval(
+         repository: "owngoal-dev/Apelin",
+         title: "The build log stops early",
+-        body: "It ends before the link step.",
++        body: "It ends before the link step."
+     )
+ 
+     @Test
+@@ -41,7 +41,7 @@
+             policy: ApprovalPolicy(mode: .confirm),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            gate: ApprovalGate { _ in },
++            gate: ApprovalGate { _ in }
+         ).agentTools(mcp: []).map(\.name)
+         #expect(general.contains("apelin_feedback_send"), "General Chat too")
+     }

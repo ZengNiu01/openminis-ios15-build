@@ -1,0 +1,74 @@
+--- a/ApelinAgent/Tests/ApelinAgentWorkerTests/AccountDeskTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentWorkerTests/AccountDeskTests.swift
+@@ -20,7 +20,7 @@
+     var reporter: SignInReporter {
+         SignInReporter(
+             emit: { [self] _, kind, payload in lock.withLock { recorded.append(Event(kind: kind, payload: payload)) } },
+-            finish: { [self] _, state, message in lock.withLock { ended = (state, message) } },
++            finish: { [self] _, state, message in lock.withLock { ended = (state, message) } }
+         )
+     }
+ 
+@@ -147,7 +147,7 @@
+             let code = OAuthLogin.DeviceCode(
+                 code: "ABCD-1234",
+                 verificationURL: URL(string: "https://github.com/login/device")!,
+-                pageHoldsCode: false,
++                pageHoldsCode: false
+             )
+             await callbacks.onDeviceCode?(code)
+             return try await callbacks.browser!.run(code.verificationURL) {
+@@ -233,7 +233,7 @@
+ 
+         try await desk.respond(AgentSignInRespondRequest(
+             taskID: TaskID("t2"),
+-            fields: [.callbackURL: "http://localhost:53692/callback?code=c1&state=s1"],
++            fields: [.callbackURL: "http://localhost:53692/callback?code=c1&state=s1"]
+         ))
+         try await recorder.waitFor { $0.state != nil }
+         #expect(recorder.state == .succeeded)
+@@ -255,7 +255,7 @@
+         provider: AgentProvider,
+         asked: String,
+         host: String,
+-        redirectParameter: String,
++        redirectParameter: String
+     ) async throws {
+         let opened = SignInRecorder()
+         let listener: OAuthLoopbackFactory = { host, port, path in
+@@ -278,7 +278,7 @@
+         await #expect(throws: ApelinError.self) {
+             try await desk.respond(AgentSignInRespondRequest(
+                 taskID: TaskID("p1"),
+-                fields: [.callbackURL: "http://\(asked)?refreshToken=not-a-code"],
++                fields: [.callbackURL: "http://\(asked)?refreshToken=not-a-code"]
+             ))
+         }
+         #expect(recorder.state == nil)
+@@ -579,7 +579,7 @@
+         await #expect(throws: ApelinError.self) {
+             try await desk.respond(AgentSignInRespondRequest(
+                 taskID: TaskID("t6"),
+-                fields: [.callbackURL: "http://localhost:53692/callback?code=c1&state=s1"],
++                fields: [.callbackURL: "http://localhost:53692/callback?code=c1&state=s1"]
+             ))
+         }
+         #expect(await desk.cancel(TaskID("t7")))
+@@ -695,7 +695,7 @@
+         let two = try #require(try await ProviderRegistration.resolve(
+             storeID: "openai-compatible.2",
+             manager: manager,
+-            modelOverride: "model-b",
++            modelOverride: "model-b"
+         ))
+         #expect(one.model.baseURL == "https://one.example.invalid/v1" && one.model.id == "model-one")
+         #expect(two.model.baseURL == "https://two.example.invalid/v1" && two.model.id == "model-b")
+@@ -884,7 +884,7 @@
+             let code = OAuthLogin.DeviceCode(
+                 code: "KIMI-0001",
+                 verificationURL: URL(string: "https://www.kimi.com/code/authorize_device?user_code=KIMI-0001")!,
+-                pageHoldsCode: true,
++                pageHoldsCode: true
+             )
+             await callbacks.onDeviceCode?(code)
+             return try await callbacks.browser!.run(code.verificationURL) {

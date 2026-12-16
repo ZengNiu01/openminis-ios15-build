@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "revision": "cd6710454f25733900e133c6caf5188952763c36",
+  "files": [
+    {
+      "path": "Sources/NIOPosix/StructuredConcurrencyHelpers.swift",
+      "originalSHA256": "e852f574d534c2f19772039749fb0fb18c81d710a40b164d6cf03ceed8fab1ab",
+      "overlaySHA256": "e9102a7b18c48b6891d7eaf174817f8e90ad6c09097f53639645ab60bbe7a754"
+    },
+    {
+      "path": "Sources/NIOPosix/MultiThreadedEventLoopGroup.swift",
+      "originalSHA256": "5e1894943f46a218f92e32ad45bb353ef03eb1cb05c361c5747b6ced64599498",
+      "overlaySHA256": "a9437e634acd4e8b54c2535f8296a322edcbeb358d5b45fc74fe41bca6a9213d"
+    },
+    {
+      "path": "Sources/NIOEmbedded/AsyncTestingChannel.swift",
+      "originalSHA256": "9d0d14dd047e92cc96a886b9951b4fbf4b5a2d9767e0ef9ce99886af41b8344a",
+      "overlaySHA256": "c64c8ebbe06968f5970a6011cd6d7d9c6f90ce0ac66bbb21b1aab4610335355f"
+    }
+  ],
+  "apis": [
+    {
+      "file": "Sources/NIOPosix/StructuredConcurrencyHelpers.swift",
+      "name": "asyncDo",
+      "original": "@inlinable\n@available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)\ninternal func asyncDo<R>(\n    isolation: isolated (any Actor)? = #isolation,\n    _ body: () async throws -> sending R,\n    finally: sending @escaping ((any Error)?) async throws -> Void\n) async throws -> sending R {\n    let result: R\n    do {\n        result = try await body()\n    } catch {\n        // `body` failed, we need to invoke `finally` with the `error`.\n\n        // This _looks_ unstructured but isn't really because we unconditionally always await the return.\n        // We need to have an uncancelled task here to assure this is actually running in case we hit a\n        // cancellation error.\n        try await Task {\n            try await finally(error)\n        }.value\n        throw error\n    }\n\n    // `body` succeeded, we need to invoke `finally` with `nil` (no error).\n\n    // This _looks_ unstructured but isn't really because we unconditionally always await the return.\n    // We need to have an uncancelled task here to assure this is actually running in case we hit a\n    // cancellation error.\n    try await Task {\n        try await finally(nil)\n    }.value\n    return result\n}",
+      "legacy": "@inlinable\n@available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)\ninternal func asyncDo<R>(\n    _ body: () async throws -> R,\n    finally: @Sendable @escaping ((any Error)?) async throws -> Void\n) async throws -> R {\n    let result: R\n    do {\n        result = try await body()\n    } catch {\n        // `body` failed, we need to invoke `finally` with the `error`.\n\n        // This _looks_ unstructured but isn't really because we unconditionally always await the return.\n        // We need to have an uncancelled task here to assure this is actually running in case we hit a\n        // cancellation error.\n        try await Task {\n            try await finally(error)\n        }.value\n        throw error\n    }\n\n    // `body` succeeded, we need to invoke `finally` with `nil` (no error).\n\n    // This _looks_ unstructured but isn't really because we unconditionally always await the return.\n    // We need to have an uncancelled task here to assure this is actually running in case we hit a\n    // cancellation error.\n    try await Task {\n        try await finally(nil)\n    }.value\n    return result\n}",
+      "originalSHA256": "e222fff8f8d297f4ede105313b5e183bebec2fe453931de3ee7867688bd51581",
+      "legacySHA256": "676f2a67c89b5df88b8093bc43b82dad52cc56962271ffb5b10358446ba6b8e4",
+      "bodySHA256": "06094f26f3dc6f80bf50327ed8488cb448203bed189648e2b076b7f9472eb5b0",
+      "legacyContract": "No inherited actor context / region transfer on5.9; finalizer explicitly Sendable; existing cleanup order/error propagation preserved. Full Swift5 concurrency checking is pending."
+    },
+    {
+      "file": "Sources/NIOPosix/MultiThreadedEventLoopGroup.swift",
+      "name": "withEventLoopGroup",
+      "original": "@available(macOS 10.15, iOS 13, tvOS 13, watchOS 6, *)\n    public static func withEventLoopGroup<Result>(\n        numberOfThreads: Int,\n        metricsDelegate: (any NIOEventLoopMetricsDelegate)? = nil,\n        isolation actor: isolated (any Actor)? = #isolation,\n        _ body: (MultiThreadedEventLoopGroup) async throws -> Result\n    ) async throws -> Result {\n        let group = MultiThreadedEventLoopGroup(\n            numberOfThreads: numberOfThreads,\n            canBeShutDown: .notByUser,  // We want to prevent direct user shutdowns.\n            metricsDelegate: metricsDelegate,\n            selectorFactory: NIOPosix.Selector<NIORegistration>.init\n        )\n        return try await asyncDo {\n            try await body(group)\n        } finally: { _ in\n            let q = DispatchQueue(label: \"MTELG.shutdown\")\n            let _: () = try await withCheckedThrowingContinuation { (cont) -> Void in\n                group._shutdownGracefully(queue: q, allowShuttingDownOverride: true) { error in\n                    if let error {\n                        cont.resume(throwing: error)\n                    } else {\n                        cont.resume()\n                    }\n                }\n            }\n        }\n    }",
+      "legacy": "@available(macOS 10.15, iOS 13, tvOS 13, watchOS 6, *)\n    public static func withEventLoopGroup<Result>(\n        numberOfThreads: Int,\n        metricsDelegate: (any NIOEventLoopMetricsDelegate)? = nil,\n        _ body: (MultiThreadedEventLoopGroup) async throws -> Result\n    ) async throws -> Result {\n        let group = MultiThreadedEventLoopGroup(\n            numberOfThreads: numberOfThreads,\n            canBeShutDown: .notByUser,  // We want to prevent direct user shutdowns.\n            metricsDelegate: metricsDelegate,\n            selectorFactory: NIOPosix.Selector<NIORegistration>.init\n        )\n        return try await asyncDo {\n            try await body(group)\n        } finally: { _ in\n            let q = DispatchQueue(label: \"MTELG.shutdown\")\n            let _: () = try await withCheckedThrowingContinuation { (cont) -> Void in\n                group._shutdownGracefully(queue: q, allowShuttingDownOverride: true) { error in\n                    if let error {\n                        cont.resume(throwing: error)\n                    } else {\n                        cont.resume()\n                    }\n                }\n            }\n        }\n    }",
+      "originalSHA256": "f4bd4e55d7f8fcefa3cfdc777d566d654e9e3094face8a45190c2f9ac7bcdd2a",
+      "legacySHA256": "4834669d4277d94f9666326ce3a73bfb0c74dae037783aa417138bc1f5986830",
+      "bodySHA256": "5ccf53c252ca2c5a391038d023d15eda50c2cff9770e1689f085f5e2a97e987f",
+      "legacyContract": "No inherited actor context / region transfer on5.9; finalizer explicitly Sendable; existing cleanup order/error propagation preserved. Full Swift5 concurrency checking is pending."
+    }
+  ],
+  "patchSHA256": "3bba3cfed5c299971375925a4b955151099bee77751bc1a3b6a7d29992dc2159",
+  "embeddedStorage": "Same two stored properties, initializer, event-loop dispatch/preconditions; only compiler-specific unsafe isolation annotation guarded. Not a new synchronization primitive.",
+  "productionApplied": false,
+  "semanticCompilationVerified": false
+}

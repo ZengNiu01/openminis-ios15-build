@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/DeviceUnlockPromptTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/DeviceUnlockPromptTests.swift
+@@ -39,7 +39,7 @@
+             let verdict = ApprovalPolicy(mode: mode, asksBeforeScreen: true).evaluate(facts, root: root)
+             #expect(verdict == .ask(
+                 reason: "Unlocks the device, with the passcode saved in Apelin's Settings when it is locked, and goes to the Home Screen. \(ApprovalPolicy.screenNote)",
+-                detail: .screenControl(unlock),
++                detail: .screenControl(unlock)
+             ), "\(mode)")
+         }
+         let strict = ApprovalPolicy(mode: .confirm, asksBeforeScreen: false).evaluate(facts, root: root)

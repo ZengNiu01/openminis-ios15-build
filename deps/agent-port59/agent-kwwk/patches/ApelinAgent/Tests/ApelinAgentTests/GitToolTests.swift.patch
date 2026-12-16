@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/GitToolTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/GitToolTests.swift
+@@ -20,7 +20,7 @@
+             policy: ApprovalPolicy(mode: .confirm),
+             backend: backend,
+             digests: MockDigestLedger(),
+-            gate: ApprovalGate { _ in },
++            gate: ApprovalGate { _ in }
+         )
+     }
+ 

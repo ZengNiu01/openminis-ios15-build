@@ -1,0 +1,40 @@
+--- a/swift-crypto/Package.swift
++++ b/swift-crypto/Package.swift
+@@ -1,4 +1,4 @@
+-// swift-tools-version:6.1
++// swift-tools-version: 5.9
+ //===----------------------------------------------------------------------===//
+ //
+ // This source file is part of the SwiftCrypto open source project
+@@ -55,10 +55,10 @@
+ } else {
+     let platforms: [Platform] = [
+         Platform.linux,
+-        Platform.android,
++        Platform.custom("android"),
+         Platform.windows,
+         Platform.wasi,
+-        Platform.openbsd,
++        Platform.custom("openbsd"),
+     ]
+     swiftSettings = [
+         .define("CRYPTO_IN_SWIFTPM"),
+@@ -248,7 +248,7 @@
+ // Switch between local and remote dependencies depending on an environment variable
+ if ProcessInfo.processInfo.environment["SWIFTCI_USE_LOCAL_DEPS"] == nil {
+     package.dependencies += [
+-        .package(url: "https://github.com/apple/swift-asn1.git", from: "1.2.0")
++        .package(path: "../swift-asn1")
+     ]
+ } else {
+     package.dependencies += [
+@@ -262,7 +262,9 @@
+     case .regular, .test, .executable:
+         var settings = target.swiftSettings ?? []
+         // https://github.com/swiftlang/swift-evolution/blob/main/proposals/0444-member-import-visibility.md
++        #if compiler(>=6.0)
+         settings.append(.enableUpcomingFeature("MemberImportVisibility"))
++        #endif
+         target.swiftSettings = settings
+     case .macro, .plugin, .system, .binary:
+         ()  // not applicable

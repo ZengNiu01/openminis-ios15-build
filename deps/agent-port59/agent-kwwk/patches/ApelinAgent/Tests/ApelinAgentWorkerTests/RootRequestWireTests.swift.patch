@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Tests/ApelinAgentWorkerTests/RootRequestWireTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentWorkerTests/RootRequestWireTests.swift
+@@ -23,7 +23,7 @@
+         for (invocation, detail, spec) in Self.shapes {
+             let request = ApprovalRequest(
+                 id: "a", toolCallID: "c", tool: "shell_run", arguments: "{}", workingDirectory: "Sources",
+-                projectID: "p", fingerprint: "f", reason: "root", detail: .rootCommand(invocation), allowsSessionScope: false,
++                projectID: "p", fingerprint: "f", reason: "root", detail: .rootCommand(invocation), allowsSessionScope: false
+             )
+             let payload = EventRelay.approvalPayload(request)
+             let expected = try JSONCoding.decode(ApelinCore.JSONValue.self, from: Data(detail.utf8))
+@@ -44,7 +44,7 @@
+                 invocation: .argv(["id"]),
+                 workingDirectory: "Sources",
+                 timeoutSeconds: 10,
+-                asRoot: asRoot,
++                asRoot: asRoot
+             ))
+         }
+         let sent = fixture.host.requests(AgentRunCodeRequest.self)

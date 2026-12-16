@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Tests/ApelinAgentWorkerTests/ProviderModelsTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentWorkerTests/ProviderModelsTests.swift
+@@ -41,7 +41,7 @@
+         // DeepSeek's catalog row, the reply at kwwk's ceiling for an OpenAI wire
+         #expect(deepSeek["deepseek-v4-pro"] == AgentModelLimits(
+             contextWindow: 1_000_000,
+-            maxOutputTokens: OutputTokenPolicy.openAIMaximumOutputTokens,
++            maxOutputTokens: OutputTokenPolicy.openAIMaximumOutputTokens
+         ))
+         let key = OAuthCredentials(access: "key", refresh: "", expires: .max)
+         #expect(await ProviderModels.automaticLimits(.anthropic, credentials: key, models: ["unknown-claude"])["unknown-claude"]

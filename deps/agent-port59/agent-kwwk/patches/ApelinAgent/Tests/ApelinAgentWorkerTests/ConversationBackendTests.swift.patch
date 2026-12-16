@@ -1,0 +1,94 @@
+--- a/ApelinAgent/Tests/ApelinAgentWorkerTests/ConversationBackendTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentWorkerTests/ConversationBackendTests.swift
+@@ -18,7 +18,7 @@
+             title: "Docs",
+             state: state,
+             updatedAt: Date(timeIntervalSince1970: 100),
+-            parentSessionID: "11111111-2222-4333-8444-555555555555",
++            parentSessionID: "11111111-2222-4333-8444-555555555555"
+         )
+     }
+ 
+@@ -32,7 +32,7 @@
+             events: numbered,
+             state: state,
+             lastSeq: numbered.last?.seq ?? EventSeq(first - 1),
+-            finished: state.isTerminal,
++            finished: state.isTerminal
+         )
+     }
+ 
+@@ -48,13 +48,13 @@
+             model: "gpt-6.1-sol",
+             reasoningEffort: .high,
+             serviceTier: .ultrafast,
+-            modelLimits: AgentModelLimits(contextWindow: 65000),
++            modelLimits: AgentModelLimits(contextWindow: 65000)
+         )
+         fixture.host.on(.agentOpen, reply: AgentOpenResponse(sessionID: Self.child, task: Self.childTask))
+         let opened = try await fixture.backend.conversationCreate(ConversationCreateToolRequest(
+             context: fixture.context(),
+             prompt: "Write the README",
+-            title: "Docs",
++            title: "Docs"
+         ))
+         #expect(fixture.host.requests.map(\.operation) == [.agentOpen], "nothing is read: it answers at once")
+         let sent = try #require(fixture.host.requests(AgentOpenRequest.self).first)
+@@ -68,7 +68,7 @@
+             sessionID: Self.child,
+             taskID: "child-task",
+             project: fixture.project,
+-            isThisProject: true,
++            isThisProject: true
+         ))
+         // Named every time, and said to be this one (issue #79: a call that
+         // left project out opened in the caller's tweak, not the workspace).
+@@ -85,7 +85,7 @@
+         let response = try await fixture.backend.conversationSend(ConversationSendToolRequest(
+             context: fixture.context(),
+             sessionID: Self.child,
+-            text: "Also the changelog",
++            text: "Also the changelog"
+         ))
+         let sent = try #require(fixture.host.requests(AgentPromptRequest.self).first)
+         #expect(sent.sessionID == Self.child && sent.text == "Also the changelog")
+@@ -121,7 +121,7 @@
+                     projectID: "far-id",
+                     projectName: "Far",
+                     state: .interrupted,
+-                    updatedAt: Date(),
++                    updatedAt: Date()
+                 ),
+                 AgentSessionSummary(
+                     sessionID: fixture.backend.sessionID,
+@@ -129,10 +129,10 @@
+                     projectID: fixture.project.id,
+                     projectName: "Hello",
+                     state: .running,
+-                    updatedAt: Date(),
++                    updatedAt: Date()
+                 ),
+             ],
+-            unreachedProjects: 2,
++            unreachedProjects: 2
+         ))
+         let listed = try await fixture.backend.conversationList(ConversationListToolRequest(context: fixture.context()))
+         #expect(listed.conversations.map(\.project) == ["Far", nil])
+@@ -198,7 +198,7 @@
+         let listed = try await fixture.backend.projects()
+         #expect(listed.projects.map(\.folder) == ["Hello", "Workspace"], "no link out, no unreadable or id-less manifest, nothing hidden")
+         #expect(listed.projects.first == ListedProject(
+-            folder: "Hello", projectID: "6f1c5b0e-0000-4000-8000-000000000001", displayName: "Hello Tweak", buildSystem: "apelin", isThisProject: true,
++            folder: "Hello", projectID: "6f1c5b0e-0000-4000-8000-000000000001", displayName: "Hello Tweak", buildSystem: "apelin", isThisProject: true
+         ))
+         #expect(listed.projects.last == ListedProject(folder: "Workspace", projectID: "w-1", displayName: "Workspace", buildSystem: "external", isThisProject: false))
+         #expect(listed.projects.last?.link == "apelin://project/w-1")
+@@ -287,7 +287,7 @@
+             context: fixture.context(),
+             sessionID: Self.child,
+             afterSeq: 2,
+-            waitSeconds: 30,
++            waitSeconds: 30
+         ))
+         #expect(read.state == .idle && !read.timedOut)
+         #expect(read.messages.map(\.text) == ["Done: README and CHANGELOG"])

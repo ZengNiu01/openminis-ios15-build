@@ -1,0 +1,70 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/ConversationToolTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/ConversationToolTests.swift
+@@ -67,7 +67,7 @@
+                 policy: ApprovalPolicy(mode: .confirm),
+                 backend: MockBackend(),
+                 digests: MockDigestLedger(),
+-                gate: ApprovalGate { _ in },
++                gate: ApprovalGate { _ in }
+             ).agentTools(mcp: []).map(\.name)
+         }
+         let project = try offered(home.project)
+@@ -87,7 +87,7 @@
+         project: ProjectIdentity,
+         mode: ApprovalMode = .confirm,
+         backend: MockBackend,
+-        gate: ApprovalGate,
++        gate: ApprovalGate
+     ) throws -> ToolRunner {
+         try ToolRunner(
+             sessionID: UUID().uuidString,
+@@ -96,7 +96,7 @@
+             policy: ApprovalPolicy(mode: mode),
+             backend: backend,
+             digests: MockDigestLedger(),
+-            gate: gate,
++            gate: gate
+         )
+     }
+ 
+@@ -113,7 +113,7 @@
+             action: "create",
+             projectID: Self.far.id,
+             projectName: "Far",
+-            text: "Import the repo and build it",
++            text: "Import the repo and build it"
+         )))
+         #expect(asked.first?.reason.contains("Far") == true && asked.first?.reason.contains("Import the repo and build it") == true)
+         let createdText = created.content.compactMap {
+@@ -130,7 +130,7 @@
+             projectID: Self.far.id,
+             projectName: "Far",
+             sessionID: "far-chat",
+-            text: "Also push",
++            text: "Also push"
+         )))
+         let (_, listAsked) = try await harness.run(.conversationList, ["project": "Far"])
+         let (_, readAsked) = try await harness.run(.conversationRead, ["session_id": "far-chat", "project": "Far"])
+@@ -400,7 +400,7 @@
+             project: ProjectIdentity(id: "temporary:" + id, name: ProjectName(id)),
+             projectRoot: home.projectURL.path,
+             skills: [],
+-            mcpServers: [],
++            mcpServers: []
+         )
+         #expect(general.contains("# Conversations") && general.contains("apelin_conversation_create with project set to the new project"))
+         for prompt in [project, general] {
+@@ -434,11 +434,11 @@
+                 project: home.project,
+                 provider: .registered(provider.getModel()),
+                 approval: ApprovalPolicy(mode: .confirm),
+-                dataRoot: home.dataRoot,
++                dataRoot: home.dataRoot
+             ),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+         let sender = ConversationSender(sessionID: "opener-session", title: "Plan the tweak")
+         try await session.prompt("Review Tweak.x", from: sender)

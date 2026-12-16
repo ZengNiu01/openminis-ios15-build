@@ -1,0 +1,35 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/CompactionTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/CompactionTests.swift
+@@ -88,9 +88,9 @@
+             .message(fauxAssistantMessage(
+                 blocks: [fauxToolCall(
+                     name: "apelin_package_remove",
+-                    arguments: ["reason": "Remove it", "installation_id": "inst-1"],
++                    arguments: ["reason": "Remove it", "installation_id": "inst-1"]
+                 )],
+-                stopReason: .toolUse,
++                stopReason: .toolUse
+             )),
+             .message(fauxAssistantMessage("never reached")),
+         ])
+@@ -112,17 +112,17 @@
+                 project: home.project,
+                 provider: .registered(faux.getModel()),
+                 approval: ApprovalPolicy(mode: .confirm),
+-                dataRoot: home.dataRoot,
++                dataRoot: home.dataRoot
+             ),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+     }
+ 
+     /// The outcome the next `compactionFinished` reports, after its start.
+     private static func compaction(
+-        from events: inout AsyncStream<SessionEventRecord>.Iterator,
++        from events: inout AsyncStream<SessionEventRecord>.Iterator
+     ) async -> AgentCompactionResult? {
+         var started = false
+         while let record = await events.next() {

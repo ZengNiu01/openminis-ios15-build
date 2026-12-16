@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PackageDepiction.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PackageDepiction.swift
+@@ -80,7 +80,7 @@
+         - Build and install, then ask the user to open the package in their
+           package manager: its page shows the depiction's tabs.
+         """,
+-        files: ["depiction.json": sampleDepiction],
++        files: ["depiction.json": sampleDepiction]
+     )
+ 
+     /// A native depiction with the views Irisin's renderer draws (its

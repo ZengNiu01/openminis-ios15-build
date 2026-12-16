@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Backend/HostGitResetTypes.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Backend/HostGitResetTypes.swift
+@@ -51,7 +51,7 @@
+         commit: String,
+         previousHead: String?,
+         backupBranch: String?,
+-        projectFile: String?,
++        projectFile: String?
+     ) {
+         self.remote = remote
+         self.branch = branch

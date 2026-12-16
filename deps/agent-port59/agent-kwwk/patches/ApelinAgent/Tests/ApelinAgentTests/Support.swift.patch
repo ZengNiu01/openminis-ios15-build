@@ -1,0 +1,187 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/Support.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/Support.swift
+@@ -158,7 +158,7 @@
+             GitCommitSummary(commit: String(repeating: "c", count: 40), subject: "Draw the face"),
+             GitCommitSummary(commit: String(repeating: "b", count: 40), subject: "Hook the clock"),
+         ],
+-        count: 3,
++        count: 3
+     )
+ 
+     var squashPreview = MockBackend.defaultSquashPreview
+@@ -176,7 +176,7 @@
+             base: request.base,
+             expectedHead: request.expectedHead,
+             message: request.message,
+-            evidence: request.context.approval,
++            evidence: request.context.approval
+         ))
+         var done = squashPreview
+         done.commit = String(repeating: "e", count: 40)
+@@ -187,7 +187,7 @@
+     /// repository, a sign-in, and the builds a test records.
+     var publishRepository: PackagePublication.Repository? = .init(
+         fullName: "someone/packages",
+-        sourceURL: "https://someone.github.io/packages/",
++        sourceURL: "https://someone.github.io/packages/"
+     )
+     var publishSignedIn: Bool? = true
+     var buildRecords: [String: PackageBuildRecord] = [:]
+@@ -205,7 +205,7 @@
+         PackagePublication(
+             repository: publishRepository,
+             signedIn: publishSignedIn,
+-            builds: request.buildIDs.map { buildRecords[$0] },
++            builds: request.buildIDs.map { buildRecords[$0] }
+         )
+     }
+ 
+@@ -218,7 +218,7 @@
+             published: files,
+             alreadyPublished: [],
+             commit: "abc123",
+-            next: "Package managers see them once the repository's workflow on GitHub has indexed debs/.",
++            next: "Package managers see them once the repository's workflow on GitHub has indexed debs/."
+         )
+     }
+ 
+@@ -239,7 +239,7 @@
+             branch: "main",
+             githubRemotes: releaseRemotes,
+             signedIn: publishSignedIn,
+-            builds: request.buildIDs.map { buildRecords[$0] },
++            builds: request.buildIDs.map { buildRecords[$0] }
+         )
+     }
+ 
+@@ -256,7 +256,7 @@
+             checksums: "added",
+             created: true,
+             warnings: [],
+-            next: "The release is published on GitHub; give the user its link.",
++            next: "The release is published on GitHub; give the user its link."
+         )
+     }
+ 
+@@ -267,13 +267,13 @@
+             AvailableToolchain(productID: "082-27", version: "27.0", sizeBytes: 900_000_000, newestSDK: "27", unavailable: "This toolchain requires iOS 26.0 or later."),
+             AvailableToolchain(productID: "082-16", version: "16.4", sizeBytes: 800_000_000, newestSDK: "18.5", installedAs: ["clt-16.4-c"]),
+             AvailableToolchain(productID: "082-15", version: "15.3", sizeBytes: 700_000_000, newestSDK: "17.4", swift: "Swift 5.10"),
+-        ],
++        ]
+     )
+     var sdkList = SDKListToolResponse(
+         installed: [InstalledSDK(id: "iPhoneOS18.2-aaaaaaaa", version: "18.2", readBy: ["clt-16.4-c"], boundByThisProject: true)],
+         available: [
+             AvailableSDK(version: "17.5", branch: "sdk/iPhoneOS17.5", source: "OwnGoal iOS SDKs", sourceURL: "https://github.com/owngoal-dev/iOS-SDKs.git", readBy: ["clt-16.4-c"]),
+-        ],
++        ]
+     )
+     /// What apelin_project_set_environment's check answers, by SDK id.
+     var environmentFindings: [String: [EnvironmentDiagnostic]] = [:]
+@@ -347,7 +347,7 @@
+         return BuildResponse(
+             buildID: "build-1",
+             succeeded: true,
+-            artifacts: [BuildArtifact(id: "artifact-1", kind: .package, name: "hello.deb", digest: "deb-digest-1")],
++            artifacts: [BuildArtifact(id: "artifact-1", kind: .package, name: "hello.deb", digest: "deb-digest-1")]
+         )
+     }
+ 
+@@ -365,7 +365,7 @@
+             installationID: installSucceeds ? "inst-1" : nil,
+             packageID: "wiki.qaq.hello",
+             version: "1.0",
+-            succeeded: installSucceeds,
++            succeeded: installSucceeds
+         )
+     }
+ 
+@@ -526,21 +526,21 @@
+                 branch: request.branch,
+                 url: request.url,
+                 lease: lease,
+-                evidence: request.context.approval,
++                evidence: request.context.approval
+             ))
+             return GitTaskToolResponse(
+                 remote: request.remote ?? "origin",
+                 branch: request.branch,
+                 commit: lease.localCommit,
+                 from: lease.expectedCommit,
+-                forced: true,
++                forced: true
+             )
+         }
+         calls.append(.gitPush(
+             remote: request.remote,
+             branch: request.branch,
+             url: request.url,
+-            evidence: request.context.approval,
++            evidence: request.context.approval
+         ))
+         return GitTaskToolResponse(remote: request.remote ?? "origin", branch: request.branch, commit: "abc123")
+     }
+@@ -581,7 +581,7 @@
+             owner: request.owner,
+             name: request.name,
+             visibility: request.visibility,
+-            description: request.description,
++            description: request.description
+         )
+         calls.append(.createRepository(repository, evidence: request.context.approval))
+         let fullName = (request.owner ?? "someone") + "/" + request.name
+@@ -589,7 +589,7 @@
+             fullName: fullName,
+             cloneURL: "https://github.com/\(fullName).git",
+             url: "https://github.com/\(fullName)",
+-            next: "git_push with url https://github.com/\(fullName).git",
++            next: "git_push with url https://github.com/\(fullName).git"
+         )
+     }
+ 
+@@ -603,7 +603,7 @@
+             sessionID: "child-session",
+             taskID: "child-task",
+             project: request.target ?? Self.ownProject,
+-            isThisProject: request.target == nil,
++            isThisProject: request.target == nil
+         )
+     }
+ 
+@@ -695,7 +695,7 @@
+         author: "someone",
+         openedByUser: true,
+         body: "It ends before the link step.",
+-        footer: "Sent with Apelin 0.2.7 (18) · iOS 17.3.1 · rootless",
++        footer: "Sent with Apelin 0.2.7 (18) · iOS 17.3.1 · rootless"
+     )]
+ 
+     func setFeedbackIssue(_ issue: FeedbackReadToolResponse) {
+@@ -723,7 +723,7 @@
+                 author: issue.author,
+                 openedByUser: issue.openedByUser,
+                 body: request.body ?? issue.body,
+-                footer: issue.footer,
++                footer: issue.footer
+             )
+         }
+         let changed: [String] = [request.title.map { _ in "title" }, request.body.map { _ in "body" }].compactMap(\.self)
+@@ -733,7 +733,7 @@
+             url: "https://github.com/owngoal-dev/Apelin/issues/\(request.number)",
+             changed: changed,
+             title: request.title ?? request.expectedTitle,
+-            body: request.body ?? request.expectedBody,
++            body: request.body ?? request.expectedBody
+         )
+     }
+ 
+@@ -744,7 +744,7 @@
+         return EnvironmentCheckToolResponse(
+             toolchain: ComponentBinding(id: toolchain, digest: "sha256:" + toolchain),
+             sdk: ComponentBinding(id: sdk, digest: "sha256:" + sdk),
+-            diagnostics: environmentFindings[sdk] ?? [],
++            diagnostics: environmentFindings[sdk] ?? []
+         )
+     }
+ 

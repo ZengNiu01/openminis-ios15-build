@@ -1,0 +1,38 @@
+--- a/ApelinAgent/Tests/ApelinAgentWorkerTests/ReleaseBackendTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentWorkerTests/ReleaseBackendTests.swift
+@@ -20,7 +20,7 @@
+                   bootstrap: "roothide", file: "/data/Builds/p-clock/b-hide/a.deb", digest: "sha256:" + String(repeating: "a", count: 64)),
+             .init(buildID: "b-less", packageID: "com.example.clock", version: "1.0", architecture: "iphoneos-arm64",
+                   bootstrap: "rootless", file: "/data/Builds/p-clock/b-less/b.deb", digest: "sha256:" + String(repeating: "b", count: 64)),
+-        ],
++        ]
+     )
+ 
+     @Test
+@@ -38,7 +38,7 @@
+ 
+         let facts = try await data.backend.packageReleaseFacts(PackageReleaseFactsRequest(
+             context: data.context(),
+-            buildIDs: ["b-hide", "b-nothing"],
++            buildIDs: ["b-hide", "b-nothing"]
+         ))
+         #expect(facts.commit == Self.commit)
+         #expect(facts.branch == "main")
+@@ -64,7 +64,7 @@
+             uploaded: ["com.example.clock_1.0_iphoneos-arm64e.deb"],
+             skipped: ["com.example.clock_1.0_iphoneos-arm64.deb"],
+             checksums: "replaced",
+-            created: false,
++            created: false
+         )
+         try data.host.on(.environmentAttach, reply: batch("release-task", [
+             ("stage", .object(["stage": .string("fetching")])),
+@@ -117,7 +117,7 @@
+         let request = ApprovalRequest(
+             id: "a", toolCallID: "c", tool: "apelin_package_release", arguments: "{}", workingDirectory: ".",
+             projectID: "p-clock", fingerprint: "f", reason: "Publishes these 2 packages on GitHub.",
+-            detail: .packageRelease(Self.release), allowsSessionScope: false,
++            detail: .packageRelease(Self.release), allowsSessionScope: false
+         )
+         let payload = EventRelay.approvalPayload(request)
+         let detail = try #require(payload["detail"]?["packageRelease"])

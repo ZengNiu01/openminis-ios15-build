@@ -1,0 +1,16 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/EventCoalescingTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/EventCoalescingTests.swift
+@@ -84,11 +84,11 @@
+                 project: home.project,
+                 provider: .registered(faux.getModel()),
+                 approval: ApprovalPolicy(mode: .relaxed),
+-                dataRoot: home.dataRoot,
++                dataRoot: home.dataRoot
+             ),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+         let stream = try await session.events(afterSeq: 0)
+         let clock = ContinuousClock()

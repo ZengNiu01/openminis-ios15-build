@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/ProjectDeleteToolTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/ProjectDeleteToolTests.swift
+@@ -48,7 +48,7 @@
+             policy: ApprovalPolicy(mode: .confirm),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            gate: ApprovalGate { _ in },
++            gate: ApprovalGate { _ in }
+         ).agentTools(mcp: []).map(\.name)
+         #expect(general.contains("apelin_project_delete"), "General Chat too")
+     }

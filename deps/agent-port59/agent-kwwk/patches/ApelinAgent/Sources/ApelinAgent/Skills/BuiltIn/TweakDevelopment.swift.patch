@@ -1,0 +1,10 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/TweakDevelopment.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/TweakDevelopment.swift
+@@ -139,6 +139,6 @@
+            what you could not drive or see as Not tested.
+         Keep each step its own call: build, install, respring and
+         apelin_package_confirm_loaded are approved one by one.
+-        """,
++        """
+     )
+ }

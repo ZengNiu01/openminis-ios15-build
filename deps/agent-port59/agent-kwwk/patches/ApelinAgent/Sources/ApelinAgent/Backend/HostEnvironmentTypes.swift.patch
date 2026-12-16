@@ -1,0 +1,65 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Backend/HostEnvironmentTypes.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Backend/HostEnvironmentTypes.swift
+@@ -65,7 +65,7 @@
+         isDefault: Bool = false,
+         problem: String? = nil,
+         outdated: String? = nil,
+-        boundByThisProject: Bool = false,
++        boundByThisProject: Bool = false
+     ) {
+         self.outdated = outdated
+         self.id = id
+@@ -110,7 +110,7 @@
+         swift: String? = nil,
+         swiftUnavailable: String? = nil,
+         unavailable: String? = nil,
+-        installedAs: [String] = [],
++        installedAs: [String] = []
+     ) {
+         self.productID = productID
+         self.version = version
+@@ -139,7 +139,7 @@
+         available: [AvailableToolchain] = [],
+         catalogProblem: String? = nil,
+         runningTasks: Int = 0,
+-        project: ProjectEnvironmentSummary? = nil,
++        project: ProjectEnvironmentSummary? = nil
+     ) {
+         self.installed = installed
+         self.available = available
+@@ -164,7 +164,7 @@
+         targets: [String] = [],
+         swiftCompilerVersion: String? = nil,
+         readBy: [String] = [],
+-        boundByThisProject: Bool = false,
++        boundByThisProject: Bool = false
+     ) {
+         self.id = id
+         self.version = version
+@@ -204,7 +204,7 @@
+         installed: [InstalledSDK],
+         available: [AvailableSDK] = [],
+         sourceProblems: [String] = [],
+-        project: ProjectEnvironmentSummary? = nil,
++        project: ProjectEnvironmentSummary? = nil
+     ) {
+         self.installed = installed
+         self.available = available
+@@ -251,7 +251,7 @@
+         stages: [String] = [],
+         failedTests: [String] = [],
+         warnings: [String] = [],
+-        message: String? = nil,
++        message: String? = nil
+     ) {
+         self.succeeded = succeeded
+         self.toolchain = toolchain
+@@ -285,7 +285,7 @@
+         sdk: InstalledSDK? = nil,
+         stages: [String] = [],
+         warnings: [String] = [],
+-        message: String? = nil,
++        message: String? = nil
+     ) {
+         self.succeeded = succeeded
+         self.sdk = sdk

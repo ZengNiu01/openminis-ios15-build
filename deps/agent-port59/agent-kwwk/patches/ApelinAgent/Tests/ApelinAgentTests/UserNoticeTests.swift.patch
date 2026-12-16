@@ -1,0 +1,43 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/UserNoticeTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/UserNoticeTests.swift
+@@ -13,7 +13,7 @@
+         project: ProjectIdentity? = nil,
+         mode: ApprovalMode = .confirm,
+         gate: ApprovalGate = ApprovalGate { _ in },
+-        record: (@Sendable (AgentSessionEvent) async throws -> Void)? = nil,
++        record: (@Sendable (AgentSessionEvent) async throws -> Void)? = nil
+     ) throws -> ToolRunner {
+         try ToolRunner(
+             sessionID: UUID().uuidString,
+@@ -23,7 +23,7 @@
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+             gate: gate,
+-            record: record,
++            record: record
+         )
+     }
+ 
+@@ -33,7 +33,7 @@
+             toolCallID: UUID().uuidString,
+             arguments: arguments,
+             cancellation: nil,
+-            mcp: nil,
++            mcp: nil
+         )
+         return result.content.compactMap { block -> String? in
+             if case let .text(text) = block {
+@@ -145,11 +145,11 @@
+                 project: home.project,
+                 provider: .registered(faux.getModel()),
+                 approval: ApprovalPolicy(mode: .confirm),
+-                dataRoot: home.dataRoot,
++                dataRoot: home.dataRoot
+             ),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+         try await session.prompt("Build it")
+         await session.waitForIdle()

@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/FailureReasonTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/FailureReasonTests.swift
+@@ -88,7 +88,7 @@
+         #expect(try JSONDecoder().decode(AgentSessionEvent.self, from: named) == .error(message: "x", reason: .offline))
+         let newer = try JSONDecoder().decode(
+             AgentSessionEvent.self,
+-            from: Data(#"{"error":{"message":"x","reason":"eclipse"}}"#.utf8),
++            from: Data(#"{"error":{"message":"x","reason":"eclipse"}}"#.utf8)
+         )
+         #expect(newer == .error(message: "x", reason: ApelinError.Reason(rawValue: "eclipse")), "a reason not known yet still reads")
+     }

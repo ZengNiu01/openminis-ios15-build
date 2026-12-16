@@ -1,0 +1,95 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/PromptCacheTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/PromptCacheTests.swift
+@@ -27,7 +27,7 @@
+                 systemPrompt: context.systemPrompt,
+                 tools: context.tools,
+                 messages: context.messages,
+-                sessionID: options?.sessionId,
++                sessionID: options?.sessionId
+             ))
+         }
+     }
+@@ -141,7 +141,7 @@
+         let configuration = AgentSessionConfiguration(
+             project: home.project, provider: .registered(provider.getModel()),
+             approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot,
+-            systemState: Self.source(clock),
++            systemState: Self.source(clock)
+         )
+         var session = try await AgentSession(configuration: configuration, backend: MockBackend(), digests: MockDigestLedger(), credentials: DeliveredCredentialSource())
+         try await session.prompt("List the project.", messageID: UUID())
+@@ -288,9 +288,9 @@
+         let session = try await AgentSession(
+             configuration: AgentSessionConfiguration(
+                 project: home.project, provider: .registered(provider.getModel()),
+-                approval: ApprovalPolicy(mode: .relaxed), dataRoot: home.dataRoot,
++                approval: ApprovalPolicy(mode: .relaxed), dataRoot: home.dataRoot
+             ),
+-            backend: MockBackend(), digests: MockDigestLedger(), credentials: DeliveredCredentialSource(),
++            backend: MockBackend(), digests: MockDigestLedger(), credentials: DeliveredCredentialSource()
+         )
+         try await session.prompt("Remember that I prefer tabs.")
+         await session.waitForIdle()
+@@ -332,9 +332,9 @@
+         let session = try await AgentSession(
+             configuration: AgentSessionConfiguration(
+                 project: home.project, provider: .registered(provider.getModel()),
+-                approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot,
++                approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot
+             ),
+-            backend: backend, digests: MockDigestLedger(), credentials: DeliveredCredentialSource(),
++            backend: backend, digests: MockDigestLedger(), credentials: DeliveredCredentialSource()
+         )
+         try await session.prompt("Note Weather's build.")
+         await session.waitForIdle()
+@@ -375,9 +375,9 @@
+         let session = try await AgentSession(
+             configuration: AgentSessionConfiguration(
+                 project: home.project, provider: .registered(provider.getModel()),
+-                approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot,
++                approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot
+             ),
+-            backend: MockBackend(), digests: MockDigestLedger(), credentials: DeliveredCredentialSource(),
++            backend: MockBackend(), digests: MockDigestLedger(), credentials: DeliveredCredentialSource()
+         )
+         let stream = try await session.events(afterSeq: 0)
+         try await session.prompt("remove it")
+@@ -445,9 +445,9 @@
+             configuration: AgentSessionConfiguration(
+                 project: home.project, provider: .registered(provider.getModel()),
+                 approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot,
+-                systemState: Self.source(clock),
++                systemState: Self.source(clock)
+             ),
+-            backend: MockBackend(), digests: MockDigestLedger(), credentials: DeliveredCredentialSource(),
++            backend: MockBackend(), digests: MockDigestLedger(), credentials: DeliveredCredentialSource()
+         )
+         let stream = try await session.events(afterSeq: 0)
+         try await session.prompt("remove it")
+@@ -531,7 +531,7 @@
+         defer { home.remove() }
+         let configuration = AgentSessionConfiguration(
+             project: home.project, provider: .githubCopilot(model: "m"),
+-            approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot,
++            approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot
+         )
+         let root = try ScopedRoot(home.projectURL)
+         let skills = SkillCatalog.load(userDirectory: home.dataRoot.skills).skills
+@@ -544,7 +544,7 @@
+         let store = MemoryStore(root: home.dataRoot.url)
+         var snapshot = try store.save(
+             MemoryRecord(title: "Other", body: "Another project's fact.", projectID: "another-project"),
+-            revision: store.read().revision,
++            revision: store.read().revision
+         )
+         #expect(prompt() == before, "another project's memory changed this chat's prompt")
+         #expect(!before.contains(snapshot.revision))
+@@ -574,7 +574,7 @@
+         try store.save("Check my premises first.", for: .allChats, replacing: "")
+         let configuration = AgentSessionConfiguration(
+             project: home.project, provider: .registered(provider.getModel()),
+-            approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot,
++            approval: ApprovalPolicy(mode: .confirm), dataRoot: home.dataRoot
+         )
+         var session = try await AgentSession(configuration: configuration, backend: MockBackend(), digests: MockDigestLedger(), credentials: DeliveredCredentialSource())
+         try await session.prompt("One.")

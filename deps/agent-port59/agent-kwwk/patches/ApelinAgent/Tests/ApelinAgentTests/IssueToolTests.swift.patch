@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/IssueToolTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/IssueToolTests.swift
+@@ -17,7 +17,7 @@
+     private static let issue = IssueCreateApproval(
+         repository: "Lakr233/Irisin",
+         title: "The installer stops at 90%",
+-        body: "Installing a package from the inbox stops at 90%.",
++        body: "Installing a package from the inbox stops at 90%."
+     )
+ 
+     @Test
+@@ -46,7 +46,7 @@
+             policy: ApprovalPolicy(mode: .confirm),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            gate: ApprovalGate { _ in },
++            gate: ApprovalGate { _ in }
+         ).agentTools(mcp: []).map(\.name)
+         #expect(general.contains("apelin_git_create_issue"), "General Chat too")
+     }

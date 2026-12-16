@@ -1,0 +1,32 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Session/ProviderRegistration.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Session/ProviderRegistration.swift
+@@ -8,7 +8,7 @@
+     public static func resolve(
+         storeID: String,
+         manager: OAuthManager,
+-        modelOverride: String? = nil,
++        modelOverride: String? = nil
+     ) async throws -> ResolvedAuth? {
+         guard let credentials = try await manager.credentials(for: storeID) else { return nil }
+         if storeID == CredentialProviderID.deepSeek {
+@@ -29,9 +29,9 @@
+             try await registerStored(
+                 storeId: CredentialProviderID.openAICompatible,
+                 manager: OAuthManager(
+-                    source: DeliveredCredentialSource([CredentialProviderID.openAICompatible: credentials]),
++                    source: DeliveredCredentialSource([CredentialProviderID.openAICompatible: credentials])
+                 ),
+-                modelOverride: modelOverride,
++                modelOverride: modelOverride
+             )
+         } else {
+             try await registerStored(storeId: storeID, manager: manager, modelOverride: modelOverride)
+@@ -47,7 +47,7 @@
+             modelLabel: resolved.modelLabel,
+             authResolver: { _, _ in ResolvedProviderAuth(token: credentials.access, scheme: .bearer) },
+             providerSlots: resolved.providerSlots,
+-            authResolvers: resolved.authResolvers,
++            authResolvers: resolved.authResolvers
+         )
+     }
+ }

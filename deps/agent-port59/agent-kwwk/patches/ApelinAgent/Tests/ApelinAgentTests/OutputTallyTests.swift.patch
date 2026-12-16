@@ -1,0 +1,16 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/OutputTallyTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/OutputTallyTests.swift
+@@ -68,11 +68,11 @@
+                 project: home.project,
+                 provider: .registered(faux.getModel()),
+                 approval: ApprovalPolicy(mode: .relaxed),
+-                dataRoot: home.dataRoot,
++                dataRoot: home.dataRoot
+             ),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            credentials: DeliveredCredentialSource(),
++            credentials: DeliveredCredentialSource()
+         )
+ 
+         func run(_ prompt: String, after seq: UInt64) async throws -> [AgentSessionEvent] {

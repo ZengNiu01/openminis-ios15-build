@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Tools/FileImage.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Tools/FileImage.swift
+@@ -69,7 +69,7 @@
+         // Divided, so no size a header claims overflows.
+         guard facts.width <= maxSourcePixels / facts.height else {
+             throw ToolArgumentError(
+-                "\(name) is a \(facts.width)×\(facts.height) \(format) image, over the \(maxSourcePixels >> 20)-megapixel limit",
++                "\(name) is a \(facts.width)×\(facts.height) \(format) image, over the \(maxSourcePixels >> 20)-megapixel limit"
+             )
+         }
+         // Smaller until it fits: a detailed picture with transparency stays
+@@ -102,7 +102,7 @@
+     /// photo an alpha channel when it scales it.
+     private static func facts(
+         _ source: CGImageSource,
+-        _ index: Int,
++        _ index: Int
+     ) -> (width: Int, height: Int, transparent: Bool)? {
+         guard let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any],
+               let width = properties[kCGImagePropertyPixelWidth] as? Int,

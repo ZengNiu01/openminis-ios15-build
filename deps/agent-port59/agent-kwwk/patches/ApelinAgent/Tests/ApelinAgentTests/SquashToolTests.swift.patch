@@ -1,0 +1,20 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/SquashToolTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/SquashToolTests.swift
+@@ -24,7 +24,7 @@
+             commits: preview.commits,
+             count: 3,
+             upstream: upstream,
+-            published: published,
++            published: published
+         )
+     }
+ 
+@@ -79,7 +79,7 @@
+             base: preview.base,
+             expectedHead: preview.previousHead,
+             message: "Add the clock",
+-            evidence: .user(requestID: request.id, fingerprint: request.fingerprint),
++            evidence: .user(requestID: request.id, fingerprint: request.fingerprint)
+         ))
+         guard case let .text(text)? = result.content.first else {
+             Issue.record("no answer"); return

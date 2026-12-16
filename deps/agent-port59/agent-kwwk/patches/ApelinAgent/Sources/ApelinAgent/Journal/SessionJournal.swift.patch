@@ -1,0 +1,47 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Journal/SessionJournal.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Journal/SessionJournal.swift
+@@ -123,7 +123,7 @@
+         _ configuration: AgentSessionConfiguration,
+         model: Model,
+         reopened: Bool,
+-        historyMessages: Int,
++        historyMessages: Int
+     ) {
+         perform { journal in
+             let tier = configuration.serviceTier?.rawValue ?? "default"
+@@ -185,7 +185,7 @@
+                 .model,
+                 "Run \(run.number) ended reason=\(reason.rawValue) duration=\(Self.seconds(since: run.started, to: now)) tools=\(run.calls)",
+                 level: reason == .failed ? .warning : .info,
+-                at: now,
++                at: now
+             )
+         }
+     }
+@@ -212,7 +212,7 @@
+             journal.write(
+                 .model,
+                 "Retrying the request (attempt \(attempt + 2)) in \(JournalRedaction.grouped(Int(delayMs))) ms: \(journal.errorText(reason))",
+-                level: .warning,
++                level: .warning
+             )
+         }
+     }
+@@ -262,7 +262,7 @@
+             journal.write(
+                 .model,
+                 "Request failed \(Self.failureFields(failure)) \(Self.describe(model)) error=\(journal.errorText(error))",
+-                level: .warning,
++                level: .warning
+             )
+         }
+     }
+@@ -488,7 +488,7 @@
+                     .compaction,
+                     "Failed \(fields) summary=\(summary)\(status) error=\(journal.errorText(reason))",
+                     level: .error,
+-                    at: now,
++                    at: now
+                 )
+             }
+         }

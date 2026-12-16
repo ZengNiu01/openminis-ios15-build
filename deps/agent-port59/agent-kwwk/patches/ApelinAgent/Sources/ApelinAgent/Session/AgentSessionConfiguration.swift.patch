@@ -1,0 +1,11 @@
+--- a/ApelinAgent/Sources/ApelinAgent/Session/AgentSessionConfiguration.swift
++++ b/ApelinAgent/Sources/ApelinAgent/Session/AgentSessionConfiguration.swift
+@@ -58,7 +58,7 @@
+         systemState: SystemStateSource = .device,
+         network: NetworkPath = .system,
+         hostRestarted: Bool = false,
+-        toolExtensionPolicy: ToolManifestPolicy = ToolManifestPolicy(),
++        toolExtensionPolicy: ToolManifestPolicy = ToolManifestPolicy()
+     ) {
+         self.id = id
+         self.project = project

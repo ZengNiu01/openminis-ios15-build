@@ -1,0 +1,29 @@
+--- a/ApelinAgent/Tests/ApelinAgentTests/ReadOnlyRootTests.swift
++++ b/ApelinAgent/Tests/ApelinAgentTests/ReadOnlyRootTests.swift
+@@ -57,7 +57,7 @@
+                 backend: MockBackend(),
+                 digests: MockDigestLedger(),
+                 gate: gate,
+-                readOnlyRoots: roots,
++                readOnlyRoots: roots
+             )
+         }
+ 
+@@ -80,7 +80,7 @@
+                 toolCallID: UUID().uuidString,
+                 arguments: arguments,
+                 cancellation: nil,
+-                mcp: nil,
++                mcp: nil
+             )
+             let asked = await events.events.filter { event in
+                 if case .approvalRequested = event {
+@@ -214,7 +214,7 @@
+             policy: ApprovalPolicy(mode: .relaxed),
+             backend: MockBackend(),
+             digests: MockDigestLedger(),
+-            gate: ApprovalGate { _ in },
++            gate: ApprovalGate { _ in }
+         )
+         await #expect(throws: ToolDeniedError.self) {
+             _ = try await runner.run(.local(.fileRead), toolCallID: "read", arguments: ["path": .string(fixture.header)], cancellation: nil, mcp: nil)
