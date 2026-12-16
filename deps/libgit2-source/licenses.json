@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "notices": [
+    {
+      "name": "libgit2",
+      "license": "GPL-2.0-only WITH linking exception",
+      "source": "src/libgit2/COPYING",
+      "notice": "licenses/libgit2-COPYING",
+      "sha256": "e0938121c0554985fe17196ac38fc590d149268e9c46e0c0e7a2eae1354fae71"
+    },
+    {
+      "name": "PCRE2 10.47",
+      "license": "BSD-3-Clause",
+      "source": "src/libgit2/deps/pcre2/LICENCE.md",
+      "notice": "licenses/PCRE2-LICENCE.md",
+      "sha256": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811"
+    },
+    {
+      "name": "llhttp 9.2.1",
+      "license": "MIT",
+      "source": "src/libgit2/deps/llhttp/LICENSE-MIT",
+      "notice": "licenses/llhttp-LICENSE-MIT",
+      "sha256": "ebca854e0134cd256d673627c20499f42577eb74bacf08b9f25b626a73c91277"
+    },
+    {
+      "name": "xdiff",
+      "license": "LGPL-2.1-or-later; full text in libgit2 COPYING",
+      "source": "src/libgit2/deps/xdiff/xdiff.h",
+      "notice": "licenses/xdiff-xdiff.h",
+      "sha256": "6459a65d5e0f910f6bdcba30cd5332a58fbb75118acb5757f5596bd22c00a6cb"
+    },
+    {
+      "name": "sha1dc",
+      "license": "MIT; full text in libgit2 COPYING",
+      "source": "src/libgit2/src/util/hash/sha1dc/sha1.c",
+      "notice": "licenses/sha1dc-sha1.c",
+      "sha256": "fa40cc0830d58d340eb8942499181de72fd4cb4ad4c1d1216755b0367499661a"
+    },
+    {
+      "name": "mbedTLS 2.28.10",
+      "license": "Apache-2.0 OR GPL-2.0-or-later",
+      "source": "src/mbedtls/LICENSE",
+      "notice": "licenses/mbedTLS-LICENSE",
+      "sha256": "9b405ef4c89342f5eae1dd828882f931747f71001cfba7d114801039b52ad09b"
+    },
+    {
+      "name": "Everest bundled in mbedTLS",
+      "license": "Apache-2.0",
+      "source": "src/mbedtls/3rdparty/everest/README.md",
+      "notice": "licenses/Everest-README.md",
+      "sha256": "96a16739f1453480c84b1c787f0d48ea15c1d307af0a2e9baea4d98b0f1d83f2"
+    },
+    {
+      "name": "libssh2 1.11.1",
+      "license": "BSD-3-Clause",
+      "source": "src/libssh2/COPYING",
+      "notice": "licenses/libssh2-COPYING",
+      "sha256": "f7f9633cf9ff2f1333f3d7ce46973a8716a4d2a2815ad56f30d437d5fea7bafe"
+    },
+    {
+      "name": "zlib 1.3.1",
+      "license": "Zlib",
+      "source": "src/zlib/LICENSE",
+      "notice": "licenses/zlib-LICENSE",
+      "sha256": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243"
+    },
+    {
+      "name": "Lakr233 wrapper",
+      "license": "see original combined LICENSE",
+      "source": "deps/agent-swift59/upstream/libgit2.xcframework/LICENSE",
+      "notice": "licenses/wrapper-LICENSE",
+      "sha256": "c95277a8b217de956fc77fba9553b33e04b292c568303f50f0a7207cd8863a38"
+    }
+  ],
+  "sdk_note": "Apple SDK zlib, iconv, Security, CommonCrypto, CoreFoundation are external SDK inputs, not vendored or relicensed."
+}

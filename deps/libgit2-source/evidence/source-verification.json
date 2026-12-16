@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "packages": [
+    {
+      "name": "libgit2",
+      "revision": "49e408b3208bc3093757a1c2db938d3590f3f412",
+      "files": 11907,
+      "bytes": 20331505,
+      "root_gitmodules": false,
+      "archive_sha256": "173c45822177d73bb1a97555d864ad04a3e0486eb0bc3455443a4669a35d8aa2",
+      "status": "PASS"
+    },
+    {
+      "name": "mbedtls",
+      "revision": "2fc8413bfcb51354c8e679141b17b3f1a5942561",
+      "files": 1458,
+      "bytes": 27073333,
+      "root_gitmodules": false,
+      "archive_sha256": "0f2e0525903a89ae1d39ce439d858be66933bda54c5b6102b72a29ed8fe7c088",
+      "status": "PASS"
+    },
+    {
+      "name": "libssh2",
+      "revision": "a312b43325e3383c865a87bb1d26cb52e3292641",
+      "files": 459,
+      "bytes": 3002628,
+      "root_gitmodules": false,
+      "archive_sha256": "82b35c61c78b475647bdc981a183c5b5ab0d979e1caee94186e8f9150f2b0d0d",
+      "status": "PASS"
+    },
+    {
+      "name": "zlib",
+      "revision": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+      "files": 257,
+      "bytes": 4398621,
+      "root_gitmodules": false,
+      "archive_sha256": "17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c",
+      "status": "PASS"
+    }
+  ],
+  "inventory_sha256": "fb68f9ed2563eccb6321018b3ee4c3c5aa72ec2555c0d7c77aaf656bb072e983",
+  "wrapper_archive_sha256": "87b1e5fc02b07a18d1ba42a568a0ef933278afd80ebb4c9f581edd203c663662",
+  "submodule_note": "These four root source trees contain no .gitmodules. libgit2 fixtures contain test .gitmodules; bundled PCRE2, xdiff, llhttp, sha1dc and mbedTLS Everest are ordinary files already covered by full archive inventory."
+}

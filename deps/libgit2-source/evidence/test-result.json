@@ -1,0 +1,25 @@
+{
+  "static_backend_link": true,
+  "cases": [
+    "repo-init",
+    "blob-write-read-exact",
+    "independent-blob-sha1",
+    "index-tree-commit-parent",
+    "diff-exact-content",
+    "annotated-tag",
+    "local-clone",
+    "missing-ref",
+    "missing-object",
+    "invalid-oid",
+    "missing-repository",
+    "git-fsck-strict",
+    "https-untrusted-cert-rejected",
+    "https-trusted-cert-smart-clone",
+    "https-clone-data-exact",
+    "ssh-libssh2-connection-negative"
+  ],
+  "status": "PASS",
+  "count": 16,
+  "https_network": "local TLS smart HTTP",
+  "ssh_positive": "not run: no SSH daemon/credentials; compiled backend plus refused-localhost negative only"
+}

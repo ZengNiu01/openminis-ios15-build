@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "files_scanned": 14110,
+  "generated_native_artifacts": [],
+  "source_build_directory_absent": true,
+  "external_runtime_assets": "/var/minis/workspace/completion-1556/libgit2-build",
+  "scope": "Source archives and original test fixture data remain; no generated ELF/object/archive library output is allowed here."
+}
