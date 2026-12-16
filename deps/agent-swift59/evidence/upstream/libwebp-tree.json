@@ -1,0 +1,82 @@
+{
+  "sha": "5f745a17b9a5c2a4283f17c2cde4517610ab5f99",
+  "url": "https://api.github.com/repos/the-swift-collective/libwebp/git/trees/5f745a17b9a5c2a4283f17c2cde4517610ab5f99",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4f71dcc54ab8b34c603421c7e65060068fb1b2c5",
+      "url": "https://api.github.com/repos/the-swift-collective/libwebp/git/trees/4f71dcc54ab8b34c603421c7e65060068fb1b2c5"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0023a5340637983755c8c19c18cc2c2bb1dbda1c",
+      "size": 159,
+      "url": "https://api.github.com/repos/the-swift-collective/libwebp/git/blobs/0023a5340637983755c8c19c18cc2c2bb1dbda1c"
+    },
+    {
+      "path": ".gitmodules",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "65a63bcaf89496a3960ec891e428f8940e2bad9a",
+      "size": 98,
+      "url": "https://api.github.com/repos/the-swift-collective/libwebp/git/blobs/65a63bcaf89496a3960ec891e428f8940e2bad9a"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "83e4e6f6d7722fa52e30567ce891d096dd4d110f",
+      "size": 1495,
+      "url": "https://api.github.com/repos/the-swift-collective/libwebp/git/blobs/83e4e6f6d7722fa52e30567ce891d096dd4d110f"
+    },
+    {
+      "path": "Package.resolved",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a9c3c5e162cd8f1f4896ce7234f9fd5da3b27d32",
+      "size": 604,
+      "url": "https://api.github.com/repos/the-swift-collective/libwebp/git/blobs/a9c3c5e162cd8f1f4896ce7234f9fd5da3b27d32"
+    },
+    {
+      "path": "Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "05050ccc79fa63f0b2b9860970061cb513c16b27",
+      "size": 1985,
+      "url": "https://api.github.com/repos/the-swift-collective/libwebp/git/blobs/05050ccc79fa63f0b2b9860970061cb513c16b27"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2cc8df7a49767dc638a827c1fada2cda81ca29b1",
+      "size": 2388,
+      "url": "https://api.github.com/repos/the-swift-collective/libwebp/git/blobs/2cc8df7a49767dc638a827c1fada2cda81ca29b1"
+    },
+    {
+      "path": "Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "070a591977835aa002ec9c0aa0164b9efef443ec",
+      "url": "https://api.github.com/repos/the-swift-collective/libwebp/git/trees/070a591977835aa002ec9c0aa0164b9efef443ec"
+    },
+    {
+      "path": "Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e26fc1287b988a4c078eaf3941bb9d55846b7d56",
+      "url": "https://api.github.com/repos/the-swift-collective/libwebp/git/trees/e26fc1287b988a4c078eaf3941bb9d55846b7d56"
+    },
+    {
+      "path": "libwebp",
+      "mode": "160000",
+      "type": "commit",
+      "sha": "1344795cd5659d7526feee789be0991ba1e229fe"
+    }
+  ],
+  "truncated": false
+}

@@ -1,0 +1,82 @@
+{
+  "sha": "0eff23aca92a086b7892831f5cb4f58e15be9449",
+  "url": "https://api.github.com/repos/the-swift-collective/libpng/git/trees/0eff23aca92a086b7892831f5cb4f58e15be9449",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4f71dcc54ab8b34c603421c7e65060068fb1b2c5",
+      "url": "https://api.github.com/repos/the-swift-collective/libpng/git/trees/4f71dcc54ab8b34c603421c7e65060068fb1b2c5"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0023a5340637983755c8c19c18cc2c2bb1dbda1c",
+      "size": 159,
+      "url": "https://api.github.com/repos/the-swift-collective/libpng/git/blobs/0023a5340637983755c8c19c18cc2c2bb1dbda1c"
+    },
+    {
+      "path": ".gitmodules",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "14362f7a529f71401937ba28bff3107e1101ab56",
+      "size": 95,
+      "url": "https://api.github.com/repos/the-swift-collective/libpng/git/blobs/14362f7a529f71401937ba28bff3107e1101ab56"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "25f298f0fcfd8757bbd9a6386d8fcb2d644cfce9",
+      "size": 5345,
+      "url": "https://api.github.com/repos/the-swift-collective/libpng/git/blobs/25f298f0fcfd8757bbd9a6386d8fcb2d644cfce9"
+    },
+    {
+      "path": "Package.resolved",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc742a2bd982fdc0c7875822726dcdb617aaa682",
+      "size": 328,
+      "url": "https://api.github.com/repos/the-swift-collective/libpng/git/blobs/cc742a2bd982fdc0c7875822726dcdb617aaa682"
+    },
+    {
+      "path": "Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "738f904d27fed563bbe7cbba42e52a49b677017b",
+      "size": 1198,
+      "url": "https://api.github.com/repos/the-swift-collective/libpng/git/blobs/738f904d27fed563bbe7cbba42e52a49b677017b"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0c6b088ac7c3f5c95a0c7fbe64766a09393f0764",
+      "size": 2388,
+      "url": "https://api.github.com/repos/the-swift-collective/libpng/git/blobs/0c6b088ac7c3f5c95a0c7fbe64766a09393f0764"
+    },
+    {
+      "path": "Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d458d9ccb12fecb02aa8fff37a5c69234e3c4c2e",
+      "url": "https://api.github.com/repos/the-swift-collective/libpng/git/trees/d458d9ccb12fecb02aa8fff37a5c69234e3c4c2e"
+    },
+    {
+      "path": "Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "565c7e5bb5ded9439d05e0b3a609c456aad685bc",
+      "url": "https://api.github.com/repos/the-swift-collective/libpng/git/trees/565c7e5bb5ded9439d05e0b3a609c456aad685bc"
+    },
+    {
+      "path": "libpng",
+      "mode": "160000",
+      "type": "commit",
+      "sha": "93bc3a848b533d612a121a0c31e304cd02be7465"
+    }
+  ],
+  "truncated": false
+}

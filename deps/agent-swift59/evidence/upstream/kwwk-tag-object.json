@@ -1,0 +1,24 @@
+{
+  "node_id": "TA_kwDOSFGIWtoAKGY4ODc2YTMxYzE0MTVjYjRmMDhjNmEyNjM5YTIwYjVlMGFjMmY3M2I",
+  "sha": "f8876a31c1415cb4f08c6a2639a20b5e0ac2f73b",
+  "url": "https://api.github.com/repos/yellowplushq/kwwk/git/tags/f8876a31c1415cb4f08c6a2639a20b5e0ac2f73b",
+  "tagger": {
+    "name": "Lakr233",
+    "email": "git@qaq.wiki",
+    "date": "2026-11-27T14:35:29Z"
+  },
+  "object": {
+    "sha": "69e6e0bfac850366bb31e5706262421c9e3e74bb",
+    "type": "commit",
+    "url": "https://api.github.com/repos/yellowplushq/kwwk/git/commits/69e6e0bfac850366bb31e5706262421c9e3e74bb"
+  },
+  "tag": "v0.1.139",
+  "message": "Release v0.1.139: remove AirRelay/agy and add runtime host provider registration\n",
+  "verification": {
+    "verified": false,
+    "reason": "unsigned",
+    "signature": null,
+    "payload": null,
+    "verified_at": null
+  }
+}

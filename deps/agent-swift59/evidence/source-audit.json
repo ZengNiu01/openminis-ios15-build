@@ -1,0 +1,455 @@
+{
+  "agent_source_files": 126,
+  "agent_test_files": 100,
+  "files_verified": 7900,
+  "full_minis_build_verified": false,
+  "manifest_blocker_count": 14,
+  "manifests": [
+    {
+      "declarations": [
+        {
+          "declaration": ".package(\n            url: \"https://github.com/yellowplushq/kwwk.git\",",
+          "kind": "url",
+          "line": 27,
+          "location": "https://github.com/yellowplushq/kwwk.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-nio.git\", \"2.98.0\" ..< \"2.104.0\"),",
+          "kind": "url",
+          "line": 38,
+          "location": "https://github.com/apple/swift-nio.git"
+        },
+        {
+          "declaration": ".package(path: \"../ApelinKit\"),",
+          "kind": "path",
+          "line": 40,
+          "location": "../ApelinKit"
+        },
+        {
+          "declaration": ".package(path: \"../ApelinToolHost\"),",
+          "kind": "path",
+          "line": 43,
+          "location": "../ApelinToolHost"
+        }
+      ],
+      "identity": "ApelinAgent",
+      "language_mode6": true,
+      "manifest": "DevKit/Apelin/Packages/ApelinAgent/Package.swift",
+      "sha256": "73ae2a8a70c8f1e513c0278bb2de8d2fb4fadd84c753996904b5d232857f66ad",
+      "swift59_manifest_blocked": true,
+      "tools_version": "6.1"
+    },
+    {
+      "declarations": [],
+      "identity": "cstb",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/upstream/cstb/Package.swift",
+      "sha256": "0328c920d95ecbccf658f23e79e29c77ae0c5f937bcb5bf47d2b6c20673cb6f7",
+      "swift59_manifest_blocked": false,
+      "tools_version": "5.1"
+    },
+    {
+      "declarations": [
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-crypto.git\", from: \"4.0.0\"),",
+          "kind": "url",
+          "line": 34,
+          "location": "https://github.com/apple/swift-crypto.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-nio.git\", from: \"2.65.0\"),",
+          "kind": "url",
+          "line": 38,
+          "location": "https://github.com/apple/swift-nio.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-nio-http2.git\", from: \"1.44.0\"),",
+          "kind": "url",
+          "line": 42,
+          "location": "https://github.com/apple/swift-nio-http2.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-nio-ssl.git\", from: \"2.37.0\"),",
+          "kind": "url",
+          "line": 43,
+          "location": "https://github.com/apple/swift-nio-ssl.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/troughton/Cstb.git\", from: \"1.0.6\"),",
+          "kind": "url",
+          "line": 44,
+          "location": "https://github.com/troughton/Cstb.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/the-swift-collective/libwebp.git\", from: \"1.4.1\"),",
+          "kind": "url",
+          "line": 45,
+          "location": "https://github.com/the-swift-collective/libwebp.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/the-swift-collective/zlib.git\", from: \"1.3.1\"),",
+          "kind": "url",
+          "line": 50,
+          "location": "https://github.com/the-swift-collective/zlib.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-argument-parser.git\", from: \"1.5.0\"),",
+          "kind": "url",
+          "line": 53,
+          "location": "https://github.com/apple/swift-argument-parser.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-collections.git\", from: \"1.1.0\"),",
+          "kind": "url",
+          "line": 56,
+          "location": "https://github.com/apple/swift-collections.git"
+        }
+      ],
+      "identity": "kwwk",
+      "language_mode6": true,
+      "manifest": "deps/agent-swift59/upstream/kwwk/Package.swift",
+      "sha256": "1aa6ee75987c3573444536d0b65e93f0104c817fbd120fc0844d53a6525b4864",
+      "swift59_manifest_blocked": true,
+      "tools_version": "6.1"
+    },
+    {
+      "declarations": [],
+      "identity": "libarchive.xcframework",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/upstream/libarchive.xcframework/Package.swift",
+      "sha256": "cabb050c97e74d3d61e95420e4e8715be638229b704bea253712f65efaa2e057",
+      "swift59_manifest_blocked": false,
+      "tools_version": "5.9"
+    },
+    {
+      "declarations": [],
+      "identity": "libgit2.xcframework",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/upstream/libgit2.xcframework/Package.swift",
+      "sha256": "9b7b067644d5470427cd2140e9645e189de6e983541a68c64343128f1a0d5233",
+      "swift59_manifest_blocked": false,
+      "tools_version": "5.9"
+    },
+    {
+      "declarations": [
+        {
+          "declaration": ".package(url: \"https://github.com/the-swift-collective/zlib.git\", from: \"1.3.1\")",
+          "kind": "url",
+          "line": 22,
+          "location": "https://github.com/the-swift-collective/zlib.git"
+        }
+      ],
+      "identity": "libpng",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/upstream/libpng/Package.swift",
+      "sha256": "18f91e29f85de987d37004bef73b033825dadbd047221b14dc90b88bd47a0850",
+      "swift59_manifest_blocked": false,
+      "tools_version": "5.5"
+    },
+    {
+      "declarations": [
+        {
+          "declaration": ".package(url: \"https://github.com/the-swift-collective/libpng.git\", from: \"1.6.45\")",
+          "kind": "url",
+          "line": 21,
+          "location": "https://github.com/the-swift-collective/libpng.git"
+        }
+      ],
+      "identity": "libwebp",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/upstream/libwebp/Package.swift",
+      "sha256": "cefbd7a447a582e4fe93c704ef93265bf7e407fc108f94f2a9319f260032ac7f",
+      "swift59_manifest_blocked": false,
+      "tools_version": "5.5"
+    },
+    {
+      "declarations": [],
+      "identity": "swift-argument-parser",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/upstream/swift-argument-parser/Package.swift",
+      "sha256": "4eae0e28d24671d6ab75c2c7a0dd0326e6d48f8785510a3e403886fe8cf17d88",
+      "swift59_manifest_blocked": true,
+      "tools_version": "6.0"
+    },
+    {
+      "declarations": [],
+      "identity": "swift-asn1",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/asn1/Package.swift",
+      "sha256": "c46482de4edb5c21c263682d102e52b180c1420be592d6c957cdc06f8fc4e516",
+      "swift59_manifest_blocked": true,
+      "tools_version": "6.1"
+    },
+    {
+      "declarations": [],
+      "identity": "swift-atomics",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/upstream/swift-atomics/Package.swift",
+      "sha256": "99359621b74cbd0aca68d494716770df91f8f774e11ab3066234009aa54780f0",
+      "swift59_manifest_blocked": true,
+      "tools_version": "5.10"
+    },
+    {
+      "declarations": [],
+      "identity": "swift-collections",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/upstream/swift-collections/Package.swift",
+      "sha256": "d03f7808ec49983033cd83fdf7ba2967e2b9f1ca550fc742b253f72c18b84c66",
+      "swift59_manifest_blocked": true,
+      "tools_version": "6.4"
+    },
+    {
+      "declarations": [],
+      "identity": "swift-collections",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/upstream/swift-collections/Package@swift-6.2.swift",
+      "sha256": "460e205b2779bc9c03b47c5b50df8af449562a9f44e451fb7260512b6079c7fe",
+      "swift59_manifest_blocked": true,
+      "tools_version": "6.2"
+    },
+    {
+      "declarations": [
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-asn1.git\", from: \"1.2.0\")",
+          "kind": "url",
+          "line": 251,
+          "location": "https://github.com/apple/swift-asn1.git"
+        },
+        {
+          "declaration": ".package(path: \"../swift-asn1\")",
+          "kind": "path",
+          "line": 255,
+          "location": "../swift-asn1"
+        }
+      ],
+      "identity": "swift-crypto",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/upstream/swift-crypto/Package.swift",
+      "sha256": "78563df9020b2bf273172ace10da2a45275a0fe6856d10b3b4d873f67da7b588",
+      "swift59_manifest_blocked": true,
+      "tools_version": "6.1"
+    },
+    {
+      "declarations": [
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-atomics.git\", from: \"1.1.0\"),",
+          "kind": "url",
+          "line": 629,
+          "location": "https://github.com/apple/swift-atomics.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-collections.git\", from: \"1.1.0\"),",
+          "kind": "url",
+          "line": 630,
+          "location": "https://github.com/apple/swift-collections.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-system.git\", from: \"1.4.0\"),",
+          "kind": "url",
+          "line": 631,
+          "location": "https://github.com/apple/swift-system.git"
+        },
+        {
+          "declaration": ".package(path: \"../swift-atomics\"),",
+          "kind": "path",
+          "line": 635,
+          "location": "../swift-atomics"
+        },
+        {
+          "declaration": ".package(path: \"../swift-collections\"),",
+          "kind": "path",
+          "line": 636,
+          "location": "../swift-collections"
+        },
+        {
+          "declaration": ".package(path: \"../swift-system\"),",
+          "kind": "path",
+          "line": 637,
+          "location": "../swift-system"
+        }
+      ],
+      "identity": "swift-nio",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/nio/Package.swift",
+      "sha256": "1e9a640334e938a37668c986d9b789e192755ee5c2ca8f46ab697715cc253e0d",
+      "swift59_manifest_blocked": true,
+      "tools_version": "6.1"
+    },
+    {
+      "declarations": [
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-nio.git\", from: \"2.82.0\"),",
+          "kind": "url",
+          "line": 39,
+          "location": "https://github.com/apple/swift-nio.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-atomics.git\", from: \"1.0.2\"),",
+          "kind": "url",
+          "line": 40,
+          "location": "https://github.com/apple/swift-atomics.git"
+        }
+      ],
+      "identity": "swift-nio-http2",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/upstream/swift-nio-http2/Package.swift",
+      "sha256": "a652a5d50eced09ce6b75059620452bf0f3322c95424b94d6264020c2f0214a8",
+      "swift59_manifest_blocked": true,
+      "tools_version": "6.1"
+    },
+    {
+      "declarations": [
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-nio.git\", from: \"2.98.0\"),",
+          "kind": "url",
+          "line": 35,
+          "location": "https://github.com/apple/swift-nio.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-certificates.git\", from: \"1.19.4\"),",
+          "kind": "url",
+          "line": 36,
+          "location": "https://github.com/apple/swift-certificates.git"
+        },
+        {
+          "declaration": ".package(path: \"../swift-nio\"),",
+          "kind": "path",
+          "line": 40,
+          "location": "../swift-nio"
+        },
+        {
+          "declaration": ".package(path: \"../swift-certificates\"),",
+          "kind": "path",
+          "line": 41,
+          "location": "../swift-certificates"
+        }
+      ],
+      "identity": "swift-nio-ssl",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/upstream/swift-nio-ssl/Package.swift",
+      "sha256": "ad31b7e0766561a12900d28bf61ba196922c0d7c5e778045af0fd135ad777d09",
+      "swift59_manifest_blocked": true,
+      "tools_version": "6.1"
+    },
+    {
+      "declarations": [],
+      "identity": "swift-system",
+      "language_mode6": true,
+      "manifest": "deps/agent-swift59/upstream/swift-system/Package.swift",
+      "sha256": "cdcaeef614db2d5a498c5b23a3c83f57eb4c3d8289206c47028b0e20e5053667",
+      "swift59_manifest_blocked": true,
+      "tools_version": "6.1"
+    },
+    {
+      "declarations": [],
+      "identity": "zlib",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/upstream/zlib/Package.swift",
+      "sha256": "774236e0465dc4230d4f5d20df6a99bb4fd84224c39578bb66f4b30f5569e46b",
+      "swift59_manifest_blocked": false,
+      "tools_version": "5.5"
+    },
+    {
+      "declarations": [
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-atomics.git\", from: \"1.1.0\"),",
+          "kind": "url",
+          "line": 624,
+          "location": "https://github.com/apple/swift-atomics.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-collections.git\", from: \"1.1.0\"),",
+          "kind": "url",
+          "line": 625,
+          "location": "https://github.com/apple/swift-collections.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-system.git\", from: \"1.4.0\"),",
+          "kind": "url",
+          "line": 626,
+          "location": "https://github.com/apple/swift-system.git"
+        },
+        {
+          "declaration": ".package(path: \"../swift-atomics\"),",
+          "kind": "path",
+          "line": 630,
+          "location": "../swift-atomics"
+        },
+        {
+          "declaration": ".package(path: \"../swift-collections\"),",
+          "kind": "path",
+          "line": 631,
+          "location": "../swift-collections"
+        },
+        {
+          "declaration": ".package(path: \"../swift-system\"),",
+          "kind": "path",
+          "line": 632,
+          "location": "../swift-system"
+        }
+      ],
+      "identity": "swift-nio-min",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/nm/Package.swift",
+      "sha256": "322f4f3c44eb806b8ce865f46cb934b63bdd900463bff02b30b838a47e91e210",
+      "swift59_manifest_blocked": true,
+      "tools_version": "6.1"
+    },
+    {
+      "declarations": [
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-crypto.git\", \"3.12.3\"..<\"5.0.0\")",
+          "kind": "url",
+          "line": 85,
+          "location": "https://github.com/apple/swift-crypto.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-crypto.git\", \"3.12.3\"..<\"5.0.0-beta.max\")",
+          "kind": "url",
+          "line": 90,
+          "location": "https://github.com/apple/swift-crypto.git"
+        },
+        {
+          "declaration": ".package(url: \"https://github.com/apple/swift-asn1.git\", from: \"1.1.0\")",
+          "kind": "url",
+          "line": 95,
+          "location": "https://github.com/apple/swift-asn1.git"
+        },
+        {
+          "declaration": ".package(path: \"../swift-crypto\"),",
+          "kind": "path",
+          "line": 99,
+          "location": "../swift-crypto"
+        },
+        {
+          "declaration": ".package(path: \"../swift-asn1\"),",
+          "kind": "path",
+          "line": 100,
+          "location": "../swift-asn1"
+        }
+      ],
+      "identity": "swift-certificates",
+      "language_mode6": false,
+      "manifest": "deps/agent-swift59/cert/Package.swift",
+      "sha256": "c3f671218bdec18adbde1416d9ae956595f40a36879427a151f80b0a4285fe32",
+      "swift59_manifest_blocked": true,
+      "tools_version": "6.1"
+    }
+  ],
+  "objects_verified": 21,
+  "provenance_verified": true,
+  "remote_literal_declaration_coverage_complete": true,
+  "root_lock_pins": 16,
+  "root_lock_schema": 3,
+  "root_main_pin_differences": [
+    "libarchive.xcframework"
+  ],
+  "runtime_verified": false,
+  "schema": 1,
+  "semantic_typecheck_executed": false,
+  "source_backport_applied": false,
+  "swift59_compatible_verified": false,
+  "swiftc_on_path": null,
+  "swiftpm_resolve_executed": false,
+  "testing_import_files": 98
+}

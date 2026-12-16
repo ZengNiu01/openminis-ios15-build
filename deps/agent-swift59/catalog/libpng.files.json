@@ -1,0 +1,18 @@
+{
+  ".github/workflows/swift-debug-macos.yml": "5954e46ac4f29ee1704f03b522805f407765410bbc385e3a6f3ad495b05d773f",
+  ".github/workflows/swift-debug-ubuntu.yml": "49a3c39879deb0baff37b068a9a7382f8405ed81d9b0d45d4347b81223c5f0aa",
+  ".github/workflows/swift-debug-windows.yml": "7d04d6f1a49f95d89bbc1c4373a0bbc31d75be3f4230d2ea683ca4de43a4447f",
+  ".github/workflows/swift-macos.yml": "24e25140a0b8ff35879548e3579a33c69a2986e536ac54d13bdd026ad388888f",
+  ".github/workflows/swift-ubuntu.yml": "9dd1d2526c2f74bd3684bff508fde1a5906b2372f57d1b0fefb32710c87a1878",
+  ".github/workflows/swift-windows.yml": "a831890d45aecf635009e5d6d40cee293d2776c97b518d820048b12ca6e9361d",
+  ".gitignore": "835a922c21f2f2c481698793aec2bbcb1f9723889b93f1928be851af9ec2e6f7",
+  ".gitmodules": "123f520799e42136af83989504c11e78fff097fefe3cea08dacaac6cd3385025",
+  "LICENSE": "7317e078e2d3b5d7ba5a6159e650945153262b44b76f6700f8e9edb261c5143e",
+  "Package.resolved": "0cd872ca42114cf06fb68a6277057d9575398fd7998222435880571150decc2b",
+  "Package.swift": "18f91e29f85de987d37004bef73b033825dadbd047221b14dc90b88bd47a0850",
+  "README.md": "506b3deafc13de198ae93ccc0671e2836a9f2ec36e5e6f04c7f74281649ec066",
+  "Sources/LibPNG/LibPNG.swift": "fad68c07266c28e57c362701f344ddffa841eb0f787f31f5152845a09c36990a",
+  "Sources/pnglibconf/include/pnglibconf.h": "13133e0bdfa50c7a63b05994927b88d8fb6faf21e90b60912ef6965c862faa8d",
+  "Sources/pnglibconf/pnglibconf.c": "2a34b07b3fa533c85eef33269ca3d4fb6413cca8b3bf5b8c9ae294a04d7f100b",
+  "Tests/LibPNGTests/LibPNGTests.swift": "da4f25d0c43217d0aef3bed20bd00f3be2527b6b967780c8c7d1a2a2a946917d"
+}

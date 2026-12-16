@@ -1,0 +1,23 @@
+{
+  ".github/workflows/build.yml": "e0b9630ff537993507f5de55af278a9bc9b1cfb0bb51aac6d46633f401d8027a",
+  ".github/workflows/test.yml": "1e3eb71506cc99a7389c0f724b995a0b48d5c05ff082de5583b4bf7bb0882879",
+  ".gitignore": "04e72c457b2b30fb9f5a29b516e2316a4e5c375a09f87a0b6e1fad9d4465698e",
+  ".root": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "AGENTS.md": "d8dc8af8f4f2cd61256f84340339624bc6a0070b95fa24478134f3500d9b004b",
+  "LICENSE": "c95277a8b217de956fc77fba9553b33e04b292c568303f50f0a7207cd8863a38",
+  "Package.swift": "9b7b067644d5470427cd2140e9645e189de6e983541a68c64343128f1a0d5233",
+  "Package.swift.template": "fb35cb4e1b2e3783122a8ba31f331f148b63170fadab10107c3e349a7aad40ea",
+  "README.md": "f3bd66c5d5178799acb17d8a7a1b1ae59c93df183c10f6fc0a516eee669f4db0",
+  "Script/build-manifest.sh": "fbd94b22598d8612881e74efaa921bf0e4503f3f11e83c37d336302d427736ac",
+  "Script/build-platform.sh": "8e6bb710f6bb011246f4bb27760a822db53e61c4d34c94f54560248420747577",
+  "Script/build-variant.sh": "18145dcfcd75ba6e14301881967780e7127ca1f60cfe605169cad5ac94611174",
+  "Script/build.sh": "b43604ea3fdf7620318bed6882b2715dc158ad9eb1b6e9250e56c6f85fa406b5",
+  "Script/fetch-upstream.sh": "3466f3c2b0e4d8eb83bcb6635a876f58a75a525e196632df80350d77014bdf91",
+  "Script/merge-xcframework.sh": "ff3a46f6efa90f782a8bdf490ef0b1b2b6641b8eb962771144ea9b70a85d1b20",
+  "Script/next-tag.sh": "10f2068389ea8ff343fa3242d1fc7b8deaffa0d019b9846904bb406e62772a80",
+  "Script/resolve-upstream.sh": "cd5f8e9c99a226d76e516c2bb25c6244cd9a7f0fdca1e47f918445f62bd6419c",
+  "Script/test.sh": "fa40529074a7d769b550d7867d578da4ed5017c19db465dbc2f8635fb0ed3c0d",
+  "Sources/GitKit/GitKit.swift": "abdc8078dd98445fefb1fede75e1747b8c486814fd213f9075a19f8d406cfb8d",
+  "Tests/GitKitTests/ShallowCloneTests.swift": "df9334dcf8bb9f88326a9c293a171104a2f4935a683fc383b3da63a28a071f4f",
+  "Upstream.versions": "b9c9c094e84163ee6e3c5add8d7658e92d3152c93c5ab55d2b19919171c9ee58"
+}

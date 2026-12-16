@@ -1,0 +1,74 @@
+{
+  "sha": "f1d153b90420f9fcc6ef916cd67ea96f0e68d137",
+  "url": "https://api.github.com/repos/the-swift-collective/zlib/git/trees/f1d153b90420f9fcc6ef916cd67ea96f0e68d137",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b2a9c40649b84dc86edc204345b4f8201027536d",
+      "url": "https://api.github.com/repos/the-swift-collective/zlib/git/trees/b2a9c40649b84dc86edc204345b4f8201027536d"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "963aa9892b56f3455cd27a12691d474f71ee8895",
+      "size": 525,
+      "url": "https://api.github.com/repos/the-swift-collective/zlib/git/blobs/963aa9892b56f3455cd27a12691d474f71ee8895"
+    },
+    {
+      "path": ".gitmodules",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "266670c2bbc104108bfc6272f8a7f8d9f03ceb0b",
+      "size": 89,
+      "url": "https://api.github.com/repos/the-swift-collective/zlib/git/blobs/266670c2bbc104108bfc6272f8a7f8d9f03ceb0b"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b517acd5764a11fbf78da7897cedc126c8bb9038",
+      "size": 1002,
+      "url": "https://api.github.com/repos/the-swift-collective/zlib/git/blobs/b517acd5764a11fbf78da7897cedc126c8bb9038"
+    },
+    {
+      "path": "Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26456e6b6ddefd7b1bd149ea5c0ca86df0c1c807",
+      "size": 1341,
+      "url": "https://api.github.com/repos/the-swift-collective/zlib/git/blobs/26456e6b6ddefd7b1bd149ea5c0ca86df0c1c807"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f652f66813a8cf7a548c145bd1d4cf0acd5c8514",
+      "size": 2289,
+      "url": "https://api.github.com/repos/the-swift-collective/zlib/git/blobs/f652f66813a8cf7a548c145bd1d4cf0acd5c8514"
+    },
+    {
+      "path": "Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8d0396c0da567cbf1544a00421380a0a0453109f",
+      "url": "https://api.github.com/repos/the-swift-collective/zlib/git/trees/8d0396c0da567cbf1544a00421380a0a0453109f"
+    },
+    {
+      "path": "Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "923ea3bb8a188a14e3688b41393b2ee60801a09a",
+      "url": "https://api.github.com/repos/the-swift-collective/zlib/git/trees/923ea3bb8a188a14e3688b41393b2ee60801a09a"
+    },
+    {
+      "path": "zlib",
+      "mode": "160000",
+      "type": "commit",
+      "sha": "afcd7d6652aaa890e426a22ee327d508783d76c8"
+    }
+  ],
+  "truncated": false
+}

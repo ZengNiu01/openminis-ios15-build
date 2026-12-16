@@ -1,0 +1,519 @@
+{
+  "lock_path": "DevKit/Apelin/Packages/ApelinAgent/Package.resolved",
+  "lock_sha256": "d9213345676469dff992521734d8ededdf5bab5de29dc9a8d4f8ac556c02a29f",
+  "packages": [
+    {
+      "archive": "deps/agent-swift59/archives/cstb-a47f4ecf3a139ac2f53ed27a984853c9f98097f1.tar.gz",
+      "archive_sha256": "b734d6872783cb09bea7851343dd9e95a7d2d1017e663414cb152235ce69766a",
+      "file_count": 84,
+      "identity": "cstb",
+      "inventory": "deps/agent-swift59/catalog/cstb.files.json",
+      "inventory_sha256": "68f3b539519ff0140a236c5ff34cf645f00fe39d0cba06de439fa312c6168e1e",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/troughton/Cstb.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "0328c920d95ecbccf658f23e79e29c77ae0c5f937bcb5bf47d2b6c20673cb6f7",
+          "tools_line": "// swift-tools-version:5.1"
+        }
+      ],
+      "revision": "a47f4ecf3a139ac2f53ed27a984853c9f98097f1",
+      "source": "deps/agent-swift59/upstream/cstb",
+      "source_bytes": 2316455,
+      "source_url": "https://codeload.github.com/troughton/Cstb/tar.gz/a47f4ecf3a139ac2f53ed27a984853c9f98097f1",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "1.0.6"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/kwwk-69e6e0bfac850366bb31e5706262421c9e3e74bb.tar.gz",
+      "archive_sha256": "c615e13ac7d1770afaa414005d185cf499442ea8c9bb96df50241ae790974af9",
+      "file_count": 578,
+      "identity": "kwwk",
+      "inventory": "deps/agent-swift59/catalog/kwwk.files.json",
+      "inventory_sha256": "79cbe3abc7f06f17dc1aa96ad4e276f0b138f6d8ddc2a6a244567a4293dd900b",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/yellowplushq/kwwk.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "1aa6ee75987c3573444536d0b65e93f0104c817fbd120fc0844d53a6525b4864",
+          "tools_line": "// swift-tools-version: 6.1"
+        }
+      ],
+      "revision": "69e6e0bfac850366bb31e5706262421c9e3e74bb",
+      "source": "deps/agent-swift59/upstream/kwwk",
+      "source_bytes": 9116423,
+      "source_url": "https://codeload.github.com/yellowplushq/kwwk/tar.gz/69e6e0bfac850366bb31e5706262421c9e3e74bb",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "0.1.139"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/libarchive.xcframework-554c59260965ac6afac43cfa6e813ea73917ac9d.tar.gz",
+      "archive_sha256": "23d997fce4222f9208facc3ab4ccec6b4e3003f13f926b8b64fef0d9075474ef",
+      "file_count": 70,
+      "identity": "libarchive.xcframework",
+      "inventory": "deps/agent-swift59/catalog/libarchive.xcframework.files.json",
+      "inventory_sha256": "f88ac81b2f26759da7ae0e28f261c57ae3d398f46460d838804413c582967944",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "cabb050c97e74d3d61e95420e4e8715be638229b704bea253712f65efaa2e057",
+          "tools_line": "// swift-tools-version: 5.9"
+        }
+      ],
+      "revision": "554c59260965ac6afac43cfa6e813ea73917ac9d",
+      "source": "deps/agent-swift59/upstream/libarchive.xcframework",
+      "source_bytes": 2724014,
+      "source_url": "https://codeload.github.com/Lakr233/libarchive.xcframework/tar.gz/554c59260965ac6afac43cfa6e813ea73917ac9d",
+      "status": "downloaded",
+      "symlinks": {
+        "CLAUDE.md": "AGENTS.md"
+      },
+      "version": "1.0.1"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/libgit2.xcframework-983a47947dae35495cf367cf0bf7811ae59699e2.tar.gz",
+      "archive_sha256": "87b1e5fc02b07a18d1ba42a568a0ef933278afd80ebb4c9f581edd203c663662",
+      "file_count": 21,
+      "identity": "libgit2.xcframework",
+      "inventory": "deps/agent-swift59/catalog/libgit2.xcframework.files.json",
+      "inventory_sha256": "82ca6b957724cf09ecb0979ca388d9ebe4f84fc7ef268971c540b85119b84936",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/Lakr233/libgit2.xcframework.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "9b7b067644d5470427cd2140e9645e189de6e983541a68c64343128f1a0d5233",
+          "tools_line": "// swift-tools-version: 5.9"
+        }
+      ],
+      "revision": "983a47947dae35495cf367cf0bf7811ae59699e2",
+      "source": "deps/agent-swift59/upstream/libgit2.xcframework",
+      "source_bytes": 141318,
+      "source_url": "https://codeload.github.com/Lakr233/libgit2.xcframework/tar.gz/983a47947dae35495cf367cf0bf7811ae59699e2",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "1.0.0"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/libpng-0eff23aca92a086b7892831f5cb4f58e15be9449.tar.gz",
+      "archive_sha256": "e9d3334ece47b4664566e397ffcd4faac785d7a933920a8bce989b1963d7ec3d",
+      "file_count": 16,
+      "identity": "libpng",
+      "inventory": "deps/agent-swift59/catalog/libpng.files.json",
+      "inventory_sha256": "de78965f1dd9a597778a6a5d0980bf76aa7c7add5cb35ed7c7181c522f892a5d",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/the-swift-collective/libpng.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "18f91e29f85de987d37004bef73b033825dadbd047221b14dc90b88bd47a0850",
+          "tools_line": "// swift-tools-version: 5.5"
+        }
+      ],
+      "revision": "0eff23aca92a086b7892831f5cb4f58e15be9449",
+      "source": "deps/agent-swift59/upstream/libpng",
+      "source_bytes": 21051,
+      "source_url": "https://codeload.github.com/the-swift-collective/libpng/tar.gz/0eff23aca92a086b7892831f5cb4f58e15be9449",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "1.6.45"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/libwebp-5f745a17b9a5c2a4283f17c2cde4517610ab5f99.tar.gz",
+      "archive_sha256": "66c731596f665aed19fae6487cc9c44f8767e9db6a309e8783415d2e2066db79",
+      "file_count": 14,
+      "identity": "libwebp",
+      "inventory": "deps/agent-swift59/catalog/libwebp.files.json",
+      "inventory_sha256": "94713aada5a5a6c44e110e1e9bafd3f1f607fc1c4457b7ecab3351ecd65d76df",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/the-swift-collective/libwebp.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "cefbd7a447a582e4fe93c704ef93265bf7e407fc108f94f2a9319f260032ac7f",
+          "tools_line": "// swift-tools-version: 5.5"
+        }
+      ],
+      "revision": "5f745a17b9a5c2a4283f17c2cde4517610ab5f99",
+      "source": "deps/agent-swift59/upstream/libwebp",
+      "source_bytes": 12935,
+      "source_url": "https://codeload.github.com/the-swift-collective/libwebp/tar.gz/5f745a17b9a5c2a4283f17c2cde4517610ab5f99",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "1.4.1"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/swift-argument-parser-6a52f3251125d74daf04fcbd5e6f08a75d074382.tar.gz",
+      "archive_sha256": "23ab82e8be3b82b199a008e0044229ae327a8824734d917b78bcdde64ce81ec1",
+      "file_count": 268,
+      "identity": "swift-argument-parser",
+      "inventory": "deps/agent-swift59/catalog/swift-argument-parser.files.json",
+      "inventory_sha256": "e57383cd9d9b2042915b24f4d4fc3fcdb71bfcf0793b13ab078c3737121d6137",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/apple/swift-argument-parser.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "4eae0e28d24671d6ab75c2c7a0dd0326e6d48f8785510a3e403886fe8cf17d88",
+          "tools_line": "// swift-tools-version:6.0"
+        }
+      ],
+      "revision": "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+      "source": "deps/agent-swift59/upstream/swift-argument-parser",
+      "source_bytes": 1845019,
+      "source_url": "https://codeload.github.com/apple/swift-argument-parser/tar.gz/6a52f3251125d74daf04fcbd5e6f08a75d074382",
+      "status": "downloaded",
+      "symlinks": {
+        "Plugins/GenerateDoccReference/GenerateCommon": "../GenerateCommon",
+        "Plugins/GenerateManual/GenerateCommon": "../GenerateCommon"
+      },
+      "version": "1.8.2"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/swift-asn1-3b6410f7dee09eb33cdd26260c5fd47fda19b0e2.tar.gz",
+      "archive_sha256": "90c66e2d1efba093afc1bfee861d2208c43d122340218ce5558b3cebd1252b26",
+      "file_count": 212,
+      "identity": "swift-asn1",
+      "inventory": "deps/agent-swift59/catalog/swift-asn1.files.json",
+      "inventory_sha256": "c21e260dad4a99b2af65a38d03ab43f6224e36bf5b27dcf48a7fa5c88ca90021",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/apple/swift-asn1.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "c46482de4edb5c21c263682d102e52b180c1420be592d6c957cdc06f8fc4e516",
+          "tools_line": "// swift-tools-version:6.1"
+        }
+      ],
+      "revision": "3b6410f7dee09eb33cdd26260c5fd47fda19b0e2",
+      "source": "deps/agent-swift59/asn1",
+      "source_bytes": 845710,
+      "source_url": "https://codeload.github.com/apple/swift-asn1/tar.gz/3b6410f7dee09eb33cdd26260c5fd47fda19b0e2",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "1.7.3"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/swift-atomics-0442cb5a3f98ab802acb777929fdb446bda11a34.tar.gz",
+      "archive_sha256": "e2652977537003d50b8da1f330ef73d94e50e294b7f5a2fd0f2ddbb03fbf632f",
+      "file_count": 144,
+      "identity": "swift-atomics",
+      "inventory": "deps/agent-swift59/catalog/swift-atomics.files.json",
+      "inventory_sha256": "4b8d3a3b6b8ff9c771c359ebb2651d6225dfd0344215a61cd65d8bc99d46900d",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/apple/swift-atomics.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "99359621b74cbd0aca68d494716770df91f8f774e11ab3066234009aa54780f0",
+          "tools_line": "// swift-tools-version:5.10"
+        }
+      ],
+      "revision": "0442cb5a3f98ab802acb777929fdb446bda11a34",
+      "source": "deps/agent-swift59/upstream/swift-atomics",
+      "source_bytes": 3519078,
+      "source_url": "https://codeload.github.com/apple/swift-atomics/tar.gz/0442cb5a3f98ab802acb777929fdb446bda11a34",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "1.3.1"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/swift-collections-35a1edcb8ebd2bfe251d587f0b69e62af28f508c.tar.gz",
+      "archive_sha256": "53d8cd6a7a8647a47954f5207559834f0500579bc72394267c073ce23e222bda",
+      "file_count": 886,
+      "identity": "swift-collections",
+      "inventory": "deps/agent-swift59/catalog/swift-collections.files.json",
+      "inventory_sha256": "38dc4d3d855f525aae7ddb79211a37d5ede8d045ba7025215fcf9e2317ad2669",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/apple/swift-collections.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "d03f7808ec49983033cd83fdf7ba2967e2b9f1ca550fc742b253f72c18b84c66",
+          "tools_line": "// swift-tools-version:6.4"
+        },
+        {
+          "path": "Package@swift-6.2.swift",
+          "sha256": "460e205b2779bc9c03b47c5b50df8af449562a9f44e451fb7260512b6079c7fe",
+          "tools_line": "// swift-tools-version:6.2"
+        }
+      ],
+      "revision": "35a1edcb8ebd2bfe251d587f0b69e62af28f508c",
+      "source": "deps/agent-swift59/upstream/swift-collections",
+      "source_bytes": 13896312,
+      "source_url": "https://codeload.github.com/apple/swift-collections/tar.gz/35a1edcb8ebd2bfe251d587f0b69e62af28f508c",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "1.7.3"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/swift-crypto-da9d28d69ebe3894b18376c8f2395c2f37b8448f.tar.gz",
+      "archive_sha256": "a99226ce0535133ac5b54dc528904c3db7eddfca520853b2c3495b72f4f2b9cb",
+      "file_count": 1044,
+      "identity": "swift-crypto",
+      "inventory": "deps/agent-swift59/catalog/swift-crypto.files.json",
+      "inventory_sha256": "85a3c542dfe1aa605a9ce33e9a12a113a56136c1d2d634b79ff8f168471c8217",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/apple/swift-crypto.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "78563df9020b2bf273172ace10da2a45275a0fe6856d10b3b4d873f67da7b588",
+          "tools_line": "// swift-tools-version:6.1"
+        }
+      ],
+      "revision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+      "source": "deps/agent-swift59/upstream/swift-crypto",
+      "source_bytes": 39952193,
+      "source_url": "https://codeload.github.com/apple/swift-crypto/tar.gz/da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "4.5.2"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/swift-nio-21de5f08c1a166a6dd293d0e587ad977bf8dac5d.tar.gz",
+      "archive_sha256": "a01d201e948272035f080bc138a331ee2f34276eee198225ca712dd376ec0f3f",
+      "file_count": 765,
+      "identity": "swift-nio",
+      "inventory": "deps/agent-swift59/catalog/swift-nio.files.json",
+      "inventory_sha256": "1f402354edef81aad9077f382af3b2ccad4ef37cad3f99697d3f66e7ba3a76e2",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/apple/swift-nio.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "1e9a640334e938a37668c986d9b789e192755ee5c2ca8f46ab697715cc253e0d",
+          "tools_line": "// swift-tools-version:6.1"
+        }
+      ],
+      "revision": "21de5f08c1a166a6dd293d0e587ad977bf8dac5d",
+      "source": "deps/agent-swift59/nio",
+      "source_bytes": 9239890,
+      "source_url": "https://codeload.github.com/apple/swift-nio/tar.gz/21de5f08c1a166a6dd293d0e587ad977bf8dac5d",
+      "status": "downloaded",
+      "symlinks": {
+        "Tests/NIOFSIntegrationTests/Test Data/Foo.symlink": "Foo",
+        "Tests/NIOFSIntegrationTests/Test Data/README.md.symlink": "README.md"
+      },
+      "version": "2.103.0"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/swift-nio-http2-0f3e54e29c944c2e835ad52159da7d9e1c94ac69.tar.gz",
+      "archive_sha256": "1c480c39c01b8257f057df47b18a5cf9bc455fb4e6dcba1891c90ee07d7ec143",
+      "file_count": 614,
+      "identity": "swift-nio-http2",
+      "inventory": "deps/agent-swift59/catalog/swift-nio-http2.files.json",
+      "inventory_sha256": "fe2e94d7f1244b28dfe536d781fdbffa4cfe7e8782a453fef687ad810ae9d453",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/apple/swift-nio-http2.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "a652a5d50eced09ce6b75059620452bf0f3322c95424b94d6264020c2f0214a8",
+          "tools_line": "// swift-tools-version:6.1"
+        }
+      ],
+      "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+      "source": "deps/agent-swift59/upstream/swift-nio-http2",
+      "source_bytes": 63789302,
+      "source_url": "https://codeload.github.com/apple/swift-nio-http2/tar.gz/0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "1.46.0"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/swift-nio-ssl-322f3c2a4a21df31c84ca416bf65ee5e9059e440.tar.gz",
+      "archive_sha256": "bcf126465714339d8842af396bf9a670c00681f8e1df6f4b8a058b2e31d8a9df",
+      "file_count": 769,
+      "identity": "swift-nio-ssl",
+      "inventory": "deps/agent-swift59/catalog/swift-nio-ssl.files.json",
+      "inventory_sha256": "f2835ba7a7d022dfe7ab97eca0e9aafa5bb8720b173a0ee20b1fac374c1caf9f",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/apple/swift-nio-ssl.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "ad31b7e0766561a12900d28bf61ba196922c0d7c5e778045af0fd135ad777d09",
+          "tools_line": "// swift-tools-version:6.1"
+        }
+      ],
+      "revision": "322f3c2a4a21df31c84ca416bf65ee5e9059e440",
+      "source": "deps/agent-swift59/upstream/swift-nio-ssl",
+      "source_bytes": 15074209,
+      "source_url": "https://codeload.github.com/apple/swift-nio-ssl/tar.gz/322f3c2a4a21df31c84ca416bf65ee5e9059e440",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "2.37.5"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/swift-system-869129b7bf4ecc57b97d0193ad29690ca2134750.tar.gz",
+      "archive_sha256": "bd18faa740f5bd92856c21bc6928d91511e153965087abbc81639c99491400a9",
+      "file_count": 99,
+      "identity": "swift-system",
+      "inventory": "deps/agent-swift59/catalog/swift-system.files.json",
+      "inventory_sha256": "3cf1e7ba3ec214e19845e91d0cd177d3d99f844fe6c9c18a08896418d50c5277",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/apple/swift-system.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "cdcaeef614db2d5a498c5b23a3c83f57eb4c3d8289206c47028b0e20e5053667",
+          "tools_line": "// swift-tools-version:6.1"
+        }
+      ],
+      "revision": "869129b7bf4ecc57b97d0193ad29690ca2134750",
+      "source": "deps/agent-swift59/upstream/swift-system",
+      "source_bytes": 715864,
+      "source_url": "https://codeload.github.com/apple/swift-system/tar.gz/869129b7bf4ecc57b97d0193ad29690ca2134750",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "1.8.1"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/zlib-f1d153b90420f9fcc6ef916cd67ea96f0e68d137.tar.gz",
+      "archive_sha256": "3c2df056498471bf9dacd415c48a31f053976b22b579b5ab3a56ee0f90c58fcb",
+      "file_count": 13,
+      "identity": "zlib",
+      "inventory": "deps/agent-swift59/catalog/zlib.files.json",
+      "inventory_sha256": "a969eab5dfcfd0daa25c74130f77cda7d1c477b87c785fcefa36f13b1c304451",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/the-swift-collective/zlib.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "774236e0465dc4230d4f5d20df6a99bb4fd84224c39578bb66f4b30f5569e46b",
+          "tools_line": "// swift-tools-version: 5.5"
+        }
+      ],
+      "revision": "f1d153b90420f9fcc6ef916cd67ea96f0e68d137",
+      "source": "deps/agent-swift59/upstream/zlib",
+      "source_bytes": 8669,
+      "source_url": "https://codeload.github.com/the-swift-collective/zlib/tar.gz/f1d153b90420f9fcc6ef916cd67ea96f0e68d137",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "1.3.2"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/swift-nio-min-cd6710454f25733900e133c6caf5188952763c36.tar.gz",
+      "archive_sha256": "17d9db1c019879b3d4bf7b9127892b93ad517eb456de8395fe11904b0e4fdfec",
+      "file_count": 758,
+      "identity": "swift-nio-min",
+      "inventory": "deps/agent-swift59/catalog/swift-nio-min.files.json",
+      "inventory_sha256": "5991f35949ad5d1152eb926a544a9ae980696a3c0d79d31e05ea6caf568bfd29",
+      "kind": "alternativeEvidence",
+      "location": "https://github.com/apple/swift-nio.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "322f4f3c44eb806b8ce865f46cb934b63bdd900463bff02b30b838a47e91e210",
+          "tools_line": "// swift-tools-version:6.1"
+        }
+      ],
+      "reason": "Lower-bound source inspection only; does not replace selected swift-nio 2.103.0. Commit is recorded by the GitHub tag archive global PAX comment.",
+      "revision": "cd6710454f25733900e133c6caf5188952763c36",
+      "source": "deps/agent-swift59/nm",
+      "source_bytes": 8970500,
+      "source_url": "https://codeload.github.com/apple/swift-nio/tar.gz/cd6710454f25733900e133c6caf5188952763c36",
+      "status": "downloaded",
+      "symlinks": {
+        "Tests/NIOFSIntegrationTests/Test Data/Foo.symlink": "Foo",
+        "Tests/NIOFSIntegrationTests/Test Data/README.md.symlink": "README.md"
+      },
+      "version": "2.98.0"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/swift-certificates-449dbbecd0f31e82b510ada227ca152caa8b5e98.tar.gz",
+      "archive_sha256": "93f22f59f70b40600bff2e1debadd3e8f96d8579305e4a7755161baa81043db7",
+      "file_count": 365,
+      "identity": "swift-certificates",
+      "inventory": "deps/agent-swift59/catalog/swift-certificates.files.json",
+      "inventory_sha256": "8dba9d6b0dcf7685262f97d4ae41d5b5b13222070106d8bdcc14186e61f8291d",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/apple/swift-certificates.git",
+      "manifests": [
+        {
+          "path": "Package.swift",
+          "sha256": "c3f671218bdec18adbde1416d9ae956595f40a36879427a151f80b0a4285fe32",
+          "tools_line": "// swift-tools-version:6.1"
+        }
+      ],
+      "reason": "swift-nio-ssl 2.37.5 Package.swift declares from 1.19.4 for its test-only X509 target; exact lower-bound tag acquired, not an asserted resolver choice",
+      "revision": "449dbbecd0f31e82b510ada227ca152caa8b5e98",
+      "source": "deps/agent-swift59/cert",
+      "source_bytes": 2214635,
+      "source_url": "https://codeload.github.com/apple/swift-certificates/tar.gz/449dbbecd0f31e82b510ada227ca152caa8b5e98",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "1.19.4"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/libpng-c-93bc3a848b533d612a121a0c31e304cd02be7465.tar.gz",
+      "archive_sha256": "19270a97f146438f74cc93582323d99810fb62dcd156e197335cdc76522fda63",
+      "file_count": 579,
+      "identity": "libpng-c",
+      "inventory": "deps/agent-swift59/catalog/libpng-c.files.json",
+      "inventory_sha256": "945b23e033f1e7f797ffe82d1593f3ef8194b8d98bd3107cf389c174971895dd",
+      "kind": "gitSubmodule",
+      "location": "https://github.com/the-swift-collective/LibPNGC.git",
+      "manifests": [],
+      "mount_path": "libpng",
+      "parent": "libpng",
+      "revision": "93bc3a848b533d612a121a0c31e304cd02be7465",
+      "source": "deps/agent-swift59/upstream/libpng-c",
+      "source_bytes": 6186353,
+      "source_url": "https://codeload.github.com/the-swift-collective/LibPNGC/tar.gz/93bc3a848b533d612a121a0c31e304cd02be7465",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "gitlink"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/libwebp-c-1344795cd5659d7526feee789be0991ba1e229fe.tar.gz",
+      "archive_sha256": "49fd6547daada901e891bbddf9bddc7a5f51fec3cef4467ba5bffe83bcf1c74f",
+      "file_count": 339,
+      "identity": "libwebp-c",
+      "inventory": "deps/agent-swift59/catalog/libwebp-c.files.json",
+      "inventory_sha256": "c2c75240039699f12d5588fa62cb14da8161cbe23f29decc1757640f32aa4acc",
+      "kind": "gitSubmodule",
+      "location": "https://github.com/the-swift-collective/LibWebPC.git",
+      "manifests": [],
+      "mount_path": "libwebp",
+      "parent": "libwebp",
+      "revision": "1344795cd5659d7526feee789be0991ba1e229fe",
+      "source": "deps/agent-swift59/upstream/libwebp-c",
+      "source_bytes": 8000527,
+      "source_url": "https://codeload.github.com/the-swift-collective/LibWebPC/tar.gz/1344795cd5659d7526feee789be0991ba1e229fe",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "gitlink"
+    },
+    {
+      "archive": "deps/agent-swift59/archives/zlib-c-afcd7d6652aaa890e426a22ee327d508783d76c8.tar.gz",
+      "archive_sha256": "4e7c4d6022ab062fba94013cbef518e6da0d2df01482a08dbb9c104883d404f1",
+      "file_count": 262,
+      "identity": "zlib-c",
+      "inventory": "deps/agent-swift59/catalog/zlib-c.files.json",
+      "inventory_sha256": "4d83de4527fa937798995f961496c710b3f339de2ab50c644649bb7eaa9dc245",
+      "kind": "gitSubmodule",
+      "location": "https://github.com/the-swift-collective/ZLibC.git",
+      "manifests": [],
+      "mount_path": "zlib",
+      "parent": "zlib",
+      "revision": "afcd7d6652aaa890e426a22ee327d508783d76c8",
+      "source": "deps/agent-swift59/upstream/zlib-c",
+      "source_bytes": 4435682,
+      "source_url": "https://codeload.github.com/the-swift-collective/ZLibC/tar.gz/afcd7d6652aaa890e426a22ee327d508783d76c8",
+      "status": "downloaded",
+      "symlinks": {},
+      "version": "gitlink"
+    }
+  ],
+  "schema": 1,
+  "scope": "ApelinAgent Package.resolved remote pins; source acquisition is not SwiftPM resolution or build",
+  "swift_compiler_available": false
+}

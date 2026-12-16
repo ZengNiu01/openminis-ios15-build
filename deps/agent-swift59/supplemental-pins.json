@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "note": "Additional acquisition pins only; not a SwiftPM resolver output. Certificates is absent from the delivered root lock but declared by locked NIOSSL. Gitlinks are exact parent-commit submodule entries.",
+  "pins": [
+    {
+      "identity": "swift-nio-min", "location": "https://github.com/apple/swift-nio.git", "kind": "alternativeEvidence",
+      "state": {"revision": "cd6710454f25733900e133c6caf5188952763c36", "version": "2.98.0"},
+      "reason": "Lower-bound source inspection only; does not replace selected swift-nio 2.103.0. Commit is recorded by the GitHub tag archive global PAX comment."
+    },
+    {
+      "identity": "swift-certificates", "location": "https://github.com/apple/swift-certificates.git", "kind": "remoteSourceControl",
+      "state": {"revision": "449dbbecd0f31e82b510ada227ca152caa8b5e98", "version": "1.19.4"},
+      "reason": "swift-nio-ssl 2.37.5 Package.swift declares from 1.19.4 for its test-only X509 target; exact lower-bound tag acquired, not an asserted resolver choice"
+    },
+    {
+      "identity": "libpng-c", "location": "https://github.com/the-swift-collective/LibPNGC.git", "kind": "gitSubmodule",
+      "state": {"revision": "93bc3a848b533d612a121a0c31e304cd02be7465", "version": "gitlink"},
+      "parent": "libpng", "mount_path": "libpng"
+    },
+    {
+      "identity": "libwebp-c", "location": "https://github.com/the-swift-collective/LibWebPC.git", "kind": "gitSubmodule",
+      "state": {"revision": "1344795cd5659d7526feee789be0991ba1e229fe", "version": "gitlink"},
+      "parent": "libwebp", "mount_path": "libwebp"
+    },
+    {
+      "identity": "zlib-c", "location": "https://github.com/the-swift-collective/ZLibC.git", "kind": "gitSubmodule",
+      "state": {"revision": "afcd7d6652aaa890e426a22ee327d508783d76c8", "version": "gitlink"},
+      "parent": "zlib", "mount_path": "zlib"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  ".github/workflows/swift-debug-macos.yml": "5954e46ac4f29ee1704f03b522805f407765410bbc385e3a6f3ad495b05d773f",
+  ".github/workflows/swift-debug-ubuntu.yml": "49a3c39879deb0baff37b068a9a7382f8405ed81d9b0d45d4347b81223c5f0aa",
+  ".github/workflows/swift-debug-windows.yml": "7d04d6f1a49f95d89bbc1c4373a0bbc31d75be3f4230d2ea683ca4de43a4447f",
+  ".github/workflows/swift-macos.yml": "24e25140a0b8ff35879548e3579a33c69a2986e536ac54d13bdd026ad388888f",
+  ".github/workflows/swift-ubuntu.yml": "9dd1d2526c2f74bd3684bff508fde1a5906b2372f57d1b0fefb32710c87a1878",
+  ".github/workflows/swift-windows.yml": "a831890d45aecf635009e5d6d40cee293d2776c97b518d820048b12ca6e9361d",
+  ".gitignore": "835a922c21f2f2c481698793aec2bbcb1f9723889b93f1928be851af9ec2e6f7",
+  ".gitmodules": "8f8daa56660ceca8656bd8f82711e654e3dbd2cc2dd56f83dd9653ef5374c2ba",
+  "LICENSE": "e293d1dddc9785200b1f58a4f5293543cf8566d9e0b8a3c02fad955035b19f42",
+  "Package.resolved": "538889bcc894a7857ec519dfdce0b6435ece131111004001a151b99878d9f5bc",
+  "Package.swift": "cefbd7a447a582e4fe93c704ef93265bf7e407fc108f94f2a9319f260032ac7f",
+  "README.md": "f71cca8dc372250798386938e74d5e47608a5f73c9fe7e51e1bc08d35b304a58",
+  "Sources/WebP/WebP.swift": "e36d92404911ea97f6d28c8b3643cff48bc658313938a826d14285b854758921",
+  "Tests/WebPTests/WebPTests.swift": "ca6f3e1eeccbc8a1ea66e4ebe1e71933e0c5a7f6a0801e2762044dc1a160512e"
+}

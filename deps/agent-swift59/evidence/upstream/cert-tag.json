@@ -1,0 +1,10 @@
+{
+  "ref": "refs/tags/1.19.4",
+  "node_id": "REF_kwDOIM-y5LByZWZzL3RhZ3MvMS4xOS40",
+  "url": "https://api.github.com/repos/apple/swift-certificates/git/refs/tags/1.19.4",
+  "object": {
+    "sha": "449dbbecd0f31e82b510ada227ca152caa8b5e98",
+    "type": "commit",
+    "url": "https://api.github.com/repos/apple/swift-certificates/git/commits/449dbbecd0f31e82b510ada227ca152caa8b5e98"
+  }
+}
