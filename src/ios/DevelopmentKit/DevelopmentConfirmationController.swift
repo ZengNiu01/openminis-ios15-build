@@ -1,4 +1,5 @@
 import UIKit
+import QuartzCore
 
 /// Accessible material confirmation card; actions and authorization remain unchanged.
 @MainActor final class DevelopmentConfirmationController: UIViewController {
