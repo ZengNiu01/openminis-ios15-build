@@ -1,0 +1,106 @@
+{
+  "scope": "tree-sitter syntax, no Swift typecheck",
+  "files": [
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/SourceArchiveImport.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/SourceArchive.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/SourceArchiveTests.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+AgentLoop.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+Fallback.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+SSEStream.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+ToolCountCompaction.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentOperations+Coverage.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentRuntime.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentSourceImportBindings.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentWorkspaceStore.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisApelinSkills.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView+Banners.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView+MessagesArea.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Chat/AssistantBlockView.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Providers/SessionModelPicker.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Providers/UnifiedModelPicker.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    }
+  ],
+  "newSyntaxErrors": 0
+}

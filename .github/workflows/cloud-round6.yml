@@ -1,0 +1,454 @@
+name: Minis round 6 cloud build
+# Preserve the proven Intel-hosted build configuration from round 4.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/cloud-round6.yml'
+      - 'scripts/patch-round6-availability.py'
+      - 'scripts/rebuild-round6-vad.py'
+permissions:
+  contents: read
+concurrency:
+  group: minis-round6-intel-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: macos-26-intel
+    timeout-minutes: 180
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      HOMEBREW_NO_ANALYTICS: '1'
+      CLOUD_BOOTSTRAP: roothide
+      CLOUD_PACKAGE_VERSION: '1.15.5'
+      CLOUD_MINIMUM_IOS: '15.0'
+      GOTOOLCHAIN: go1.25.5
+      GOEXPERIMENT: nojsonv2
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Assemble and verify submitted source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, stat, zipfile
+          from pathlib import Path, PurePosixPath
+          parts = Path('cloud-round6-parts')
+          manifest = json.loads((parts / 'manifest.json').read_text())
+          assert manifest['sha256'] == '89bc0fb603d7cc82d2da3752bf85df35af6829915432478e65821daa28d82fa2'
+          archive = Path(os.environ['RUNNER_TEMP']) / 'round6-source.zip'
+          digest = hashlib.sha256()
+          with archive.open('wb') as output:
+              for row in manifest['parts']:
+                  data = (parts / row['name']).read_bytes()
+                  assert len(data) == row['size']
+                  assert hashlib.sha256(data).hexdigest() == row['sha256']
+                  digest.update(data)
+                  output.write(data)
+          assert archive.stat().st_size == manifest['size']
+          assert digest.hexdigest() == manifest['sha256']
+          root = Path('round6-source')
+          root.mkdir()
+          with zipfile.ZipFile(archive) as source:
+              for item in source.infolist():
+                  rel = PurePosixPath(item.filename)
+                  assert not rel.is_absolute() and '..' not in rel.parts
+                  dest = root.joinpath(*rel.parts)
+                  assert dest.parent.resolve().is_relative_to(root.resolve())
+                  mode = item.external_attr >> 16
+                  if item.is_dir():
+                      dest.mkdir(parents=True, exist_ok=True)
+                      continue
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  data = source.read(item)
+                  if stat.S_ISLNK(mode):
+                      dest.symlink_to(data.decode())
+                  else:
+                      dest.write_bytes(data)
+                      if mode & 0o777:
+                          dest.chmod(mode & 0o777)
+          evidence = root / 'cloud-output/evidence'
+          evidence.mkdir(parents=True, exist_ok=True)
+          (evidence / 'uploaded-archive.json').write_text(json.dumps(manifest, indent=2))
+          print('Verified submitted archive:', digest.hexdigest())
+          PY
+      - name: Select installed Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Select Python with source evidence API support
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Prepare source audit search tool
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p round6-source/cloud-output/logs
+          exec > >(tee round6-source/cloud-output/logs/search-tool-setup.log) 2>&1
+          if ! command -v rg >/dev/null; then
+            python3 - <<'PY'
+          import hashlib, io, os, platform, tarfile, urllib.request
+          from pathlib import Path
+          assert platform.system() == 'Darwin' and platform.machine() == 'x86_64', 'Expected Intel macOS runner'
+          name = 'ripgrep-14.1.1-x86_64-apple-darwin'
+          url = f'https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/{name}.tar.gz'
+          request = urllib.request.Request(url, headers={'User-Agent': 'Minis-round6-build'})
+          with urllib.request.urlopen(request, timeout=120) as response:
+              data = response.read()
+          digest = hashlib.sha256(data).hexdigest()
+          assert digest == 'fc87e78f7cb3fea12d69072e7ef3b21509754717b746368fd40d88963630e2b3', 'ripgrep archive checksum mismatch'
+          destination = Path(os.environ['RUNNER_TEMP']) / 'minis-audit-bin'
+          destination.mkdir(parents=True, exist_ok=True)
+          with tarfile.open(fileobj=io.BytesIO(data), mode='r:gz') as archive:
+              member = archive.getmember(f'{name}/rg')
+              assert member.isfile(), 'Expected a regular ripgrep executable'
+              (destination / 'rg').write_bytes(archive.extractfile(member).read())
+          (destination / 'rg').chmod(0o755)
+          with open(os.environ['GITHUB_PATH'], 'a') as output:
+              output.write(str(destination) + '\n')
+          print('Verified official ripgrep archive:', digest)
+          PY
+            export PATH="${RUNNER_TEMP:?}/minis-audit-bin:$PATH"
+          fi
+          rg --version
+      - name: Check source and runner contract
+        working-directory: round6-source
+        shell: bash
+        run: |
+          set +e
+          set -uo pipefail
+          bash scripts/cloud-build.sh --check 2>&1 | tee cloud-output/precheck-console.log
+          status=${PIPESTATUS[0]}
+          if [[ "$status" -ne 0 ]]; then
+            python3 - <<'PY'
+          from pathlib import Path
+          p = Path('cloud-output/precheck-console.log')
+          text = p.read_text(errors='replace')[-16000:]
+          text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          print('::error title=Source precheck diagnostic::' + text)
+          PY
+          fi
+          exit "$status"
+      - name: Guard iOS 16 trash identifier in iOS 15 FileProvider
+        working-directory: round6-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json
+          changes = {
+              'FileProviderExtension.swift': [
+                  ('        guard identifier != .trashContainer, identifier != .workingSet else { throw missing }',
+                   '        if #available(iOS 16.0, *), identifier == .trashContainer { throw missing }\n        guard identifier != .workingSet else { throw missing }'),
+                  ('        if containerItemIdentifier == .trashContainer { return FileProviderEnumerator(containerItemIdentifier: .trashContainer) }',
+                   '        if #available(iOS 16.0, *), containerItemIdentifier == .trashContainer { return FileProviderEnumerator(containerItemIdentifier: .trashContainer) }'),
+              ],
+              'FileProviderEnumerator.swift': [
+                  ('        if containerItemIdentifier == .trashContainer {',
+                   '        if #available(iOS 16.0, *), containerItemIdentifier == .trashContainer {'),
+              ],
+          }
+          evidence = []
+          for name, replacements in changes.items():
+              p = Path('src/ios/FileProvider') / name
+              source = p.read_text()
+              before = hashlib.sha256(p.read_bytes()).hexdigest()
+              for old, new in replacements:
+                  assert source.count(old) == 1, f'{name}: expected one patch anchor, found {source.count(old)}'
+                  source = source.replace(old, new)
+              p.write_text(source)
+              evidence.append({'path': str(p), 'before': before, 'after': hashlib.sha256(p.read_bytes()).hexdigest()})
+          Path('cloud-output/evidence/fileprovider-availability.json').write_text(json.dumps(evidence, indent=2) + '\n')
+          print('Guarded three trash identifier checks; preserved iOS 15 deployment target')
+          PY
+      - name: Preserve iOS 15 toolbar and locale compatibility
+        working-directory: round6-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json
+          evidence = []
+          def patch(relative, replacements):
+              p = Path(relative)
+              source = p.read_text()
+              before = hashlib.sha256(p.read_bytes()).hexdigest()
+              for old, new in replacements:
+                  assert source.count(old) == 1, f'{relative}: expected one anchor, found {source.count(old)}'
+                  source = source.replace(old, new)
+              p.write_text(source)
+              evidence.append({'path': relative, 'before': before, 'after': hashlib.sha256(p.read_bytes()).hexdigest()})
+          patch('src/ios/Views/Rootfs/ISHTerminalView.swift', [
+              ('            if showCloseButton {\n                ToolbarItem(placement: .navigationBarLeading) {',
+               '            ToolbarItem(placement: .navigationBarLeading) {\n                if showCloseButton {'),
+          ])
+          patch('src/ios/Views/Rootfs/FileBrowserView.swift', [
+              ('            if case .loaded = loadState {\n                ToolbarItem(placement: .navigationBarLeading) {',
+               '            ToolbarItem(placement: .navigationBarLeading) {\n                if case .loaded = loadState {'),
+          ])
+          patch('src/ios/Agent/Chat/AIChatViewModel+TitleGeneration.swift', [
+              ('Locale.current.language.languageCode?.identifier', 'Locale.current.languageCode'),
+          ])
+          Path('cloud-output/evidence/ios15-toolbar-locale.json').write_text(json.dumps(evidence, indent=2) + '\n')
+          print('Preserved conditional toolbar content and language fallback with iOS 15 APIs')
+          PY
+      - name: Preserve iOS 15 helper response and sheet controls
+        working-directory: round6-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json
+          evidence = []
+          def patch(relative, replacements, suffix=''):
+              p = Path(relative)
+              source = p.read_text()
+              before = hashlib.sha256(p.read_bytes()).hexdigest()
+              for old, new in replacements:
+                  assert source.count(old) == 1, f'{relative}: expected one anchor, found {source.count(old)}'
+                  source = source.replace(old, new)
+              p.write_text(source + suffix)
+              evidence.append({'path': relative, 'before': before, 'after': hashlib.sha256(p.read_bytes()).hexdigest()})
+          intent = 'src/ios/Agent/Intents/SendPromptIntent.swift'
+          text = Path(intent).read_text()
+          start = text.index('    @MainActor\n    static func extractResponseText(')
+          end = text.index('\n    }', start) + len('\n    }')
+          method = text[start:end]
+          signature = method[:method.index(' {') + 2]
+          patch(intent, [(method, signature + '\n        MinisResponseText.extractResponseText(from: vm)\n    }')],
+                '\n// Shared with helper jobs on iOS 15; does not depend on AppIntents.\nenum MinisResponseText {\n' + method + '\n}\n')
+          patch('src/ios/Agent/Jobs/HelperRunner.swift', [
+              ('SendPromptIntent.extractResponseText(from: child)', 'MinisResponseText.extractResponseText(from: child)'),
+          ])
+          modifier = '''
+          extension View {
+              @ViewBuilder
+              func minisRound6NavigationBarVisible() -> some View {
+                  if #available(iOS 16.0, *) {
+                      self.toolbar(.visible, for: .navigationBar)
+                  } else {
+                      self.navigationBarHidden(false)
+                  }
+              }
+          }
+          '''
+          patch('src/ios/Views/Chat/HelperSheet.swift', [
+              ('.toolbar(.visible, for: .navigationBar)', '.minisRound6NavigationBarVisible()'),
+          ], modifier)
+          patch('src/ios/Agent/MessageList/CollectionViewMessageListV3/Sheets/MessageListV3SheetPresenters.swift', [
+              ('.toolbar(.visible, for: .navigationBar)', '.minisRound6NavigationBarVisible()'),
+          ])
+          patch('src/ios/Views/ContentView/Sheets/SessionEditSheet.swift', [
+              ('                    .bold()', '                    .font(.body.bold())'),
+          ])
+          patch('src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift', [
+              ('                            .fontWeight(.semibold)', '                            .font(.body.weight(.semibold))'),
+          ])
+          Path('cloud-output/evidence/ios15-helper-sheet-controls.json').write_text(json.dumps(evidence, indent=2) + '\n')
+          print('Preserved response filtering, navigation visibility and button fonts on iOS 15')
+          PY
+      - name: Preserve iOS 15 scheduled actions and chat export
+        working-directory: round6-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json
+          evidence = []
+          def patch(relative, replacements, suffix=''):
+              p = Path(relative)
+              source = p.read_text()
+              before = hashlib.sha256(p.read_bytes()).hexdigest()
+              for old, new in replacements:
+                  assert source.count(old) == 1, f'{relative}: expected one anchor, found {source.count(old)}'
+                  source = source.replace(old, new)
+              p.write_text(source + suffix)
+              evidence.append({'path': relative, 'before': before, 'after': hashlib.sha256(p.read_bytes()).hexdigest()})
+          scheduled = 'src/ios/Views/Chat/ScheduledTaskDetailView.swift'
+          text = Path(scheduled).read_text()
+          start = text.index('        .accessibilityActions {')
+          end = text.index('        .dynamicTypeSize', start)
+          patch(scheduled, [(text[start:end], '''        .minisRound6RunNowAction(offered: runNowOffered(jobId: state.job.id, phase: state.phase)) {
+                      runNow(state.job.id, run: state.job.runsDone)
+                  }
+          ''')], '''
+          private extension View {
+              @ViewBuilder
+              func minisRound6RunNowAction(offered: Bool, action: @escaping () -> Void) -> some View {
+                  if offered {
+                      self.accessibilityAction(named: Text(AppLocalized("Run Now")), action)
+                  } else {
+                      self
+                  }
+              }
+          }
+          ''')
+          export = 'src/ios/Views/Chat/ChatExportRenderer.swift'
+          text = Path(export).read_text()
+          start = text.index('        ViewThatFits(in: .horizontal) {')
+          end = text.index('\n    }', start)
+          original = text[start:end]
+          fallback_start = original.index('            VStack(')
+          fallback = original[fallback_start:original.rfind('\n        }')]
+          replacement = '        if #available(iOS 16.0, *) {\n' + original + '\n        } else {\n' + fallback + '\n        }'
+          patch(export, [
+              (original, replacement),
+              ('    func sizeThatFits(_ proposal: ProposedViewSize,', '    @available(iOS 16.0, *)\n    func sizeThatFits(_ proposal: ProposedViewSize,'),
+              ('if let tv = view as? UITextView, tv.textLayoutManager == nil {', 'if let tv = view as? UITextView, minisRound6UsesTextKit1(tv) {'),
+              ('if let tv = v as? UITextView, tv.textLayoutManager == nil {', 'if let tv = v as? UITextView, minisRound6UsesTextKit1(tv) {'),
+          ], '''
+          @MainActor
+          private func minisRound6UsesTextKit1(_ view: UITextView) -> Bool {
+              if #available(iOS 16.0, *) {
+                  return view.textLayoutManager == nil
+              }
+              return true
+          }
+          ''')
+          Path('cloud-output/evidence/ios15-scheduled-export.json').write_text(json.dumps(evidence, indent=2) + '\n')
+          print('Preserved scheduled VoiceOver Run Now and TextKit 1 export on iOS 15; stacked export subtitle fallback')
+          PY
+      - name: Preserve iOS 15 media previews and markdown matching
+        working-directory: round6-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json
+          evidence = []
+          def patch(relative, old, new):
+              p = Path(relative)
+              source = p.read_text()
+              before = hashlib.sha256(p.read_bytes()).hexdigest()
+              assert source.count(old) == 1, f'{relative}: expected one anchor, found {source.count(old)}'
+              p.write_text(source.replace(old, new))
+              evidence.append({'path': relative, 'before': before, 'after': hashlib.sha256(p.read_bytes()).hexdigest()})
+          patch('src/ios/Views/Chat/MinisMediaViews.swift',
+                '        let textView = UITextView(usingTextLayoutManager: true)',
+                '''        let textView: UITextView
+                  if #available(iOS 16.0, *) {
+                      textView = UITextView(usingTextLayoutManager: true)
+                  } else {
+                      textView = UITextView(frame: .zero)
+                  }''')
+          patch('src/ios/Views/Chat/Markdown/Attachments/VideoAttachment.swift',
+                '                let (cgImage, _) = try await generator.image(at: .zero)',
+                '''                let cgImage: CGImage
+                          if #available(iOS 16.0, *) {
+                              (cgImage, _) = try await generator.image(at: .zero)
+                          } else {
+                              cgImage = try generator.copyCGImage(at: .zero, actualTime: nil)
+                          }''')
+          patch('src/ios/Views/Chat/Markdown/Bridge/SelectableMarkdownView.swift',
+                r'        let imageMatches = markdown.ranges(of: /!\[([^\]]*)\]\(([^)]+)\)/)',
+                r'''        let imagePattern = try! NSRegularExpression(pattern: #"!\[([^\]]*)\]\(([^)]+)\)"#)
+                  let imageMatches = imagePattern.matches(in: markdown, range: NSRange(markdown.startIndex..., in: markdown))
+                      .compactMap { Range($0.range, in: markdown) }''')
+          Path('cloud-output/evidence/ios15-media-markdown.json').write_text(json.dumps(evidence, indent=2) + '\n')
+          print('Preserved media preview, video thumbnail and Unicode-safe markdown image matching on iOS 15')
+          PY
+      - name: Preserve iOS 15 remaining controls and layouts
+        shell: bash
+        run: python3 scripts/patch-round6-availability.py round6-source
+      - name: Install native build and packaging tools
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee round6-source/cloud-output/logs/native-tool-setup.log) 2>&1
+          brew install --force-bottle ninja llvm lld libarchive pkg-config meson go dpkg ldid zstd
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.25.5'
+          check-latest: false
+          cache: false
+      - name: Provision official Metal compiler component
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! xcrun --sdk iphoneos metal --version; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          xcrun --sdk iphoneos metal --version
+      - name: Rebuild VAD device framework for iOS 15.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp scripts/rebuild-round6-vad.py round6-source/tools/rebuild-vad-ios15.py
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('round6-source/scripts/cloud-build.sh')
+          text = p.read_text()
+          marker = 'xcodebuild -project "$WORK/src/ios/Minis.xcodeproj" -scheme Minis -derivedDataPath "$DERIVED_APP" -clonedSourcePackagesDirPath "$OUT/work/app-packages" -resultBundlePath "$OUT/evidence/Minis.xcresult" "${COMMON[@]}" build 2>&1 | tee "$OUT/logs/app-build.log"'
+          assert text.count(marker) == 1, 'VAD rebuild insertion anchor changed'
+          text = text.replace(marker, marker + '\npython3 "$ROOT/tools/rebuild-vad-ios15.py" --root "$ROOT" >"$OUT/logs/vad-rebuild.log" 2>&1')
+          p.write_text(text)
+          PY
+      - name: Build submitted application and engine
+        working-directory: round6-source
+        shell: bash
+        run: |
+          set +e
+          set -uo pipefail
+          # setup-go@v6 exports GOTOOLCHAIN=local through GITHUB_ENV.
+          # Restore the exact source contract in this step and its child processes.
+          export GOTOOLCHAIN=go1.25.5
+          export GOEXPERIMENT=nojsonv2
+          actual_go=$(go env GOVERSION)
+          printf 'Native Go contract: GOTOOLCHAIN=%s GOEXPERIMENT=%s GOVERSION=%s\n' "$GOTOOLCHAIN" "$GOEXPERIMENT" "$actual_go" | tee cloud-output/go-contract.log
+          if [[ "$actual_go" != go1.25.5 ]]; then
+            echo '::error::Expected Go 1.25.5 before native build'
+            exit 1
+          fi
+          bash scripts/cloud-build.sh 2>&1 | tee cloud-output/build-console.log
+          status=${PIPESTATUS[0]}
+          if [[ "$status" -ne 0 ]]; then
+            python3 - <<'PY'
+          from pathlib import Path
+          import re
+          text = Path('cloud-output/build-console.log').read_text(errors='replace')
+          lines = text.splitlines()
+          matches = [i for i, line in enumerate(lines) if re.search(r'(?:^|\s)(?:fatal )?error:\s|\*\* BUILD FAILED \*\*|^ld: (?!warning:)|^clang: error|^Traceback \(', line)]
+          selected = set()
+          for i in matches[:30]:
+              selected.update(range(max(0, i-2), min(len(lines), i+4)))
+          excerpt = '\n'.join(lines[i] for i in sorted(selected)) if selected else '\n'.join(lines[-40:])
+          # Keep the actual failure tail within GitHub's annotation size limit.
+          excerpt = excerpt[-3500:].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          print('::error title=Cloud build diagnostic::' + excerpt)
+          PY
+          fi
+          exit "$status"
+      - name: Upload installable packages
+        if: success()
+        uses: actions/upload-artifact@v5
+        with:
+          name: Minis-Round6-${{ github.run_number }}-roothide
+          path: round6-source/cloud-output/packages/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: Minis-Round6-Logs-${{ github.run_number }}
+          path: |
+            round6-source/cloud-output/precheck-console.log
+            round6-source/cloud-output/build-console.log
+            round6-source/cloud-output/go-contract.log
+            round6-source/cloud-output/logs/
+            round6-source/cloud-output/evidence/
+          if-no-files-found: warn
+          retention-days: 14

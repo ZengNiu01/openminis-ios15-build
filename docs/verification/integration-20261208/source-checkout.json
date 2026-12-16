@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "inputMode": "submitted-checkout",
+  "sourceCommit": null,
+  "sourceGitTree": null,
+  "buildEntryInputs": [
+    {
+      "path": ".github/workflows/cloud-build.yml",
+      "sha256": "0dd6299a3c9e57718944ae4889a3a06badf6cd00843b9e3c2433b212e922dd31"
+    },
+    {
+      "path": "scripts/cloud-build.sh",
+      "sha256": "d81f12d5e2c09185493b653e4df9238df266ff8fcf2453ca9a977459d057c31b"
+    },
+    {
+      "path": "scripts/cloud-native.sh",
+      "sha256": "a2c401f5b9efa938fcc798b8fd1e2c3f6fa77d2cda122d9c4fcb04b6ff7192a0"
+    },
+    {
+      "path": "scripts/cloud-prepare.py",
+      "sha256": "656b3f11b2c790a87407f0a22e17f17de610b7070acbf95860320e4536b7fa88"
+    },
+    {
+      "path": "scripts/cloud-thin.py",
+      "sha256": "95fae5320d0a41385dfcf1c4fcd243df285485c456282f09374dc2da3d49d4ad"
+    },
+    {
+      "path": "scripts/cloud-package.py",
+      "sha256": "c6959f7a0598a032e51863c7b9211a4f7daa7a536252514f75bf5eac0dd0a32e"
+    },
+    {
+      "path": "tools/build-identity.py",
+      "sha256": "25293154db7e23763dbd46cd05cb4d8a6c26d2c93823367e0dfecb2cfbacd0e0"
+    },
+    {
+      "path": "tools/cloud-native.py",
+      "sha256": "3b276eedbb30c4ae6cb2179509c6a9e18d304aaab9bc880ae28ca44d503b1af1"
+    },
+    {
+      "path": "tools/cloud-native-sources.json",
+      "sha256": "b1b529651d0dad46a75d566e6e52a5b8546e523d1066ab766c6f95b8b24a6b0b"
+    },
+    {
+      "path": "src/ios/Minis.xcodeproj/project.pbxproj",
+      "sha256": "3ef2b84754eadf11cb3196d8e459ab885732192f2f54a33856c07b981d3a7233"
+    },
+    {
+      "path": "src/ios/Info.plist",
+      "sha256": "7742ada1312bdd4892f01807d6d448aac547ff73226e3a2e9ee4b11838c8f0ac"
+    },
+    {
+      "path": "DevKit/Apelin/Apelin.xcodeproj/project.pbxproj",
+      "sha256": "a8da8385fb88d2cc03f5ab7b28355855b4c33c1dc0a7ac99ae2e5f213e611688"
+    },
+    {
+      "path": "Packaging/MinisDevKit/profiles.json",
+      "sha256": "50cc1573f103773b7a578a12c9ea4cb6ae64287588c9f520d74f0815663f5937"
+    },
+    {
+      "path": "Packaging/MinisDevKit/Minis.entitlements",
+      "sha256": "bb8205982cc4b03687d105d4e2261a60b4656d6bc276fcdb0dd158a47cf069be"
+    },
+    {
+      "path": "Packaging/MinisDevKit/Daemon.entitlements",
+      "sha256": "7a0b551cdf7f0723fd77ad3663d297b008b1ff421e1684998ba53decb439f334"
+    },
+    {
+      "path": "SOURCE-MANIFEST.json",
+      "sha256": "208a8431bf75703496b9e168b9ac9e24765998b61c8b6eab77b3f2a5f80b1c16"
+    }
+  ],
+  "buildEntryInputSetSHA256": "2cee027f4296e703cde298b6e3500e94fb12dff4036968fc720487a8c50a303b",
+  "historicalSourceManifestRewritten": false,
+  "provenanceAuthenticated": false,
+  "compilationSucceeded": false,
+  "note": "A null commit/tree means no .git metadata (this local recovery); real checkout runners record their own commit. SOURCE-MANIFEST.json is historical evidence, not a newly regenerated source attestation."
+}

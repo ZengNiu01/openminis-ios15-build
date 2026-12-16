@@ -1,0 +1,35 @@
+[
+  {
+    "path": "DevKit/Apelin/Apelind/Session/Agent/AgentRunCode.swift",
+    "hasError": true,
+    "baselineParserLimitation": "26 identical type/text parse nodes also in pre-review AgentRunCode snapshot; no new node text"
+  },
+  {
+    "path": "DevKit/Apelin/Apelind/Session/Install/InstallBridge.swift",
+    "hasError": false
+  },
+  {
+    "path": "DevKit/Apelin/Apelind/Session/Install/InstallService.swift",
+    "hasError": false
+  },
+  {
+    "path": "DevKit/Apelin/Apelind/Session/Install/IrisinInstallService.swift",
+    "hasError": false
+  },
+  {
+    "path": "DevKit/Apelin/Apelind/Session/Install/ManagedPackagePolicy.swift",
+    "hasError": false
+  },
+  {
+    "path": "DevKit/Apelin/Tests/SessionHost/RootRunChecks.swift",
+    "hasError": false
+  },
+  {
+    "path": "src/ios/DevelopmentKit/DevelopmentAPI.swift",
+    "hasError": false
+  },
+  {
+    "path": "src/ios/DevelopmentKit/DevelopmentApprovalGate.swift",
+    "hasError": false
+  }
+]

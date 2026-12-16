@@ -1,0 +1,112 @@
+name: Minis DevKit Cloud Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      bootstrap:
+        description: Package layout
+        required: true
+        type: choice
+        default: roothide
+        options: [roothide, rootless, both]
+      minimum_ios:
+        description: Minimum iOS target (15.0 is a compatibility build, not validated support)
+        type: choice
+        required: true
+        default: '15.0'
+        options: ['16.0', '15.0']
+      package_version:
+        description: Debian package version
+        required: true
+        default: '1.15.13'
+      xcode_version:
+        description: Installed Xcode selection (latest-stable or exact version)
+        required: true
+        default: latest-stable
+      runner:
+        description: Hosted macOS capacity selection (Intel is the round3 fallback)
+        type: choice
+        required: true
+        default: macos-26
+        options: [macos-26, macos-26-intel]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: minis-cloud-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner || 'macos-26' }}
+    timeout-minutes: 180
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      HOMEBREW_NO_ANALYTICS: '1'
+      CLOUD_BOOTSTRAP: ${{ inputs.bootstrap }}
+      CLOUD_MINIMUM_IOS: ${{ inputs.minimum_ios }}
+      CLOUD_PACKAGE_VERSION: ${{ inputs.package_version }}
+      # run #9: pinned rclone/Tailscale is incompatible with jsonv2.
+      GOTOOLCHAIN: go1.25.5
+      GOEXPERIMENT: nojsonv2
+    steps:
+      - name: Checkout submitted source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+      - name: Select installed Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: ${{ inputs.xcode_version }}
+      - name: Select Python with source evidence API support
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install source audit search tool
+        run: brew install ripgrep
+      - name: Check source and runner contract
+        run: bash scripts/cloud-diagnostics.sh --check
+      - name: Install native build and packaging tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          brew install ninja llvm lld libarchive pkg-config meson go dpkg ldid zstd
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+      - name: Select Go version declared by rclone module
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+          check-latest: false
+          cache: false
+      - name: Provision official Metal compiler component
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! xcrun --sdk iphoneos metal --version; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          xcrun --sdk iphoneos metal --version
+      - name: Build merged application and all engine services
+        run: bash scripts/cloud-diagnostics.sh
+      - name: Upload installable packages and build manifest
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Minis-DevKit-${{ github.run_number }}-${{ inputs.bootstrap }}
+          path: cloud-output/packages/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload complete failure or success diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Minis-Cloud-Logs-${{ github.run_number }}
+          path: |
+            cloud-output/logs/
+            cloud-output/evidence/
+          if-no-files-found: warn
+          retention-days: 14

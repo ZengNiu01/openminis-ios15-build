@@ -1,0 +1,60 @@
+URL: https://api.github.com/repos/OpenMinis/OpenMinis/branches?per_page=100
+[
+  {
+    "name": "android-1.15-tailscale-fix",
+    "commit": {
+      "sha": "b518a7c00e463d2ce0abc3e1ae4fc982d333a79f",
+      "url": "https://api.github.com/repos/OpenMinis/OpenMinis/commits/b518a7c00e463d2ce0abc3e1ae4fc982d333a79f"
+    },
+    "protected": false
+  },
+  {
+    "name": "main",
+    "commit": {
+      "sha": "1a71df0f381cefde80bf912b723de6f9831bc177",
+      "url": "https://api.github.com/repos/OpenMinis/OpenMinis/commits/1a71df0f381cefde80bf912b723de6f9831bc177"
+    },
+    "protected": true
+  },
+  {
+    "name": "v1.10",
+    "commit": {
+      "sha": "3b9015e28632cc6434e8739303f66c6b1c6fcbcd",
+      "url": "https://api.github.com/repos/OpenMinis/OpenMinis/commits/3b9015e28632cc6434e8739303f66c6b1c6fcbcd"
+    },
+    "protected": false
+  },
+  {
+    "name": "v1.12",
+    "commit": {
+      "sha": "eaea780b9ef475797e8443589d218695637404c1",
+      "url": "https://api.github.com/repos/OpenMinis/OpenMinis/commits/eaea780b9ef475797e8443589d218695637404c1"
+    },
+    "protected": false
+  },
+  {
+    "name": "v1.13",
+    "commit": {
+      "sha": "7414c0d6e8ec52e51d158f622e4379654872e7b5",
+      "url": "https://api.github.com/repos/OpenMinis/OpenMinis/commits/7414c0d6e8ec52e51d158f622e4379654872e7b5"
+    },
+    "protected": false
+  },
+  {
+    "name": "v1.14",
+    "commit": {
+      "sha": "110b35f260310fa8cbc0d94601eb45e1ce169c81",
+      "url": "https://api.github.com/repos/OpenMinis/OpenMinis/commits/110b35f260310fa8cbc0d94601eb45e1ce169c81"
+    },
+    "protected": false
+  },
+  {
+    "name": "v1.15",
+    "commit": {
+      "sha": "796e0305e924b2610997834f1401bd75c88476d1",
+      "url": "https://api.github.com/repos/OpenMinis/OpenMinis/commits/796e0305e924b2610997834f1401bd75c88476d1"
+    },
+    "protected": false
+  }
+]
+

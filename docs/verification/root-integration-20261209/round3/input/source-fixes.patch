@@ -1,0 +1,479 @@
+--- a/deps/build_ffmpeg.sh
++++ b/deps/build_ffmpeg.sh
+@@ -273,6 +273,10 @@
+         --arch=arm64 \
+         --target-os=darwin \
+         --cc="$CC" \
++        --host-cc="$(xcrun --sdk macosx -f clang)" \
++        --host-ld="$(xcrun --sdk macosx -f clang)" \
++        --host-cflags="-target $(uname -m)-apple-macos11 -isysroot $(xcrun --sdk macosx --show-sdk-path) -O2" \
++        --host-ldflags="-target $(uname -m)-apple-macos11 -isysroot $(xcrun --sdk macosx --show-sdk-path) -Wl,-adhoc_codesign" \
+         --sysroot="$IOS_SDK" \
+         --extra-cflags="-arch arm64 $MIN_FLAG -fembed-bitcode -DCONFIG_FFMPEG_MAIN=1 $LAME_CFLAGS" \
+         --extra-ldflags="-arch arm64 $MIN_FLAG -isysroot $IOS_SDK $LAME_LDFLAGS" \
+@@ -316,6 +320,15 @@
+     log_info "Building FFmpeg..."
+ 
+     cd "$FFMPEG_DIR"
++    # Validate the macOS generator before the expensive parallel iOS build.
++    make V=1 ffbuild/bin2c
++    file ffbuild/bin2c
++    xcrun vtool -show-build ffbuild/bin2c
++    codesign --force --sign - ffbuild/bin2c
++    codesign --verify --verbose=2 ffbuild/bin2c
++    printf 'Minis bin2c host probe\n' > ffbuild/cloud-host-probe.bin
++    ffbuild/bin2c ffbuild/cloud-host-probe.bin ffbuild/cloud-host-probe.c cloud_host_probe
++    test -s ffbuild/cloud-host-probe.c
+     make -j$(sysctl -n hw.ncpu)
+     make install
+     cd "$SCRIPT_DIR"
+--- a/src/ios/AgentWidget/AgentWidgetBundle.swift
++++ b/src/ios/AgentWidget/AgentWidgetBundle.swift
+@@ -4,10 +4,16 @@
+ @main
+ struct AgentWidgetBundle: WidgetBundle {
+     var body: some Widget {
++        availableWidgets()
++    }
++
++    // Explicit returns disable result-builder inference here. Swift permits
++    // distinct opaque return types across a runtime availability boundary.
++    private func availableWidgets() -> some Widget {
+         if #available(iOSApplicationExtension 16.1, *) {
+-            AgentLiveActivityWidget()
++            return WidgetBundleBuilder.buildBlock(AgentLiveActivityWidget())
+         } else {
+-            MinisLegacyLaunchWidget()
++            return WidgetBundleBuilder.buildBlock(MinisLegacyLaunchWidget())
+         }
+     }
+ }
+--- a/src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift
++++ b/src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift
+@@ -98,7 +98,7 @@
+         if #available(iOS 26.0, *), MacOS27GlassWorkaround.isActive {
+             content
+                 .scrollEdgeEffectHidden(true, for: .top)
+-                .minisToolbarBackground(background, for: .navigationBar)
++                .toolbarBackground(background, for: .navigationBar)
+                 .minisToolbarBackground(.visible, for: .navigationBar)
+         } else {
+             content
+--- a/src/ios/Views/ContentView/ContentView.swift
++++ b/src/ios/Views/ContentView/ContentView.swift
+@@ -990,142 +990,7 @@
+                 .animation(.easeInOut(duration: 0.2), value: isExporting)
+             }
+         }
+-        .task {
+-            // [T-p1-delegate-task] Hidden child sessions never reach the
+-            // sidebar; they are entered from their parent's helper block.
+-            sessions = await ChatStore.shared.listSessions().filter { !$0.isChild }
+-            // [T-ios-moveto-seed] Hand the sidebar's freshly-loaded list to the
+-            // Move-to sheet's seed, so opening the picker paints populated
+-            // instead of waiting on the ChatStore actor.
+-            ViewModelCache.noteSessionsLoaded(sessions)
+-            // Folders must load WITH the first session batch: groupedSessionIDs
+-            // treats a folder_id whose folder isn't loaded as an orphan and
+-            // renders the session ungrouped, so a first paint with sessions
+-            // but no folders shows a flat list and the folder cards only
+-            // "appear after a while" (whenever refreshSessionList next ran —
+-            // the exact symptom reported from the Mac build).
+-            folders = await ChatStore.shared.listFolders()
+-            let shareAlreadyHandled = shareCoordinator.bufferVersion > 0
+-            // A Home Screen Quick Action that fired during launch will
+-            // open the right session itself via `quickActionRouter.newChatTrigger`.
+-            // Skip the Launch Session logic so we don't open a second,
+-            // conflicting session (the "last session" / "new chat"
+-            // launchScreen branch races the shortcut and the user ends
+-            // up watching one view replaced by the other).
+-            // Two signals indicate a quick-action launch is in flight:
+-            //   1. Router bumped newChatTrigger but ContentView hasn't
+-            //      consumed it yet (race: .task runs before .onAppear).
+-            //   2. QuickActionWorkflow is past .idle — router already
+-            //      called start(), workflow owns the next session to
+-            //      open. Even if (1) flipped because .onAppear already
+-            //      ran and consumed the trigger, the workflow is still
+-            //      mid-flight and the launch session would clobber it.
+-            let workflowActive: Bool = {
+-                if case .idle = QuickActionWorkflow.shared.state { return false }
+-                return true
+-            }()
+-            let quickActionPending = quickActionRouter.newChatTrigger != consumedQuickActionTrigger || workflowActive
+-            shareLog.info("[Share] .task: hasPendingShare=\(shareCoordinator.hasPendingShare) launchScreen=\(launchScreen) sessions=\(sessions.count) bufferVersion=\(shareCoordinator.bufferVersion) shareAlreadyHandled=\(shareAlreadyHandled) quickActionPending=\(quickActionPending) workflowActive=\(workflowActive)")
+-
+-            // [T-notification-tap-vs-launch-session] A notification tap's
+-            // explicit target session outranks every launch-screen default.
+-            // Cold launch: didReceive fired before our .onReceive subscriber
+-            // existed, so the post was lost — the buffered copy is the only
+-            // surviving signal. Consume it and navigate. Warm-ish overlap: the
+-            // post arrived while this .task was awaiting listSessions() and
+-            // .onReceive already navigated — handledRecently suppresses the
+-            // launch-screen default so it can't clobber that navigation.
+-            if let notificationTarget = NotificationNavigationStore.shared.takePending() {
+-                shareLog.info("[Share] .task: notification tap target=\(notificationTarget.prefix(8)) — overriding launchScreen logic")
+-                var tx = Transaction()
+-                tx.disablesAnimations = true
+-                withTransaction(tx) { openSession(notificationTarget) }
+-            } else if NotificationNavigationStore.shared.handledRecently {
+-                shareLog.info("[Share] .task: notification navigation just handled — skipping launchScreen logic")
+-            } else if quickActionPending {
+-                shareLog.info("[Share] .task: quick action pending — deferring launchScreen logic to QuickActionRouter")
+-            } else if shareAlreadyHandled {
+-                // onChange(hasPendingShare) already processed the share and
+-                // opened a new session before .task ran. Skip normal launch
+-                // screen logic so we don't clobber it with a different session.
+-                shareLog.info("[Share] .task: share already handled by onChange — skipping launchScreen logic")
+-            } else if shareCoordinator.hasPendingShare {
+-                // onChange hasn't fired yet (e.g. onOpenURL arrived during await).
+-                // Process share here and open a new session for it.
+-                shareLog.info("[Share] .task: processing pending share")
+-                processPendingShare()
+-                shareLog.info("[Share] .task: buffer stored, bufferVersion=\(shareCoordinator.bufferVersion) buffer=\(shareCoordinator.pendingShareBuffer != nil)")
+-                // [T-share-routes-to-background-session] Cold launch: nothing is
+-                // on screen yet (this branch runs before any launch-screen
+-                // navigation), so the "foreground session" the warm path looks
+-                // for does not exist and a new session IS the right
+-                // destination. It is still stamped onto the buffer, which is
+-                // what stops a session restored moments later — e.g. the
+-                // Launch-Session default, or a chat resuming an agent loop —
+-                // from mounting first and swallowing the share.
+-                let target = Self.makeNewSessionId()
+-                shareCoordinator.setBufferTarget(target)
+-                shareLog.info("[Share] .task: cold launch — opening new session \(target.prefix(16)) for share")
+-                var tx = Transaction()
+-                tx.disablesAnimations = true
+-                withTransaction(tx) { openSession(target) }
+-            } else if CrashReporter.shared.shouldBypassSessionRestore {
+-                // [T-ios-session-crash-loop] The last two launches both died in
+-                // the foreground within a minute of each other — the signature
+-                // of a session that faults while loading and is then re-opened
+-                // automatically on the next launch, which the user cannot
+-                // escape from inside the app (they can reach neither Settings
+-                // to change the launch screen nor the list to delete it).
+-                //
+-                // Open nothing: fall through to the session list so the app is
+-                // usable again. Deliberately placed AFTER the notification-tap
+-                // and share branches — those are explicit, just-expressed user
+-                // intent, and a stale crash flag must not swallow them.
+-                CrashReporter.shared.clearCrashLoopFlag()
+-                shareLog.warning("[Share] .task: crash-loop detected — skipping session restore, landing on the session list")
+-            } else {
+-                // No share — normal launch screen behavior
+-                switch launchScreen {
+-                case 1:
+-                    if let latest = sessions.first {
+-                        var tx = Transaction()
+-                        tx.disablesAnimations = true
+-                        withTransaction(tx) { openSession(latest.id) }
+-                    }
+-                case 2:
+-                    var tx = Transaction()
+-                    tx.disablesAnimations = true
+-                    withTransaction(tx) { openSession(Self.makeNewSessionId()) }
+-                case 3:
+-                    break
+-                default:
+-                    if !sessions.isEmpty,
+-                       let latest = sessions.first,
+-                       Date().timeIntervalSince(latest.updatedAt) > 15 * 60 {
+-                        var tx = Transaction()
+-                        tx.disablesAnimations = true
+-                        withTransaction(tx) { openSession(Self.makeNewSessionId()) }
+-                    } else if isWideLayout, let latest = sessions.first {
+-                        var tx = Transaction()
+-                        tx.disablesAnimations = true
+-                        withTransaction(tx) { openSession(latest.id) }
+-                    }
+-                }
+-            }
+-            // iPad split launch: every launchScreen branch above has resolved
+-            // by now, so if the restored selection lives inside a collapsed
+-            // folder, expand that folder (accordion — closes the others) so
+-            // the selected row is actually visible in the sidebar instead of
+-            // hidden behind a collapsed card.
+-            if isWideLayout, let sid = selectedSessionId,
+-               let fid = sessions.first(where: { $0.id == sid })?.folderId,
+-               collapsedFolderIds.contains(fid) {
+-                toggleFolderCollapsed(fid)
+-            }
+-            didInitialLoad = true
+-            fetchAlarmsIfNeeded()
+-            await refreshRemoteDeviceSessions()
+-        }
++        .task { await performInitialLoad() }
+         .onReceive(NotificationCenter.default.publisher(for: .cloudSyncDidFetchChanges)) { _ in
+             // [T-ios-state-publish-offmain-crash] cloud-sync fetch fires off-main;
+             // force the @State write onto the main thread.
+@@ -1468,6 +1333,147 @@
+         }
+     }
+ 
++
++    @MainActor
++    private func performInitialLoad() async {
++        // [T-p1-delegate-task] Hidden child sessions never reach the
++        // sidebar; they are entered from their parent's helper block.
++        let loadedSessions: [ChatSession] = await ChatStore.shared.listSessions()
++        sessions = loadedSessions.filter { session in !session.isChild }
++        // [T-ios-moveto-seed] Hand the sidebar's freshly-loaded list to the
++        // Move-to sheet's seed, so opening the picker paints populated
++        // instead of waiting on the ChatStore actor.
++        ViewModelCache.noteSessionsLoaded(sessions)
++        // Folders must load WITH the first session batch: groupedSessionIDs
++        // treats a folder_id whose folder isn't loaded as an orphan and
++        // renders the session ungrouped, so a first paint with sessions
++        // but no folders shows a flat list and the folder cards only
++        // "appear after a while" (whenever refreshSessionList next ran —
++        // the exact symptom reported from the Mac build).
++        folders = await ChatStore.shared.listFolders()
++        let shareAlreadyHandled = shareCoordinator.bufferVersion > 0
++        // A Home Screen Quick Action that fired during launch will
++        // open the right session itself via `quickActionRouter.newChatTrigger`.
++        // Skip the Launch Session logic so we don't open a second,
++        // conflicting session (the "last session" / "new chat"
++        // launchScreen branch races the shortcut and the user ends
++        // up watching one view replaced by the other).
++        // Two signals indicate a quick-action launch is in flight:
++        //   1. Router bumped newChatTrigger but ContentView hasn't
++        //      consumed it yet (race: .task runs before .onAppear).
++        //   2. QuickActionWorkflow is past .idle — router already
++        //      called start(), workflow owns the next session to
++        //      open. Even if (1) flipped because .onAppear already
++        //      ran and consumed the trigger, the workflow is still
++        //      mid-flight and the launch session would clobber it.
++        let workflowActive: Bool = {
++            if case .idle = QuickActionWorkflow.shared.state { return false }
++            return true
++        }()
++        let quickActionPending = quickActionRouter.newChatTrigger != consumedQuickActionTrigger || workflowActive
++        shareLog.info("[Share] .task: hasPendingShare=\(shareCoordinator.hasPendingShare) launchScreen=\(launchScreen) sessions=\(sessions.count) bufferVersion=\(shareCoordinator.bufferVersion) shareAlreadyHandled=\(shareAlreadyHandled) quickActionPending=\(quickActionPending) workflowActive=\(workflowActive)")
++
++        // [T-notification-tap-vs-launch-session] A notification tap's
++        // explicit target session outranks every launch-screen default.
++        // Cold launch: didReceive fired before our .onReceive subscriber
++        // existed, so the post was lost — the buffered copy is the only
++        // surviving signal. Consume it and navigate. Warm-ish overlap: the
++        // post arrived while this .task was awaiting listSessions() and
++        // .onReceive already navigated — handledRecently suppresses the
++        // launch-screen default so it can't clobber that navigation.
++        if let notificationTarget = NotificationNavigationStore.shared.takePending() {
++            shareLog.info("[Share] .task: notification tap target=\(String(notificationTarget.prefix(8))) — overriding launchScreen logic")
++            var tx = Transaction()
++            tx.disablesAnimations = true
++            withTransaction(tx) { openSession(notificationTarget) }
++        } else if NotificationNavigationStore.shared.handledRecently {
++            shareLog.info("[Share] .task: notification navigation just handled — skipping launchScreen logic")
++        } else if quickActionPending {
++            shareLog.info("[Share] .task: quick action pending — deferring launchScreen logic to QuickActionRouter")
++        } else if shareAlreadyHandled {
++            // onChange(hasPendingShare) already processed the share and
++            // opened a new session before .task ran. Skip normal launch
++            // screen logic so we don't clobber it with a different session.
++            shareLog.info("[Share] .task: share already handled by onChange — skipping launchScreen logic")
++        } else if shareCoordinator.hasPendingShare {
++            // onChange hasn't fired yet (e.g. onOpenURL arrived during await).
++            // Process share here and open a new session for it.
++            shareLog.info("[Share] .task: processing pending share")
++            processPendingShare()
++            shareLog.info("[Share] .task: buffer stored, bufferVersion=\(shareCoordinator.bufferVersion) buffer=\(shareCoordinator.pendingShareBuffer != nil)")
++            // [T-share-routes-to-background-session] Cold launch: nothing is
++            // on screen yet (this branch runs before any launch-screen
++            // navigation), so the "foreground session" the warm path looks
++            // for does not exist and a new session IS the right
++            // destination. It is still stamped onto the buffer, which is
++            // what stops a session restored moments later — e.g. the
++            // Launch-Session default, or a chat resuming an agent loop —
++            // from mounting first and swallowing the share.
++            let target = Self.makeNewSessionId()
++            shareCoordinator.setBufferTarget(target)
++            let shareTargetPrefix = String(target.prefix(16))
++            shareLog.info("[Share] .task: cold launch — opening new session \(shareTargetPrefix) for share")
++            var tx = Transaction()
++            tx.disablesAnimations = true
++            withTransaction(tx) { openSession(target) }
++        } else if CrashReporter.shared.shouldBypassSessionRestore {
++            // [T-ios-session-crash-loop] The last two launches both died in
++            // the foreground within a minute of each other — the signature
++            // of a session that faults while loading and is then re-opened
++            // automatically on the next launch, which the user cannot
++            // escape from inside the app (they can reach neither Settings
++            // to change the launch screen nor the list to delete it).
++            //
++            // Open nothing: fall through to the session list so the app is
++            // usable again. Deliberately placed AFTER the notification-tap
++            // and share branches — those are explicit, just-expressed user
++            // intent, and a stale crash flag must not swallow them.
++            CrashReporter.shared.clearCrashLoopFlag()
++            shareLog.warning("[Share] .task: crash-loop detected — skipping session restore, landing on the session list")
++        } else {
++            // No share — normal launch screen behavior
++            switch launchScreen {
++            case 1:
++                if let latest = sessions.first {
++                    var tx = Transaction()
++                    tx.disablesAnimations = true
++                    withTransaction(tx) { openSession(latest.id) }
++                }
++            case 2:
++                var tx = Transaction()
++                tx.disablesAnimations = true
++                withTransaction(tx) { openSession(Self.makeNewSessionId()) }
++            case 3:
++                break
++            default:
++                if !sessions.isEmpty,
++                   let latest = sessions.first,
++                   Date().timeIntervalSince(latest.updatedAt) > 15 * 60 {
++                    var tx = Transaction()
++                    tx.disablesAnimations = true
++                    withTransaction(tx) { openSession(Self.makeNewSessionId()) }
++                } else if isWideLayout, let latest = sessions.first {
++                    var tx = Transaction()
++                    tx.disablesAnimations = true
++                    withTransaction(tx) { openSession(latest.id) }
++                }
++            }
++        }
++        // iPad split launch: every launchScreen branch above has resolved
++        // by now, so if the restored selection lives inside a collapsed
++        // folder, expand that folder (accordion — closes the others) so
++        // the selected row is actually visible in the sidebar instead of
++        // hidden behind a collapsed card.
++        if isWideLayout, let sid = selectedSessionId,
++           let fid = sessions.first(where: { $0.id == sid })?.folderId,
++           collapsedFolderIds.contains(fid) {
++            toggleFolderCollapsed(fid)
++        }
++        didInitialLoad = true
++        fetchAlarmsIfNeeded()
++        await refreshRemoteDeviceSessions()
++    }
++
+     // MARK: Stored state used by the extension files
+     //
+     // Swift extensions cannot declare stored properties, so the state the
+--- a/DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift
++++ b/DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift
+@@ -196,9 +196,9 @@
+     nonisolated func run(
+         _ tool: InvocationFacts.Tool,
+         toolCallID: String,
+-        arguments: JSONValue,
++        arguments: KWWKAI.JSONValue,
+         cancellation: CancellationHandle?,
+-        mcp: (@Sendable (JSONValue) async throws -> AgentToolResult)?,
++        mcp: (@Sendable (KWWKAI.JSONValue) async throws -> AgentToolResult)?,
+     ) async throws -> AgentToolResult {
+         do {
+             return try await Self.untilCancelled(cancellation) {
+@@ -223,9 +223,9 @@
+     private func gated(
+         _ tool: InvocationFacts.Tool,
+         toolCallID: String,
+-        arguments: JSONValue,
++        arguments: KWWKAI.JSONValue,
+         cancellation: CancellationHandle?,
+-        mcp: (@Sendable (JSONValue) async throws -> AgentToolResult)?,
++        mcp: (@Sendable (KWWKAI.JSONValue) async throws -> AgentToolResult)?,
+     ) async throws -> AgentToolResult {
+         let arguments = switch tool {
+         case let .local(name): ToolArguments.normalized(arguments, for: name)
+@@ -336,7 +336,7 @@
+         _ tool: InvocationFacts.Tool,
+         toolName: String,
+         toolCallID: String,
+-        arguments: JSONValue,
++        arguments: KWWKAI.JSONValue,
+         workingDirectory: String,
+         fingerprint: String,
+         reason: String,
+@@ -409,7 +409,7 @@
+ 
+     private func execute(
+         _ name: AgentToolName,
+-        arguments: JSONValue,
++        arguments: KWWKAI.JSONValue,
+         facts: InvocationFacts,
+         context: HostCallContext,
+         cancellation: CancellationHandle?,
+@@ -991,7 +991,7 @@
+     /// error with its reason, then written into apelin-project.json through
+     /// the file tools' writer with the registry's digests.
+     private func setEnvironment(
+-        _ arguments: JSONValue,
++        _ arguments: KWWKAI.JSONValue,
+         context: HostCallContext,
+     ) async throws -> ProjectEnvironmentSetToolResponse {
+         let toolchainID = arguments.argNonEmptyString("toolchain_id")
+@@ -1093,7 +1093,7 @@
+     }
+ 
+     /// The read tools against the root this call's `path` lies in.
+-    private func readFiles(_ arguments: JSONValue) -> ProjectFileTools {
++    private func readFiles(_ arguments: KWWKAI.JSONValue) -> ProjectFileTools {
+         let path = arguments.argString("path") ?? "."
+         guard let readOnly = readOnlyRoots.root(containing: path) else { return ProjectFileTools(root: root) }
+         return ProjectFileTools(root: readOnly.root, shownRoot: readOnly.shownAs)
+--- a/deps/agent-port59/agent-kwwk/overlay/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift
++++ b/deps/agent-port59/agent-kwwk/overlay/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift
+@@ -195,9 +195,9 @@
+     nonisolated func run(
+         _ tool: InvocationFacts.Tool,
+         toolCallID: String,
+-        arguments: JSONValue,
++        arguments: KWWKAI.JSONValue,
+         cancellation: CancellationHandle?,
+-        mcp: (@Sendable (JSONValue) async throws -> AgentToolResult)?
++        mcp: (@Sendable (KWWKAI.JSONValue) async throws -> AgentToolResult)?
+     ) async throws -> AgentToolResult {
+         do {
+             return try await Self.untilCancelled(cancellation) {
+@@ -222,9 +222,9 @@
+     private func gated(
+         _ tool: InvocationFacts.Tool,
+         toolCallID: String,
+-        arguments: JSONValue,
++        arguments: KWWKAI.JSONValue,
+         cancellation: CancellationHandle?,
+-        mcp: (@Sendable (JSONValue) async throws -> AgentToolResult)?
++        mcp: (@Sendable (KWWKAI.JSONValue) async throws -> AgentToolResult)?
+     ) async throws -> AgentToolResult {
+         let arguments = switch tool {
+         case let .local(name): ToolArguments.normalized(arguments, for: name)
+@@ -335,7 +335,7 @@
+         _ tool: InvocationFacts.Tool,
+         toolName: String,
+         toolCallID: String,
+-        arguments: JSONValue,
++        arguments: KWWKAI.JSONValue,
+         workingDirectory: String,
+         fingerprint: String,
+         reason: String,
+@@ -408,7 +408,7 @@
+ 
+     private func execute(
+         _ name: AgentToolName,
+-        arguments: JSONValue,
++        arguments: KWWKAI.JSONValue,
+         facts: InvocationFacts,
+         context: HostCallContext,
+         cancellation: CancellationHandle?
+@@ -990,7 +990,7 @@
+     /// error with its reason, then written into apelin-project.json through
+     /// the file tools' writer with the registry's digests.
+     private func setEnvironment(
+-        _ arguments: JSONValue,
++        _ arguments: KWWKAI.JSONValue,
+         context: HostCallContext
+     ) async throws -> ProjectEnvironmentSetToolResponse {
+         let toolchainID = arguments.argNonEmptyString("toolchain_id")
+@@ -1092,7 +1092,7 @@
+     }
+ 
+     /// The read tools against the root this call's `path` lies in.
+-    private func readFiles(_ arguments: JSONValue) -> ProjectFileTools {
++    private func readFiles(_ arguments: KWWKAI.JSONValue) -> ProjectFileTools {
+         let path = arguments.argString("path") ?? "."
+         guard let readOnly = readOnlyRoots.root(containing: path) else { return ProjectFileTools(root: root) }
+         return ProjectFileTools(root: readOnly.root, shownRoot: readOnly.shownAs)

@@ -1,0 +1,130 @@
+--- a/src/ios/DevelopmentKit/DevelopmentNewProjectView.swift
++++ b/src/ios/DevelopmentKit/DevelopmentNewProjectView.swift
+@@ -15,6 +15,8 @@
+     @State private var values: [String: String] = [:]
+     @State private var working = false
+     @State private var problem: String?
++    @State private var showingCreateError = false
++    @State private var phase = "正在请求原生引擎…"
+     private let kinds: [DevelopmentExtensionKind] = [.workspace, .app, .tweak, .commandLineTool, .preferenceBundle]
+     private var selected: TemplateSummary? { extensions.flatMap(\.templates).first { $0.id == selectedID } }
+     private var selectedKind: DevelopmentExtensionKind? { extensions.first { $0.templates.contains { $0.id == selectedID } }?.kind }
+@@ -22,6 +24,7 @@
+     private var projectName: String { name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? suggestion : name.trimmingCharacters(in: .whitespacesAndNewlines) }
+     var body: some View {
+         Form {
++            if working { Section { ProgressView(phase) } }
+             Section {
+                 TextField(suggestion.isEmpty ? "项目名称" : suggestion, text: $name).textInputAutocapitalization(.never).minisAutocorrectionDisabled()
+             } header: { Text("名称") } footer: {
+@@ -69,19 +72,23 @@
+                                 TextField(parameter.name, text: Binding(get: { values[parameter.name] ?? "" }, set: { values[parameter.name] = $0 })).textInputAutocapitalization(.never).minisAutocorrectionDisabled()
+                             }
+                             if let summary = parameter.summary { Text(DevelopmentChinese.text(summary)).font(.caption).foregroundColor(.secondary) }
+-                            if parameter.kind.contains("array") || parameter.kind.contains("list") || parameter.kind.contains("map") { Text("此项按原生类型填写 JSON 数组或对象。").font(.caption2).foregroundColor(.secondary) }
++                            if ["bundleIDList", "executableList", "architectureMap"].contains(parameter.kind) || parameter.kind.lowercased().contains("array") || parameter.kind.lowercased().contains("list") || parameter.kind.lowercased().contains("map") { Text("此项按原生类型填写 JSON 数组或对象。").font(.caption2).foregroundColor(.secondary) }
+                         }
+                     }
+                 }
+             }
+             if let problem { Section { Text(problem).foregroundColor(.red).textSelection(.enabled); Button("重新读取模板") { Task { await load() } } } }
+-            if working { ProgressView("正在请求原生引擎…") }
+         }
+         .disabled(working)
+         .navigationTitle("新建项目")
+         .toolbar {
+             ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() }.disabled(working) }
+             ToolbarItem(placement: .confirmationAction) { Button("创建") { Task { await create() } }.disabled(working || selected == nil || ProjectName.validate(projectName) != nil) }
++        }
++        .alert("无法创建项目", isPresented: $showingCreateError) {
++            Button("确定", role: .cancel) { }
++        } message: {
++            Text(problem ?? "原生引擎未提供错误详情。")
+         }
+         .interactiveDismissDisabled(working)
+         .task { await load() }
+@@ -100,7 +107,7 @@
+         })
+     }
+     private func load() async {
+-        guard !working else { return }; working = true; defer { working = false }
++        guard !working else { return }; phase = "正在读取模板…"; working = true; defer { working = false }
+         if suggestion.isEmpty {
+             let occupied = Set(workspace.projects.map { $0.name.lowercased() })
+             let fruits = ["Apple", "Apricot", "Avocado", "Banana", "Cherry", "Coconut", "Fig", "Grape", "Guava", "Kiwi", "Lemon", "Lime", "Lychee", "Mango", "Melon", "Nectarine", "Orange", "Papaya", "Peach", "Pear", "Pineapple", "Plum", "Raspberry", "Strawberry"]
+@@ -136,10 +143,10 @@
+         let address = repository.trimmingCharacters(in: .whitespacesAndNewlines)
+         if isWorkspace && !address.isEmpty {
+             guard let url = URLComponents(string: address), url.scheme?.lowercased() == "https", url.host?.isEmpty == false, url.user == nil, url.password == nil else {
+-                problem = "请输入不含用户名或密码的 HTTPS 仓库地址。"; return
++                problem = "请输入不含用户名或密码的 HTTPS 仓库地址。"; showingCreateError = true; return
+             }
+         }
+-        working = true; problem = nil; defer { working = false }
++        working = true; problem = nil; phase = "正在创建项目…"; defer { working = false }
+         do {
+             var fields: [String: JSONValue] = [:]
+             for parameter in template.parameters {
+@@ -149,22 +156,28 @@
+                     let initialText = initial.stringValue ?? (try? JSONCoding.encode(initial)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+                     if text == initialText { continue }
+                 }
+-                switch parameter.kind {
+-                case "bool", "boolean", "integer", "number", "array", "string-array", "bundle-identifiers", "architectures", "object":
+-                    fields[parameter.name] = try JSONCoding.decode(JSONValue.self, from: Data(text.utf8))
+-                default:
+-                    if case .array? = parameter.defaultValue { fields[parameter.name] = try JSONCoding.decode(JSONValue.self, from: Data(text.utf8)) }
+-                    else if case .object? = parameter.defaultValue { fields[parameter.name] = try JSONCoding.decode(JSONValue.self, from: Data(text.utf8)) }
+-                    else { fields[parameter.name] = .string(text) }
++                do {
++                    switch parameter.kind {
++                    case "bool", "boolean", "integer", "number", "array", "string-array", "bundle-identifiers", "architectures", "object",
++                         "bundleIDList", "executableList", "architectureMap":
++                        fields[parameter.name] = try JSONCoding.decode(JSONValue.self, from: Data(text.utf8))
++                    default:
++                        if case .array? = parameter.defaultValue { fields[parameter.name] = try JSONCoding.decode(JSONValue.self, from: Data(text.utf8)) }
++                        else if case .object? = parameter.defaultValue { fields[parameter.name] = try JSONCoding.decode(JSONValue.self, from: Data(text.utf8)) }
++                        else { fields[parameter.name] = .string(text) }
++                    }
++                } catch {
++                    throw MinisDevFailure(code: "bad_template_value", message: "参数 \(parameter.name)（\(parameter.kind)）需要有效 JSON：\(error.localizedDescription)")
+                 }
+             }
+             let created = try await DevelopmentAPI.send(ProjectCreateRequest(templateID: template.id, name: projectName, values: fields, automaticallyName: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
++            phase = "项目已创建，正在刷新项目列表…"
+             await workspace.reload()
+             workspace.selectedProjectID = created.projectID
+-            let project = workspace.projects.first { $0.id == created.projectID } ?? DevelopmentProject(id: created.projectID, name: created.name, path: created.path, displayName: created.name, kind: selectedKind?.rawValue ?? "workspace", automaticallyNamed: name.isEmpty, created: Date().timeIntervalSince1970)
++            let project = workspace.projects.first { $0.id == created.projectID } ?? DevelopmentProject(id: created.projectID, name: created.name, path: created.path, displayName: created.name, kind: selectedKind?.rawValue ?? "workspace", automaticallyNamed: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, created: Date().timeIntervalSince1970)
+             let prompt = isWorkspace && !address.isEmpty ? "请使用 minis-dev 的 gitCloneInto 将 Git 仓库 \(address) 导入当前工作区，识别构建方式并告诉我结果。" : nil
+             dismiss()
+             DispatchQueue.main.async { onCreated?(project, prompt) }
+-        } catch { problem = error.localizedDescription }
++        } catch { problem = error.localizedDescription; showingCreateError = true }
+     }
+ }
+--- a/src/ios/DevelopmentKit/DevelopmentAPI.swift
++++ b/src/ios/DevelopmentKit/DevelopmentAPI.swift
+@@ -51,8 +51,11 @@
+         }
+         guard envelope["ok"] as? Bool == true else {
+             let error = envelope["error"] as? [String: Any] ?? [:]
++            var details = error["details"] as? [String: Any] ?? error
++            if let reason = error["reason"] { details["reason"] = reason }
++            if let requestID = envelope["request_id"] { details["request_id"] = requestID }
+             throw MinisDevFailure(code: error["code"] as? String ?? "native_error",
+-                                  message: error["message"] as? String ?? "原生引擎请求未成功。", details: error["details"] as? [String: Any] ?? error)
++                                  message: error["message"] as? String ?? "原生引擎请求未成功。", details: details)
+         }
+         // A cancelled view stops observing; it never retries or silently cancels submitted work.
+         try Task.checkCancellation()
+@@ -64,5 +67,8 @@
+ }
+ 
+ extension MinisDevFailure: LocalizedError {
+-    var errorDescription: String? { "\(message) [\(code)]" }
++    var errorDescription: String? {
++        let request = (details["request_id"] as? String).map { "\n请求 ID：" + $0 } ?? ""
++        return "\(message) [\(code)]" + request
++    }
+ }

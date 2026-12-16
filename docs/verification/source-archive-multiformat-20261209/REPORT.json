@@ -1,0 +1,55 @@
+{
+  "scope": "Current production source contracts, compiled local C libarchive/zlib control-flow probe and source syntax. No production Swift typecheck/build/run or Xcode/device execution.",
+  "standardTests": 291,
+  "standardFailed": 0,
+  "rateRetryTests": 19,
+  "round2": 4,
+  "round3": 8,
+  "rootReview": 6,
+  "nativeCAndSourceContractTests": 13,
+  "nativeCDecoderInvocations": 60,
+  "compactionSourceChecks": 15,
+  "compactionSyntaxChecks": 8,
+  "productionSwiftFixtureTotal": 21,
+  "productionSwiftFixtureNew": 13,
+  "productionSwiftExecution": "SKIP: swiftc/Xcode/Apple SDK unavailable",
+  "sourceRows": [
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/SourceArchiveFormat.swift",
+      "sha256": "5b145485a813fed0a3f829ecaf3166a03b5a9fc9a06702f5e8d09302ef808737"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/SourceArchiveImport.swift",
+      "sha256": "3567381d15c6a8ce2aaa53c691b87488e2f24bc5c25021791dc3a2cb43de4a7f"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/SourceTARDirectory.swift",
+      "sha256": "b881b5df52e860b6c58fcaed58a6b7e126eeee2a9e31bf3b07cdaa46b39c1d3e"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/SourceZIPDirectory.swift",
+      "sha256": "1fc7feb8d33f04c58ea323848e486457298929e22087bb2457ad9f4237db6261"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/ArchiveExtractor.swift",
+      "sha256": "a5bf8e3a98d59404b0d92d2910afdd0573cabca6b8109f40626224b83c71e938"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/SourceArchiveTests.swift",
+      "sha256": "6597bc19c7391bafff17eefc10fd322bf570b851e857b56003cf7ebbc0d0a29f"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentProviderBalance.swift",
+      "sha256": "40cdc8432f4ab69c40c9117086eb4dcf7b1ebeffb4dc61711a4348c566142df9"
+    },
+    {
+      "path": "src/ios/Providers/Quota/QuotaStore.swift",
+      "sha256": "9d419d29d50b63a5aaa994fc7052816be9562c20cf3788b5831e683e5c4b1e10"
+    }
+  ],
+  "titleBalance": {
+    "foregroundNormalIntervalSeconds": 60,
+    "errorCooldownPreserved": true,
+    "verification": "source/grammar only; not device lifecycle/network measurements"
+  }
+}

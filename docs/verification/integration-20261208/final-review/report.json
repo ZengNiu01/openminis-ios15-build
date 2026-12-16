@@ -1,0 +1,191 @@
+{
+  "scope": "Portable source/schema/model/fixture tests. No Xcode/Apple SDK or device execution.",
+  "results": [
+    {
+      "name": "runtime-source",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 8,
+      "seconds": 0.59
+    },
+    {
+      "name": "routed-input",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 7,
+      "seconds": 1.47
+    },
+    {
+      "name": "feature-wiring",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 18,
+      "seconds": 0.53
+    },
+    {
+      "name": "external-approval-model",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 6,
+      "seconds": 0.53
+    },
+    {
+      "name": "environment",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 22,
+      "seconds": 0.67
+    },
+    {
+      "name": "balance",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 4,
+      "seconds": 0.51
+    },
+    {
+      "name": "native",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 9,
+      "seconds": 3.6
+    },
+    {
+      "name": "cloud-prepare",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 14,
+      "seconds": 4.52
+    },
+    {
+      "name": "cloud-thin",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 7,
+      "seconds": 6.41
+    },
+    {
+      "name": "cloud-package",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 20,
+      "seconds": 12.56
+    },
+    {
+      "name": "build-identity",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 8,
+      "seconds": 6.14
+    },
+    {
+      "name": "stage",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 19,
+      "seconds": 94.38
+    },
+    {
+      "name": "devkit-build",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 28,
+      "seconds": 2.78
+    },
+    {
+      "name": "minis-compile",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 12,
+      "seconds": 14.57
+    },
+    {
+      "name": "tool-count-compaction",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 13,
+      "seconds": 0.46
+    },
+    {
+      "name": "tool-automation-modes",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 16,
+      "seconds": 0.48
+    },
+    {
+      "name": "ios15-adapters",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 18,
+      "seconds": 0.49
+    },
+    {
+      "name": "root-authorization",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 25,
+      "seconds": 0.48
+    },
+    {
+      "name": "navigation-runtime",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 9,
+      "seconds": 0.47
+    },
+    {
+      "name": "project-creation-runtime",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 10,
+      "seconds": 0.49
+    },
+    {
+      "name": "attachment-native-build",
+      "exitCode": 0,
+      "passed": true,
+      "tests": 18,
+      "seconds": 0.58
+    },
+    {
+      "name": "runtime-identity",
+      "exitCode": 0,
+      "passed": true,
+      "tests": null,
+      "seconds": 1.17
+    },
+    {
+      "name": "cloud-wiring",
+      "exitCode": 0,
+      "passed": true,
+      "tests": null,
+      "seconds": 0.54
+    },
+    {
+      "name": "swift-syntax",
+      "exitCode": 0,
+      "passed": true,
+      "tests": null,
+      "seconds": 2.42
+    },
+    {
+      "name": "git-distribution",
+      "exitCode": 0,
+      "passed": true,
+      "tests": null,
+      "seconds": 0.49
+    },
+    {
+      "name": "shell-syntax",
+      "exitCode": 0,
+      "passed": true,
+      "tests": null,
+      "seconds": 0.02
+    }
+  ],
+  "failed": 0,
+  "testsExecuted": 291,
+  "fullIOSBuildExecuted": false,
+  "deviceTested": false
+}

@@ -1,0 +1,1158 @@
+{
+  "scope": "tree-sitter parser only, compared with exact f472 archive bytes; not Swift type-check",
+  "files": [
+    {
+      "path": "src/ios/Agent/Background/BackgroundKeepAliveManager.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/BrowserUse/BrowserHistory.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/BrowserUse/BrowserManagementView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/BrowserUse/BrowserSheetView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/BrowserUse/BrowserUseManager.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+AgentLoop.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+FileTools.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+Persistence.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+ToolContinuation.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+ToolCountCompaction.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Chat/ChatStore+SessionCRUD.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Chat/ChatStore+SessionDeletion.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Chat/ToolCountAutomationMode.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/ISH/ISHExecutionCoordinator.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Intents/AskMinisIntent.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Intents/FollowUpSessionIntent.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Intents/GetSessionStatusIntent.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Intents/ListSessionsIntent.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Intents/MinisShortcutsProvider.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Intents/ModelSelectionEntity.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Intents/OpenSessionIntent.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Intents/QuickTaskIntent.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Intents/SaveEnvVarIntent.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Intents/SendPromptIntent.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Intents/SendPromptResult.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Intents/SessionEntity.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Intents/ShortcutRunTracker.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Jobs/ScheduledJobRunner.swift",
+      "errors": 1,
+      "baselineErrors": 1,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+CellConfiguration.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/MessageList/CollectionViewMessageListV3/Sheets/MessageListV3SheetPresenters.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/MessageList/CollectionViewMessageListV3/Sheets/RetryLogSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/MessageList/MessageListInfrastructure.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Session/SessionLockStore.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Agent/Session/SkillStore.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentWidgetBundle.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Debug/BrowserBenchTestView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Debug/MessageListTestView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Debug/SessionDataSimulator.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentApprovalGate.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentArtifactAttachments.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentCatalogViews.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentChinese.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentConfirmationController.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentDiagnosticsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentDistributionRepositoryCardView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentDistributionRepositoryView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentDistributionView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentEnvironmentImport.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentEnvironmentTasks.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentEnvironmentView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentFileViews.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentGitSettingsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentGitTaskView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentGitView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentHomeView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeSettingsPasscode.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeSettingsPermissions.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeSettingsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeTerminalView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNavigation.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNewProjectView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentOperations.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentProjectCatalog.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentProjectSwitchIcon.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentProjectTransferView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentProjectsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentRuntime.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentSDKFrameworkTools.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentScreenView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentSessionInput.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentSessionLinks.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentTaskView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentWorkspaceStore.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisApelinSkills.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyControls.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyHostingConfiguration.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyLabeledView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyNavigation.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyPhotoPicker.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyPresentation.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacySplitView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyTextField.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyToolbar.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyViewModifiers.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyWeather.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/MinisApp.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/NativeOffloads/SessionsOffloadBridge.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/NativeOffloads/WeatherOffloadBridge.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Providers/ProviderMigration.swift",
+      "errors": 0,
+      "baselineErrors": 4,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Providers/Voice/VoiceProviderResolver.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Shared/AppLocalization.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Shared/Config/Confirm/ConfigConfirmSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Shared/Config/Confirm/ConfigConfirmationGate.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Shared/DeepLinkCoordinator.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Shared/DeepLinkRouter.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Shared/NotificationCategoryCenter.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Shared/QuickActionWorkflow.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Alarms/AlarmListView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView+Banners.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView+InputBar.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView+InputPopups.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView+NavigationTitle.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Overlays/ChatSearchBar.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Sheets/CompactSummarySheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Sheets/MoveToSessionSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Sheets/ProviderImportPrompt.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Sheets/SpeechLanguagePickerSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Sheets/SubAgentRunDetail.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Sheets/TokenUsageSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Toolbar/NavBarModifiers.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/AssistantBlockView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/ChatInputBar.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/ChatShareSelectionView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/ChatTurnScreenshot.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/HelperSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/Markdown/Rendering/MarkdownNSRenderer.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/Media/AudioPlayback.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/MinisMediaViews.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/OffloadPermissionDialog.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/SessionMemoryView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/SessionSkillsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/ToolLiveSheet.swift",
+      "errors": 1,
+      "baselineErrors": 1,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/UsageStatsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/UserAskCardView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/Voice/InlineVoiceInputView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/Voice/SpeechPlayerControl.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Chat/WebPreviewSheet.swift",
+      "errors": 2,
+      "baselineErrors": 2,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView+EmptyState.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView+FAB.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView+Layout.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView+Navigation.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView+RemoteSessions.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView+SessionActions.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView+SessionList.swift",
+      "errors": 1,
+      "baselineErrors": 1,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView+SidebarToolbar.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/ContentView/Sheets/DeleteConfirmSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/ContentView/Sheets/ExportPreviewSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/ContentView/Sheets/SessionEditSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/ContentView/Sidebar/SessionListRows.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/MCP/MCPFormSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/MCP/MCPIntegrationsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/MCP/MCPJSONImportSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/MCP/SessionMCPsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Providers/AddProviderView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Providers/AgentLoopModelsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Providers/CopilotDeviceLoginSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Providers/GroupSlotPicker.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Providers/KimiDeviceLoginSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Providers/ModelGroupDetailView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Providers/ModelGroupsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Providers/ModelQuickTestSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Providers/OnboardingModelSelectionView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Providers/ProviderInstanceDetailView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Providers/ProviderInstancesView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Providers/QuotaDetailSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Providers/ShadowVoiceProviderDetailView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Providers/ThinkingRuleEditorView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Providers/UnifiedModelPicker.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Rootfs/FileBrowserView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Rootfs/ISHTerminalView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Rootfs/RootfsManagementView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Rootfs/RootfsResetButton.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/BackupDestinationDetailView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/BackupDestinationPicker.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/BackupHistoryDetailView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/BackupRestoreView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/BackupSettingsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/BackupSkippedFilesView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/CloudSyncSettingsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/ConfigAuditDetailView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/EnhancedBackgroundSettingsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/EnvironmentVariablesView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/FaceIDProtectionSettingsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/HelperSettingsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/LogManagementView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/MemoryManagementView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/MountDetailView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/MountedFoldersSettingsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/OffloadPermissionSettingsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/RcloneAddServerView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/SettingsSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Settings/SoulSettingsView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Skills/SkillsManagementView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Sync/CloudSyncSettingsV2View.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/Views/Sync/SyncMigrationDetailView.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    },
+    {
+      "path": "src/ios/WebApp/WebAppAddToHomeSheet.swift",
+      "errors": 0,
+      "baselineErrors": 0,
+      "newErrors": []
+    }
+  ],
+  "newErrors": []
+}

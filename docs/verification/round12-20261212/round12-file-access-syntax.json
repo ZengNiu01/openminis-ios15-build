@@ -1,0 +1,25 @@
+{
+  "validator": "tree-sitter-swift syntax only; not Apple SDK typecheck",
+  "files": [
+    {
+      "file": "src/ios/DevelopmentKit/DevelopmentNativeInput.swift",
+      "syntax_errors": []
+    },
+    {
+      "file": "src/ios/DevelopmentKit/DevelopmentSessionInput.swift",
+      "syntax_errors": []
+    },
+    {
+      "file": "DevKit/Apelin/Apelind/Dispatch/FilesHandler.swift",
+      "syntax_errors": []
+    },
+    {
+      "file": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Files.swift",
+      "syntax_errors": []
+    },
+    {
+      "file": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/SourceArchiveImport.swift",
+      "syntax_errors": []
+    }
+  ]
+}

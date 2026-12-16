@@ -1,0 +1,50 @@
+PATCH host-tools: exit=0
+{
+  "path": "deps/build_ffmpeg.sh",
+  "before": "b3445aaddcc2cd11b7d926f03ea6821cc438a7f38aaf6be25b8259dcee72e492",
+  "after": "636b48ae3b532e86b6a1d917d132af78b3500eee81f326fa7a18ef51668816d7",
+  "change": "Explicit macOS host compiler/SDK, ad-hoc signature and bin2c execution probe; iOS target configuration retained."
+}
+
+PATCH widget: exit=0
+{
+  "path": "src/ios/AgentWidget/AgentWidgetBundle.swift",
+  "before": "1d355ec4798ef9735b47c4482cbc106e08f46c44f6ef67d6b026effd352d95ce",
+  "after": "f0ad33779790d247fedbdfaaaaef108fbc079a552b71ea9edb0520f65f9d5683",
+  "change": "Explicit-return availability helper preserves exclusive legacy/Live Activity selection without builder buildEither."
+}
+
+PATCH swift: exit=0
+[
+  {
+    "path": "src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift",
+    "before": "4307460835fb9f6886fe3c23090d072a69c4c625bc1acf169ab7fa79a418b6ef",
+    "after": "c4c28a0324a6d4c324e136ab4728ee78094df34ab46eb16790bfa3d8dae636b3"
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView.swift",
+    "before": "5eb37ad3c62fd51573258250d0738e58717628cbddee8c3a0557809d90d83e04",
+    "after": "011006a646a539926aadb3040c467551a7400428a63231e21d696837225fdd07"
+  }
+]
+
+PATCH engine: exit=0
+[
+  {
+    "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+    "qualifiedReferences": 8,
+    "before": "e2151b0990577fb7eaeed7da8c1f2ec00d95237d7b47b85fbd9a75dd0680c922",
+    "after": "1be1e26541a576cefd0cec6cd853f3900906a6ed39bfff6c034c60763d351e8f"
+  },
+  {
+    "path": "deps/agent-port59/agent-kwwk/overlay/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+    "qualifiedReferences": 8,
+    "before": "4ccaecf86d28842bbfba145875c4c48e671bacfc4b8c9a407a56a2b23ffdcac0",
+    "after": "3db0d85dab619446f74d6a0b1e63215156acb02a7cf82da037888ba8a3a0aaf3"
+  }
+]
+
+FFmpeg bash syntax: exit=0
+
+Verified all 6 source files changed and 8 qualified JSON references in each engine file.
+Python syntax parsed for all 4 patch scripts. Source patch generated from original/fixed files.

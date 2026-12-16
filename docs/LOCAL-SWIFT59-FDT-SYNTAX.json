@@ -1,0 +1,441 @@
+{
+  "validator": "tree-sitter-swift (syntax only; not Swift 5.9 compiler)",
+  "count": 303,
+  "errors": [
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 1,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "import Foundation\n\nstruct DependencyClosure {\n    /// The tools a build or a user runs by "
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 87,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "}\n        }\n        // Compiler resource data is not in Mach-O load commands. Preserve its"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 90,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "resourceRoots"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 91,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "for resource in resourceRoots"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 91,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "resource"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 91,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "resourceRoots"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 129,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "return selected\n    }\n\n    /// Adds `paths` to what `image` inherits, in order and once ea"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 135,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "herit"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 135,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "paths"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 135,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "paths"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 135,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "image"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 135,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "image"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 135,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "Bool"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 135,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "Bool"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 147,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "private static func expand"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 147,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "expand"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 147,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "path"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 147,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "path"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 147,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "String"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 147,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "Str"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 147,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "g"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 154,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "func links"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 154,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "throws ->"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 173,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "static func lexicallyResolved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 173,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "lexicallyResolved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 173,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "target"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 173,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "target"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 173,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "link"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 173,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "link"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 173,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "String"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 173,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "Str"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 173,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "g"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 188,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "func resolve"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 188,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "name"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 188,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "name"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 188,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "throws -> String"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 188,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "Str"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 188,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "g"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 225,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "static func relativeReference"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 225,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "relativeReference"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 225,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "loader"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 225,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "loader"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 225,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "destination"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 225,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "dest"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 225,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "ation"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 225,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "String"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 225,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "Str"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "line": 225,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "g"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/IPSDecoder.swift",
+      "line": 16,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "prefix"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DiagnosticsService+ConfirmLoaded.swift",
+      "line": 47,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "final ="
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DiagnosticsService+ConfirmLoaded.swift",
+      "line": 50,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "final"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DiagnosticsService+ConfirmLoaded.swift",
+      "line": 52,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "final ="
+    },
+    {
+      "path": "deps/local-swift59/icli/Tests/ArchiveLocale/main.swift",
+      "line": 1,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "import Dispatch\nimport Foundation\n\n// Archive names must survive the C locale a launchd da"
+    },
+    {
+      "path": "deps/local-swift59/icli/Tests/ArchiveLocale/main.swift",
+      "line": 303,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "}\n\nfunc runJSONGuards"
+    },
+    {
+      "path": "deps/local-swift59/icli/Tests/ArchiveLocale/main.swift",
+      "line": 305,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "r"
+    },
+    {
+      "path": "deps/local-swift59/icli/Tests/ArchiveLocale/main.swift",
+      "line": 305,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "nJSONG"
+    },
+    {
+      "path": "deps/local-swift59/icli/Tests/ArchiveLocale/main.swift",
+      "line": 305,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "ards"
+    },
+    {
+      "path": "deps/local-swift59/icli/Tests/ArchiveLocale/main.swift",
+      "line": 305,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "throws"
+    },
+    {
+      "path": "deps/local-swift59/icli/Tests/HostSoak/Sources/IcliHostSoak/main.swift",
+      "line": 210,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "@convention"
+    },
+    {
+      "path": "deps/local-swift59/icli/Tests/HostSoak/Sources/IcliHostSoak/main.swift",
+      "line": 210,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "convention"
+    },
+    {
+      "path": "deps/local-swift59/icli/Tests/HostSoak/Sources/IcliHostSoak/main.swift",
+      "line": 210,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "Bool"
+    },
+    {
+      "path": "deps/local-swift59/icli/Tests/HostSoak/Sources/IcliHostSoak/main.swift",
+      "line": 210,
+      "kind": "ERROR",
+      "missing": false,
+      "text": "Bool"
+    }
+  ],
+  "swift_typechecked": false
+}

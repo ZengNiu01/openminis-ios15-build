@@ -1,0 +1,70 @@
+{
+  "verifiedUTC": "2026-12-08T17:34:54.520037+00:00",
+  "checks": [
+    {
+      "finding": "C1-root-child-PATH",
+      "confirmed": true,
+      "method": "source plus stated demonstration",
+      "detail": "Top-level root invocation uses bootstrap searchPath; actual root child environment still calls prepared().entries(), whose PATH prepends mobile toolchain.",
+      "demonstration": "Isolated /bin/sh selected benign audit-command from temporary mobile-toolchain PATH; no device operation or privilege test."
+    },
+    {
+      "finding": "C2-PTY-screen-bypass",
+      "confirmed": true,
+      "method": "source plus stated demonstration",
+      "detail": "ptyOpen.initialInput and terminalInput permit arbitrary mobile shell text; ScreenConsent checks are confined to agentRunCode, not PTY. No icli was executed."
+    },
+    {
+      "finding": "C3-respring-new-UUID-on-retry",
+      "confirmed": true,
+      "method": "source plus stated demonstration",
+      "detail": "The retry closure creates a fresh transaction ID. A lost reply can cause a second respring rather than same-ID duplicate lookup.",
+      "demonstration": "Evaluated analogous UUID-generating retry closure twice; distinct transaction IDs confirmed (semantic demonstration only)."
+    },
+    {
+      "finding": "C4-install-unknown-becomes-failed",
+      "confirmed": true,
+      "method": "source plus stated demonstration",
+      "detail": "submitInstall may have reached Irisin but no acknowledgement arrives; local record remains staged, catch marks failed. reconcile() only selects submitted/removing, so the transaction stops being reconciled."
+    },
+    {
+      "finding": "C5-cancellation-not-in-dispatch-permit",
+      "confirmed": true,
+      "method": "source plus stated demonstration",
+      "detail": "Ticket validates ended/deadline/enable/caller only. Normal call path can continue after Swift Task cancellation during confirmation/connection await; root Decide separately checks Task.checkCancellation before its final submit."
+    },
+    {
+      "finding": "C6-root-identity-unchecked",
+      "confirmed": true,
+      "method": "source plus stated demonstration",
+      "detail": "Root branch inherits daemon credentials; packaging UserName=root supports correct production identity, but root request itself does not assert real/effective uid0. Device uid0 remains unverified."
+    }
+  ],
+  "limitations": [
+    "No Swift compiler/Apple SDK available",
+    "No XPC, LA, launchd, iOS device, Irisin install/remove/respring or uid0 command executed",
+    "Source findings do not establish dynamic exploitability on every device"
+  ],
+  "drift": [
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNavigation.swift",
+      "snapshotSHA256": "94cbb20de24d15025a1b6dbdec0e38247bebbfa6baccd22f85815de4aac25629",
+      "currentSHA256": "3753bb3bf85ea0515c3ac68def083924ab69648a23be909ec373a5049d348672"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNewProjectView.swift",
+      "snapshotSHA256": "725e2b5b34ec8ba83a430955898dfff5f95039297b932cb7e0a89a15243d4117",
+      "currentSHA256": "08370a849b9f6e83d7c1eddc7e943a35769402564cb54183cb09c3ef37819896"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentProjectsView.swift",
+      "snapshotSHA256": "8283c8210487539153b33e0fefe7aa550e7203253c861eedf0db5e9a50f92283",
+      "currentSHA256": "fceb808a134272019f6347fecf5192dce20a904b42ab1661551c4fde552f2fd6"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentWorkspaceStore.swift",
+      "snapshotSHA256": "a7cf92799f1f8ab836d2843023736c2bbdf76ad4610363eff764717fadd0b69b",
+      "currentSHA256": "8152498086a7694ba639b5639ecdceeceae102211fb4f5b9991f13dad9d4c3bd"
+    }
+  ]
+}

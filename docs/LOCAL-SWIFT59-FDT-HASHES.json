@@ -1,0 +1,1301 @@
+{
+  "original_files": 171,
+  "files": [
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Package.resolved",
+      "original_sha256": "06ef4c48833202201d1882b17408af41274fec4e588a64f32624653ada175df3",
+      "patched_sha256": "d877352e049f582309cc2564535be710c57028ac408ed086230befa191ec188d",
+      "changed": true,
+      "reason": "SwiftPM v2 lock schema; local source identities no longer remote pins"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Package.swift",
+      "original_sha256": "9458490831787de5b1d4a23188fb4c7687a576df282f54a53936ffe81dd00b95",
+      "patched_sha256": "8481f70f9b505af173d441ff74e9c1317d89d59a3a67a81755bf104cff8efd4e",
+      "changed": true,
+      "reason": "5.9 manifest API, local dependencies and explicit imported icli products"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/README.md",
+      "original_sha256": "cdf24bd0ab9c1a709094f6d3f1f203d4106f154512cf0b37ff6f088ed231546c",
+      "patched_sha256": "cdf24bd0ab9c1a709094f6d3f1f203d4106f154512cf0b37ff6f088ed231546c",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinCodeSign/CodeSigner.swift",
+      "original_sha256": "fecc828b5592d4ebe37ddc3ab8dd59aac63076e8189a4175e52c81b41a4ab727",
+      "patched_sha256": "5a11961c595e78288418efc6bd160fd95fed6dfab1200b8627365935394a16ef",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinCodeSign/LICENSE",
+      "original_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "patched_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinCodeSign/LdidEntitlements.swift",
+      "original_sha256": "f68be5c1ded07f1f0525d580806a3bd5ed22d958d04a8cd05ee07a65fa9d1115",
+      "patched_sha256": "83f73d20da443cc5daa4b26913002cf1e50ca8b39ced6659e05bf1453688320a",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinCodeSign/LdidStyleSignature.swift",
+      "original_sha256": "b9a4688d6c385d3e5c6b9786ed071502e197ee2d1013091780c84d3ed3cac36e",
+      "patched_sha256": "b9a4688d6c385d3e5c6b9786ed071502e197ee2d1013091780c84d3ed3cac36e",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebArchive/ArWriter.swift",
+      "original_sha256": "8e44b73b74047816306f372e825bd4c99509e0768ce1b0825d860ee539ccefff",
+      "patched_sha256": "8e44b73b74047816306f372e825bd4c99509e0768ce1b0825d860ee539ccefff",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebArchive/ByteSink.swift",
+      "original_sha256": "f2a8776e256fc4e1a4cb1e929424dfab51f9ac6131a877f97e4eb0ffcdf5fac0",
+      "patched_sha256": "b982f23f077ade1cdce06da074ba275e15679bf81f3234e9a54e0cf731a9b92a",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebArchive/DebArchiveReader.swift",
+      "original_sha256": "63fb2b49f0fd1e917d444c77aec5784667fd75ef39b2dfad5fb37fe4b7164ed0",
+      "patched_sha256": "aeda50d7ed220f6ec7392bc6071abe90543e01d63cc5323003f30014c6d2fb02",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebArchive/DebCompression.swift",
+      "original_sha256": "74e1801349ffa09a94b62e1ac498743b1dd8397f3e0460f7b2a62d2a428b9b37",
+      "patched_sha256": "f8be41d3ba576a8aff8b123d5631353b666f587a3b44d558d6e7f71707fb31d8",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebArchive/DebEntry.swift",
+      "original_sha256": "adce30b7e5730eb8b607ff5599300b224443ae03e8016290f9e61a2c7a7145e9",
+      "patched_sha256": "adce30b7e5730eb8b607ff5599300b224443ae03e8016290f9e61a2c7a7145e9",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebArchive/DebPackageWriter.swift",
+      "original_sha256": "9dcb59e717c75bbd3cd4682ae8476189d042b4c3493fcf861ae8b4e521c7015c",
+      "patched_sha256": "397bcd2a5e3073324b453220d5cecfbbc534586494ce1c1689f64c966bc4d294",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebArchive/TarWriter.swift",
+      "original_sha256": "99489b72f557cb3614bf72b80eba53ca3959d2c32fae82dc4847b21edec51a27",
+      "patched_sha256": "fa91629d0d307ef75b43732ad5bedca77fbf9310b385cc5912778d75f0d40290",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebian/DebianControl.swift",
+      "original_sha256": "2f2e656d12097ec12274e347ed6d95f22014b31a2bcc798810c95cc5b11411bb",
+      "patched_sha256": "2f2e656d12097ec12274e347ed6d95f22014b31a2bcc798810c95cc5b11411bb",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebian/DebianControlFile.swift",
+      "original_sha256": "f66dbfc4378384302e0db7c013c0e73e6cfb2953bb12d770de88f01c82c4adb3",
+      "patched_sha256": "f66dbfc4378384302e0db7c013c0e73e6cfb2953bb12d770de88f01c82c4adb3",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebian/DebianVersion.swift",
+      "original_sha256": "85798ffceabefd5f40245a68496f70c9cdc0e69575a757c155dc9bf7cbea5c21",
+      "patched_sha256": "85798ffceabefd5f40245a68496f70c9cdc0e69575a757c155dc9bf7cbea5c21",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebian/PackageFormatError.swift",
+      "original_sha256": "ba28e6c60d3b9ba0cdca59d74c30787876a4003856b1f708163f116b126eae15",
+      "patched_sha256": "ba28e6c60d3b9ba0cdca59d74c30787876a4003856b1f708163f116b126eae15",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebian/PackageLayout.swift",
+      "original_sha256": "23df2cf4d61d622bdfe2d91b74db0edb99c5fc903b3f5a6f81787165f1495c62",
+      "patched_sha256": "23df2cf4d61d622bdfe2d91b74db0edb99c5fc903b3f5a6f81787165f1495c62",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebian/PackagePath.swift",
+      "original_sha256": "870a2d249557113d72cc6d1914977855153ee778e112e2921fbd00f371a4703f",
+      "patched_sha256": "870a2d249557113d72cc6d1914977855153ee778e112e2921fbd00f371a4703f",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinMachO/ByteReader.swift",
+      "original_sha256": "846e72d309f4a2b56618a19329670a6105a91d069f4350211fb960ef379552b6",
+      "patched_sha256": "38e7bd327bb33047f77ae4afdf85a08d572e54887524cdbdd96abc4e6b8a9fad",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinMachO/FormatFailure.swift",
+      "original_sha256": "bbe98a799c5d966024f3262600f9633403aaf7fcedf535530a7568672b647abd",
+      "patched_sha256": "bbe98a799c5d966024f3262600f9633403aaf7fcedf535530a7568672b647abd",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinMachO/MachOImage+Inspect.swift",
+      "original_sha256": "af22150addcabda639ac7f20f049aa882d38ee191e0173789e0696ebc4089678",
+      "patched_sha256": "187d0c9a68111086692a69e356ec81ac34fe0f81835c2fca3e4e6e11f5bd113b",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinMachO/MachOImage.swift",
+      "original_sha256": "7a2e96be6f42028854c29a4b41834c208cc1015b96a7cb897d870ff546ac2773",
+      "patched_sha256": "f72e8bc76c828379829f50f6a88d19ca4899af6f11bcc3b6b80a529d2b3c9340",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/CodeSignerTests.swift",
+      "original_sha256": "815600071b24ed24adf272957f543e114372d2636e5f8e6845102d91aaf220f8",
+      "patched_sha256": "815600071b24ed24adf272957f543e114372d2636e5f8e6845102d91aaf220f8",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/build.sh",
+      "original_sha256": "e2621b8264023cbb73d69a44d72eaddc864f24b6961269c33e82d6eaeacea708",
+      "patched_sha256": "e2621b8264023cbb73d69a44d72eaddc864f24b6961269c33e82d6eaeacea708",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/entitlements.plist",
+      "original_sha256": "4692289201fdeb5fb091488e33280b6753321dbfd22783e5b718e88022175fce",
+      "patched_sha256": "4692289201fdeb5fb091488e33280b6753321dbfd22783e5b718e88022175fce",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/fixture.c",
+      "original_sha256": "6989e96668ba82cb0a729e7899f44fd872956359b20cc7e28d34f4a1526697b8",
+      "patched_sha256": "6989e96668ba82cb0a729e7899f44fd872956359b20cc7e28d34f4a1526697b8",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinDebArchiveTests/DebPackageWriterTests.swift",
+      "original_sha256": "6acfb661ca1e3202f759145adaa7bd6b30ad7a4761b9771ecc0bea76cbe2b816",
+      "patched_sha256": "86ee6d334694e96634bf7fcfc047bdb52102327ef6a2d4e75638d6e87eaa7934",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinDebArchiveTests/DpkgDebTests.swift",
+      "original_sha256": "289e5a61f0efaaa14e00fd9af14ef75d1626fda1a4a0ecef421b7ce0f7e272d2",
+      "patched_sha256": "a2bfa035a23ab90ec35956920f68b49ff547e8f86be9bb8c2f383a7b629beaa9",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinDebianTests/DebianControlFileTests.swift",
+      "original_sha256": "87f7f668490f8d852c19344af63e0150a45ac00dff3e7bcd68496e3767d99903",
+      "patched_sha256": "53046b1cb45758e91314ccb22dd9a5e127b880ae96ccdd67291465843085b8e0",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinDebianTests/DebianControlTests.swift",
+      "original_sha256": "d58a5fd95b9aae8d00c8b10ff6eb0515b7f9fedad21531a00cc4e68b8f17e91b",
+      "patched_sha256": "38fa4bbef23416a32d4589bc08d7ea5a07eae8c52e784edf57c6b39efddf889f",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinDebianTests/DebianVersionTests.swift",
+      "original_sha256": "0f0ac075a349ff0539cc02507dd9c0c4121440086db3fd7a623e5474c44e352c",
+      "patched_sha256": "0f0ac075a349ff0539cc02507dd9c0c4121440086db3fd7a623e5474c44e352c",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinDebianTests/Fixtures/dpkg-pairs.txt",
+      "original_sha256": "fa83351c415c72c62daae903c6a2afbc984ac5d992cca885182e160c5004a147",
+      "patched_sha256": "fa83351c415c72c62daae903c6a2afbc984ac5d992cca885182e160c5004a147",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinMachOTests/Fixtures/build.sh",
+      "original_sha256": "60ca0ecf7618b634fceb7c7bc58a685a7b4d3d748054ae1a1870413dfcc6f4d1",
+      "patched_sha256": "60ca0ecf7618b634fceb7c7bc58a685a7b4d3d748054ae1a1870413dfcc6f4d1",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinMachOTests/Fixtures/fixture.c",
+      "original_sha256": "3ca19c54f1128b81deefde489e4eda72ef0e9cbf235d2df4ff15c4c0f9e45e6a",
+      "patched_sha256": "3ca19c54f1128b81deefde489e4eda72ef0e9cbf235d2df4ff15c4c0f9e45e6a",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinMachOTests/Fixtures/pointer-auth.c",
+      "original_sha256": "299bfe94a5d4416817fc6287b359ab39a9355e6d9964beb3fad0b23d3bb5fbc5",
+      "patched_sha256": "299bfe94a5d4416817fc6287b359ab39a9355e6d9964beb3fad0b23d3bb5fbc5",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinMachOTests/MachOImageTests.swift",
+      "original_sha256": "ce1f5cc4084e0f38a00d30256cd045e65392df11913d71d241fcabdfc106a90d",
+      "patched_sha256": "6e516a22e6ce5a72ce09aa9c6b73f8925fd45fc1168a8014616494c7060e603c",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinDebArchiveTests/LocalSwift59XCTestSupport.swift",
+      "original_sha256": null,
+      "patched_sha256": "76e536f2c6bc92e425ca2a978d8870336dc62fa411bcfa1873ccf00751ac6fac",
+      "changed": true,
+      "reason": "new executable XCTest support or locked-fixture regression tests"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinDebianTests/LocalSwift59XCTestSupport.swift",
+      "original_sha256": null,
+      "patched_sha256": "76e536f2c6bc92e425ca2a978d8870336dc62fa411bcfa1873ccf00751ac6fac",
+      "changed": true,
+      "reason": "new executable XCTest support or locked-fixture regression tests"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinMachOTests/LocalSwift59XCTestSupport.swift",
+      "original_sha256": null,
+      "patched_sha256": "76e536f2c6bc92e425ca2a978d8870336dc62fa411bcfa1873ccf00751ac6fac",
+      "changed": true,
+      "reason": "new executable XCTest support or locked-fixture regression tests"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Configuration/Platforms.xcconfig",
+      "original_sha256": "3b9fabdbb8ff7708a07827b185bc1e4c836509074f406db5e44137db80b2737c",
+      "patched_sha256": "3b9fabdbb8ff7708a07827b185bc1e4c836509074f406db5e44137db80b2737c",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Package.resolved",
+      "original_sha256": "06ef4c48833202201d1882b17408af41274fec4e588a64f32624653ada175df3",
+      "patched_sha256": "d877352e049f582309cc2564535be710c57028ac408ed086230befa191ec188d",
+      "changed": true,
+      "reason": "SwiftPM v2 lock schema; local source identities no longer remote pins"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Package.swift",
+      "original_sha256": "fab64e4a84ac504c57a4ee988ecad2e6b902b5357bcdbd5ccf4bca174363f158",
+      "patched_sha256": "2f697e130cf71731f85fb46313dbd961fbea6f325ee89251367ffdd3063b6ac9",
+      "changed": true,
+      "reason": "5.9 manifest API, local dependencies and explicit imported icli products"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/README.md",
+      "original_sha256": "05b41d37ee4e9b4d1fc37cda96102b690f5f5ea8dff4f8626d2ec45ea4cfad95",
+      "patched_sha256": "05b41d37ee4e9b4d1fc37cda96102b690f5f5ea8dff4f8626d2ec45ea4cfad95",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Archive.swift",
+      "original_sha256": "6f387f17413e455b9ddeea49469096c97cea38512f94ed63f3770a9bf4b3b0b4",
+      "patched_sha256": "8c64b0f44ad0da619c1324f87d3671e6c5f739bf24a1ef480376e845f89fcd57",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Catalog.swift",
+      "original_sha256": "d30fc99f639c6976125472c92ac1c4365240c18e0efc66ecf210fef80da45e2b",
+      "patched_sha256": "641bdcc60fdf72c2388a3ce3ab14935a5fa4720fa532cda38955d3a92e29695c",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Compatibility.swift",
+      "original_sha256": "4591983265dbf7465e1bc3940ef9363bcc39d6283a7c5e2d7753a1c8cdb015d0",
+      "patched_sha256": "d3590f30a15aecfb076b6b68970b77b23cab39b45cbbdca0ea94843e4579a389",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+      "original_sha256": "2b26881bfd2c892892a55636d58cf312e61bc57e96a3447fb6a0e8d98d1bcbf4",
+      "patched_sha256": "91d92de527bf6759f9cdd2e093305afc2be27a7b4dfc4fb54f902817226cec1e",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/MachO.swift",
+      "original_sha256": "8a4e44f05e23eb22738db936219276c1a3eebd8005bba2ba8900d0816e854ff8",
+      "patched_sha256": "ff11351a0cb914dfb636d3f7cc6e9132d97338c7530066251061aab047343cc8",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/RuntimeBrand.swift",
+      "original_sha256": "84b05420dd03d7e81358a6e9512e3fbabdfab5801e928bb31a6c13e550a30778",
+      "patched_sha256": "84b05420dd03d7e81358a6e9512e3fbabdfab5801e928bb31a6c13e550a30778",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/SelfTest.swift",
+      "original_sha256": "6139dbaf6f15484816c93128899ea1c499c9fa02adfb70288442628a0a96f468",
+      "patched_sha256": "2469951d925034ed54fb06b7625df632db0fc265817228e6e5777cf7ea1ae539",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Setup.swift",
+      "original_sha256": "fc944b0ef439ef9e62e62ee974f860917b121e43f808463fb5c4b40169f8fa6d",
+      "patched_sha256": "fa4f271f23ad64260ea948d915c28680d72409dec01203f9a63b37fe9562fa0e",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Support.swift",
+      "original_sha256": "a8bfd7f6c7afdc0a925a85e32315975af1fb569d49f385263d44d382462b828b",
+      "patched_sha256": "2d7a100195353b35b9187e3c923d6c732a2460fa088d59327fe10e0bedc9596c",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Transfer.swift",
+      "original_sha256": "66a3d6094d3c85274aa841003b72dd896cb104c0ec892c9cbc47acceb30671d8",
+      "patched_sha256": "3465596996017b84856f85b79413739cb9eb08e501e813d5016b151854883123",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Types.swift",
+      "original_sha256": "4d7cfc20e0743d940cfb85631930bc63baf3dedf54ca050879a072fb1a2bcff8",
+      "patched_sha256": "54527b234c15e340e62b86970cac2a46520773c69c0caaa152cfe563e817d9e7",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/CToolchainSystem/include/CToolchainSystem.h",
+      "original_sha256": "fac71038219095a931de20f266ce329e5f7c2814baf82c4253279b24a812230e",
+      "patched_sha256": "fac71038219095a931de20f266ce329e5f7c2814baf82c4253279b24a812230e",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/CToolchainSystem/system.c",
+      "original_sha256": "7a290bcc7fd70f56111e8dc4b982c0857c21a5c35d461661363e57f5afd536dc",
+      "patched_sha256": "7a290bcc7fd70f56111e8dc4b982c0857c21a5c35d461661363e57f5afd536dc",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ToolchainProbe/Probe.swift",
+      "original_sha256": "6ff042ac0eb39661b409fa5bbc55a9b56f0fe827c25d2132c2a69e14587bfb68",
+      "patched_sha256": "7b9a5c03cb126380c450bb2f5b1e320bc87e0dcef656e0cd3e778dd431e2777e",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/DownloadTests.swift",
+      "original_sha256": "65ac809c6a28912d2a7e48db60b9d35accd31db200a3eaee0db849c256cca32b",
+      "patched_sha256": "dc0232d0ac37d5b55340093fc845d067fe55ebc36ffcbfca565cb8f82709c3ce",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/LICENSE",
+      "original_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "patched_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/build.sh",
+      "original_sha256": "4aef49bcbc96301b1aebbee9d4d0820ab6ef33168ce574249b5ea0f2f83d0f36",
+      "patched_sha256": "4aef49bcbc96301b1aebbee9d4d0820ab6ef33168ce574249b5ea0f2f83d0f36",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/compatibility-audit.json",
+      "original_sha256": "1d201482a022dac26b55ff7a19083132862b3fe30a864f26fdfb56ffb57efebc",
+      "patched_sha256": "1d201482a022dac26b55ff7a19083132862b3fe30a864f26fdfb56ffb57efebc",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/fixture.c",
+      "original_sha256": "0cdd60341c0bb037260488ebeb7203a70f7681dad6c91c0258d0ff57f41580b4",
+      "patched_sha256": "0cdd60341c0bb037260488ebeb7203a70f7681dad6c91c0258d0ff57f41580b4",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/LegacySwiftInvestigationTests.swift",
+      "original_sha256": "64387940a7f01edc41f6c883168eb1b2540020b56e8993f49c5568c342daf69a",
+      "patched_sha256": "0f45e31c12b3adf8f85c9a93a694a605b0a939898a65f6500b4dfb54d30c89f8",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/LivePackageTests.swift",
+      "original_sha256": "55e5cd4567ba6adabf9508ad5ef346883a59afb5d74935714964be4b26f30a32",
+      "patched_sha256": "7919f02fc1a205e24e6cd5b0856a45ccffb48fb11c498eadd2f50aa0513bbd45",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/PBZXTests.swift",
+      "original_sha256": "384af932e21697a2ed063fbc10a90364b5d14b8cb42f7655f5454ebab570b138",
+      "patched_sha256": "2d56526f3fd954bd0bfc788a3ed9bd53c36d8f8962202d81438a7653e1258023",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/RuntimeBrandTests.swift",
+      "original_sha256": "65d0de26f691d21cf29bb9409a8132ec3cca5464ebac631c7fd37ef0b338fe36",
+      "patched_sha256": "1a52e8494d9c90202b97cd984aed757cee08a30417ee1fb679ec34d58f6ef013",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/StaticInventoryTests.swift",
+      "original_sha256": "6abce169ea262e770747cfe8f59979b9c18b3c7800ce2fef699ffe5fe720f27c",
+      "patched_sha256": "120f20424b146ddb66e1b8bbf8b0dbac10479f636f95fad2b68311ee2824b5c1",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/SupportTests.swift",
+      "original_sha256": "8fe700003aa9fdcbadf9eca7ab2fb5238df2106e7947b6be676ec9e26dd275cb",
+      "patched_sha256": "ebaf1296ec533958e8c77a7eaf06bc707c0dfc4bc526bc51f1b946d3fd2309f1",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/ToolchainTests.swift",
+      "original_sha256": "4e0fa3b972bdde7c1dada03133d27d5d90d2162456998e6684be56c4e760212a",
+      "patched_sha256": "84d3c927b3f1725bf02b5eba6a7ca20577d5fe462d6bf76f9ce2deba95bfb8c9",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/TransferTests.swift",
+      "original_sha256": "a72055dd9328157c0de28fc4451925f2dc500750f50a25063a8a1b04921a4265",
+      "patched_sha256": "d0cd3339e4d2a2c15476160a84ea24add97aba3228acd371980d16ee6c9e7afd",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/FixtureState.swift",
+      "original_sha256": null,
+      "patched_sha256": "bda807ed3c881f6a82ebf698524edfb115e25136ada40db27e943cae46588ad7",
+      "changed": true,
+      "reason": "new executable XCTest support or locked-fixture regression tests"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/LocalSwift59XCTestSupport.swift",
+      "original_sha256": null,
+      "patched_sha256": "76e536f2c6bc92e425ca2a978d8870336dc62fa411bcfa1873ccf00751ac6fac",
+      "changed": true,
+      "reason": "new executable XCTest support or locked-fixture regression tests"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Package.resolved",
+      "original_sha256": "2ed295c470bdd627398f3b904d2a21a1027294beb631f7136512946e6af938de",
+      "patched_sha256": "0ad1c21eaa38bb79a102098c7ad19ef0fbf974041852e19f2fed2059cac3c8f0",
+      "changed": true,
+      "reason": "SwiftPM v2 lock schema; local source identities no longer remote pins"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Package.swift",
+      "original_sha256": "197659316414e105dc2013efaef9321ea7285019607200bcede65c4b8f12338d",
+      "patched_sha256": "b0ce2b7fd314da8bda24cf050854c306373e6ca596e8f088928a5b9ba5215a58",
+      "changed": true,
+      "reason": "5.9 manifest API, local dependencies and explicit imported icli products"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/README.md",
+      "original_sha256": "d1ae75696c7c7e12ec239aee136a5e18ff999917330680fd9ab6caf5c1dc4850",
+      "patched_sha256": "d1ae75696c7c7e12ec239aee136a5e18ff999917330680fd9ab6caf5c1dc4850",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashBlame/Blame.swift",
+      "original_sha256": "1636ef845c79b32672ecc299ff7a11071f96108cffd0ec8c833390059cda0392",
+      "patched_sha256": "1636ef845c79b32672ecc299ff7a11071f96108cffd0ec8c833390059cda0392",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashBlame/LICENSE",
+      "original_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "patched_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashBlame/Suspects.swift",
+      "original_sha256": "955fc1614cf313dfcdf72396fdc381ea6bb2e53581678764b313eced2e2c4423",
+      "patched_sha256": "a9b35bf17f5f47e8585bc69fa99184204916c46f2ea6b562919c08c2a47030cc",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/BasebinCrashDecoder.swift",
+      "original_sha256": "fd43c2889c7de73ab192674876eac0bfe6a93c4ed40bce4c620a13b8cc57781c",
+      "patched_sha256": "6ee4c44741eea8655f19c4d227a02a4c5993066cba760d251f9b7023df86b838",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/BinaryImages.swift",
+      "original_sha256": "4596d6b95729a999a7743cf4ad9c831f5495423e999cabf0d74c637e7b4aeffa",
+      "patched_sha256": "4596d6b95729a999a7743cf4ad9c831f5495423e999cabf0d74c637e7b4aeffa",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/BugTypes.swift",
+      "original_sha256": "dd6b806c23afd13efa68a45cb0e9bc25a42b7d0a84d586ab033da9307708f6ad",
+      "patched_sha256": "dd6b806c23afd13efa68a45cb0e9bc25a42b7d0a84d586ab033da9307708f6ad",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/CrashBodyDecoder.swift",
+      "original_sha256": "6b03dcefc5d88f816033b8db44f72e70b884cd4b46ddf6ee9072020d246a66c5",
+      "patched_sha256": "08bfe376ed0b94f29dc56130204b8497a6a42d2b27e490f946d3e2b85ed9f6e4",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/CrashSignature.swift",
+      "original_sha256": "0a90e7911854a33a76f61d3b855dc4fe8dc2bd531b523899c40db955d4f04fd7",
+      "patched_sha256": "0a90e7911854a33a76f61d3b855dc4fe8dc2bd531b523899c40db955d4f04fd7",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/CrashTextRenderer.swift",
+      "original_sha256": "8ae490c392603804e56765c1cb90fd91f7352b27d423bff3bd5368dc2c9efce9",
+      "patched_sha256": "234150d904a49c77fa2132619a250ef26e2592de026b45022e053e032ef3dd07",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/ExceptionExplainer.swift",
+      "original_sha256": "a38d5ad9b62160b372b5d020b822d4f8d83da3484ca35bbcbcb9c00e92c5b623",
+      "patched_sha256": "a38d5ad9b62160b372b5d020b822d4f8d83da3484ca35bbcbcb9c00e92c5b623",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/IPSDecoder.swift",
+      "original_sha256": "98c84a72c3f73d595a94fb1f60bafa6d40f14321e53a23dce2fde153a2f4625c",
+      "patched_sha256": "ceb27381ff4418be67ce58e9e30ea11d5fd1314dd4583e0bf302ce4aebed0065",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/JSONAccess.swift",
+      "original_sha256": "c66fc6b03dc9a4d93eb4eb32e7d08cc143bac8d73814d0a5a5a6ccbe4665939a",
+      "patched_sha256": "c66fc6b03dc9a4d93eb4eb32e7d08cc143bac8d73814d0a5a5a6ccbe4665939a",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/LICENSE",
+      "original_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "patched_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/LegacyCrashDecoder.swift",
+      "original_sha256": "db492663e2d160e8c056a4d0d1672772cd35bbbfad57b8d832b3e900fe6119d0",
+      "patched_sha256": "db492663e2d160e8c056a4d0d1672772cd35bbbfad57b8d832b3e900fe6119d0",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/LegacyCrashLines.swift",
+      "original_sha256": "a6f1ebc575402fb724ca0351ac77aeab12d3f1ed4abce5058ad73d253a96e4c5",
+      "patched_sha256": "ec00a49a778871933db4cb790ab44f58f70973edb2aa7390f86bac093017acc9",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/MarkdownRenderer.swift",
+      "original_sha256": "47006d9585b8a75bb1bc466cf8a0e2c91bf4500b2d5edb1b04f246f09a5726dd",
+      "patched_sha256": "47006d9585b8a75bb1bc466cf8a0e2c91bf4500b2d5edb1b04f246f09a5726dd",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/Model.swift",
+      "original_sha256": "52bddda5a775d5618f9493cc357d6f225e1a0b05e1ca6708b16cf3da25fea83f",
+      "patched_sha256": "23712f05c607a1a1a81315f73d10af8b40ca7f407721a9554fbb7d4736842103",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/RegisterNotes.swift",
+      "original_sha256": "b0cded5baaff30cfb6332bec6d617f4e06442206e4ca12a64efb1dbe0b8368ec",
+      "patched_sha256": "b0cded5baaff30cfb6332bec6d617f4e06442206e4ca12a64efb1dbe0b8368ec",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/ReportDecoder.swift",
+      "original_sha256": "609aa3eb0677bdcda0cae46d2f1044a1344112867ad344d9a3173aa6b71121c3",
+      "patched_sha256": "7086321df6ebc601b18c80ccfbd124e621320034043f16eb79ed67e35f50a1ca",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/ReportFileName.swift",
+      "original_sha256": "bf8c641baee0f45a2fa197c0830a38dd93a1f194f735e3be9b9389a39dff8630",
+      "patched_sha256": "bf8c641baee0f45a2fa197c0830a38dd93a1f194f735e3be9b9389a39dff8630",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/ReportReason.swift",
+      "original_sha256": "3d53b1da04a49273a71c1066eaaa2a9f05c9f8be1e0fe389d11d41edb945f888",
+      "patched_sha256": "3d53b1da04a49273a71c1066eaaa2a9f05c9f8be1e0fe389d11d41edb945f888",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/ReportRenderer.swift",
+      "original_sha256": "63f8f0b61299252793af164e54488d02e8f933698829fab446e23b972191dbcb",
+      "patched_sha256": "a5577a02f5ac5406e582beb6fb11a6734ca2ead21784152e9c30a5f9634120e7",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/ReportText.swift",
+      "original_sha256": "36c5ef7a4ab1159bed6ba0e0087ed8129ec76cb1b225b562b9833b8be07b0e8e",
+      "patched_sha256": "36c5ef7a4ab1159bed6ba0e0087ed8129ec76cb1b225b562b9833b8be07b0e8e",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/ByteReader.swift",
+      "original_sha256": "74f30f1945d78eaa69a8393f1febaa4abb75d4683afc844b30f466fe57365a42",
+      "patched_sha256": "74f30f1945d78eaa69a8393f1febaa4abb75d4683afc844b30f466fe57365a42",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/DWARFLineTable.swift",
+      "original_sha256": "1a89ffb814264ac9ef9ffe26b57f25e551819ff43bb3c9f8a1450e07fd6a33e4",
+      "patched_sha256": "e65a01a6b547865f12a818ac765fb163a9e67137e1cb8bb1def30b498c3f3653",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/Demangler.swift",
+      "original_sha256": "fb110294b46bf7bde38f49e1ddbc3142ced98886f63db126ac045270b06732fb",
+      "patched_sha256": "5dcd83105597a858c087a055c9bc435478787ccc809a91e5d433d9f9cd13aa70",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/LICENSE",
+      "original_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "patched_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/MachOSlice.swift",
+      "original_sha256": "750c44923a14680978334c534802b3432b8b1a785c35e71e654cbb2730df85b0",
+      "patched_sha256": "f09ea31025e8888fc1287c5d05a789b5ce43ec8a476219f408144af749ad8620",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/ProjectDSYMs.swift",
+      "original_sha256": "dc04f9687e549b8b06333350af705d02643905ea38217c7dda46939d88169a7a",
+      "patched_sha256": "dc04f9687e549b8b06333350af705d02643905ea38217c7dda46939d88169a7a",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/SymbolStores.swift",
+      "original_sha256": "012133d85629046bdec2bbdbe9fcbc6cec31604d53528ff939248ee12d874adc",
+      "patched_sha256": "d9a459d9a88a15745988266788344c44a551b8ca912988c8d63f70964691944c",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/SymbolTable.swift",
+      "original_sha256": "723a413b5fdaeb95737075cbec1dfaf3548cc9c83c96327cfe55d0310740139c",
+      "patched_sha256": "723a413b5fdaeb95737075cbec1dfaf3548cc9c83c96327cfe55d0310740139c",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/Symbolicator.swift",
+      "original_sha256": "b6a9d03bca50512f8e58a939ca01e62f9c90f8a3f66e274693751c60e1978e07",
+      "patched_sha256": "4b5646494d45139b473532aaae59fba8e455ba5e57099fb0c42769bcbed014f0",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnostics/Diagnostics+LockScreen.swift",
+      "original_sha256": "cabd2c0337ceaff406337a5da86228cb270d073cb8267014b26d77b79906ea85",
+      "patched_sha256": "cabd2c0337ceaff406337a5da86228cb270d073cb8267014b26d77b79906ea85",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnostics/Diagnostics.swift",
+      "original_sha256": "9cd1d9ca802994beaab41cf0a4bce69220d10488d97f405228d70845b45d50af",
+      "patched_sha256": "b6d34d618fd6b31d34f2c0d0b5d8e19f741165a260e159742bed600c98d09f14",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnostics/IcliKitSurface.swift",
+      "original_sha256": "6b55ca39f81a2e479c66f427cf0cc5e2917520e326255d1dc10a368ff707990e",
+      "patched_sha256": "ba33cfe7f0c92e969bc3cec6a4b538480f2e367e8af05c91e46110896355cfa1",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnostics/IcliSurface.swift",
+      "original_sha256": "9747088e0a6074ae11d183fd45aa129ff4cbd28fd5afec4801f7178ad9e7c0d4",
+      "patched_sha256": "b573a4cbf79f2740ba09c4a52ceb1f5c5c36cb0d549e7e738d653f69d0dc4c8a",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsCore/DiagnosticsError.swift",
+      "original_sha256": "7b48c73e15831022e1ed170d4e8849f6db5daa6e92af5724a0a7e92d7238581f",
+      "patched_sha256": "7b48c73e15831022e1ed170d4e8849f6db5daa6e92af5724a0a7e92d7238581f",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsCore/DiagnosticsTypes.swift",
+      "original_sha256": "69069411ad33a6d2d78a5f7d2a5734545a3bb09f1ac3a0adb6a34f57b7189af0",
+      "patched_sha256": "6addfdbf82fc5457de3beff02b62f4a989eb95bd60ac13a059badac252c9db6a",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsCore/LiveLogs.swift",
+      "original_sha256": "06ecc36c8657a89b9d1d8f620c30bc44c07b2c5eb573fa457ec2d5f5e6cdb309",
+      "patched_sha256": "d42e0200187e3061e902e5c0fe0ae7db70a3421b480540fa648015d1bd23d5f3",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsCore/Logs.swift",
+      "original_sha256": "4a7d32094481b563c457443231fe2b2b167fa44a40c001a5b03e4e45860ed253",
+      "patched_sha256": "59d5b87f222dfdfe80f2a0121fb2bbc030b3a684ef2ca74c1fcaa7ddbe1db3b4",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DevicePasscode/DevicePasscodeStore.swift",
+      "original_sha256": "d94458bec4e9997fdd2149ae53322d321fba3779a01f9d46836694047d6e36f4",
+      "patched_sha256": "d94458bec4e9997fdd2149ae53322d321fba3779a01f9d46836694047d6e36f4",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DevicePasscode/DeviceUnlock.swift",
+      "original_sha256": "5ab9cb6c77ac49ba7a96c5276df9c93afe27d4b658687b1f74a98798722f7513",
+      "patched_sha256": "88f774ba023622cfec39eca6df60f43658516fe4ad0af40898dac2816fe4b526",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DevicePasscode/IcliPasscodeCommand.swift",
+      "original_sha256": "c0bceb68f2fc2b3f2a27c9ff6cad1445900bb8ac6ca99a1e049a8a81029e4ece",
+      "patched_sha256": "02877590961c0bb65c5b24a8078c9c278c03f5b8ea642635c668ed350a946ba2",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DevicePasscode/PasscodeKeybag.swift",
+      "original_sha256": "a3e13f11f7b875843ab1a3f0160e8d98b719dd0fbabb214c870e372f3e3bcaf0",
+      "patched_sha256": "85549699f7eaa64c7fd1942774b352fd53a7124b33f6c93d6081b617132981e9",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DiagnosticsService+ConfirmLoaded.swift",
+      "original_sha256": "ed1cd04718fe3363da909f13162213d500a44e100173a1089403de04a216633d",
+      "patched_sha256": "ac3f9e45097fc0ab305d77ea84a07fc65adb4a658975d3dc0df7531de343927e",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DiagnosticsService+CrashReports.swift",
+      "original_sha256": "2e4d8bb49620fe84bbb1d24d1d59ced3aa87393c504d44ddbf91abe2ff16612c",
+      "patched_sha256": "cf7b485a0dab55213581dbe4b4653b62a6a843c055b416f47b73d75cf5f3545e",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DiagnosticsService+UI.swift",
+      "original_sha256": "1e9ea86dd40ca303addd55a60830dfe27643724013c7504fcef32d00d2e04a21",
+      "patched_sha256": "14448b165251f866150f04b1968bfcfd27226dce1945033434d7fd63a7c6e9dc",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DiagnosticsWorker.swift",
+      "original_sha256": "34ed2c261994999e3149ab0e7be9e1a223dd72c8f79d4d4f4eb2d754f73cd329",
+      "patched_sha256": "2f856af54e9737ab345a05847cb731d9217d05ed0e4e3532bafb26f8c1c1aa20",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/ProjectFolders.swift",
+      "original_sha256": "adfc3ddb9abb4f7598ad677db6d3487f69d141916dcf052e5d49b77b40950646",
+      "patched_sha256": "db33ebc0454c2332be3a0af66fa4571b5153192d29ec4d176abb844882044918",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/UnavailableIcli.swift",
+      "original_sha256": "b278ee7cbe28760ee4f7543555cd4fa59a1351385a869800914a7bdde5cb965e",
+      "patched_sha256": "9b6a0e11adff487a77452684bc92739fbb0c889e8b79c528e6d65ffdb925885f",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinLogReader/SystemLogReader.swift",
+      "original_sha256": "84a700a520415ac12a687597264374ee4554ec12e9b5e9156a6ab6c161d89db5",
+      "patched_sha256": "48953bfd6624986e38b44a907752954ca31eedde3ed8689a5fc3fe805556b819",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinLogReaderSPI/LiveStream.m",
+      "original_sha256": "e2ed84e4967098696bb9c6c91fd84495225190f422c7c5589f51b763ea6e48b3",
+      "patched_sha256": "e2ed84e4967098696bb9c6c91fd84495225190f422c7c5589f51b763ea6e48b3",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinLogReaderSPI/include/ApelinLogReaderSPI.h",
+      "original_sha256": "f40e4fb69e4962cb57b66408172d3ed0ee6ddbc0d3d77ae5d6306cac8bd43279",
+      "patched_sha256": "f40e4fb69e4962cb57b66408172d3ed0ee6ddbc0d3d77ae5d6306cac8bd43279",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinLogReaderWorker/LogReaderWorker.swift",
+      "original_sha256": "46281bcf4c07b35de285b3b084f498fca707d4fab4470ca30f0abb59d1cbd64f",
+      "patched_sha256": "c4888eac499c9b90dad04a2b0b7257140cae716f654e9ecfbc110c2c2c9e4cb1",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinLogReaderWorker/LogStreamPump.swift",
+      "original_sha256": "7b2c983c607cf4e193684499d6c35b4f4a29987f10a33c4caa0ffbe7c927694a",
+      "patched_sha256": "9bc7b651aca1f11e4fde842933ec4068e1077bd4baef65ff6041fdb0ed566730",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ConfirmLoaded/ConfirmLoaded.swift",
+      "original_sha256": "daedf455dba0ed7d2b52adfc85f79143ba4227ceb93f4d57b71cc45d095e4814",
+      "patched_sha256": "8ebfa6724cfbb168d62d9d62bd8cef7b3f22c0d57d19d49b0a67e8db5ba40979",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ConfirmLoaded/InjectionFilter.swift",
+      "original_sha256": "f6fce80a53b958d002d662e38704754fc4d82dc89d38920bf41df85d289969ee",
+      "patched_sha256": "d09d7bbabc0f8be26d40c9e907dc13b4e4761d1456a740c93be81424bdc5be49",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ConfirmLoaded/LoadCheckStop.swift",
+      "original_sha256": "a0ac147ff1cb90001dc3490680202ec03519a73d16b9d9672ecf14b2462d0364",
+      "patched_sha256": "a0ac147ff1cb90001dc3490680202ec03519a73d16b9d9672ecf14b2462d0364",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ConfirmLoaded/ProcessWatch.swift",
+      "original_sha256": "8e07d2cda35a761b6126a838574edae1b8e369b507dac80eec951906327e9efa",
+      "patched_sha256": "9e59041527fe175a0cf05a46bdfa0f203f792ff2d24920f5701f17f8ced4efa4",
+      "changed": true,
+      "reason": "AST punctuation-only Swift 5.9 normalization; all other source bytes preserved"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashBlameTests/BlameTests.swift",
+      "original_sha256": "b57844c37c28a6d4594c379907796ca990afd4e355c2818d524470db11b1cf05",
+      "patched_sha256": "9b2ecf9cf406d33690ff40acf37c98f6d3aada36770a36d1e72e79751d42addd",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashBlameTests/LICENSE",
+      "original_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "patched_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/DecoderTests.swift",
+      "original_sha256": "f65926607bc2a0abe06766ec70cd78644308b3b1ad8829c0e413ea9ddf7fa396",
+      "patched_sha256": "e8978b8f0fe988f92a2cfb24685ca3b6c196c56a22144fb5ac24da53a6aad79e",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/FileNameTests.swift",
+      "original_sha256": "15a20a727039ac72cf435c177e46df31d9943f287d7919b477aa0948ac18f0d6",
+      "patched_sha256": "d176729806fecaf94bda7a772e08370a454555aad10a7a2c37bef480e01f395c",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/Fixture.swift",
+      "original_sha256": "7c2c693f345f82158143a5e6c5c5f786191fbdb6c0155d88ad05ac1f5499a547",
+      "patched_sha256": "7c2c693f345f82158143a5e6c5c5f786191fbdb6c0155d88ad05ac1f5499a547",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/Fixtures/Analytics-Census-2026-09-15-143550.ips.ca.synced",
+      "original_sha256": "9588ced9c0bb0d37639a2faa3f60db56a76b86fc202544358a4b876fa46706c1",
+      "patched_sha256": "9588ced9c0bb0d37639a2faa3f60db56a76b86fc202544358a4b876fa46706c1",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/Fixtures/Crasher_2019-01-02-123456_iPhone.crash",
+      "original_sha256": "fc59f24761e6aff5ecf6d9c45a710e95e0ae618be25cf4a1e91f22a8015ad598",
+      "patched_sha256": "fc59f24761e6aff5ecf6d9c45a710e95e0ae618be25cf4a1e91f22a8015ad598",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/Fixtures/Fila-2026-09-08-191717.ips",
+      "original_sha256": "ad8ac9a017b0c2d9e5babbf4d8998d7eafb7d7830851d0aa3d5e2694163e2806",
+      "patched_sha256": "ad8ac9a017b0c2d9e5babbf4d8998d7eafb7d7830851d0aa3d5e2694163e2806",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/Fixtures/JetsamEvent-2026-09-10-101010.ips",
+      "original_sha256": "c40acb00e18fef9981256740213133ea702a3766a191d2d65e07c3318fcfbc83",
+      "patched_sha256": "c40acb00e18fef9981256740213133ea702a3766a191d2d65e07c3318fcfbc83",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/Fixtures/README.md",
+      "original_sha256": "28e9e4e3b998ef647ab58d6ee09fe18648f2626c6790197fcdf4248f886d55a5",
+      "patched_sha256": "28e9e4e3b998ef647ab58d6ee09fe18648f2626c6790197fcdf4248f886d55a5",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/Fixtures/Relaxin-2026-09-18-173715.ips",
+      "original_sha256": "b5246c6726058cdab3b5a0fd53a749ad10daad5d509b1a1ed0dc12648588fe44",
+      "patched_sha256": "b5246c6726058cdab3b5a0fd53a749ad10daad5d509b1a1ed0dc12648588fe44",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/Fixtures/SiriSearchFeedback-2026-09-04-032224.ips.synced",
+      "original_sha256": "547b6ac9cf33ca1071e618b77d13d5c313e928d3d2d06665483a10a903fdd354",
+      "patched_sha256": "547b6ac9cf33ca1071e618b77d13d5c313e928d3d2d06665483a10a903fdd354",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/Fixtures/launchd-178988300887279-1-2026-09-20-134328.ips",
+      "original_sha256": "ff90af495681e634665c7da2839dc205c12594b0f645561d24adb8f5212b50a2",
+      "patched_sha256": "ff90af495681e634665c7da2839dc205c12594b0f645561d24adb8f5212b50a2",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/Fixtures/launchd-1789883447.990538-1-2026-09-20-135048.ips",
+      "original_sha256": "5a786faacd3452596b2460fc889ef28f6b21bd1b63f6542a7c40ed8add8b40d2",
+      "patched_sha256": "5a786faacd3452596b2460fc889ef28f6b21bd1b63f6542a7c40ed8add8b40d2",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/Fixtures/panic-full-2026-09-06-184838.0002.ips.synced",
+      "original_sha256": "d15265080261d5103eba0bdab3ed45fab09d13b7bf140bf8a61dc7835b5b8eed",
+      "patched_sha256": "d15265080261d5103eba0bdab3ed45fab09d13b7bf140bf8a61dc7835b5b8eed",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/Fixtures/sudo-2026-09-07-201248.ips.synced",
+      "original_sha256": "140ffce823ae0027ff1c2a3b48bfb17782defee3cc1ff840e6e9d315bf9ec478",
+      "patched_sha256": "140ffce823ae0027ff1c2a3b48bfb17782defee3cc1ff840e6e9d315bf9ec478",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/LICENSE",
+      "original_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "patched_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/ModelTests.swift",
+      "original_sha256": "8907194afe700ce175e6d43f24eeb26fd5a743a77dd956523006298b80f5211e",
+      "patched_sha256": "8907194afe700ce175e6d43f24eeb26fd5a743a77dd956523006298b80f5211e",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/RegisterNotesTests.swift",
+      "original_sha256": "bf5a9d2edd75906ae4ef48e77c111db5713beb8cab47661ce8fdd01df45614c3",
+      "patched_sha256": "91b1ff10eb760072008213614e7290b82b0ddbd466216a4ef2e3573595578346",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashReportTests/RendererTests.swift",
+      "original_sha256": "b835cf51bafa98a28b86d768eae2bb0679a07d3e43adb43e9821a08fd9bd23da",
+      "patched_sha256": "3759a72a3ceb0cc8fe88b2c26d81369e9b910d1c37617674ec3b35ae855e9775",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/DWARFLineTableTests.swift",
+      "original_sha256": "832871f429b0ab0144aaac2f00939acc182f87e38aa08db549296ef1ca54eb6f",
+      "patched_sha256": "1ad7f7c63a75e8af6dcd6b7f9bdcf0b2c9f496423d3de37a30cd6831d8bc785c",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/DemanglerTests.swift",
+      "original_sha256": "b34f6e2c9d25b444a141b10a27a8d6b07dc486daa174f047fb8011fa396b3427",
+      "patched_sha256": "b34f6e2c9d25b444a141b10a27a8d6b07dc486daa174f047fb8011fa396b3427",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/Fixture.swift",
+      "original_sha256": "35fda3498c2bb393849e08d974e749221870fc86aa3621169a936c796e53321d",
+      "patched_sha256": "35fda3498c2bb393849e08d974e749221870fc86aa3621169a936c796e53321d",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/Fixtures/README.md",
+      "original_sha256": "eb968197e316db3a7562b4e7a9ad61df7f6ba9878abaa15e03b7bac4181f8a52",
+      "patched_sha256": "eb968197e316db3a7562b4e7a9ad61df7f6ba9878abaa15e03b7bac4181f8a52",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/Fixtures/SpringBoard-2026-10-17-101500.ips",
+      "original_sha256": "94f063107c93e25ec6f1b0bc3dc0e0ea8ba297899e123645ab206cc6ae3be9c8",
+      "patched_sha256": "94f063107c93e25ec6f1b0bc3dc0e0ea8ba297899e123645ab206cc6ae3be9c8",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/Fixtures/build.sh",
+      "original_sha256": "106d75cdb96e461b7bd9b37eb1ea1a924aa34b3b7f6a5a86264d4cd185742f18",
+      "patched_sha256": "106d75cdb96e461b7bd9b37eb1ea1a924aa34b3b7f6a5a86264d4cd185742f18",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/Fixtures/fixture.c",
+      "original_sha256": "869a852140f66da909b9a70b735b30ad01d14aef98cf05300caa8b131b747426",
+      "patched_sha256": "869a852140f66da909b9a70b735b30ad01d14aef98cf05300caa8b131b747426",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/LICENSE",
+      "original_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "patched_sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/MachOSliceTests.swift",
+      "original_sha256": "98070720f17e64c856e218e298809f09bfb536bcf5b4087afd3ed5d0e706c2b8",
+      "patched_sha256": "98070720f17e64c856e218e298809f09bfb536bcf5b4087afd3ed5d0e706c2b8",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/ProjectSymbolicationTests.swift",
+      "original_sha256": "ce611157645a49e750bbee18bf15e83e751d2b4540f11bcccab0326761e231bc",
+      "patched_sha256": "595ecb0eea09b58ee8d1c9965306acbbbbd1906895c1edb6f1ccc00d2aba1283",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/SymbolStoreTests.swift",
+      "original_sha256": "1eaf29b6deb71f0be0a160d0a36d25479d1a5611500bb906b152c4f1110d4dff",
+      "patched_sha256": "1eaf29b6deb71f0be0a160d0a36d25479d1a5611500bb906b152c4f1110d4dff",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/SymbolicatorTests.swift",
+      "original_sha256": "fa1a09b1604d2fd73edd66c3111d47cc6d55e61cb420c9e8012a04478f94d9b3",
+      "patched_sha256": "481c2b463b90b334307140a51ed189a4aa76099f368984b9081c066445dc7a6f",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinDiagnosticsTests/DiagnosticsTests.swift",
+      "original_sha256": "1b005a1ade64fc58333c24451c3eb02faffe72a0415b42bff6fab875e9932d5a",
+      "patched_sha256": "c3d1cb9d74e35362a8d6d8948c2b078ad89d3759fa61a723e33d4c38aacca73d",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinDiagnosticsTests/Fixtures/README.md",
+      "original_sha256": "a8723c866a3153bea1dd5d3a720df91e77e518a3f4dc4c94738ddc70885a45de",
+      "patched_sha256": "a8723c866a3153bea1dd5d3a720df91e77e518a3f4dc4c94738ddc70885a45de",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinDiagnosticsTests/Fixtures/icli-responses.json",
+      "original_sha256": "76708d21e82123f460dea46fd73546324b7ed83b00b395304a07b852a2f31d67",
+      "patched_sha256": "76708d21e82123f460dea46fd73546324b7ed83b00b395304a07b852a2f31d67",
+      "changed": false,
+      "reason": "unchanged"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinDiagnosticsWorkerTests/DeviceUnlockTests.swift",
+      "original_sha256": "6ead5988da3ea8e5998a53f97aa9f3847820bbe03235f0451d40243e00ba7c38",
+      "patched_sha256": "1dba5f74ec121b898178464c0317c51047f06724537b64cba41f9446f827a193",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinDiagnosticsWorkerTests/DiagnosticsWorkerTests.swift",
+      "original_sha256": "cfef764a734b2d90b53060062491da657db18faa276aabfa7fcf41afd4534f4c",
+      "patched_sha256": "261c30afd472a666559d4ae1840ece7f39f7d5aede1981b0a45a9ad705df0b69",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinDiagnosticsWorkerTests/LogContinuityTests.swift",
+      "original_sha256": "33ae447e9f6779bee07473a7db3f25a74702e57b8bb2a24ab4a1b9fc726f34d6",
+      "patched_sha256": "da4abfa214b0c44c3b23a27794c2f53812768d1779acd33ede81d54e36492056",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinLogReaderTests/SystemLogReaderTests.swift",
+      "original_sha256": "6ae4b4bca2707a131b5237edb02356537c0bda65132e0c5535291c226a8e8c19",
+      "patched_sha256": "f83540cc37e5d18353316de077fd3c4d17df6f61d8776686153348d9e3b36721",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ConfirmLoadedTests/ConfirmLoadedTests.swift",
+      "original_sha256": "701530a762acc0c71fba74ea71177973024e14a3b75dc7d7812e6182e6fe8b47",
+      "patched_sha256": "f58893fed2c21135d25ca6eefd14776cd1d9013bc51b1e17cebfe16b22eeb91f",
+      "changed": true,
+      "reason": "XCTest migration retaining all assertion expressions, errors, parameter cases, enable conditions; locked fixture state"
+    }
+  ],
+  "production_punctuation_only_verified": [
+    "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinCodeSign/CodeSigner.swift",
+    "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinCodeSign/LdidEntitlements.swift",
+    "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebArchive/ByteSink.swift",
+    "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebArchive/DebArchiveReader.swift",
+    "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebArchive/DebCompression.swift",
+    "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebArchive/DebPackageWriter.swift",
+    "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinDebArchive/TarWriter.swift",
+    "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinMachO/ByteReader.swift",
+    "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinMachO/MachOImage+Inspect.swift",
+    "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinMachO/MachOImage.swift",
+    "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Archive.swift",
+    "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Catalog.swift",
+    "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Compatibility.swift",
+    "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/DependencyClosure.swift",
+    "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/MachO.swift",
+    "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/SelfTest.swift",
+    "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Setup.swift",
+    "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Support.swift",
+    "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Transfer.swift",
+    "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Types.swift",
+    "DevKit/Apelin/Packages/ApelinToolchain/Sources/ToolchainProbe/Probe.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashBlame/Suspects.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/BasebinCrashDecoder.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/CrashBodyDecoder.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/CrashTextRenderer.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/IPSDecoder.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/LegacyCrashLines.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/Model.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/ReportDecoder.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/ReportRenderer.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/DWARFLineTable.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/Demangler.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/MachOSlice.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/SymbolStores.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/Symbolicator.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnostics/Diagnostics.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnostics/IcliKitSurface.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnostics/IcliSurface.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsCore/DiagnosticsTypes.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsCore/LiveLogs.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsCore/Logs.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DevicePasscode/DeviceUnlock.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DevicePasscode/IcliPasscodeCommand.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DevicePasscode/PasscodeKeybag.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DiagnosticsService+ConfirmLoaded.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DiagnosticsService+CrashReports.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DiagnosticsService+UI.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DiagnosticsWorker.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/ProjectFolders.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/UnavailableIcli.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinLogReader/SystemLogReader.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinLogReaderWorker/LogReaderWorker.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinLogReaderWorker/LogStreamPump.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ConfirmLoaded/ConfirmLoaded.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ConfirmLoaded/InjectionFilter.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ConfirmLoaded/ProcessWatch.swift"
+  ],
+  "production_commas_removed": 297,
+  "original_swift_testing_test_declarations": 98,
+  "migrated_xctest_test_methods": 98,
+  "swift_compilation_executed": false,
+  "semantic_typecheck_verified": false,
+  "no_original_files_deleted": true
+}

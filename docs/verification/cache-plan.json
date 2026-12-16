@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "mode": "plan",
+  "cacheProduced": false,
+  "engineCompiled": false,
+  "blockers": [
+    "No --sources catalog: remote package source graph is unavailable offline.",
+    "Missing pinned local Git source mirror: https://github.com/Lakr233/libarchive.xcframework.git",
+    "Missing pinned local Git source mirror: https://github.com/Lakr233/libgit2.xcframework.git",
+    "Missing pinned local Git source mirror: https://github.com/apple/swift-nio.git",
+    "Missing pinned local Git source mirror: https://github.com/owngoal-dev/icli.git",
+    "Missing pinned local Git source mirror: https://github.com/yellowplushq/kwwk.git"
+  ],
+  "requiredSourceURLs": [
+    "https://github.com/Lakr233/libarchive.xcframework.git",
+    "https://github.com/Lakr233/libgit2.xcframework.git",
+    "https://github.com/apple/swift-nio.git",
+    "https://github.com/owngoal-dev/icli.git",
+    "https://github.com/yellowplushq/kwwk.git"
+  ],
+  "sourceProducts": [
+    {
+      "target": "Apelind",
+      "products": [
+        "ApelinCore",
+        "ApelinProtocol",
+        "ApelinToolHost",
+        "ApelinToolCore"
+      ]
+    },
+    {
+      "target": "WorkerEnvironment",
+      "products": [
+        "ApelinCore",
+        "ApelinProtocol",
+        "ApelinEnvironment",
+        "ApelinGit"
+      ]
+    },
+    {
+      "target": "WorkerBuild",
+      "products": [
+        "ApelinCore",
+        "ApelinProtocol",
+        "ApelinProject",
+        "ApelinBuild"
+      ]
+    },
+    {
+      "target": "WorkerAgent",
+      "products": [
+        "ApelinCore",
+        "ApelinProtocol",
+        "ApelinProject",
+        "ApelinAgentWorker"
+      ]
+    },
+    {
+      "target": "WorkerDiagnostics",
+      "products": [
+        "ApelinCore",
+        "ApelinProtocol",
+        "ApelinDiagnosticsWorker"
+      ]
+    },
+    {
+      "target": "WorkerLogReader",
+      "products": [
+        "ApelinCore",
+        "ApelinProtocol",
+        "ApelinLogReaderWorker"
+      ]
+    }
+  ],
+  "wrapperPackageSwift": "// swift-tools-version: 5.9\nimport PackageDescription\nlet package = Package(\n    name: \"MinisDevKitDependencyCache\",\n    platforms: [.iOS(.v16)],\n    products: [\n        .library(name: \"DevKitCache_Apelind\", type: .static, targets: [\"DevKitCache_Apelind\"]),\n        .library(name: \"DevKitCache_WorkerEnvironment\", type: .static, targets: [\"DevKitCache_WorkerEnvironment\"]),\n        .library(name: \"DevKitCache_WorkerBuild\", type: .static, targets: [\"DevKitCache_WorkerBuild\"]),\n        .library(name: \"DevKitCache_WorkerAgent\", type: .static, targets: [\"DevKitCache_WorkerAgent\"]),\n        .library(name: \"DevKitCache_WorkerDiagnostics\", type: .static, targets: [\"DevKitCache_WorkerDiagnostics\"]),\n        .library(name: \"DevKitCache_WorkerLogReader\", type: .static, targets: [\"DevKitCache_WorkerLogReader\"])\n    ],\n    dependencies: [\n        .package(path: \"/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent\"),\n        .package(path: \"/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics\"),\n        .package(path: \"/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit\"),\n        .package(path: \"/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolHost\")\n    ],\n    targets: [\n        .target(name: \"DevKitCache_Apelind\", dependencies: [.product(name: \"ApelinCore\", package: \"ApelinKit\"), .product(name: \"ApelinProtocol\", package: \"ApelinKit\"), .product(name: \"ApelinToolHost\", package: \"ApelinToolHost\"), .product(name: \"ApelinToolCore\", package: \"ApelinToolHost\")]),\n        .target(name: \"DevKitCache_WorkerEnvironment\", dependencies: [.product(name: \"ApelinCore\", package: \"ApelinKit\"), .product(name: \"ApelinProtocol\", package: \"ApelinKit\"), .product(name: \"ApelinEnvironment\", package: \"ApelinKit\"), .product(name: \"ApelinGit\", package: \"ApelinKit\")]),\n        .target(name: \"DevKitCache_WorkerBuild\", dependencies: [.product(name: \"ApelinCore\", package: \"ApelinKit\"), .product(name: \"ApelinProtocol\", package: \"ApelinKit\"), .product(name: \"ApelinProject\", package: \"ApelinKit\"), .product(name: \"ApelinBuild\", package: \"ApelinKit\")]),\n        .target(name: \"DevKitCache_WorkerAgent\", dependencies: [.product(name: \"ApelinCore\", package: \"ApelinKit\"), .product(name: \"ApelinProtocol\", package: \"ApelinKit\"), .product(name: \"ApelinProject\", package: \"ApelinKit\"), .product(name: \"ApelinAgentWorker\", package: \"ApelinAgent\")]),\n        .target(name: \"DevKitCache_WorkerDiagnostics\", dependencies: [.product(name: \"ApelinCore\", package: \"ApelinKit\"), .product(name: \"ApelinProtocol\", package: \"ApelinKit\"), .product(name: \"ApelinDiagnosticsWorker\", package: \"ApelinDiagnostics\")]),\n        .target(name: \"DevKitCache_WorkerLogReader\", dependencies: [.product(name: \"ApelinCore\", package: \"ApelinKit\"), .product(name: \"ApelinProtocol\", package: \"ApelinKit\"), .product(name: \"ApelinLogReaderWorker\", package: \"ApelinDiagnostics\")])\n    ]\n)\n",
+  "buildCommands": [
+    [
+      "/APELIN_TOOLCHAIN_BIN_REQUIRED/swift",
+      "build",
+      "--package-path",
+      "/var/minis/workspace/mdv/build/devkit-dependency-cache/Package",
+      "--scratch-path",
+      "/var/minis/workspace/mdv/build/devkit-dependency-cache/.build",
+      "--triple",
+      "arm64-apple-ios16.0",
+      "--sdk",
+      "/SDKROOT_REQUIRED",
+      "--configuration",
+      "release",
+      "--disable-automatic-resolution",
+      "-Xswiftc",
+      "-enable-upcoming-feature",
+      "-Xswiftc",
+      "ConciseMagicFile",
+      "--product",
+      "DevKitCache_Apelind"
+    ],
+    [
+      "/APELIN_TOOLCHAIN_BIN_REQUIRED/swift",
+      "build",
+      "--package-path",
+      "/var/minis/workspace/mdv/build/devkit-dependency-cache/Package",
+      "--scratch-path",
+      "/var/minis/workspace/mdv/build/devkit-dependency-cache/.build",
+      "--triple",
+      "arm64-apple-ios16.0",
+      "--sdk",
+      "/SDKROOT_REQUIRED",
+      "--configuration",
+      "release",
+      "--disable-automatic-resolution",
+      "-Xswiftc",
+      "-enable-upcoming-feature",
+      "-Xswiftc",
+      "ConciseMagicFile",
+      "--product",
+      "DevKitCache_WorkerEnvironment"
+    ],
+    [
+      "/APELIN_TOOLCHAIN_BIN_REQUIRED/swift",
+      "build",
+      "--package-path",
+      "/var/minis/workspace/mdv/build/devkit-dependency-cache/Package",
+      "--scratch-path",
+      "/var/minis/workspace/mdv/build/devkit-dependency-cache/.build",
+      "--triple",
+      "arm64-apple-ios16.0",
+      "--sdk",
+      "/SDKROOT_REQUIRED",
+      "--configuration",
+      "release",
+      "--disable-automatic-resolution",
+      "-Xswiftc",
+      "-enable-upcoming-feature",
+      "-Xswiftc",
+      "ConciseMagicFile",
+      "--product",
+      "DevKitCache_WorkerBuild"
+    ],
+    [
+      "/APELIN_TOOLCHAIN_BIN_REQUIRED/swift",
+      "build",
+      "--package-path",
+      "/var/minis/workspace/mdv/build/devkit-dependency-cache/Package",
+      "--scratch-path",
+      "/var/minis/workspace/mdv/build/devkit-dependency-cache/.build",
+      "--triple",
+      "arm64-apple-ios16.0",
+      "--sdk",
+      "/SDKROOT_REQUIRED",
+      "--configuration",
+      "release",
+      "--disable-automatic-resolution",
+      "-Xswiftc",
+      "-enable-upcoming-feature",
+      "-Xswiftc",
+      "ConciseMagicFile",
+      "--product",
+      "DevKitCache_WorkerAgent"
+    ],
+    [
+      "/APELIN_TOOLCHAIN_BIN_REQUIRED/swift",
+      "build",
+      "--package-path",
+      "/var/minis/workspace/mdv/build/devkit-dependency-cache/Package",
+      "--scratch-path",
+      "/var/minis/workspace/mdv/build/devkit-dependency-cache/.build",
+      "--triple",
+      "arm64-apple-ios16.0",
+      "--sdk",
+      "/SDKROOT_REQUIRED",
+      "--configuration",
+      "release",
+      "--disable-automatic-resolution",
+      "-Xswiftc",
+      "-enable-upcoming-feature",
+      "-Xswiftc",
+      "ConciseMagicFile",
+      "--product",
+      "DevKitCache_WorkerDiagnostics"
+    ],
+    [
+      "/APELIN_TOOLCHAIN_BIN_REQUIRED/swift",
+      "build",
+      "--package-path",
+      "/var/minis/workspace/mdv/build/devkit-dependency-cache/Package",
+      "--scratch-path",
+      "/var/minis/workspace/mdv/build/devkit-dependency-cache/.build",
+      "--triple",
+      "arm64-apple-ios16.0",
+      "--sdk",
+      "/SDKROOT_REQUIRED",
+      "--configuration",
+      "release",
+      "--disable-automatic-resolution",
+      "-Xswiftc",
+      "-enable-upcoming-feature",
+      "-Xswiftc",
+      "ConciseMagicFile",
+      "--product",
+      "DevKitCache_WorkerLogReader"
+    ]
+  ],
+  "showBinPathCommand": [
+    "/APELIN_TOOLCHAIN_BIN_REQUIRED/swift",
+    "build",
+    "--package-path",
+    "/var/minis/workspace/mdv/build/devkit-dependency-cache/Package",
+    "--scratch-path",
+    "/var/minis/workspace/mdv/build/devkit-dependency-cache/.build",
+    "--triple",
+    "arm64-apple-ios16.0",
+    "--sdk",
+    "/SDKROOT_REQUIRED",
+    "--configuration",
+    "release",
+    "--disable-automatic-resolution",
+    "-Xswiftc",
+    "-enable-upcoming-feature",
+    "-Xswiftc",
+    "ConciseMagicFile",
+    "--show-bin-path"
+  ],
+  "swiftPMVerified": false
+}

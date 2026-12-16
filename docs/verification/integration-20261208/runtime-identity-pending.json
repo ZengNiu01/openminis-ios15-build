@@ -1,0 +1,405 @@
+{
+  "kind": "source/build/install identity audit; not compilation or device acceptance",
+  "checks": [
+    {
+      "name": "profile:packageID",
+      "passed": true
+    },
+    {
+      "name": "profile:appBundleIdentifier",
+      "passed": true
+    },
+    {
+      "name": "profile:appBundle",
+      "passed": true
+    },
+    {
+      "name": "profile:appExecutable",
+      "passed": true
+    },
+    {
+      "name": "profile:appGroup",
+      "passed": true
+    },
+    {
+      "name": "profile:engineNamespace",
+      "passed": true
+    },
+    {
+      "name": "profile:clientEntitlement",
+      "passed": true
+    },
+    {
+      "name": "profile:clientPath",
+      "passed": true
+    },
+    {
+      "name": "profile:daemonRelativePath",
+      "passed": true
+    },
+    {
+      "name": "profile:workerDirectory",
+      "passed": true
+    },
+    {
+      "name": "profile:extensionDirectory",
+      "passed": true
+    },
+    {
+      "name": "profile:rootStateDirectory",
+      "passed": true
+    },
+    {
+      "name": "profile:toolchainDirectory",
+      "passed": true
+    },
+    {
+      "name": "profile:launchLabel",
+      "passed": true
+    },
+    {
+      "name": "profile:serviceName",
+      "passed": true
+    },
+    {
+      "name": "profile:dataDirectory",
+      "passed": true
+    },
+    {
+      "name": "profile:loginProfile",
+      "passed": true
+    },
+    {
+      "name": "pbx:Minis:Debug",
+      "passed": true
+    },
+    {
+      "name": "pbx:product:Debug",
+      "passed": true
+    },
+    {
+      "name": "pbx:Minis:Release",
+      "passed": true
+    },
+    {
+      "name": "pbx:product:Release",
+      "passed": true
+    },
+    {
+      "name": "pbx:MinisShare:Debug",
+      "passed": true
+    },
+    {
+      "name": "pbx:MinisShare:Release",
+      "passed": true
+    },
+    {
+      "name": "pbx:MinisFileProvider:Debug",
+      "passed": true
+    },
+    {
+      "name": "pbx:MinisFileProvider:Release",
+      "passed": true
+    },
+    {
+      "name": "pbx:AgentWidgetExtension:Debug",
+      "passed": true
+    },
+    {
+      "name": "pbx:AgentWidgetExtension:Release",
+      "passed": true
+    },
+    {
+      "name": "DevelopmentKit:explicitFolders",
+      "passed": true
+    },
+    {
+      "name": "DevelopmentKit:membershipExceptions",
+      "passed": true
+    },
+    {
+      "name": "engine-signature:Apelind",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:Apelind:Debug",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:Apelind:Release",
+      "passed": true
+    },
+    {
+      "name": "engine-signature:WorkerEnvironment",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerEnvironment:Debug",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerEnvironment:Release",
+      "passed": true
+    },
+    {
+      "name": "engine-signature:WorkerBuild",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerBuild:Debug",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerBuild:Release",
+      "passed": true
+    },
+    {
+      "name": "engine-signature:WorkerAgent",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerAgent:Debug",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerAgent:Release",
+      "passed": true
+    },
+    {
+      "name": "engine-signature:WorkerDiagnostics",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerDiagnostics:Debug",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerDiagnostics:Release",
+      "passed": true
+    },
+    {
+      "name": "engine-signature:WorkerLogReader",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerLogReader:Debug",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerLogReader:Release",
+      "passed": true
+    },
+    {
+      "name": "app-group:Packaging/MinisDevKit/Minis.entitlements",
+      "passed": true
+    },
+    {
+      "name": "no-legacy-entitlement:Packaging/MinisDevKit/Minis.entitlements",
+      "passed": true
+    },
+    {
+      "name": "app-group:src/ios/Minis.entitlements",
+      "passed": true
+    },
+    {
+      "name": "no-legacy-entitlement:src/ios/Minis.entitlements",
+      "passed": true
+    },
+    {
+      "name": "app-group:src/ios/ShareExtension/ShareExtension.entitlements",
+      "passed": true
+    },
+    {
+      "name": "no-legacy-entitlement:src/ios/ShareExtension/ShareExtension.entitlements",
+      "passed": true
+    },
+    {
+      "name": "app-group:src/ios/FileProvider/FileProvider.entitlements",
+      "passed": true
+    },
+    {
+      "name": "no-legacy-entitlement:src/ios/FileProvider/FileProvider.entitlements",
+      "passed": true
+    },
+    {
+      "name": "app-group:src/ios/AgentWidget/AgentWidget.entitlements",
+      "passed": true
+    },
+    {
+      "name": "no-legacy-entitlement:src/ios/AgentWidget/AgentWidget.entitlements",
+      "passed": true
+    },
+    {
+      "name": "client-entitlement",
+      "passed": true
+    },
+    {
+      "name": "client-mach-lookup",
+      "passed": true
+    },
+    {
+      "name": "notification-target",
+      "passed": true
+    },
+    {
+      "name": "client-service:src/ios/DevelopmentKit/Upstream/AppProtocol.swift",
+      "passed": true
+    },
+    {
+      "name": "client-service:DevKit/Apelin/Shared/Protocol/AppProtocol.swift",
+      "passed": true
+    },
+    {
+      "name": "engine-data-root:DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/DataFolder.swift",
+      "passed": true
+    },
+    {
+      "name": "engine-data-root:DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Paths/ApelinDataRoot.swift",
+      "passed": true
+    },
+    {
+      "name": "daemon-executable-path",
+      "passed": true
+    },
+    {
+      "name": "worker-executable-path",
+      "passed": true
+    },
+    {
+      "name": "host-private-state",
+      "passed": true
+    },
+    {
+      "name": "launchd-contract",
+      "passed": true
+    },
+    {
+      "name": "maintainer:postinst",
+      "passed": true
+    },
+    {
+      "name": "maintainer:prerm",
+      "passed": true
+    },
+    {
+      "name": "maintainer:postrm",
+      "passed": true
+    },
+    {
+      "name": "system-url-schemes",
+      "passed": true
+    },
+    {
+      "name": "file-provider-group",
+      "passed": true
+    },
+    {
+      "name": "checkout-not-release-asset",
+      "passed": true
+    },
+    {
+      "name": "go-run9",
+      "passed": true
+    },
+    {
+      "name": "llvm-metal",
+      "passed": true
+    },
+    {
+      "name": "thin-before-package",
+      "passed": true
+    },
+    {
+      "name": "runtime:no-old-live-literals",
+      "passed": false
+    },
+    {
+      "name": "runtime:external-deeplink-router",
+      "passed": false
+    }
+  ],
+  "failed": 2,
+  "runtimeAuditRequested": true,
+  "pendingRuntimeLiterals": [
+    "src/ios/Debug/StreamingHangLogger.swift:23:    private let queue = DispatchQueue(label: \"com.openminis.app.StreamingHangLogger\")",
+    "src/ios/FileProvider/FPSyncTraceLog.swift:20:    private static let queue = DispatchQueue(label: \"com.openminis.app.FileProvider.fpSyncTrace\")",
+    "src/ios/FileProvider/FPSyncTraceLog.swift:21:    private static let osLog = OSLog(subsystem: \"com.openminis.app.FileProvider\", category: \"FPSyncTrace\")",
+    "src/ios/FileProvider/FPSyncTraceLog.swift:25:            forSecurityApplicationGroupIdentifier: \"group.com.openminis.app\"",
+    "src/ios/FileProvider/FileProviderExtension.swift:12:    private static let log = OSLog(subsystem: \"com.openminis.app.FileProvider\", category: \"Extension\")",
+    "src/ios/FileProvider/FileProviderExtension.swift:17:            forSecurityApplicationGroupIdentifier: \"group.com.openminis.app\"",
+    "src/ios/FileProvider/FileProviderExtension.swift:102:        if let container = fm.containerURL(forSecurityApplicationGroupIdentifier: \"group.com.openminis.app\") {",
+    "src/ios/FileProvider/FileProviderExtension.swift:121:        guard let container = fm.containerURL(forSecurityApplicationGroupIdentifier: \"group.com.openminis.app\") else { return }",
+    "src/ios/FileProvider/FileProviderEnumerator.swift:8:    private static let log = OSLog(subsystem: \"com.openminis.app.FileProvider\", category: \"Enumerator\")",
+    "src/ios/FileProvider/FileProviderBootHealth.swift:64:    private static let appGroupId = \"group.com.openminis.app\"",
+    "src/ios/FileProvider/FileProviderBootHealth.swift:91:    private static let queue = DispatchQueue(label: \"com.openminis.app.fpBootHealth\")",
+    "src/ios/FileProvider/AppGroupChangeWatcher.swift:22:    private let queue = DispatchQueue(label: \"com.openminis.app.fpwatcher\", qos: .utility)",
+    "src/ios/FileProvider/AppGroupChangeWatcher.swift:23:    private let domainIdentifier = NSFileProviderDomainIdentifier(\"com.openminis.app.files\")",
+    "src/ios/Agent/Backup/Remote/RcloneRemoteStore.swift:150:    private static let keychainService = \"com.openminis.app.rclone\"",
+    "src/ios/DevelopmentKit/DevelopmentRuntime.swift:114:        guard AppProtocol.serviceName == \"dev.openminis.devkit.service\",",
+    "src/ios/DevelopmentKit/DevelopmentRuntime.swift:115:              AppProtocol.clientEntitlement == \"dev.openminis.devkit.client\",",
+    "src/ios/DevelopmentKit/DevelopmentRuntime.swift:117:              DataFolder.bundleIdentifier == \"dev.openminis.devkit\" else {",
+    "src/ios/DevelopmentKit/DevelopmentRuntime.swift:240:              AppProtocol.serviceName == \"dev.openminis.devkit.service\" else {",
+    "src/ios/Agent/Sync/V2/ICloudSharedZoneTransport.swift:30:    static let containerIdentifier = \"iCloud.com.openminis.app\"",
+    "src/ios/Debug/DebugJSONRPC.swift:1343:        let container = CKContainer(identifier: \"iCloud.com.openminis.app\")",
+    "src/ios/Debug/DebugJSONRPC.swift:1397:        let container = CKContainer(identifier: \"iCloud.com.openminis.app\")",
+    "src/ios/Debug/DebugJSONRPC.swift:1445:        let containerId = \"iCloud.com.openminis.app\"",
+    "src/ios/Debug/DebugJSONRPC.swift:1942:            if let container = fm.containerURL(forSecurityApplicationGroupIdentifier: \"group.com.openminis.app\") {",
+    "src/ios/Debug/DebugJSONRPC.swift:2643:        let bundleId = (params[\"ictrl_bundle_id\"] as? String) ?? Bundle.main.bundleIdentifier ?? \"com.openminis.app\"",
+    "src/ios/Agent/Sync/ICloudBackupManager.swift:85:    private let containerID = \"iCloud.com.openminis.app\"",
+    "src/ios/Agent/Sync/CloudSyncEngine.swift:235:    private lazy var container = CKContainer(identifier: \"iCloud.com.openminis.app\")",
+    "src/ios/Shared/SharedContainerStore.swift:6:    static let appGroupID = \"group.com.openminis.app\"",
+    "src/ios/DevelopmentKit/DevelopmentCenterView.swift:29:            serviceState = ok ? \"Connected: dev.openminis.devkit.service\" : \"Unavailable: \\(code)\"",
+    "src/ios/Views/Settings/StorageManagementView.swift:207:            for url in children where url.lastPathComponent.hasPrefix(\"com.openminis.app.\") {",
+    "src/ios/Agent/Backup/BackupDelivery.swift:32:    static let contentTypeIdentifier = \"com.openminis.app.minisbak\"",
+    "src/ios/Views/Settings/SharedFolderVisibility.swift:26:    private static let appGroupID = \"group.com.openminis.app\"",
+    "src/ios/Views/Settings/SharedFoldersSettingsView.swift:227:        let domainIdentifier = NSFileProviderDomainIdentifier(\"com.openminis.app.files\")",
+    "src/ios/Shared/DeviceIdentity.swift:10:    private static let keychainService = \"com.openminis.app.device\"",
+    "src/ios/Shared/EnvVarStore.swift:127:    nonisolated private static let keychainService = \"com.openminis.app.envvar\"",
+    "src/ios/Agent/Session/MCPOAuthController.swift:98:    nonisolated private static let keychainService = \"com.openminis.app.mcp-oauth\"",
+    "src/ios/Agent/Background/BackgroundKeepAliveManager.swift:2351:    static let continuedIdPrefix = \"com.openminis.app.continued.\"",
+    "src/ios/Views/Settings/MountDetailView.swift:343:        let domainIdentifier = NSFileProviderDomainIdentifier(\"com.openminis.app.files\")",
+    "src/ios/MinisApp.swift:753:        identifier: NSFileProviderDomainIdentifier(\"com.openminis.app.files\"),",
+    "src/ios/MinisApp.swift:794:        guard let container = fm.containerURL(forSecurityApplicationGroupIdentifier: \"group.com.openminis.app\") else { return }",
+    "src/ios/MinisApp.swift:1181:        let container = fm.containerURL(forSecurityApplicationGroupIdentifier: \"group.com.openminis.app\")!",
+    "src/ios/MinisApp.swift:1222:        let groupID = \"group.com.openminis.app\"",
+    "src/ios/Views/Settings/MemoryManagementView.swift:339:    static let memoryFilesDidChange = Notification.Name(\"com.openminis.app.memoryFilesDidChange\")",
+    "src/ios/Shared/AudioTogglePlaybackIntent.swift:23:    static let darwinNotificationName = \"com.openminis.app.liveActivity.audioToggle\"",
+    "src/ios/Shared/AppLogger.swift:6:    init(subsystem: String = \"com.openminis.app\", category: String) {",
+    "src/ios/Shared/AppLogger.swift:176:    private static let deferralDepthKey = \"com.openminis.applogger.deferralState\"",
+    "src/ios/Views/Rootfs/FileBrowserView.swift:1117:        let domainIdentifier = NSFileProviderDomainIdentifier(\"com.openminis.app.files\")",
+    "src/ios/ShareExtension/ShareViewController.swift:89:                domain: \"com.openminis.app.ShareExtension\", code: 1,",
+    "src/ios/Providers/Antigravity/AntigravityModelsAPI.swift:119:            .appendingPathComponent(\"com.openminis.app.antigravity-models-cache\", isDirectory: true)",
+    "src/ios/Providers/Anthropic/AnthropicModelsAPI.swift:150:            .appendingPathComponent(\"com.openminis.app.models-cache\", isDirectory: true)",
+    "src/ios/Providers/ModelsDevAPI.swift:759:        return caches.appendingPathComponent(\"com.openminis.app.models-dev-cache\").appendingPathComponent(\"api.json\")",
+    "src/ios/Providers/Anthropic/OAuth/ClaudeOAuthManager.swift:271:    static let legacyKeychainService = \"com.openminis.app.claude-oauth\"",
+    "src/ios/Providers/OpenRouter/OpenRouterModelsAPI.swift:190:            .appendingPathComponent(\"com.openminis.app.openrouter-models-cache-v2\", isDirectory: true)",
+    "src/ios/Providers/Voice/VoiceActivityDetector.swift:79:    private let vadQueue = DispatchQueue(label: \"com.openminis.app.vad\", qos: .userInteractive)",
+    "src/ios/Providers/ProviderMigration.swift:12:    private static let migrationKey = \"com.openminis.app.provider-migration-v1-done\"",
+    "src/ios/Providers/ProviderMigration.swift:13:    private static let oauthMigrationKey = \"com.openminis.app.provider-migration-oauth-v2-done\"",
+    "src/ios/Providers/ProviderMigration.swift:111:        if let key = readLegacyKeychain(service: \"com.openminis.app.anthropic-api-key\") {",
+    "src/ios/Providers/ProviderMigration.swift:151:        if let key = readLegacyKeychain(service: \"com.openminis.app.gemini-api-key\") {",
+    "src/ios/Providers/ProviderMigration.swift:190:        if let key = readLegacyKeychain(service: \"com.openminis.app.openai-api-key\") {",
+    "src/ios/Providers/ProviderMigration.swift:295:        let key = \"com.openminis.app.agent-model-settings\"",
+    "src/ios/Providers/ProviderMigration.swift:308:            kSecAttrService as String: \"com.openminis.app.active-provider\",",
+    "src/ios/Providers/ProviderInstance.swift:233:        \"com.openminis.app.provider.\\(id)\"",
+    "src/ios/Providers/ProviderConfigStore.swift:3616:        let service = \"com.openminis.app.provider.\\(instanceId)\"",
+    "src/ios/Providers/ProviderConfigStore.swift:3641:        let service = \"com.openminis.app.provider.\\(instanceId)\"",
+    "src/ios/Providers/ProviderConfigStore.swift:3698:        let service = \"com.openminis.app.provider.\\(instanceId)\"",
+    "src/ios/Providers/ProviderConfigStore.swift:3735:        let service = \"com.openminis.app.provider.\\(instanceId)\"",
+    "src/ios/Providers/ProviderConfigStore.swift:3758:        let service = \"com.openminis.app.provider.\\(instanceId)\"",
+    "src/ios/Providers/ProviderConfigStore.swift:3777:        let service = \"com.openminis.app.provider.\\(instanceId)\"",
+    "src/ios/Providers/ProviderConfigStore.swift:3799:        let service = \"com.openminis.app.provider.\\(instanceId)\"",
+    "src/ios/Providers/ProviderConfigStore.swift:3848:        let service = \"com.openminis.app.provider.\\(instanceId)\"",
+    "src/ios/Providers/ProviderConfigStore.swift:3924:        let service = \"com.openminis.app.provider.\\(instanceId)\"",
+    "src/ios/Providers/ProviderConfigStore.swift:3944:        let service = \"com.openminis.app.provider.\\(instanceId)\"",
+    "src/ios/Providers/ProviderConfigStore.swift:3986:        let service = \"com.openminis.app.provider.\\(instanceId)\"",
+    "src/ios/Providers/Gemini/GeminiModelsAPI.swift:180:            .appendingPathComponent(\"com.openminis.app.gemini-models-cache\", isDirectory: true)",
+    "src/ios/Providers/OpenAI/OpenAIModelsAPI.swift:491:            .appendingPathComponent(\"com.openminis.app.openai-models-cache\", isDirectory: true)",
+    "src/ios/Providers/Gemini/OAuth/GeminiOAuthManager.swift:218:    static let legacyKeychainService = \"com.openminis.app.gemini-oauth\"",
+    "src/ios/Providers/Gemini/OAuth/GeminiOAuthManager.swift:220:    static let legacyEmailKey = \"com.openminis.app.gemini-email\"",
+    "src/ios/Providers/Gemini/OAuth/GeminiOAuthManager.swift:221:    static let legacyProjectIDKey = \"com.openminis.app.gemini-gcp-project\"",
+    "src/ios/Providers/OpenAI/OAuth/CodexOAuthManager.swift:192:    static let legacyKeychainService = \"com.openminis.app.openai-oauth\""
+  ],
+  "macOSBuildExecuted": false,
+  "deviceTested": false
+}

@@ -1,0 +1,3372 @@
+{
+  "capturedUTC": "2026-12-08T17:21:45.550277+00:00",
+  "source": "/var/minis/workspace/mdv",
+  "git": "No .git present; source content hashes authoritative",
+  "files": [
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/AgentHandler.swift",
+      "sha256": "4505ee3cbb02050f5ef1c5b2d32b6e00cbd9e659a2ec3f53700d8c2fd16103e4",
+      "size": 28762
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/BuildHandler.swift",
+      "sha256": "e990d564061c0402a63bf5f04917d9cf11cc44cb54ec217d03b02e6027dc3a69",
+      "size": 770
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/DiagnosticsHandler.swift",
+      "sha256": "e11b579e9a77fd28105e73f5929175c071898d5fd27b672fba4aec569e04b15b",
+      "size": 3435
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/Dispatcher.swift",
+      "sha256": "19e0f06673eb3b3603821077ae000c032ba154f84037d604e356e428ab400e5f",
+      "size": 4158
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/DistributionHandler.swift",
+      "sha256": "b0805f72ad2d6d87feb7572f1b7e046a489aff154510793e6c65bb7d0fa076a2",
+      "size": 4970
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/EnvironmentHandler.swift",
+      "sha256": "a7620ad04b63e47f3ae3cfe3af208e796ea4f4ad15140a9e14a2d4a6aaca102e",
+      "size": 1218
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/FilesHandler.swift",
+      "sha256": "55b1bc5b8be3ed94009d012089c57fc0123fe0c292821dc71791c6cee4e2c8b5",
+      "size": 2446
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/GitHandler.swift",
+      "sha256": "cfedeb138732bbddc7077d1f948db0a29b0e3510f6144e61fb3afe452235845e",
+      "size": 7193
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/InstallHandler.swift",
+      "sha256": "69dabb23b0b998624fe6386cd0794532dd27769964d53598a7b0ebc98514cfc3",
+      "size": 1550
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/LogsHandler.swift",
+      "sha256": "8b893f6ede8dae1fe874f3e6fcb719c5bcb93834ce47f4c7e74ab6029a280d67",
+      "size": 5480
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/ProjectHandler.swift",
+      "sha256": "c6720ff1ab90bbe58c1f0ecd688d18bc511044793aac2483552c655dc7d4b4bc",
+      "size": 2255
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/SDKHandler.swift",
+      "sha256": "df4b08f846ad3752ee6adc62502d9c3050b2231597e855c7b1b71897233be15b",
+      "size": 840
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/TerminalHandler.swift",
+      "sha256": "74f821d7d494e3204061b3c1027c77e564c148a14bf536df64eef926ea22f6d1",
+      "size": 1827
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/ToolHostHandler.swift",
+      "sha256": "a28975f59dd457d0e2119fb0dc256780b5631f27e515ee100adaf3b86d1d0250",
+      "size": 1428
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/ToolchainHandler.swift",
+      "sha256": "0d077be3ae2799a6eeff7fd9d2eb471a378be41a08616d62ed7cfd10ff1ef919",
+      "size": 1980
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/TransferHandler.swift",
+      "sha256": "043c182c0fdbeaa098933956aa61421535584f480033c963dfde94f112ae4ef4",
+      "size": 1245
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/PeerAuthenticator.swift",
+      "sha256": "32c1dc5c2469caf62d525c6a1382ebc677677a73da376254526d77ad7f1efc4f",
+      "size": 1487
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Proxy/Proxy.swift",
+      "sha256": "29ddbff7562b3873235019ffecb41eed8366ff071f852235c99dfd29309ec0d0",
+      "size": 4028
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Proxy/SessionLink.swift",
+      "sha256": "53fcf7cbe3fbace8ecc5341184e2dd8dae79a3c0e37d19bbbb222483eb04d0b1",
+      "size": 4411
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Proxy/WorkLedger.swift",
+      "sha256": "3f4ce795e07cb3f320be3c918c6c61a0603e9a9a9d028bada296f31ca385cf48",
+      "size": 2302
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentApprovals.swift",
+      "sha256": "114dde892715062f44bd0f8faf43dc10ba9f4206d49a5886d89e88021f4f7a67",
+      "size": 25838
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentConversationList.swift",
+      "sha256": "a8a3859263c62f759cd9d8f1e3c3eae8277b836026ff0dbb554a21374d0bcd11",
+      "size": 8987
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentConversationRules.swift",
+      "sha256": "ba65aa3ca36b54a132dfe8035eca24548f40ac5953238192020b202a3f5a2d59",
+      "size": 9199
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentEnvironmentRules.swift",
+      "sha256": "1714b2be46720a0b3500ab6cd7b5aff82eec0ed1734c29dfc06cc8e71645a1a1",
+      "size": 4961
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentExternalBuildRules.swift",
+      "sha256": "7838c7cc9d6950bce72c10d6a9c28b01e5cec967c62ae48759a2c6d8ce4d8f41",
+      "size": 2035
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentFeedbackRules.swift",
+      "sha256": "9e2982bd9b9bef47f28a275d4a152d49bbfbf9b6a143e8a215d2b9bbfe21a2e1",
+      "size": 4512
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentForcePushRules.swift",
+      "sha256": "70777f99b286293e78f560cfb8430cef63ceb19e6e810a5bb29721b17080a593",
+      "size": 3144
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentHostRun.swift",
+      "sha256": "5ba3bdc2cc20c05fd807fcab67dcbe98ad8c2f1d62d2f51771a22ed15fb5ef84",
+      "size": 1950
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentIssueCreateRules.swift",
+      "sha256": "020ff55f7c200879933352e750415d6280bf7af3c913b8f3dcfaa82772598468",
+      "size": 2122
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentOpenTurns.swift",
+      "sha256": "53f1fd5c6621658d13c558e596ae9b6d57536db8055fb78ff62dee3cf499e2f2",
+      "size": 3573
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentProjectDeleteRules.swift",
+      "sha256": "c5ab3293c05cd6bdf9fb9aead869c48362985381a37897ae5c966fc3c97b384c",
+      "size": 3084
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentProjectRenameRules.swift",
+      "sha256": "0f8762a99f84c61e9092fb634fadf300ab5650962ccd6aab17aacac2e3fb9705",
+      "size": 2802
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentProjects.swift",
+      "sha256": "de8284865cf165da1513e50b550cf97e95fa622cbbe846d2edd9308a5a00de4a",
+      "size": 5980
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentPublishRules.swift",
+      "sha256": "cb413d301adeb10cebb6251a03288da4d3c5078cdef76c02bd9f7a7a4f52fe8c",
+      "size": 3777
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentReleaseRules.swift",
+      "sha256": "a4f3dd6e7e27ea445c89379bb229a5b28cca90948a770b20e1651b1b7015f7f0",
+      "size": 4627
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentRepositoryCreateRules.swift",
+      "sha256": "8c3db664cb11651d3a9acd175d6d80384fa34baae2c2813f97b257252e22c3ae",
+      "size": 2304
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentResetToRemoteRules.swift",
+      "sha256": "48f50005fa3ee52a5f7fd337cbdaba4251fb42539cd402a37f93cca5cbd69221",
+      "size": 2584
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentRunCode.swift",
+      "sha256": "ef0fe435e803f79461d58f48951a339457ba71153a2c148929afa33663a50ff9",
+      "size": 23432
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentRunCodePresets.swift",
+      "sha256": "eb97bea69273e42e2826009b25aa46ded3e6707582d3d07e4fe30619130a6cb1",
+      "size": 11368
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentScreenRules.swift",
+      "sha256": "486f079b6935926551377260adeb8109edd055d8151078d25511ce2209662d95",
+      "size": 5753
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentSquashRules.swift",
+      "sha256": "0c6719bbfcbe8ab3c7a99e4d40808ed2e2da9e37708ca07ab40e52b8bec31dc3",
+      "size": 2534
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentUIActionRules.swift",
+      "sha256": "d1b93d6a9517d2707a75688b6d6667a60bd19fd6e5f95e81bcdd39acc53f8703",
+      "size": 1185
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/LoadCheckCancelRules.swift",
+      "sha256": "b02cf401c60241a59599231a5f8a75b1d7c8099bc333439e17bac1812d5a33f8",
+      "size": 1231
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Approval/ApprovalLedger.swift",
+      "sha256": "27e5a9ccd063b0b17c8acc554113d0200b28bcf32cb558d5512ab104bec87ca8",
+      "size": 12165
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Approval/SessionHost+Approval.swift",
+      "sha256": "709b6a5f1e772c623b7d4c17edd5d4a4fe675c2c79e1cbde8fe3ebe92976234d",
+      "size": 5145
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/CallerPolicy.swift",
+      "sha256": "2b4b4c4e150264da53aa54fd760e627283787356b09d6bd02d8918650c2e5790",
+      "size": 6812
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Files/AtomicReplace.swift",
+      "sha256": "87564198757428f3ff0dc0c4329e1522512b1011158b1567c4f896cc18d278c0",
+      "size": 5382
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Files/FileScopes.swift",
+      "sha256": "f2a121aabcb877b1c8fe37e42b9e3923dba6f5c913d83f1d8a7989cd65b6fbe6",
+      "size": 6293
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Files/ProtectedEditPolicy.swift",
+      "sha256": "bb6661286053df1add4fa6165a2574d6d8343d561fac01db5d5434b27abc8972",
+      "size": 6576
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Files/ProtectedEditor.swift",
+      "sha256": "8cd52d361087afcab26f5bfe8844a74448085647b674191d060ae004b401fd40",
+      "size": 12985
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Install/ArtifactRegistry.swift",
+      "sha256": "444e4bd4fdf5a38f113fa9b8b69870632f8204889a7facb49c59d646e7372ce2",
+      "size": 6045
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Install/DebControlPeek.swift",
+      "sha256": "bf64854ca1041d82e9f9ad4e5e5ef3c22a238dba8930ddee5ecdea426a2c1489",
+      "size": 10644
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Install/InstallBridge.swift",
+      "sha256": "672c5953dc010c69531f1182f15a9e36cef627412de6209f21477806d0789751",
+      "size": 47456
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Install/InstallConflicts.swift",
+      "sha256": "9843590622845959518c55994c4cd493011227ab68f5412a60c5a9644db00ee2",
+      "size": 8155
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Install/InstallService.swift",
+      "sha256": "cd4ecea9b15e503153014c329c1630e1d164bcdfed976a43b2e4beb3f3cbdf05",
+      "size": 5788
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Install/InstallServiceDiagnosis.swift",
+      "sha256": "fd61471aedd77c8428b9204aaf29f4c557ca1c074280f577de1aa946a0967971",
+      "size": 13990
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Install/InstallationStore.swift",
+      "sha256": "eab57371acbb19a20440c9b2c6ae843449cf44117f2f40e85b378be355241301",
+      "size": 4801
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Install/IrisinInstallService.swift",
+      "sha256": "2b7d375f08286e404d5fd13596b3328c734b6151d3f2ae56d8c231581416e3ba",
+      "size": 4502
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Install/ManagedPackagePolicy.swift",
+      "sha256": "f8df4b3a10f386a7e0e636c4e12d429476ec0afe94b813d19e9958e7563aa6cb",
+      "size": 10828
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Install/ToolchainTreePruner.swift",
+      "sha256": "124c0ca6f0b2ebcb625128266a4f37de7185d27dfae7b4d4beebdf26cbf3a3c7",
+      "size": 8349
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Notice/AgentNotices.swift",
+      "sha256": "5bee020d38f00fdcbc86fc3148f75978cf47f9716efee47efaf9f47829457a2b",
+      "size": 15398
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Notice/NoticePoster.swift",
+      "sha256": "7ea8a18a8e1e0175ddd74c0ef67b373ac30285657262014d272ea5accf7c9e1a",
+      "size": 3296
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Patience.swift",
+      "sha256": "1e0606f8b6bf4671de0a91765156eab3e07dbe71a7dc3be7e8fa0e30a2661fb0",
+      "size": 1350
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/SessionHost.swift",
+      "sha256": "a9c2ff390ff8d2f4bbc9a438bc93923abe468ac1c478c07eb33f2229a1d79148",
+      "size": 16232
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/TaskRegistry.swift",
+      "sha256": "c54a5e85334429570b179acb7a87ee941368e13588503233aafcf16e7a7bb2c6",
+      "size": 20364
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/TaskResume.swift",
+      "sha256": "8a7e6afd947177a042b0b55dcedd3840701e34a9c80fc64767719ac0abf16ea9",
+      "size": 7815
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Terminal/TerminalHost.swift",
+      "sha256": "341d68a67400abb6283ffeb12dc8688e0f47550a0e08d1f73840bacb4a6d55dd",
+      "size": 10474
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Terminal/TerminalSession.swift",
+      "sha256": "10af9f1601445c4bbaf3a99e21ecfc82f3ce580026f1ba7ce77538a6ea9e1c9f",
+      "size": 14496
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/ToolHost/AttachmentCopies.swift",
+      "sha256": "8df874b6fb090b57e7cd4fc838765540a97a3a1a7fdba795f7cb7a7f204c863d",
+      "size": 5888
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/ToolHost/ToolHostSessions.swift",
+      "sha256": "6a93f4b04d58239b69b7a2b929e9de86e9272f93e51bc7ba427df776a0940a6e",
+      "size": 11420
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/WorkerSupervisor.swift",
+      "sha256": "139857905023b1739cb43dd56fb82b857fd75fb649362fec3ef674afb6986295",
+      "size": 9380
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Spawn.swift",
+      "sha256": "617f67a214d62a4f15984b74ebae5daa0cc0a1dbd88e9f6b5ca4d0ff88ddf7c2",
+      "size": 7649
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/System.swift",
+      "sha256": "29cbd98a4991e86943ffc13191d2574e22044db8a1bf75c3064d1ef4996b56ab",
+      "size": 1517
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Vendor/IrisinExternalClient/CIrisinExternalXPC/module.modulemap",
+      "sha256": "fc3c64aa8649d3b7804b2e546782d5d4cd42c7f1107aa52e1e2523d643da696a",
+      "size": 402
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Vendor/IrisinExternalClient/CIrisinExternalXPC/shim.h",
+      "sha256": "07048ca9cec8802128894df23f079b9f680d7016c07839bc608d6055eaa2c55e",
+      "size": 655
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Vendor/IrisinExternalClient/IrisinExternalClient.swift",
+      "sha256": "c1e3a9f5c2e8b2199befd9568e3d249000fa45353e3e9a3edad921c3a7769aeb",
+      "size": 20107
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Vendor/IrisinExternalClient/LICENSE",
+      "sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "size": 1071
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/main.swift",
+      "sha256": "f51054b1554ffffc1ff9ddc2caa73a7ae66b6b4a57e36cc8d5d096ef7a5f70bb",
+      "size": 1253
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Package.resolved",
+      "sha256": "d9213345676469dff992521734d8ededdf5bab5de29dc9a8d4f8ac556c02a29f",
+      "size": 4485
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Package.swift",
+      "sha256": "73ae2a8a70c8f1e513c0278bb2de8d2fb4fadd84c753996904b5d232857f66ad",
+      "size": 5317
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Approval/ApprovalGate.swift",
+      "sha256": "5776d05223b34eadf0dd094c9c877d29531490c68945a4e626a840a6d2716ccd",
+      "size": 3084
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Approval/ApprovalPolicy.swift",
+      "sha256": "1ea28ab141e723135f5807702b0c0e5ab686da24958d75eeae4ed0668532051e",
+      "size": 39067
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Approval/ApprovalTypes.swift",
+      "sha256": "8cb61ddbe277eaee6326de9f2c93e66aa886cb953cd5c5ad33f8e1330b29bfdf",
+      "size": 20535
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Approval/CommandClassifier.swift",
+      "sha256": "cc23eccfdc6df985ea21707a9c6c6a1ada5619f4080fa46f639832baf162b36a",
+      "size": 7940
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Approval/HistoryApprovals.swift",
+      "sha256": "dabfaeddf7b09c4391c21a9e6319a9b497493f8a934fddc6b48af9548106552f",
+      "size": 5457
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Approval/ResetToRemoteApproval.swift",
+      "sha256": "f76356722c2a6d0c27921eace5c51a8573bdea4a7f4cabed484273256bb9cd10",
+      "size": 5850
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/AgentHostBackend.swift",
+      "sha256": "1513fd2f7f9d378566242da00eba5ed63f3ffbc8729db076cb1b8bddfa5c554e",
+      "size": 18350
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostBuildTypes.swift",
+      "sha256": "80d9f6a2dc77e823df1018276d766d126322e61cf7abbe83b496bacb320b6666",
+      "size": 4204
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostConversationTypes.swift",
+      "sha256": "94b9a3cbe74aec91be52369aa8aabbea35fbd5f8a8139626a492b71c9732329a",
+      "size": 9592
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostDiagnosticsTypes.swift",
+      "sha256": "e76e6ca26c7816c5a4f2a269a741d7800fe8d1618e6b9b7add6713d5a1ef263e",
+      "size": 11606
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostEnvironmentTypes.swift",
+      "sha256": "f8e92f8446070526c57ec49f143ef5bcf8c8a9f9f9b5db41e16c325dfef9c15c",
+      "size": 12922
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostFeedbackTypes.swift",
+      "sha256": "2ba50f5a221d872fb5fb1917debff8170695f421c40c9df6edb5c7c2a5514497",
+      "size": 4633
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostGitRemoteTypes.swift",
+      "sha256": "205bd618084fd651ce547565ebb9cda547da1c4b0d06b0ed8e8e81e07467c705",
+      "size": 2877
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostGitResetTypes.swift",
+      "sha256": "13b39398af1737cb3be299e227d221c92530200f41bcf8d0b182ec2b87815d58",
+      "size": 2603
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostGitTypes.swift",
+      "sha256": "7ad84fb8482afa4fdac112ab674d31d6cbb192681de61a907936250c88002bb5",
+      "size": 11338
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostHistoryTypes.swift",
+      "sha256": "2c30fae53ce8265fcd7cbf8184b84390b7a08ae63c2364c4a079bdee413a571f",
+      "size": 1405
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostInstallTypes.swift",
+      "sha256": "5b04d1e5f3898c207c30beac21f3af69a5084ebd9010f8599b69c4a1f6a1fe4f",
+      "size": 5630
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostProjectTypes.swift",
+      "sha256": "dc6710fb2a4203b4391bdda6a609708efe0ecf68d75cee2ce148afe044e638fd",
+      "size": 8343
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostPublishTypes.swift",
+      "sha256": "3b9fb45ca7f48fcec36af4a236c1a7984439a208f7f399296257cc82e2fb7f22",
+      "size": 4825
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostReleaseTypes.swift",
+      "sha256": "0b6927fe2ce0a641dd9128af2d363bda0db4be9d089f1547c3c59ca224585c04",
+      "size": 3709
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostRunCodeTypes.swift",
+      "sha256": "2ce8be5a1cac3caa3cc2bd0cb512cf1750618ed569ed9134d45c4ee280dfc7e1",
+      "size": 3191
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostSDKTypes.swift",
+      "sha256": "5530bd255d963319ee96dd647286ac27c29fee52c90b8c6292192d823a439f71",
+      "size": 810
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Backend/HostToolExtensionTypes.swift",
+      "sha256": "43ed9d45cc840a6cf8457c08cf9114c8f08daab15efb43a729968e433b11da5e",
+      "size": 2093
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Credentials/CredentialSource.swift",
+      "sha256": "b38623e13c4ae50ef1315b372fd3ca36af224183e91b6a8a43d714dd2c1761dd",
+      "size": 3409
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Credentials/KeychainCredentialSource.swift",
+      "sha256": "d902106bc33320a39c6fb74e5b2d870e361bbbba9595359095b5034d6522f971",
+      "size": 4497
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Credentials/KimiIdentity.swift",
+      "sha256": "b7933e173ef0c78263fbc8780b55f81d6a51beb0172392523095d3c9684ab6da",
+      "size": 1760
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Journal/DiagnosticJournal.swift",
+      "sha256": "6d56a5d9f49deb0a88eae1ff1b171e5cbf0a1bfc3f6675b5e9e80e6396e61d6d",
+      "size": 10799
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Journal/JournalRedaction.swift",
+      "sha256": "7c3f11ae0459de9a513a61eefb86d05c3d3efab6baf7bdc7a513dfda9c5e0e14",
+      "size": 6453
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Journal/SessionJournal.swift",
+      "sha256": "a39b5391671bef3f786de56596208a8a7c8c2754ec2aa15dbebbc8469c615406",
+      "size": 28332
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Journal/ToolCallOutcome.swift",
+      "sha256": "2570103cb7e0eb2738a94edc45e3ba8329749ba5db965c6227d0adf980cec108",
+      "size": 3568
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/MCP/MCPServers.swift",
+      "sha256": "d0ff41a92763d25d26e78bf415f851c9a8f72543cc47742a4b55ee4c417ca5b9",
+      "size": 2083
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Paths/ApelinDataRoot.swift",
+      "sha256": "1f7d74af3be33eef33e89fb8424f038d06d10d5b47af3211f0d0faf676ee593a",
+      "size": 3854
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Paths/GitDirectoryGuard.swift",
+      "sha256": "bf20f912bb331a0148887fea6d0d706e79c46e52c3d410b746a042a481886a84",
+      "size": 14578
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Paths/ReadOnlyRoots.swift",
+      "sha256": "75574a3255a65b209b770f8eb31cf821736138e861bd48956cbac5377b261bf5",
+      "size": 3164
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Paths/ScopedRoot.swift",
+      "sha256": "f8b6f6acbbe390bbd77649da90ff982839187c344810a5c946b3003c686a350e",
+      "size": 13144
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Persistence/SessionEventLog+Reading.swift",
+      "sha256": "e00db36915ad7d9443a4084e24216ae9de952b00a6210fabdba4352b4c31623b",
+      "size": 11479
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Persistence/SessionEventLog.swift",
+      "sha256": "82d2ebdc35b68e2100eba04de905976fe796e7abc6b582efd38b5f397b3d1d43",
+      "size": 14390
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/AgentSession.swift",
+      "sha256": "04b7fddf23462e851a67625cc27b8942d5f0ed06d38d867fff399a79f4de4b0b",
+      "size": 59018
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/AgentSessionConfiguration.swift",
+      "sha256": "6980ef979d65bdde9732dc4df302762596772fd222e8421587b682fddf23d297",
+      "size": 3420
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/AgentSessionEvent.swift",
+      "sha256": "254ef4f0b882ebd918f1b7593d7f379f605f4d2bdf011d8203507f6f49beefdd",
+      "size": 4809
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/CompactionRecap.swift",
+      "sha256": "74126a433aba898789893a2f3c6acdaef0883292291990a641d15dcefd3d6ca5",
+      "size": 2426
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/ConversationSender.swift",
+      "sha256": "da3ccd1aa4322d3c97c7f809afe4fcfc3d11c8d079e6c37edbba988d5458aeb3",
+      "size": 598
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/Deadline.swift",
+      "sha256": "2b0919fb6bafa75180ee9bdd09f32aadd862a79ae475d928e26560a4d67e8702",
+      "size": 2794
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/EnvironmentPrompt.swift",
+      "sha256": "f8582cac311bc9d50d5956b5545304cfb067655f714edfbfdda0ebb58dfa8f71",
+      "size": 18984
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/FailureReason.swift",
+      "sha256": "fb03e88d994d676afbc2bfb958911c6dbf337ac9c127af39f04fef4f57b9d7c8",
+      "size": 3147
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/LegacyToolNames.swift",
+      "sha256": "63b58399bc331fb566cb9ba804b57033e32055ea72be0a2fdf409869d624c81c",
+      "size": 1689
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/ModelLimits.swift",
+      "sha256": "222289e318cb1b66ad1e96629c69a01d001199171ef7231d50c7e6919f15649d",
+      "size": 4464
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/NativeCompactionFallback.swift",
+      "sha256": "bdae023decf78b8c04b4d28c57e49ffaf3f6936c4d85e457e62142f9de5da513",
+      "size": 2857
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/NetworkRecovery.swift",
+      "sha256": "1def83b9ed47b1d5da64592a8a88360670fac3125219691deaa0147e1d9a5d14",
+      "size": 8909
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/OutputTally.swift",
+      "sha256": "75660c34fcf873f5d96404190a68577a441ffd141554ff2d849240424a6957c4",
+      "size": 1910
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/ProjectBuildSystem.swift",
+      "sha256": "143a7e39cf9fcbecb4b368ac3603d03feaed7c7d3a5186c161d1fa8ff51db021",
+      "size": 2901
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/ProjectContext.swift",
+      "sha256": "bd8c3ce7be1f1f064342b1cfd6ee45f153f07fa0aab38a06ceb43f0f18b53c0b",
+      "size": 11721
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/ProjectTree.swift",
+      "sha256": "4ea0b088f8958809322b1ac51ba7af79c206c1e4f0830c43ec19efc97974a7c2",
+      "size": 12530
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/PromptState.swift",
+      "sha256": "c41587e238def4e1f3efdf18a36f420a68bed995bb9d1a85d051c7bf4c293a1a",
+      "size": 11270
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/ProviderConfiguration.swift",
+      "sha256": "f8be72108727591afc62f74c625a95005f480be208b413c58d4915d18afabff2",
+      "size": 6330
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/ProviderRegistration.swift",
+      "sha256": "cadc241acb2751619af3c215cbc4620b66770bf6222de1c854bcf7c69b2ce3da",
+      "size": 4248
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/SpentAllowance.swift",
+      "sha256": "f0c744c6c4982d064c93854fc65b2671ba85eeefe7be3fbda35f2b65cb1e3ef9",
+      "size": 5129
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/SystemPrompt.swift",
+      "sha256": "75abe7a13ed5a472e5805c82d01da5a967e8d882c9675ef248459380f9ee261e",
+      "size": 29839
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/SystemState.swift",
+      "sha256": "f7b6ad5c0c9230f2dcec1c3cc333629a6520739018330e5c401c08cab220346b",
+      "size": 11254
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/UserInstructions.swift",
+      "sha256": "7ca185738bb43ef981ef9191b978d7ef7795d67d2fbd58fd076d6a512e17fc23",
+      "size": 5166
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/BootstrapPaths.swift",
+      "sha256": "6d97e4757d2f0f8544495ca53489a6c4ad7a6e871767121d322b629256a6540a",
+      "size": 11440
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/CrashTriage.swift",
+      "sha256": "da057588cfdd80a5cb0f455b326a7bc1e227ee45f5457f821403d7d0317bcf69",
+      "size": 3089
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/DeviceCLI.swift",
+      "sha256": "b49392e00c2907eb62818d4d514e90b06dbc58e2d351363f6c559e1496217a89",
+      "size": 10583
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/DeviceExecutables.swift",
+      "sha256": "c6c89eb0b0b6cd335a1cf5dcfcd174cb2a9612f43e53586d493f33c13336cc7d",
+      "size": 8029
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/ExternalBuild.swift",
+      "sha256": "b2a38eee88f24887b51bf1d8720743a101caaa5c7972cc028eeb1ad9fedfbc02",
+      "size": 7213
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/GitHubActions.swift",
+      "sha256": "f7fc2d9886e3dfc7d3c0fee66e5253389890e3483e9305c2bf06ab9e6c87c215",
+      "size": 7352
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/GitWorkflow.swift",
+      "sha256": "ae5449b8b664993ad4d433f2a8f7c56c8a02289e25f3070fd478ec828bd461c5",
+      "size": 7962
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PackageDependencies.swift",
+      "sha256": "464f95e77c020cc95a71501e0c68b53d7914eacd63c79e1609f16adade39904b",
+      "size": 5517
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PackageDepiction.swift",
+      "sha256": "648dba9b85583b67e2c5ac3d55427cf86f8c5ae8ee02d964de88154440c476d5",
+      "size": 6285
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PackageRepository.swift",
+      "sha256": "bea740e5e4c2cd2fec31387d138fa39af32f515a0c1729d50cb2d58cef9772df",
+      "size": 7633
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PackagingAndInstall.swift",
+      "sha256": "3fe17e5faf555b2b0c6b1507d32fa8850c9d846a58430106d51679f56990e702",
+      "size": 13110
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PreferenceBundle.swift",
+      "sha256": "a571db895dfe0e59d5f2e403d1abfa1092bbb25a805a43f5bf0b13c68986f152",
+      "size": 4948
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/ProjectDescription.swift",
+      "sha256": "e1d6baf511bd2c7d683f4f62e56988ad840229413714b7b41f20d2363dc7e070",
+      "size": 11242
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/TweakDevelopment.swift",
+      "sha256": "c545a7dd383f26ec3d70c67f285153ea8e40f1d996b536cf2eb311b3fbfb14fc",
+      "size": 8926
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/TweakRuntime.swift",
+      "sha256": "116f2a9c9b4391ca402128a2d2f178aa52b26ffb87da97697a43fc138f4fa52b",
+      "size": 6319
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltInSkills.swift",
+      "sha256": "379cb23e6278f0ec38a5fb4e6db24c64706cbab8c35a9d99c68c81b8bf3fadbb",
+      "size": 1828
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/SkillCatalog.swift",
+      "sha256": "3ae04354a3a73dccb6a9e998aed0715fd9c050916d81b699e3a75292ce71a15d",
+      "size": 9421
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/SkillListing.swift",
+      "sha256": "fff8f82c869aaa59194e06d968f7c22666cec192620f09f1c0c0d5b478402f94",
+      "size": 1126
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/SkillReader.swift",
+      "sha256": "f249a7655eb7e6e48f30118d576bcf7fa7fef2ec9aca64b22187d422d13bee83",
+      "size": 3973
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/SkillTools.swift",
+      "sha256": "968e7cc0f8fb3eb6b677bb76f013cb80df3d0dca9d3943de47d3b2b494b5dc99",
+      "size": 7198
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/AppRelaunch.swift",
+      "sha256": "2b3de97bab2d2a1795fc8af6a00e4ee5d040b74880b6c0a4774a9d5512632584",
+      "size": 3148
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/FeedbackEdit.swift",
+      "sha256": "80fa03c4e96024f970db51f89173f275f0207f82b023120dae3c02e8963e3270",
+      "size": 3359
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/FileImage.swift",
+      "sha256": "b397957f16c076f34afe1f8a569d1c97d1e175f02278fc2ea5f4022b7fca5784",
+      "size": 6563
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/FileShow.swift",
+      "sha256": "eb9562a950994e83f1b4d2f17e84cdd7f937490948be09c62728a7198faf9001",
+      "size": 5531
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/FrameworkTools.swift",
+      "sha256": "ed3542740e9e47efd982aaed41172c36393f8f51de5a109802159c27ab792bfb",
+      "size": 22435
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/GitRemoteTools.swift",
+      "sha256": "8b7a9084af8f28977372f535d2880baca7706442d1a641ed8bd559a34be160cd",
+      "size": 1786
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/GitResetToRemote.swift",
+      "sha256": "68496a3dda91e83d1ebf5bf76312df5724b268bb5f419776b376a67f5f20cf14",
+      "size": 1306
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/HTMLText.swift",
+      "sha256": "1955fb0dde58ec93d04e22172f4d3779d4f800604a21c89fccb779e7f32bd6c7",
+      "size": 24061
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/MemoryTools.swift",
+      "sha256": "cf4d8035f2158a8a4e57b105ac3ff6db8c977bd4930db3304c72173e0d942290",
+      "size": 7787
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/PackagePublish.swift",
+      "sha256": "cbf61479a164113658284963a67fd8ca5438d1417c77cb66b7b307bc3834669d",
+      "size": 5236
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/PackageRelease.swift",
+      "sha256": "ed79e69a34fdc6447a15e71d3f285c5423dfa41667fd1a93e63c191e1d1b5787",
+      "size": 9791
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/PlaceholderIdentifiers.swift",
+      "sha256": "5182fdd83cef21a123d08c32fe79a97bca1f6801985882c36da6c64b88088573",
+      "size": 4271
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ProjectEnvironmentEdit.swift",
+      "sha256": "c5261003290fcb4788048f324ea258ef4cdc70e952444dc38226e790d2efc9b8",
+      "size": 9263
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ProjectFileTools.swift",
+      "sha256": "b649e35bd4dd996a792f666a5cd45afede5fc0670342f9128bc8554fd07ed8c8",
+      "size": 16989
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/PublicHost.swift",
+      "sha256": "7601bd06d5edc8b55e84521e127ccc0c93f1d86e4db0178a78b1504be2241a9d",
+      "size": 4102
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolArgumentRedaction.swift",
+      "sha256": "94996d83269db4d929264492abd6771aa53d1ffc4b1936fecc38a53ff0596f73",
+      "size": 1155
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolCatalog.swift",
+      "sha256": "1cdd560b28f9071d77bf5a500134f7d52b2f714c8ae3410d1771fad5f73c8b7f",
+      "size": 74300
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolExtensionSessions.swift",
+      "sha256": "fecdbc42afa6e242792f64a38a993d4513c02ecb49bb2963aacd8cf03ae48094",
+      "size": 7152
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolExtensions.swift",
+      "sha256": "4718424a313e8f943f729d33fd4d27caadcc26d9e40e650782185858ed404bd1",
+      "size": 9158
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner+Arguments.swift",
+      "sha256": "bd3830a8b7cfb781414cbeec960ef4a8f2750dcdf6ab819ad0ea051167d7f86f",
+      "size": 3871
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner+Facts.swift",
+      "sha256": "430c86d9fb20c7f66616d8991671f702a255ac95ebbcd16c1636f5960a52c1c7",
+      "size": 28005
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner+History.swift",
+      "sha256": "2c4223d7ac9008839857c6b73715b6b2acfa7610228219390beb61218450052e",
+      "size": 6810
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+      "sha256": "1be1e26541a576cefd0cec6cd853f3900906a6ed39bfff6c034c60763d351e8f",
+      "size": 51502
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/UserNotices.swift",
+      "sha256": "0c0aebf34d6e37541e666ffe12f1ac20ad1ba19a452ebb6f1c911f65ca11280e",
+      "size": 2729
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/WebFetch.swift",
+      "sha256": "b0f30f3168d998cec9c1b7e68d813aaca4e4c6f16bce5b5abaf8478c582303e3",
+      "size": 13891
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/AgentWorker.swift",
+      "sha256": "647948d8940ee6657a956c925e74eb9c285a1762cc8cc705bd33e3731cda8451",
+      "size": 40200
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/BoundedTail.swift",
+      "sha256": "f274af9e707e126c04b848f5e2f1cf62594bcadae9f2f82f2e3384b310962196",
+      "size": 525
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/ChannelHostBackend+Conversations.swift",
+      "sha256": "5943fd44592bbfef3b3464c1ad26ca3b95e35caa8550c761f5b57d72fa5bb05e",
+      "size": 11277
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/ChannelHostBackend+Diagnostics.swift",
+      "sha256": "dd31e09acaf6696b5ee833ab2f94f9fb66acc9b8c6b0a4f27c19d58d85d2d75c",
+      "size": 10918
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/ChannelHostBackend+Environment.swift",
+      "sha256": "84920a49ba1ea952af961881db54b89993d1089b3a66609456d24fbb16140ed3",
+      "size": 14799
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/ChannelHostBackend+GitRemotes.swift",
+      "sha256": "0eda25cb820f47f9a8b24f9065a4ec14282fb8ea8cbefdb4d8a76a767ddc03d6",
+      "size": 1634
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/ChannelHostBackend+GitReset.swift",
+      "sha256": "7413121ff3cdde3aa0b72f68baac0215ae7d1c4103a466591cc93e1d17e37465",
+      "size": 3682
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/ChannelHostBackend+Publish.swift",
+      "sha256": "15cbfb936487f65bed3b0b36b811bc22f7db1b5371ccce27d4b95d0e44eaeef8",
+      "size": 7344
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/ChannelHostBackend+Release.swift",
+      "sha256": "b9cdfa7d909735e3915ba6c492549ac8da771076a2ca698993b4d0db6b2d8859",
+      "size": 5530
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/ChannelHostBackend+ToolExtensions.swift",
+      "sha256": "6a9f605143d37342e0a1be3959502e4c2c896fe03d9fb9d28acca26702ae5a15",
+      "size": 1998
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/ChannelHostBackend.swift",
+      "sha256": "d2973bc06cea7bd81dfc45b880ff4ba734fb1aad3576c0cae7c108709dfbec46",
+      "size": 47252
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/ConversationReader.swift",
+      "sha256": "d78fba9f8750ad4c467f77303a0367ed3f4bcef509f6fbac4c5bc710519a8245",
+      "size": 5229
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/CredentialInbox.swift",
+      "sha256": "bee86a2c1d43474cf54fca4c713edc99ef7be3d6eb37c80ee7aa1d86e0180ad7",
+      "size": 6034
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/GitFailure.swift",
+      "sha256": "f84b59e5179398035279174823049fb204394d312bef9b079cb5543d069cc1fb",
+      "size": 6459
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/HostDigestLedger.swift",
+      "sha256": "152c60830c5a72167a69aadcb05c7ebd2b782a91a5532aa621c20ed0f98af9f0",
+      "size": 5358
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/SessionModelChoice.swift",
+      "sha256": "f3c0270d2f91de66846e35553fcc8e30aa79eb7bee10eb69eefbebeaae73760d",
+      "size": 1520
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/SignIn/AccountDesk.swift",
+      "sha256": "d01d8d223cb4f05b4abeac96ae896c7e7d9499caecf64d8b099a0e5e90819686",
+      "size": 30314
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/SignIn/PasteableLoopback.swift",
+      "sha256": "2090bcd6819c73999212d07dd3455e95fba706b5b5fe54def956d811bd2cf920",
+      "size": 5827
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/SignIn/ProviderKeyVerification.swift",
+      "sha256": "ac388f18eadfb4fdc73c190063ef1df4dfa4558e867b6715349eac90cdb17e68",
+      "size": 3022
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/SignIn/ProviderModels.swift",
+      "sha256": "db3f1266d5e908c54a056f9c24cc0c98aaa9f7507a74acf9d7a51fa6321ee1e0",
+      "size": 11978
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/SignIn/SignInProviders.swift",
+      "sha256": "a7deb613cf958ee66b84b261ac6f4529155f8533958421205e569fcab2be0cd6",
+      "size": 9917
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentLiveTests/CopilotLiveTests.swift",
+      "sha256": "99574f0ab41def3b579c0ee60050c1fa0e5e9206b03dff3344f48b15fcdd1233",
+      "size": 7947
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/AppRelaunchTests.swift",
+      "sha256": "014f06e731beffc564135321cd7882e5a96b7f8abedfd0dd6f6d8de0ad2ec8a2",
+      "size": 6018
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ApprovalMatrixTests.swift",
+      "sha256": "4900e267f8728d772afa1e551b1ae42b5b381e2c7ec8bd6b9a92f9d053713793",
+      "size": 16205
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ChatAttachmentsTests.swift",
+      "sha256": "32b06cd569a1b6ad4379d171993ddd2baeadb3a54c7695130f8e06b1fd174fdc",
+      "size": 5143
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/CompactionFallbackTests.swift",
+      "sha256": "26709000c4ecc91c89ee463239a343f185a5ae016d389a8d2c859080a95ba851",
+      "size": 5782
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/CompactionTests.swift",
+      "sha256": "b7419e4fa75ebd6e975d016a433a63ca077b93de7b470e61701b19a2a4654a06",
+      "size": 5850
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ConfirmLoadedAnswerTests.swift",
+      "sha256": "1b77e00275bccbd6fd8b65b6bee28294fc30f4f926f3393934f6546631df6b26",
+      "size": 2931
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ContextLimitsTests.swift",
+      "sha256": "a4657ee12830c5a234f6e2b6cd30f06bd43feddda40ca5159c21f699c6a11dd8",
+      "size": 18753
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ConversationToolTests.swift",
+      "sha256": "3c83f296bbf0e196b037807fb72bc593fe80e7c9bdfb3aca1d073ea58bb7c0d3",
+      "size": 23612
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/DeepSeekProviderTests.swift",
+      "sha256": "288a8361713aec8c7168fc30b951be81280ad4e5afa83b94d1f0c787edb1aa9c",
+      "size": 6694
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/DeviceUnlockPromptTests.swift",
+      "sha256": "8459b1528a00ec9480a8b168f81bfa41ddd983506eaf233512717a7cac718564",
+      "size": 3889
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/DigestApprovalTests.swift",
+      "sha256": "aec4f5d2003e5e91be78d6568b9b7f91a35647c602964c43506c581797b1a8c2",
+      "size": 9658
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/EmptyVariableGuardTests.swift",
+      "sha256": "2725f50bdf5406ecba8d0dc2a1cbab0d179e95cbfb911d0e1945cb6775a812d9",
+      "size": 5230
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/EnvironmentContextTests.swift",
+      "sha256": "6f754adc33e7cd528ec6a165f1ed90eb2a1e080d3cbc4fc99595f926d64a3f4a",
+      "size": 15144
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/EnvironmentPromptTests.swift",
+      "sha256": "5dc7699b0b71e1c7e118f6e6b62565f7f6fefcca0265ea9d2c4b928272982f6c",
+      "size": 14640
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/EnvironmentToolTests.swift",
+      "sha256": "6724cd449a1bf68a4bc83a60b20493e680fd1f02ca124df89439d48965435060",
+      "size": 17034
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/EventCoalescingTests.swift",
+      "sha256": "dd1ae7e534d830a1328cb367685cc821a31eb3a1b999bf02d01d8f8e4b9c7222",
+      "size": 7052
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/EventReplayTests.swift",
+      "sha256": "a27106033a968a8f9b04f7be1e0952a4d5f8384b5ad3891810802728428036b2",
+      "size": 3813
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ExternalBuildToolTests.swift",
+      "sha256": "1d47ca2861d011ffc6f4162414b9a8cab50758d56dda7fcfd11557b46296c77a",
+      "size": 3484
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/FailureReasonTests.swift",
+      "sha256": "0fabf8f56982473f1438b19d85582b73a04bd6d6570f732487f415aea88e0cdf",
+      "size": 7791
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/FeedbackEditToolTests.swift",
+      "sha256": "9c669a63c94d4ba11865ee96ff1bd1c42ae8a051fbb5d27f03d8e78aeabe07b2",
+      "size": 14438
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/FeedbackToolTests.swift",
+      "sha256": "066ccf23ad3f43e0e62b6fe738f4e4ab123f982ff4edba7ce21110cbeba7af5f",
+      "size": 8682
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/FileReadImageTests.swift",
+      "sha256": "c76842afb9a55715828a7bf2a239d6e63fadac6917ef6f3b26cfd29534c485ce",
+      "size": 16134
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/FileShowTests.swift",
+      "sha256": "91dd1cf745fe27790f678dae232fe0143ec495eb40c20c32ed73762873a64c73",
+      "size": 8727
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ForcePushToolTests.swift",
+      "sha256": "c8d1f85ee05d9eaec26bf86435aaf63e1cd53637ee8051cc5d2597e246c6fdee",
+      "size": 12487
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/FrameworkToolTests.swift",
+      "sha256": "218aa5e89a052c8281cd3036501a643bfb14528288eea5ed9cec1a8890257d46",
+      "size": 17542
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/GitDirectoryWriteTests.swift",
+      "sha256": "9402cf5197ddfc59512d8ebdd93e8292e74c4c1e17a01357cdb4ca86a6f5c52d",
+      "size": 16050
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/GitRemoteToolTests.swift",
+      "sha256": "505dc2d6a38a9c30eba48e0a5868d15431b6192fb9c800f7a7415e3dfd53220f",
+      "size": 5057
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/GitResetToolTests.swift",
+      "sha256": "8ad422acea3c066bfeebfe2e924973796b2e4deea5d9f11eadeed5b5de26e631",
+      "size": 8357
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/GitToolTests.swift",
+      "sha256": "1bebc6985a39cf281d62fe857197acb775781bdacba8a3e84f884c70f753c7f0",
+      "size": 16331
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/HostRestartNoteTests.swift",
+      "sha256": "4a329643ff3a31713d655ea4c919f52a8634f7e7cf8e55bf907205c06c642253",
+      "size": 9863
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/IssueToolTests.swift",
+      "sha256": "c1640e6a5479cd6f2bc229d23eeb7c55406266801525ee1e842b01ae04264eb4",
+      "size": 9299
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/JournalReviewTests.swift",
+      "sha256": "d1887dda379aeb1dd217c88dcf94ba5b25ea5c7bd893370de332b7ee0654772e",
+      "size": 9706
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/LegacyTranscriptTests.swift",
+      "sha256": "2df055e6578a82670534f6f5eb7ad9bfadc9a6dc5959a2283f499348c63a94c6",
+      "size": 5719
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/LongLogTests.swift",
+      "sha256": "904d61e493d9ce31ce2376294c2cc2e86fbd28b3d176867408ec96ebff55b8bf",
+      "size": 14246
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/MemoryTests.swift",
+      "sha256": "85919f3b64fc2d47d4b711aa6441d4e618b5d016070f2b32f732842bb6a3d448",
+      "size": 18460
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/NetworkRecoveryTests.swift",
+      "sha256": "affff158ffe49ffb92498d34cee8312730cb51f217b369b3f0961e373b2823bc",
+      "size": 18055
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/OutputTallyTests.swift",
+      "sha256": "4ddd44e177e17fa5c2e56cd3fbc6550617054dde87543c995cd8e059a040b209",
+      "size": 5485
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/PackageListToolTests.swift",
+      "sha256": "5805e214bfaf5dc5c5d981bce727b1e07c0fa1c85f04c9ed30848c8b18017ef8",
+      "size": 9707
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/PackagePublishToolTests.swift",
+      "sha256": "a1def2e4609dd66d12e95ee5e149acc9c4748ee64eea3dadf89c84839b7f5fc6",
+      "size": 11446
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/PackageReleaseToolTests.swift",
+      "sha256": "b5fbb05a877e58686795831c171820677c9cd06789a4845034b8375ae5d83eee",
+      "size": 15564
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/PathEscapeTests.swift",
+      "sha256": "bdb82d4bbcecea6f874554c8c9f5d2d7e64b1f35a4acf0db6ff78c45c5b300e2",
+      "size": 6641
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/PlaceholderIdentifierTests.swift",
+      "sha256": "34dd5d1542868e133671ff9d0b6d13f023e049a0d6cad73896183591560b92e7",
+      "size": 10256
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ProjectContextGitTests.swift",
+      "sha256": "f196c253e0dd9a7bce3d3ac310b4c390e134d2ed879a3d7663b68d307164f703",
+      "size": 3250
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ProjectCreationTests.swift",
+      "sha256": "9c9985368431d3c53aa2b2a68d7581b223c5762daf6ccd45e54a16d42935273a",
+      "size": 10473
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ProjectDeleteToolTests.swift",
+      "sha256": "24b0991342303e0966eba73dba8db27ec263fd090d46cb8f78e7a6a097ffcdc3",
+      "size": 7481
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ProjectRenameToolTests.swift",
+      "sha256": "f5a6e85ff374fef02f0b7783a56f705c28042262dfd72d7b63220cda1a180196",
+      "size": 4488
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/PromptCacheTests.swift",
+      "sha256": "c4f2c7482a2836b5d3caea32e6fa0d5885e3a5b4cb2c114fd703d90563cf006c",
+      "size": 33496
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/PromptRecordingTests.swift",
+      "sha256": "0cace3fef5ab182a3e6acaea27fda2c655c2e1a3f55d46ac1993264dc8679d90",
+      "size": 8774
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ReadOnlyRootTests.swift",
+      "sha256": "f3d6c3ec4721d5322aa0e49b8d668ac9c1f82043f3a1cb886557921ca4776816",
+      "size": 11707
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/RepositoryToolTests.swift",
+      "sha256": "c377c77ffbb1cffcb79bd334da7191e81f7945abeb992a1f7de1f001874f7f15",
+      "size": 7173
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/RootRunToolTests.swift",
+      "sha256": "6bb563511f3979a0be7f5002cbe9329013088fae319c21265e38978dfd92189f",
+      "size": 6636
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/RunCodeFallbackTests.swift",
+      "sha256": "40945d5ee16f0894a3d8987927af888068435c3ab3e9b5bed28ec761dbe17a30",
+      "size": 3108
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ScreenUseConsentTests.swift",
+      "sha256": "6ceca10b880ee0cf9211382e4ad073d2dd73bc58f0cf997d4e80e010dc7c508f",
+      "size": 19293
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ScreenshotConsentTests.swift",
+      "sha256": "67de4d312a1c7cb5307d3528ac8de687a74e000beb615ba316bfa18e0489ef43",
+      "size": 5103
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ScriptedSessionTests.swift",
+      "sha256": "977f69134dcda8696a09c12446c2f9adc20faed4cb3601e74559a44f1dcc80d6",
+      "size": 26620
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ServiceTierTests.swift",
+      "sha256": "2265a333ecc592943a5fc29ae4ea216b2c72419d6636f98100dd349b0bba960b",
+      "size": 2171
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/SessionJournalTests.swift",
+      "sha256": "78e6196a6f510051e2bdfc0a034fc1a4d94e7141dfb812c0e1c31109f4a273b3",
+      "size": 30391
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/SkillAndPromptTests.swift",
+      "sha256": "fff69fe543de031c327cb63bd7832147069a2d30ba57d57ae91ebab9b8e8e39d",
+      "size": 42488
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/SkillListingTests.swift",
+      "sha256": "8fd2057ad9b41c7524b25b1c9f54cfeccea10f98f55c5fcb615c324e58d792da",
+      "size": 2655
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/SkillManifestTests.swift",
+      "sha256": "4c293865e8263f301e5472586dca00bee088e42f8d094b88a6b274a1927b73a1",
+      "size": 9445
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/SkillToolTests.swift",
+      "sha256": "68e9f91ef7d90e18085a1b14a0a105e4b87b9fd7b12a8dd2a49ccac1508194ac",
+      "size": 9261
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/SpentAllowanceTests.swift",
+      "sha256": "1b6bcde9e1d450a71554cb6dec71ccf1abf20b720d6cc4522180b262923dcc45",
+      "size": 15439
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/SquashToolTests.swift",
+      "sha256": "ac2e50bf2963621b1b27009a15aa25fd25f8417f150f453f51916c9035bc2288",
+      "size": 8368
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/StandInProvider.swift",
+      "sha256": "f8fb745656322dd0753f7214a0991b1b3280a2107723e7e1aeead6a3e9051556",
+      "size": 8334
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/StopTests.swift",
+      "sha256": "1522e6d87aeb7dc1e8705745cf83d7bf595a427dc67d994cc8c40907607e98fb",
+      "size": 10191
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/Support.swift",
+      "sha256": "105723a826b591b08ad36d27017f809831babdb9e5ca0fdb353e6a27fa0354c7",
+      "size": 36136
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ToolArgumentTests.swift",
+      "sha256": "8e9782eaec5a52626549775bf81b283daea3945162e63d3d13835bb47ef7fc8e",
+      "size": 3013
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ToolExtensionTests.swift",
+      "sha256": "97e802dce13502092b26a810217b9b81e399107e60f66e6e7ef65323211a1f65",
+      "size": 28277
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/ToolNameReferenceTests.swift",
+      "sha256": "ce9d4108ed7f6024d188ea35d9c8710ae3698f154b65304a9368d24a6916db1c",
+      "size": 5099
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/UserInstructionsTests.swift",
+      "sha256": "97ea20e90d3ea5d1ffd81cc1a006a169ebfae305452dda6ed4c3cab90e13590a",
+      "size": 8219
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/UserNoticeTests.swift",
+      "sha256": "e13fe94e1131167126e9511475b205056e88fa5b6ce92b982220f646364a1733",
+      "size": 8243
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentTests/WebFetchToolTests.swift",
+      "sha256": "a0a9c18c7c5863c538ca0d23dd43da46e14bac823471a2cde7447afa7ab3c71d",
+      "size": 17476
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/AccountDeskTests.swift",
+      "sha256": "fade55d9998e71055f68dc3a19976f17fe47c11fc79aefc12159662663845ebc",
+      "size": 55552
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/ChannelHostBackendTests.swift",
+      "sha256": "cbc07c2ddce8566159669cd0ff37aad415a93b8de2f31c57b38c94d348a18126",
+      "size": 51687
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/ConversationBackendTests.swift",
+      "sha256": "00e760080653a456de29530554576eedcf4f57915e35b04f0955fcf8743f5ede",
+      "size": 21682
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/CredentialInboxTests.swift",
+      "sha256": "0fd1a5edd25ef5b6195861fec903910c6c51021a20a15ddf64993042ea4117be",
+      "size": 13402
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/EnvironmentBackendTests.swift",
+      "sha256": "ecdf8490cecaf2cda08951e3f65745bf1c7b889c26321758eefb32101fb0f2f8",
+      "size": 17734
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/EventRelayTests.swift",
+      "sha256": "21a2180e91338cd41ae47d48d6a28823735bd4ceec70b8252ef6966e8684b5bd",
+      "size": 3935
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/FeedbackBackendTests.swift",
+      "sha256": "b6f7e2d79215b2d15aa6295d1c1e7139a752954737aa3386b315423df6859103",
+      "size": 7990
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/ForcePushBackendTests.swift",
+      "sha256": "19e5200bf5ef1a1ee2865a6eec4f59d649edf74106702efa44e654f8ae9c7018",
+      "size": 7257
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/GitBackendTests.swift",
+      "sha256": "0f922186dc77713e1859f5715401ac5df0944b590fe3edf578484d4f4f59d5d8",
+      "size": 14607
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/GitImportBackendTests.swift",
+      "sha256": "11828182a4f4ae027634d6fe6d3b7d00a0319ebbccf9ba528f6724b0d510d16f",
+      "size": 1193
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/GitRemoteBackendTests.swift",
+      "sha256": "05c6d1669a2d63af638d9171ab6008a269dadffadc74d3d3062cd8c4a00f419c",
+      "size": 2596
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/GitResetBackendTests.swift",
+      "sha256": "1189f6739f837b241998d1ea8caddb2acf5a10cc18d80dcca105d46f615cea34",
+      "size": 5579
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/IssueBackendTests.swift",
+      "sha256": "9bfc8a2171b24b9cd92167fc891a69935928a032d4534323abf66b4750c5b52e",
+      "size": 3735
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/NoticeRelayTests.swift",
+      "sha256": "e1d6462f62f49ca08ebb91e231818df5bbfecc18207a9b4457b7d4791490c000",
+      "size": 872
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/PlaceholderIdentifierBackendTests.swift",
+      "sha256": "44cfe6389b7912743718699b65eb8642ae25cd76778ee5c1aa5fa874a587616e",
+      "size": 4912
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/ProjectDeleteBackendTests.swift",
+      "sha256": "f96692152c344e63917438e7ef36f4970b59326d763220111c2d4ee0d17bc4c8",
+      "size": 1920
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/ProviderKeyVerificationTests.swift",
+      "sha256": "f0e80d0bd4089a2e3f2fcb583cd23f108f9babe9d555737bc5a3971e1cf8106e",
+      "size": 4912
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/ProviderModelsTests.swift",
+      "sha256": "02643f33ec6be1ca8e859a81e081959c40469626b1f6002c03125b8ce70ed199",
+      "size": 7148
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/PublishBackendTests.swift",
+      "sha256": "ce38b6ecd9036cfc258bbcc6f8b2bf038f42884478b0083142f5532a6e0f107e",
+      "size": 11526
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/ReleaseBackendTests.swift",
+      "sha256": "7177aad9327ef958067f238a9b069ea985098f1779dcfc2d617153ecf3c68a6a",
+      "size": 7496
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/RepositoryBackendTests.swift",
+      "sha256": "edd8367a2495d1ec9b7c180900325fb4d3876a06b866ad8c1c6290855ef6db93",
+      "size": 3657
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/RootRequestWireTests.swift",
+      "sha256": "05a1fb077a164c9cccaa9ba028185def907a758b8b76a71d4bfffda6a13c7ec4",
+      "size": 2940
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/ScreenRequestWireTests.swift",
+      "sha256": "37acadc446ffb999f42c50f71416eaa0613e20324b3907e71cbef156b8b4c0c9",
+      "size": 4206
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/SignInErrorTests.swift",
+      "sha256": "b8ba4d75190356e10d2f299ee1079922fbb625eacd828bf3eec3108448b2e280",
+      "size": 1066
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/SquashBackendTests.swift",
+      "sha256": "ddf62023f3ea2495012fa18e7721230dfecc68f83de61cb2b27b78b666d8bd3f",
+      "size": 4078
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/StopWatchTests.swift",
+      "sha256": "e7c14b9c5ba6ea66929a768993d53ec240593e1bd2801e0d325eb56424aecfc5",
+      "size": 9515
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Tests/ApelinAgentWorkerTests/ToolExtensionBackendTests.swift",
+      "sha256": "f58f15bbf79be1a390844a06e4fa26cb8f625d5dcc337ef97b52e163d01ed949",
+      "size": 3770
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Package.resolved",
+      "sha256": "d360121b5ca61e420d937e36ffc464b18414f4d90ba27174ae3b8d528e748c24",
+      "size": 613
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Package.swift",
+      "sha256": "dc6929336a3bb0f263935a39a0a0e6d674fc3f7ff6fec57bc435ed9c32f25ccb",
+      "size": 8024
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Scripts/embed-schemas.py",
+      "sha256": "54f2ee9aafd94a909cabaf6f48024ca3aa01bbc85ce30ff7c7f3c323123f5330",
+      "size": 1277
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinBuild/BuildService.swift",
+      "sha256": "4a3d789563fc64a85d3dbb03919c457b4b4fbbc2079e44f9bf51668eba821a86",
+      "size": 5037
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinBuild/Diagnostics/ToolDiagnostics.swift",
+      "sha256": "64355f23ca71bb111df5f9feeb6b7cda69a6fe55bf9343c60b2bcc6504c72bd2",
+      "size": 3997
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinBuild/Packaging/DistributionCheck.swift",
+      "sha256": "7a82a39ddf8dc5721613dea9c75bff38c6b856aaa5d41fa75fd076d054d1313a",
+      "size": 9065
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinBuild/Packaging/Packager.swift",
+      "sha256": "d698badfe82daef03621ff71bf88c51d71a78a892fd4f85570e14ff08b9c5cf6",
+      "size": 13960
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinBuild/Pipeline/BuildInputs.swift",
+      "sha256": "e882f543a99fb3c5b72f4904818b6bae501c819f1a674b0b67db58dbb48d2ef7",
+      "size": 7303
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinBuild/Pipeline/BuildPipeline.swift",
+      "sha256": "c160df99713b6406daf80f207d8c3d3cac1ec697fbb85fc6aa015f857e2a91c1",
+      "size": 26550
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinBuild/Pipeline/ExternalBuild.swift",
+      "sha256": "23bf5c427fe19c7d7d07a818df80f002466ea1f9f6ab0cfe3ac08ffe0a15192f",
+      "size": 16068
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinBuild/Pipeline/ExternalBuildApproval.swift",
+      "sha256": "2929dfa677ab77ad38affaa86815532db542d4c1b164210e2f6a05a6b8d5843b",
+      "size": 1947
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinBuild/Pipeline/ManifestFormatting.swift",
+      "sha256": "e3d869c34301b6b7110d606f7ee8f9fa10e529b64150bdf3434e07b06da2b6b6",
+      "size": 2107
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinBuild/Process/ToolRunner.swift",
+      "sha256": "1f5cc40f4812fab043c6aeb79a639d1ea6c3763da4a669c8b3345d27df9f8e10",
+      "size": 8608
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinBuild/Worker/BuildWorker.swift",
+      "sha256": "23460464d9fa6109cfe805222eebeaaf4c5cb5aaf56a56dddb5d21c3c221fce6",
+      "size": 19292
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinConsole/ConsoleOutput.swift",
+      "sha256": "3a93854ec73ff93cd1dd65f7da1494b0be8f9874792a68b4eab2ea34d49053e1",
+      "size": 2103
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinConsole/ConsoleRunner+Replay.swift",
+      "sha256": "9b8a18f0b4bd6a544e91aeec4851ad5960c526be6cb53a2eda33e942ea72e2d7",
+      "size": 3192
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinConsole/ConsoleRunner.swift",
+      "sha256": "83be403583219e07d064e7f227980249ac919bd21bb28c080b15be4800c7d9b1",
+      "size": 29482
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinConsole/ConsoleScript.swift",
+      "sha256": "116620d62f65f10502602721aedc3ebfebad52e1937de7683cbb40ae27eab613",
+      "size": 6001
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/BootstrapRootPath.swift",
+      "sha256": "d2a11f85e8fa67d7fd1d72c94f70e62c93b66176aaef66bb9a3e26e07cea74cb",
+      "size": 3022
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/CanonicalPath.swift",
+      "sha256": "94b157794ded78069a213efd90d778454c2abf1c37ff96bcc82bebc3ad038a8e",
+      "size": 2215
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/CompatibilityDelay.swift",
+      "sha256": "79894924e84d5be4174f6728e6878130cff45e7c17268ec8ef733309e3e38607",
+      "size": 1081
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/CustomInstructions.swift",
+      "sha256": "f10a1da304bd34f7b0a409a75866f0b17b02a06bfbe0ba7578ddcda5ef662638",
+      "size": 19583
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/DataFolder.swift",
+      "sha256": "2ec7a85c3940d7afea6f9d8ff66fd4cc42065fe03c08fa23d8add8afe8778809",
+      "size": 5454
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/HostCPU.swift",
+      "sha256": "2d2a35626f35468fd95b653836a1c30c6dd88f6d3a88e860639247f40eb2ed75",
+      "size": 2896
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/HostSigning.swift",
+      "sha256": "da46b59afd65aaea4688c3a026106129260878223b980342a67617dfb9e8dc9f",
+      "size": 2994
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/JSON.swift",
+      "sha256": "f03cafd3f96e3494e20ad493fec68aa834969720924f31f9b6137e3cb13b6106",
+      "size": 4650
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/LogRedaction.swift",
+      "sha256": "aec49ca7ea0ed698ec8678e863b7fb06b55da186e0b5a1eae89f1882dc177673",
+      "size": 17190
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/LogText.swift",
+      "sha256": "f707cdf07e3de8f6ee66b174b14ba8350512dab84d5d4f2d6dc31a19279fc385",
+      "size": 868
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/MemoryStore.swift",
+      "sha256": "806a180aa235b1d4e5571194a0c81eab5a86bd1c8c509cba4614ad1ded29ad20",
+      "size": 7956
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/PreservedList.swift",
+      "sha256": "d6344e1b9f7fe15c0c496805741388e113b7aa707e643c48ffcae69f600269c3",
+      "size": 4148
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/PrivateShapes.swift",
+      "sha256": "6a6b7acd7f119acdab4dda35200df3e0c3ee6dc3485c7e02c4375712c9057ec7",
+      "size": 7367
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/ProjectDisplayName.swift",
+      "sha256": "3041b2fd91eb029f3c143d9bccf498135d0d045b87de903ebac441ba26ea8c33",
+      "size": 814
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/ProjectInstructionsFile.swift",
+      "sha256": "ca2f3ca8fe3be219f4b817ba55362eaad07b1777d0697482ab9b8b4a9d2d3cae",
+      "size": 1906
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/ProjectName.swift",
+      "sha256": "4048ef34088e5dc4e0738287dde107f405671fd60a921caf1bc02f24702b6485",
+      "size": 1890
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/SkillFolder.swift",
+      "sha256": "5de187faee116f9af7d62523c810449b0c6b611675cb377e666e4939cdde6616",
+      "size": 8656
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/SkillManifest.swift",
+      "sha256": "355525eedb398038e3b11f6e91046a5382b787eaac8218564e8e835d8679d655",
+      "size": 9506
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/ArchiveExtractor.swift",
+      "sha256": "4ff8acc2c776699e3357d56dc2cf6eced01ab108e416b1c2bf6cdd4c83bf7008",
+      "size": 11014
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Distribution/DistributionService+Publish.swift",
+      "sha256": "85ce0ecc894faec03b3186921e55efc28bbdbdd7e9886c45d643474ba4b8d738",
+      "size": 12473
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Distribution/DistributionService+Release.swift",
+      "sha256": "d47da448c15825a2e680db513f99b82938be3da1392df67b15713ece815941b5",
+      "size": 18019
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Distribution/DistributionService.swift",
+      "sha256": "42da5a27f5158d27c1a20f72507ac31cbfba3cb20b39d06c977215fe0f75103f",
+      "size": 19793
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Distribution/DistributionTemplate+Icon.swift",
+      "sha256": "5dbd4c82cfef18944b6135d59cc699bb2a6f3585307b65ffd7f4b718cde61718",
+      "size": 16852
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Distribution/DistributionTemplate.swift",
+      "sha256": "098699da6a894f9bf15713cb8f812e70b78f6e7d2770a391a9b38fe4f0c7faf5",
+      "size": 12945
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Distribution/FeedbackService.swift",
+      "sha256": "5c97445a5d014bbe87ec39b89f94fe29440028f3f06cc8d2585640cdcb644b3b",
+      "size": 7287
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Distribution/GitHubAPI+Releases.swift",
+      "sha256": "cc35d933e7f6c6c71fc43eb30ca5c92c236c21212b1bba4a4ca083ce074c31e3",
+      "size": 12182
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Distribution/GitHubAPI.swift",
+      "sha256": "a5cdbbd47b62b001de1a8c6449146b1bc5e66da9ad9e63153634f94ba05396b6",
+      "size": 17299
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Distribution/IssueReport.swift",
+      "sha256": "b28f86429e3525b0d3800f8cba81548e50476c8cde1189a569232b2e6901894d",
+      "size": 4009
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/EnvironmentLayout.swift",
+      "sha256": "cb62a6b4b57138ddbbc9df43b9295889bc93c8b9e2c440313ed9fbe043a80378",
+      "size": 4898
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/EnvironmentWorker.swift",
+      "sha256": "a778354bcd451cbc0a0f3205dfbe2ee0570861f415fda4cd384fcc085e910381",
+      "size": 20898
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Git/GitCredentialStore.swift",
+      "sha256": "f69dfe8b2212a5bb6c994e1cc1eb777913aca7152b3f171b8e524dbcc295ee3e",
+      "size": 6472
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Git/GitHubIssueService.swift",
+      "sha256": "cdf4d3e77f72c0ee804becba9e6be229962fc2660043666d4af2d3888fde3453",
+      "size": 1828
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Git/GitHubRepositoryService.swift",
+      "sha256": "6720f87af724ef7ed0c51aa825242d540831965f5e3279ca7c5de09ba182544b",
+      "size": 2150
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Git/GitService+History.swift",
+      "sha256": "06e998193f6361149c77afebbf6b6cd5423f8ada6422268433345837a6c16d98",
+      "size": 2500
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Git/GitService+Remotes.swift",
+      "sha256": "7066d06903b743ac1a826df1f278c7b5d94319abcab5c0d5b7703c6992e4a369",
+      "size": 3452
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Git/GitService+Reset.swift",
+      "sha256": "fd6e1ec531bdffa608b90b138c5bc33569db4324659800972901087b9eb3ae0e",
+      "size": 8279
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Git/GitService.swift",
+      "sha256": "6bc13586bd765e2e3a84b35e120cce03154917b1b3c3335af731a62a4a0caa94",
+      "size": 36122
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Git/ProjectReferences.swift",
+      "sha256": "b656a0651b9e3ec53ad3fc762ddc5dddd5606b3c98648f0d7452eed499b9ac85",
+      "size": 2887
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Git/RepositoryManifest.swift",
+      "sha256": "c1dcce992b24cc7b54364919cc970253661f91733545fceda8ac1f647ccdfb26",
+      "size": 4477
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/ProjectLocator.swift",
+      "sha256": "5f8a8c873a2757c041bb2d14ebb0665227b9eb9ae914e4063eac4334def52f80",
+      "size": 6458
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/SDK/SDKInspector.swift",
+      "sha256": "2cd1783f49f04562fec26b88c5f0380eabe39dc75c95a8f33617006e889c2198",
+      "size": 26220
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/SDK/SDKManager.swift",
+      "sha256": "a9cbf92470be44364b5a766e58ce3179e92a2f9cabf32a8ef92c0d5fe942ef6d",
+      "size": 9027
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/SDK/SDKSources.swift",
+      "sha256": "f08ae93740bbfc2bc01d3b26b4ae56c4532580c54fdf0873144e4c2111b23424",
+      "size": 7620
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/SDK/SDKStore.swift",
+      "sha256": "5c1de1bfc28f53b033e3fc39d7f1b629c05574a4bcd67843ec489a4c32179b04",
+      "size": 6150
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/TaskReporter.swift",
+      "sha256": "37621efb7e77d7adb55b496c228650ef352d8bcce92c42fd12aa1d752635bc5e",
+      "size": 2927
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Toolchain/RetargetToolchainBackend.swift",
+      "sha256": "70f1428cf92deb29efacf6523b66d0b7f2c157db71e58b54b95535a553794173",
+      "size": 10310
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Toolchain/ToolchainBackend.swift",
+      "sha256": "26d83932cdada9819e93386897ff86d158c83b2b0a43dd07ddb9795bc4403755",
+      "size": 10618
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Toolchain/ToolchainJob.swift",
+      "sha256": "1ec375fdac415f8b0b3837db328db0d762c268e9c5f93afd32db193478400e67",
+      "size": 3564
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Toolchain/ToolchainPackaging.swift",
+      "sha256": "e0ada0d051a9aad2f089cc96430fa2f91e1fc41e4a7cf17bc6d4f2d046c089c9",
+      "size": 11015
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Toolchain/ToolchainRegistry.swift",
+      "sha256": "e0d99b6dcc9423b74d580f0e89ccf4e0bc7be9ec86cb3d1822c32f9a2672fada",
+      "size": 3474
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Toolchain/ToolchainService+Removal.swift",
+      "sha256": "4e02543d7eaf5deb36cd1ff1180981da12f65399319dea8d329129e0be3afc6b",
+      "size": 2164
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Toolchain/ToolchainService+SelfTest.swift",
+      "sha256": "4fae7d551c23049b3a65bf3124d196f2c10859ff6c0bc7d469b0f366a1f43478",
+      "size": 3653
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Toolchain/ToolchainService+SelfTestSDK.swift",
+      "sha256": "bc4ca0e8121afa119f2b58b7e666e576828e0b4449e0d717148b2169250356aa",
+      "size": 9140
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Toolchain/ToolchainService.swift",
+      "sha256": "4908e2003dd299eae111ea5ac8ae6587e57506b9d57239c8a0b125734e9a7239",
+      "size": 27213
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Transfer/ProjectTransfer.swift",
+      "sha256": "5c6ebacdb901c34cc69ba5ab0c10af7c1386301c5a15d35a40913fe9c900f6ec",
+      "size": 13832
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Transfer/ToolchainService+Import.swift",
+      "sha256": "98ec258b2a75406be3401f84e9a55e4ec511eaf84ba00ba8b98433cce0ddc22a",
+      "size": 8614
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Transfer/TransferArchive.swift",
+      "sha256": "061d7b906deaf9450d01f9fadfdf9b1b0b77cae7ecd8e5ad9731bdaaf0c1f995",
+      "size": 23776
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Transfer/TransferService.swift",
+      "sha256": "7db6fe749d7cc859b14016ad90f3443cef713b83d8af329c6f261f40a5b3cde5",
+      "size": 24623
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Transfer/TransferTree.swift",
+      "sha256": "bba81f233ab580e121914808000bfe8df655737e034174ed921402c314056efc",
+      "size": 6535
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinGit/GitClone.swift",
+      "sha256": "b419af8f8982bb6bdd46a49c285d6e7874b5fde31e43ec4f9dfdfece51ef2967",
+      "size": 16382
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinGit/GitCredentials.swift",
+      "sha256": "83e05b0f2b689af4ea632278b4b136dae7f82942761d1664af00f361b343773a",
+      "size": 9470
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinGit/GitError.swift",
+      "sha256": "1e9bd206e3cd9183daf47bd09cdad353ede04190128bbafa244d0427b5b7014b",
+      "size": 4981
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinGit/GitIgnoreRules.swift",
+      "sha256": "b51e1ff5a21db4a0b7574bce4027c6b8bdb48d1fbc5d232aaad99b9d3d4aa52d",
+      "size": 2169
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinGit/GitRemotes.swift",
+      "sha256": "bea68496fec959c7bef69bb14037b1858c24ab879ab934c0a8060fb7789ffe8f",
+      "size": 2405
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinGit/GitRepository.swift",
+      "sha256": "0be66d1620be5ada22850474b3da82c349b0e9992b0c759f05120bb8f400e7a1",
+      "size": 20511
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinGit/GitReset.swift",
+      "sha256": "332a3c72cf6b9895be54136e61e91e6eb96b57c7fed79d81190869c50d6d0948",
+      "size": 21782
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinGit/GitSquash.swift",
+      "sha256": "12fe1b05f5d3f245243a5a013d4a11dbbe95ce9ebbf1b62d4c7d65de584b5996",
+      "size": 10860
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinGit/GitSync.swift",
+      "sha256": "79aadad3a485e27832e462178a45487d394faa5387bd303a781e4905b483de0c",
+      "size": 27857
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinGit/GitTreeFiles.swift",
+      "sha256": "db6c0c604cd91aae27d43a24b5593d91b8f8183d7bc6d8367a27a3b4a8e61052",
+      "size": 4039
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinGitOptions/Options.c",
+      "sha256": "656cfc55876e8089ff1f9e32502ba2323d63b7ea9c1010e88a189482d6c3084d",
+      "size": 420
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinGitOptions/include/ApelinGitOptions.h",
+      "sha256": "e10a774fc2993b4dd7953ccbe11fe0cb9ad3150721e9b7273459bedcdce0f4cb",
+      "size": 403
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Environment/EnvironmentRegistry.swift",
+      "sha256": "1ce99232dacb407d67f315d922979ef4b0c640bceff5bb09c2d9459bfe2e4370",
+      "size": 8758
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Extensions/ExtensionCatalog.swift",
+      "sha256": "1d8484da54839fa21bd86d95dbe763e5d14fca9c24140bcb20455256b63a5b64",
+      "size": 9998
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Extensions/ExtensionManifest.swift",
+      "sha256": "5cb0ccc3f39fe1b65131d83d65734eeaca60b7df396c412651ad61ced3b2be82",
+      "size": 9090
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Extensions/Templates.swift",
+      "sha256": "f8c46b60e8877c5fd3bc3e06d8b579a23b8a5f4c5099811d74979b0da5de96f6",
+      "size": 16063
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/JSON/CanonicalJSON.swift",
+      "sha256": "6b8ea2264f6ac3175729ab8ef33072c99e41c63c0797b14866659eb9263ac6df",
+      "size": 3130
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/JSON/EmbeddedSchemas.swift",
+      "sha256": "d38db02dfcb64818f545d51462468b39487391e60855d0e23d17ee05d37585e9",
+      "size": 39187
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/JSON/JSONDocument.swift",
+      "sha256": "93b19837bb4043ef20177f2d28be57c96ba05ae262c1bc78dd8f71be80c9cfc6",
+      "size": 17328
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/JSON/SchemaValidator.swift",
+      "sha256": "b72a5b23b0d8982d0e30bf48e6bf4e8c01e012d09100e094e76d7a444084bf6b",
+      "size": 11773
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Project/ApprovalDigests.swift",
+      "sha256": "bd38d02c406d79fea2d91f46b284ff07ddb426f1883bcd8a8ec983292f50bac2",
+      "size": 6822
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Project/EmptyRepository.swift",
+      "sha256": "5a9073d360940b6ecbdd780501adf799d80b59dd38bde6bd46aad931be02cfca",
+      "size": 2367
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Project/ExternalBuild.swift",
+      "sha256": "9d1615dafbb03092f3e8fab32df7c875fda15514f1158afc4ef31bf05686fca5",
+      "size": 5638
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Project/ProjectCheck.swift",
+      "sha256": "387ebae8c419960d0db91a986d98f208b48c59c4c8dc332988d1d3bf9bce7700",
+      "size": 25215
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Project/ProjectDeletion.swift",
+      "sha256": "06a924be0059dd8fa4cab48592995ea26428a92c2132ed1a29c68b2e16cf5328",
+      "size": 3591
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Project/ProjectDocument.swift",
+      "sha256": "4be6d29c368700f5211055938a4d34ecccf5877f6509ee19a75fc02ec17d45de",
+      "size": 12564
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Project/ProjectGlob.swift",
+      "sha256": "fc1df93462f163d53cdbeaeace9d0f3aaec501e73a78d37fcd8481de590da75b",
+      "size": 3420
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Project/ProjectManifestFile.swift",
+      "sha256": "73f287dd8b3bbe716f53e63739e4f8eb67beb479d05e56a829fe0103d20b0642",
+      "size": 4729
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Project/ProjectManifestFormat.swift",
+      "sha256": "c601919955457ac95b9e6148bddf7d6f8cd2b324eeb035c49c0b08e1e868e500",
+      "size": 3199
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Project/ProjectManifestIdentity.swift",
+      "sha256": "613cfa26a3b9c7dc9caced710e14bb37bd4c3bedccc2061da6f8badbca3c2a38",
+      "size": 2483
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Project/ProjectMetadata.swift",
+      "sha256": "0687c7aa26f398c6cbec9ff6a7ff46ed3e7d55af30a36dbbe2a1baa1f187b293",
+      "size": 3548
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Project/ProjectStore.swift",
+      "sha256": "bd0bf853a70f04d14040fabb9daf21cc97e68b33172b7840686e17dfc0361d83",
+      "size": 18665
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Project/ProjectValidation.swift",
+      "sha256": "d043481f74122c8496582052caaf52d9fbefadb377751842d689b16a477cf4ec",
+      "size": 7381
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/AppOperation.swift",
+      "sha256": "f9b8b6510cdd85f78cdac30b350a0bc9f93e2837ae1805288038550d5acae73f",
+      "size": 12753
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Development/DevelopmentEnvironment.swift",
+      "sha256": "81a6f2a50e2574c409ddb91233aa0580d88a8bfd72a4f77c941d6f88a049735d",
+      "size": 14653
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Envelope.swift",
+      "sha256": "bd979ad1784782fb88c1c45a2e2434219f39c7d769429d2a8a1ddae9ea7e6fe9",
+      "size": 5562
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Agent.swift",
+      "sha256": "8817afc78485f38ad97289665f984e5c45e6f081b39b91cc5bf7e87a3a84e832",
+      "size": 27268
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/AgentFailure.swift",
+      "sha256": "a4478fc5cf425d304c3201c595b5f3a484ff0c7a5e31f2c91899795dc2601233",
+      "size": 1615
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/AgentModelLimits.swift",
+      "sha256": "d6ff01bd40f5db4b1608b3eb038c6f4e9f9d402ccd370152d1433f055e64e541",
+      "size": 6424
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/AgentNotice.swift",
+      "sha256": "78de367ea4f046d33a407b96f300d850897a2bf4fa85d3deeacb3fbdb83f97e1",
+      "size": 3095
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/AgentRunCode.swift",
+      "sha256": "941c7c539e33935a4339e6beae032c5f0c2724dd87114ac93a9f8dc7dd549e0f",
+      "size": 4363
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/AgentSignIn.swift",
+      "sha256": "95cfc43c602e1dcb2de15d7e45876438a41b9520ce5c977956d39e1719afda07",
+      "size": 12769
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/AgentSkills.swift",
+      "sha256": "845053a7a0afb61500f38d7ad10ae8009dc7b02519f401d134fe1a077bd69927",
+      "size": 2482
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/AgentToolName.swift",
+      "sha256": "16b3a0aed2023b6b14ebbdb52f713e66f45322a3d030d100c607fd4c684f7f65",
+      "size": 6685
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Build.swift",
+      "sha256": "4d96132cbd6b553f4b86a4010adbda434d1e1d1265353356b33ae805ee695aa5",
+      "size": 7151
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/DevicePasscode.swift",
+      "sha256": "e1609db60db0fe2cc4ab4965ada281124ccdef5d9dd710f9d1cf96b2750e28e6",
+      "size": 7872
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Diagnostics.swift",
+      "sha256": "bf9f0c38abbcf0d43b61b455a727003cd10b37093f34b2ea03a9f44e017f1301",
+      "size": 14577
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Distribution.swift",
+      "sha256": "8175601bf060d51c76c4271a8f044f65e39a0ae808a6e57a8d782150ebc0b34c",
+      "size": 25776
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Environment.swift",
+      "sha256": "8a67fdefc1705ba993decd7abe760f9e18b19f7b9b65ab65113a0ee143125e09",
+      "size": 1192
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/ErrorDescription.swift",
+      "sha256": "7bdaa0df2810d9c89f5e4b085fe99dd3470f059907c35f9a9dd9c8ba4c15f5fc",
+      "size": 1780
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Feedback.swift",
+      "sha256": "1639f6f5dd4bbd17c7eb750086e0b5fd5724b5542251d36d27c25d8b9e970bbf",
+      "size": 9177
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/FeedbackPrivateData.swift",
+      "sha256": "baf1cf56a8584b5c78c8a4f11297d4f7880dc4efd0a24455eb84eb4a16a4c7ce",
+      "size": 10288
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Files.swift",
+      "sha256": "bd66c9c1136534cd564506f38a09ffbc2af2cfe841882d5784dac525f7a59328",
+      "size": 7630
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Git.swift",
+      "sha256": "1f013bfa9fe3d28396480339097e64aae07256593cba94403b7cd57a94688254",
+      "size": 25003
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/GitHistory.swift",
+      "sha256": "e27726818202306599440f990d581de4a5c28e70a4c66333cd07f20568c3ec15",
+      "size": 8129
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/GitProjectFile.swift",
+      "sha256": "e8937e20003612a3f7424ffa2c6aae2ffc193a916f22292c96d82f60e9479c76",
+      "size": 830
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/GitRemotes.swift",
+      "sha256": "efc27092ac4d6da9d1b5178d247c5b32b12723e83c720daba2dc3033641ab9b6",
+      "size": 8129
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/GitReset.swift",
+      "sha256": "b5d5e9a5ee3a1d8c14789f2138df6b4743e186e653a2c46061bc8550706cb9d5",
+      "size": 6644
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Hello.swift",
+      "sha256": "68d8fa76b7e0e5371cdb677cfa94fe0b7a3877967191b39f174d6fab8672d25a",
+      "size": 1160
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Install.swift",
+      "sha256": "24e0f2657d4c78e75f121557693e95e0d8cedfafbeece0b9ec611a5dc25a2472",
+      "size": 9894
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Logs.swift",
+      "sha256": "cae23cb30d1b228e8c5616e80b16017c5129fb137747a780cc0882dacf0b888d",
+      "size": 7549
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Project.swift",
+      "sha256": "a38f3f8b5aba178ac2849648b0b51b2a7341dbdcc39755ad86674c3e08d9491b",
+      "size": 14477
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/RunCodePresetRule.swift",
+      "sha256": "542ecd6f82b8a5ab5203129a62abcbd6479cbe7a4bdde01b857037e777a7328b",
+      "size": 10885
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/SDK.swift",
+      "sha256": "ef47780dc977cabcfae70fbf07e17e9b2a63e7a1392178e8bbeefd9775af9f48",
+      "size": 5523
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/ScreenConsent.swift",
+      "sha256": "07155934fb9694ce91fb3bc8cf851c6336295787fcabc8b3df5e8923a7a3d1a1",
+      "size": 4047
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Terminal.swift",
+      "sha256": "76b9d214a2419f0899332f8b6be0c3ee166085c7e1b93271af1b6eed073e9c20",
+      "size": 4764
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/TokenEstimate.swift",
+      "sha256": "a0873e0b507c0df0f003bf3c8ec1bf4e5d84134b36541120744aa16c09ac4128",
+      "size": 775
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/ToolHost.swift",
+      "sha256": "a9b248b83d69634ef10dced405ba31cc27cb15b0db8536997c62ff1869a175fb",
+      "size": 8646
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Toolchain.swift",
+      "sha256": "6bc3a8d4253443e0fdf750651074f81432458bcfce817104aff9d54f7d6e52e8",
+      "size": 14743
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/ToolchainCompatibility.swift",
+      "sha256": "2ff0cc875e5d5da4cb7116b79e2249b378eb03c6e14708d7d04d14413c877ca1",
+      "size": 3995
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Transfer.swift",
+      "sha256": "56b8a77a6172ee5d76242da6a5ac3e29546954f70af297ce9e854d22bf299ec0",
+      "size": 17573
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Service/ApelinService.swift",
+      "sha256": "fd04fade4174fbb6dfd4924bd090c3756d65acb3fec7332a91967c4f9281b90c",
+      "size": 5015
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Service/OwnedDescriptor.swift",
+      "sha256": "4c60f1ade9f23f8ab6f0f6db5197b8508124cb68848c7bec556e5550581fae7c",
+      "size": 1887
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Tasks.swift",
+      "sha256": "958a07f50ca328e83835ba5090647bb1bc19ba86389e8d46a4efc6a82d740db0",
+      "size": 6197
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Worker/WorkerChannel.swift",
+      "sha256": "205ab7587d58fa3bd1ac0fad2ef4892294b7125dc7786e05109252bcad7568ec",
+      "size": 19977
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Worker/WorkerMain.swift",
+      "sha256": "65f241129a7c328b57b3da6ac3636b611ce157bab5abd15039d7b8cfa4710df8",
+      "size": 6477
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Worker/WorkerRole.swift",
+      "sha256": "f938b5376141ab8676a84f1db11d830b8600d2090c15e7a9a7fd2871207462f1",
+      "size": 3919
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinReplay/Fixtures/replies.json",
+      "sha256": "33c3f3d060b65bd43cefefe09b989510411070e781380af6bfc63a6891300508",
+      "size": 27916
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinReplay/Fixtures/tasks/a1-agent.json",
+      "sha256": "6d1fb67b5bab2a41eaa446ebec3b38950ef790680c04d0aca2e6a0c258a33602",
+      "size": 15054
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinReplay/Fixtures/tasks/c1-agent.json",
+      "sha256": "deb57af7999496e3b2cadb040878105e3c6b97bc79a1107745a51c59c99381e4",
+      "size": 3172
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinReplay/Fixtures/tasks/d1-app-build.json",
+      "sha256": "080ab94afc81fa5f1ee6c5e09fdad44254b2131b5de8d34152b32ea21c60c884",
+      "size": 11245
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinReplay/Fixtures/tasks/d1-cli-build.json",
+      "sha256": "2dda02744d96465e3eb27bdf72bc9c9e1ae12c3a24bb7cd68ffeee9191aabdfc",
+      "size": 6307
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinReplay/Fixtures/tasks/d1-install.json",
+      "sha256": "53b90f91c2c1b90f7cc23e45fde19030f28cd733eb5ac5d8350ef3a00bb68f17",
+      "size": 5839
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinReplay/Fixtures/tasks/d1-loaded.json",
+      "sha256": "39831c14ba8f272787e877aaaf57d1c383820c7ec7253be9a6f51dde0b353263",
+      "size": 1223
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinReplay/Fixtures/tasks/d1-logs.json",
+      "sha256": "ff33bea60e008ae222db103d12fe74a98401c8655956388bfc0ffa4ee6d184a8",
+      "size": 10698
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinReplay/Fixtures/tasks/d1-pty.json",
+      "sha256": "cdcc97d19d1aa3895439f5041fb18d567f266a4fd0c7093a62bb2f382e98bc88",
+      "size": 4356
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinReplay/Fixtures/tasks/d1-tweak-build.json",
+      "sha256": "5a9341ec723821f5d8c309b1ab0c40c9dd0c5e659555f8283505f3998768aeac",
+      "size": 6952
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinReplay/Fixtures/tasks/d2-build.json",
+      "sha256": "238a5d8595b05a91d7dd9984656b2d4ea7115eb1e246d810f156c6df06d1b789",
+      "size": 3957
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinReplay/Fixtures/tasks/s1-abort.json",
+      "sha256": "aef0d5f037813a9219375d537251ce8b8ec9657d8d95628d0cab7af83d9f0f77",
+      "size": 6551
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinReplay/Fixtures/tasks/s1-steer.json",
+      "sha256": "9b4c0d1cbfdfe0c840bf9c6acae05e00766545754cb96f5f969cfce874bf1359",
+      "size": 10768
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinReplay/ReplayFixtures.swift",
+      "sha256": "5c684802bc25d2b535416d3e1e934951db6ed0faef3d2d6ac9facaf183aedfdb",
+      "size": 4051
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinReplay/ReplayTransport.swift",
+      "sha256": "9d1c53ce212083e3deff3ecfb3e7eb76481502b32fd92b9d7f145e03023ec08b",
+      "size": 11188
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinBuildTests/BuildUnitTests.swift",
+      "sha256": "6a7d7bee4f5aa177254c7a901728f538eb821573822c6b574bf5889b83d8c372",
+      "size": 9131
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinBuildTests/BuildWorkerTests.swift",
+      "sha256": "fae80eeb4d6fa6b00588cf282348663d8cf28c5dc4e46302c529acab7b07d57e",
+      "size": 18612
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinBuildTests/ExternalBuildTests.swift",
+      "sha256": "612149f3ee97167aa8e934ab00ee0bfdf7777b6d4bd45332ad97e61c415474f7",
+      "size": 21544
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinBuildTests/MacPipelineTests.swift",
+      "sha256": "6f6c63f05e79a98cca3a52c3b51ac5cd06d833b95c207e7ebc1604004fa8c75b",
+      "size": 27057
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinBuildTests/ManifestFormattingTests.swift",
+      "sha256": "7a577981eb1f42d6bbf2f49c3f9419925dcb03b0f93920525feb4981c26d1394",
+      "size": 1795
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinBuildTests/Support.swift",
+      "sha256": "62db4720288cc537462c224620fe3b09bad456e484349a3cce4c46261c1572a5",
+      "size": 5045
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinConsoleTests/ConsoleRunnerTests.swift",
+      "sha256": "696bed0008e82d4acef613910d2de37d30808120f7b52a87b291d8b9d0e89c42",
+      "size": 40973
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinConsoleTests/ConsoleScriptsTests.swift",
+      "sha256": "cc0c126422f199a72b95095e78296ae9e21e983115d4993d170b222262f5fa53",
+      "size": 6094
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinConsoleTests/FakeTransport.swift",
+      "sha256": "025341edea59bd2dcad5019d99f69eaf87efa83f5505363efb5256cc45902b19",
+      "size": 5319
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinConsoleTests/ServiceTableTests.swift",
+      "sha256": "213e148780ef9a058c0ad2733ff623642d7d8a20546e3ddbef949602637778e7",
+      "size": 22011
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinCoreTests/ApelinCoreTests.swift",
+      "sha256": "573e752b66f6bb413ce95efad83c6eb691cff885a5a7c1c78039edf1ccdca765",
+      "size": 6215
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinCoreTests/BootstrapRootPathTests.swift",
+      "sha256": "b03ef7444072e252a697ccc8d60942324e22f7ff84668dc94d8eb9ab97632fc0",
+      "size": 2555
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinCoreTests/CustomInstructionsStoreTests.swift",
+      "sha256": "9174ab60db8403c4a0ffad5dd2ce7c5279040b3a79885614913900c90052ffd7",
+      "size": 13784
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinCoreTests/HostSigningTests.swift",
+      "sha256": "ad92057841e1ac967bd9c24bf56194249fc29ad4e86599242257d117acd16e97",
+      "size": 3782
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinCoreTests/LogRedactionAttackTests.swift",
+      "sha256": "978bdcbe9e789fe6a80c6e1655c4bcd5863e8c7922b92a1e3e4e0c924b6982d4",
+      "size": 5244
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinCoreTests/LogRedactionTests.swift",
+      "sha256": "c1abf8c9c173db16dd100fa18d7e2742d4ee4ab05f8034d8fac028870502353d",
+      "size": 6615
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinCoreTests/MemoryStoreTests.swift",
+      "sha256": "32bb6bf874c612397b755c001110ba79ad6ec6e259eb949f7ee7300c3b749f38",
+      "size": 6670
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinCoreTests/PreservedListTests.swift",
+      "sha256": "73a9b0ceb93f0e799e4abb89ec0ea42ec919d8171670a133554f7d140a4fa34b",
+      "size": 2503
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/DistributionReleaseTests.swift",
+      "sha256": "f1fbde06855f5b9a60cabea13a8eedbb03b07842d4eeda3de65d3f41a95d7b3e",
+      "size": 43731
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/DistributionTests.swift",
+      "sha256": "5c053d2d382abd0a671aa14eab521c258da356290fa06b093be0936318c5d8bc",
+      "size": 32992
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/FeedbackEditTests.swift",
+      "sha256": "374c83d858d2a84eb36a6127230ab2032e12c6492d1fc9c50003a2dec8c26d48",
+      "size": 16784
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/FeedbackTests.swift",
+      "sha256": "3a1a9402cefc3343752672ee1c62fc46c133e1321d2569eb4544cdc774ebd789",
+      "size": 14452
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/GitForcePushServiceTests.swift",
+      "sha256": "892c6e35eddfbb8cb36eeb619f1bffa637086cc285d15a8557f09d1216776287",
+      "size": 8183
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/GitHubIssueTests.swift",
+      "sha256": "b505afb5f9a29996caf19c7b819328c4201e2346a752872101dfc4ca483140f5",
+      "size": 10573
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/GitHubRepositoryTests.swift",
+      "sha256": "dfdda313a0367501b917ab3051bc378c27e016cc1c8955ea3cf03e046c2c3910",
+      "size": 10513
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/GitImportManifestTests.swift",
+      "sha256": "43bc695a7316f366f50eaeeca8f49ff90cd3af730bb50d74dd61d36308d9ec3e",
+      "size": 12432
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/GitRemoteSetTests.swift",
+      "sha256": "af8c92bf6f7943aca61fa861e5493870c0b7002b1f52105dd2f8fd95518c427d",
+      "size": 8171
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/GitRemoteTests.swift",
+      "sha256": "939731cc6bd95fda688a6c446110c1e329350dc48bd5959f7c1e7cd6b96c2eb7",
+      "size": 37242
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/GitResetServiceTests.swift",
+      "sha256": "c2115ca6834ea473e3313c7637191a02695aa097e9e3f7f8fb0819ef0bbd6e21",
+      "size": 10726
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/GitSquashServiceTests.swift",
+      "sha256": "b48ddbb32ddba87c996e5d1a721a19595bdc3aded02177987e92d65751179fb9",
+      "size": 4548
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/PreservedRecordsTests.swift",
+      "sha256": "90cdfc1b00d4c859dbfb0fe73693736d548c7157234999d93a64182cc27bb8bd",
+      "size": 3091
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/RetargetSchemeTests.swift",
+      "sha256": "a6f0709a40933e074895fe0d2977d4ecc444e1edaf1329bb41cfebce7c93eeb3",
+      "size": 1259
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/SDKResolutionTests.swift",
+      "sha256": "985f48bfbf46e600ea6ec8aaf7f68699f55746dda70293e3709a3eea1ba85c18",
+      "size": 11736
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/SDKTests.swift",
+      "sha256": "aee6b68fd5656c7382ffed53f8a3540943143640833e46e62961b99a7da4f67d",
+      "size": 21948
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/ServiceTests.swift",
+      "sha256": "ae839f6bb8fe578954d147dd245b50d1287a2b7cf4520e469e95b8d4198904d2",
+      "size": 22278
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/Support.swift",
+      "sha256": "aec997c3f130b82fe59ac4b2a0a399a2b5eea699133d0ea1f71f2f8f88506540",
+      "size": 9437
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/ToolchainTests.swift",
+      "sha256": "d9aff6bc802b4676ce93614fa448522415db6a7df97ce4598f8f770b99c29aff",
+      "size": 57901
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinEnvironmentTests/TransferTests.swift",
+      "sha256": "4b350424c82a20d698e22269b03991bbd12d20ca1884b1c84ba74d0848f8bd20",
+      "size": 41753
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinGitTests/ApelinGitTests.swift",
+      "sha256": "9450b60388e2a5bb5ba4847da75c3fb1fbdbdb14aabedf815dc0443206fe46b2",
+      "size": 8041
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinGitTests/GitLeaseTests.swift",
+      "sha256": "39b39d11c88b9ee15d9e36dde63b3361659d48a64cec6f87fc6f657e1a102ce5",
+      "size": 14606
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinGitTests/GitResetTests.swift",
+      "sha256": "4d7778e1b95db6a2331a098e3b56c6abb3fcdad8b1275f52f9121f5cd18e456d",
+      "size": 14118
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinGitTests/GitSquashTests.swift",
+      "sha256": "21104a4f5ccf934f3439963fa72eb38b71b97b1bf90e78d22b0f1fe71535a536",
+      "size": 7943
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinGitTests/GitSyncTests.swift",
+      "sha256": "4638f8357b7765f76b083a9ba6f5ccdc70c02f28bcba02af8e881545461b92a0",
+      "size": 15200
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinGitTests/GitTimeoutTests.swift",
+      "sha256": "d79fc2370336a4ce95b88a276f9111d0ede9b5109446cb95ad33507a27c23bc5",
+      "size": 3377
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProjectTests/EnvironmentStoresTests.swift",
+      "sha256": "26511a96b28cc245d0b4582ea8d291de06ab4c3c47ee305f0931bce87526853c",
+      "size": 8069
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProjectTests/ExtensionAndProjectTests.swift",
+      "sha256": "92ba34a1292823b254cfa2602f992fd0d9cfef3b7bf7061b630f09434923de30",
+      "size": 33556
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProjectTests/ProjectDeletionTests.swift",
+      "sha256": "140bf25975fcc9b54b2092cfc656f0962d45e8d29f07f13c839a89b7a09503da",
+      "size": 4777
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProjectTests/ProjectManifestFormatTests.swift",
+      "sha256": "b5bd84faca04290f1fb26c665e6fcd555cf9f6f584d1189328406e8cafbe9b8c",
+      "size": 11698
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProjectTests/ProjectMetadataTests.swift",
+      "sha256": "dd760e9b5f3c99031a6ffbc7a4ed527308f33b4702298e4389e0fa64402c31d9",
+      "size": 6017
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProjectTests/SchemaFixtureTests.swift",
+      "sha256": "1cd92731efadca3c96456a318fe8835e3cb2cc16508e442d25cbebea0ee2c49a",
+      "size": 14946
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProjectTests/Support.swift",
+      "sha256": "b99af4bb6d2463e7fd8447b9db3f4bbd2e899d69e4c7eeb55ba3f93135006f9d",
+      "size": 2670
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProtocolTests/AgentModelLimitsTests.swift",
+      "sha256": "4e6ed9738162c297d8c73e5c2de50e6ff753b2e93fec492bb9b9b53e6dbc50dc",
+      "size": 4923
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProtocolTests/AgentToolNameTests.swift",
+      "sha256": "360c94c4b87218bf71456bae2bf3e0a6e8520149a5802dbd45a614b397a44979",
+      "size": 1848
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProtocolTests/ApelinProtocolTests.swift",
+      "sha256": "693aae80a8fa79e39ac4647ca4a0e5a9addcd435b31505bc4d275b07a90d0dbc",
+      "size": 20596
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProtocolTests/DevelopmentEnvironmentTests.swift",
+      "sha256": "a2c42b532cf8aa484ce99fc409adbda02e6a16cbc2bf5a1f9e8bcc2d004af50e",
+      "size": 10377
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProtocolTests/ErrorDescriptionTests.swift",
+      "sha256": "6bde7eca5c1b993e2536a2c21d557846e06259e1e46e73c44e482706dca94f14",
+      "size": 1822
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProtocolTests/FeedbackRulesTests.swift",
+      "sha256": "13f11580cd5738ec7f809d0f4df2832e09c53dd7bdd4e131d782110b62fd5ca4",
+      "size": 13470
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProtocolTests/RunCodePresetRuleTests.swift",
+      "sha256": "b597868184067a36a531061198b86c71d4294b9937e95df6d985a7b29c4c6645",
+      "size": 8404
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProtocolTests/ToolchainRecordTests.swift",
+      "sha256": "e4d143dafe946ed508c4c24877c567aa402e7feca61fb7803d8085310ca2c377",
+      "size": 2113
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinProtocolTests/WorkerChannelTests.swift",
+      "sha256": "0d1389cd0862e69bbb9274f7eea7fb29bad4e29992b4827aea4dda8e4128754e",
+      "size": 5223
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinReplayTests/FixtureProtocolTests.swift",
+      "sha256": "f56f677c95452978b7dce52a7d5c809866b2683810c02cb3436f8fe79515a2b1",
+      "size": 18212
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/ApelinReplayTests/ReplayTransportTests.swift",
+      "sha256": "fa7ffe24ebfe41a1a3cb1739fc635ac09d5b53f657fdf081c93c2780a47ad2cd",
+      "size": 8431
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Tests/EnvironmentHarness/main.swift",
+      "sha256": "f42667bc8290cbb6143288625c45b778c53e0b2d075b184bb440022f1888c1b5",
+      "size": 10963
+    },
+    {
+      "path": "DevKit/Apelin/Packaging/Apelin.entitlements",
+      "sha256": "bc587eff71eb02a7dee3f75efa57e2eb555b4d934aa2d88fc5fc4d743603b600",
+      "size": 6899
+    },
+    {
+      "path": "DevKit/Apelin/Packaging/ApelinWidgets.entitlements",
+      "sha256": "032c6d86405d3d90a1a51a6b8dbaf25627f26bfe11c5d33423489e55dad345d9",
+      "size": 1259
+    },
+    {
+      "path": "DevKit/Apelin/Packaging/Apelind.entitlements",
+      "sha256": "2ca132e4c0efbd8c0bfc456a3dfdbe23b04658dd51d41c92afdd1ff51b526954",
+      "size": 2140
+    },
+    {
+      "path": "DevKit/Apelin/Packaging/DEBIAN/control",
+      "sha256": "bb05f0564334280fa53a68e0310ff58ea5257f69cc4c561e7441645d8c4022c0",
+      "size": 1001
+    },
+    {
+      "path": "DevKit/Apelin/Packaging/DEBIAN/postinst",
+      "sha256": "14f0779414d979b5e58b5b66e33abdab12aaae183668afddb287c49ce22043e5",
+      "size": 3968
+    },
+    {
+      "path": "DevKit/Apelin/Packaging/DEBIAN/postrm",
+      "sha256": "d93a50ee3dc57bdab2c6ef2d45199a8a1df13cfbbd5760cdba83a57993c68fbb",
+      "size": 845
+    },
+    {
+      "path": "DevKit/Apelin/Packaging/DEBIAN/prerm",
+      "sha256": "5b63e13ea9bf18dd2c694f0760cd38579fe4b2ad807649e02470552b809a1f56",
+      "size": 905
+    },
+    {
+      "path": "DevKit/Apelin/Packaging/Workers/apelin-agent.entitlements",
+      "sha256": "5f549960e09f60a4221b54717dd41713820214bc355eb98e567908e3581045a7",
+      "size": 1597
+    },
+    {
+      "path": "DevKit/Apelin/Packaging/Workers/apelin-build.entitlements",
+      "sha256": "f4828be31a3ad7fa358b9b30ddd19c75179ce8e1a716c595db24208a62ccfcbb",
+      "size": 815
+    },
+    {
+      "path": "DevKit/Apelin/Packaging/Workers/apelin-diagnostics.entitlements",
+      "sha256": "983cdeb5c7fef05e037a3009e393163031e883c80bc59264f663365507b27757",
+      "size": 4739
+    },
+    {
+      "path": "DevKit/Apelin/Packaging/Workers/apelin-environment.entitlements",
+      "sha256": "b8fe9b70a08ea2f6dbe9db306b9869aaeff145936e6a034cc6575fbabda0a199",
+      "size": 1361
+    },
+    {
+      "path": "DevKit/Apelin/Packaging/Workers/apelin-log-reader.entitlements",
+      "sha256": "ada83cd39d6b51e5b401a0eaf540eaba6945cd0979e2fa93fa564c9cdfbe6ffa",
+      "size": 1219
+    },
+    {
+      "path": "DevKit/Apelin/Packaging/com.zengniu.minis.devkitd.plist",
+      "sha256": "cce1b6c4f95c3448c5ea1ceda575d99ec20c313a20425f9bcb4db2a5c09a97a5",
+      "size": 1625
+    },
+    {
+      "path": "DevKit/Apelin/Packaging/profile.d/com.zengniu.minis.devkit.sh",
+      "sha256": "254ce24465b5586d26a17cc051d918b227f5597de71627a79744ee6e8ca44dbf",
+      "size": 499
+    },
+    {
+      "path": "DevKit/Apelin/Shared/Protocol/AppProtocol.swift",
+      "sha256": "e36123a8e4ce964e16b182e93be9355fa192639f2f87e9946e6a442143c4119e",
+      "size": 754
+    },
+    {
+      "path": "DevKit/Apelin/Shared/Protocol/AppXPC.swift",
+      "sha256": "06d09c48e28704418bfff5ea6411295d6bf09fc2fd9e4952261d5c55500d09e1",
+      "size": 1290
+    },
+    {
+      "path": "DevKit/Apelin/Shared/Protocol/XPCEnvelope.swift",
+      "sha256": "e13e8ace8f31c343906379d9a1d23201af55df4af0da2f4045eceb46f29ff82e",
+      "size": 7264
+    },
+    {
+      "path": "DevKit/Apelin/Shared/RoothideRoot.swift",
+      "sha256": "17b602b5be37643e777123d578e83c74b98005a7af8c6f440e3acbc2cbc2d880",
+      "size": 2676
+    },
+    {
+      "path": "DevKit/Apelin/Shared/XPCShim/module.modulemap",
+      "sha256": "6e03b57d2d01508e9f839b1c92ee229ab10b3b2465560605a545cd0f183a06ca",
+      "size": 1047
+    },
+    {
+      "path": "DevKit/Apelin/Shared/XPCShim/shim.h",
+      "sha256": "2a07b1becdb9e26fd826659e5c020b73387b7108a9625a843839b769af456a6d",
+      "size": 918
+    },
+    {
+      "path": "DevKit/Apelin/Tests/SessionHost/AgentHostRunChecks.swift",
+      "sha256": "80b22234712fee3c1f2e33fea8ad6beb4bf0d2347739c7008d658bcac7a928b9",
+      "size": 4263
+    },
+    {
+      "path": "DevKit/Apelin/Tests/SessionHost/AgentNoticeChecks.swift",
+      "sha256": "f68a472d5bff450b95d61223b19d4f9e659699a6428620835fb71ff8171115b9",
+      "size": 16996
+    },
+    {
+      "path": "DevKit/Apelin/Tests/SessionHost/AgentOpenChecks.swift",
+      "sha256": "833f80f31e4ab2e79b278b4f0a41bee455ea6fb5263e990bc25f97361880ae70",
+      "size": 10100
+    },
+    {
+      "path": "DevKit/Apelin/Tests/SessionHost/InstallServiceChecks.swift",
+      "sha256": "7c11e58b6485306f9a60dfb170ec59145e3c82db1a7b47af99e7a467ba24e4b6",
+      "size": 18187
+    },
+    {
+      "path": "DevKit/Apelin/Tests/SessionHost/LoadCheckCancelChecks.swift",
+      "sha256": "e0b85a26a51be39097a586543a1257a42e177c0efc77246bb417123f719fe225",
+      "size": 2747
+    },
+    {
+      "path": "DevKit/Apelin/Tests/SessionHost/PatienceChecks.swift",
+      "sha256": "b5fc4ddf4a3353a805cbfd44c58d357380202a97a34d3451daa526800b191fc0",
+      "size": 1848
+    },
+    {
+      "path": "DevKit/Apelin/Tests/SessionHost/ResetToRemoteChecks.swift",
+      "sha256": "13c128533e42bf97d81a82ef455bb1d34333bfbe17526394e84e99d63250423e",
+      "size": 6731
+    },
+    {
+      "path": "DevKit/Apelin/Tests/SessionHost/RootRunChecks.swift",
+      "sha256": "23918dbfe1bce549f4627e16b5c530a3f2521ada0985ffc96054293660890a26",
+      "size": 25896
+    },
+    {
+      "path": "DevKit/Apelin/Tests/SessionHost/ScreenConsentChecks.swift",
+      "sha256": "a08617b7e03eaa9ceee2d564afe167b8225d19ea724c9635202ad86b01be1def",
+      "size": 17519
+    },
+    {
+      "path": "DevKit/Apelin/Tests/SessionHost/ToolchainEndToEnd.swift",
+      "sha256": "2cdf849cbbe4f8f8180039b646091534c79b6554eb6bb5b2c95668ba36b5b0e1",
+      "size": 18750
+    },
+    {
+      "path": "DevKit/Apelin/Tests/SessionHost/ToolchainPruneChecks.swift",
+      "sha256": "7bdbbc145db0fe5b6515c1853069f189a920fafe301f12ee2459c80867fb0de0",
+      "size": 8448
+    },
+    {
+      "path": "DevKit/Apelin/Tests/SessionHost/main.swift",
+      "sha256": "02538b1e15707f7c944cae6b6d0d894aef00e007ed86387cecfb5271e83f1183",
+      "size": 284993
+    },
+    {
+      "path": "docs/verification/root-integration-20261209/irisin-upstream/Documentation/CommandLine.md",
+      "sha256": "2569818183553d8c562dec5461f9024f8d0fd3ed535018a5e89923509662e4d0",
+      "size": 10428
+    },
+    {
+      "path": "docs/verification/root-integration-20261209/irisin-upstream/Documentation/ExternalClients.md",
+      "sha256": "3ef65c333ac35a05c6815c3484fef49be9ddf655d3d202f06bc13cc53acfb7a2",
+      "size": 13982
+    },
+    {
+      "path": "docs/verification/root-integration-20261209/irisin-upstream/IrisinCLI/Commands/ChangeCommands.swift",
+      "sha256": "d9fdbdce56665105593a44e5dd188e00e4810b78a1f8fcca1a630cd484c58d2a",
+      "size": 7252
+    },
+    {
+      "path": "docs/verification/root-integration-20261209/irisin-upstream/IrisinCLI/Commands/QueryCommands.swift",
+      "sha256": "f9361d7ae4f1db1e970416288c39452c9407a528d083eff1f7035bcb55b4c662",
+      "size": 8444
+    },
+    {
+      "path": "docs/verification/root-integration-20261209/irisin-upstream/IrisinCLI/Context.swift",
+      "sha256": "f8a2e368727b2381a065f3d70727c56b2e577d17e7d1313a2bae8b80230e45be",
+      "size": 7736
+    },
+    {
+      "path": "docs/verification/root-integration-20261209/irisin-upstream/IrisinCLI/IrisinCLI.swift",
+      "sha256": "3e1e5afe031428d356f7f5519eab0373153638991b4f8f1a47a973fe6cc73b1a",
+      "size": 6358
+    },
+    {
+      "path": "docs/verification/root-integration-20261209/irisin-upstream/provenance.json",
+      "sha256": "927ee78b998ad1523d58eec0e14a492e495ca89a89971e577835f02d07b8c875",
+      "size": 2385
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevOffload.h",
+      "sha256": "34d7cb3279955d005ae6bed18145a1e80a246a37123867dff591825fab0c5069",
+      "size": 327
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentAPI.swift",
+      "sha256": "29bce42dc37c520a1fe785bfd6e02bf91a6549350335ee313db5d71a994ad7aa",
+      "size": 4043
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentAgentSessions.swift",
+      "sha256": "06414e08abf5c4303be22923da3572cdd4cce764ed406524b6fa069ec3aa690b",
+      "size": 14124
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentApprovalGate.swift",
+      "sha256": "ebb7d2eeddde68ba962ab21772d4e1a1e1b04df3e043fb64e3402c97a8e164b1",
+      "size": 5914
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentArtifactAttachments.swift",
+      "sha256": "f3057d51a0c4ca6b79894d5e7bcef6a7de4aa2ec94371e7f466c660f0f28c611",
+      "size": 2807
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentCatalogViews.swift",
+      "sha256": "cdc10396e251be3920bf550a6acab361e89674798147bf6b015415645522399b",
+      "size": 3778
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentCenterView.swift",
+      "sha256": "b0ee2a3a6fbb5022d02a1e3078d3fd3b5e3534eea490249f64991c3da56290d6",
+      "size": 10352
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentChinese.swift",
+      "sha256": "6237b03dc5ca5ae691f272662c3a04ec42e4c016ef2f0993f43d2e5681ebab15",
+      "size": 96039
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentConfirmationController.swift",
+      "sha256": "ff86bef5e75fdb8e5b87ae68995393260d05436f6efea420f1370d540c066714",
+      "size": 3665
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentDataFolder.swift",
+      "sha256": "cff2df144efd3fd8ede8cf32d72556c66d3510e9f23aebc523126b8ccf6cc7ea",
+      "size": 392
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentDiagnosticsView.swift",
+      "sha256": "6f7a7a8ced2b1908ec7a84d30e95089950f5f2f2e997de91ba0c068326d772f6",
+      "size": 6728
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentDistributionArtifacts.swift",
+      "sha256": "9ce0c186ff6340cb907b699dea7b4990df26394ebafb871cb6d170dba8242bcc",
+      "size": 8870
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentDistributionRepositoryCardView.swift",
+      "sha256": "fd1810c935728abfaa13d5685d19b4ac3bd7a08ea9bed204e1dc287f1fe4abb7",
+      "size": 5081
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentDistributionRepositoryView.swift",
+      "sha256": "3f7c616f3f3541296f9b9a1ebd2b3b6f1d7107ae37e6bb6a5b8c74f1e81d8979",
+      "size": 8055
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentDistributionView.swift",
+      "sha256": "c91c3e10742f2f14271d9130828a0829ec54a0fcc7938ef1373d7d02763914f7",
+      "size": 14513
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentEnvironmentCatalog.swift",
+      "sha256": "e553c08d69be0048ba7f02f9e2e33a8ce9c3a95134bcec4071dd965f69f6c499",
+      "size": 7369
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentEnvironmentDetails.swift",
+      "sha256": "e714fc0f285c638ce07621db986e3914d7b295eefc8ea0701c9b6f1179a76515",
+      "size": 12703
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentEnvironmentFiles.swift",
+      "sha256": "92755ef9ce11456462e6c690b81dce731296b65fa94e7d0a81ac80e24a4f1946",
+      "size": 4134
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentEnvironmentFolderImport.swift",
+      "sha256": "ef3c4c46e9c91bee0e3ebb7be25d0e0efcad54712a1de039e70fca83fbc72ed9",
+      "size": 2001
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentEnvironmentImport.swift",
+      "sha256": "60fe3b79315e018feaadf913f4026f69235a5018a9565340c9eb978f3d3dfa07",
+      "size": 13341
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentEnvironmentLogic.swift",
+      "sha256": "e048ab186b4e617b71b89a254e8442867ac8d48044a0fd21ef8a7fb04583fde7",
+      "size": 8354
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentEnvironmentModel.swift",
+      "sha256": "12e7491e786f993a6dcadfddd1e1cf898815f622c496cc986a5e2c3692bac8a0",
+      "size": 6603
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentEnvironmentSDKSources.swift",
+      "sha256": "d48f4459449ded1ab0c2ba86dccf36a9c59ab943ece461506c45df04b1b51381",
+      "size": 4488
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentEnvironmentTasks.swift",
+      "sha256": "8f1d9a932989de907ff040b4f86f6ccabcb03ddcdf4fd06bbc9c514a6e78703a",
+      "size": 10796
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentEnvironmentView.swift",
+      "sha256": "7f3e6afeb7e83dcc1fe094d69cff95b896802eb480793907b3ad777784e36620",
+      "size": 7425
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentFileViews.swift",
+      "sha256": "1bdff4f2babdedb35b17700efea0133cb27a4a557a4eeb5f4c46bd0f04ac8880",
+      "size": 7433
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentGitHubDeviceFlow.swift",
+      "sha256": "f049308750c10b8b2395eda524ebbb485a8134a26fdc21c4ef22e6af1d516d43",
+      "size": 8133
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentGitHubLoginView.swift",
+      "sha256": "d5d79ca814c60a4b739be5c64c4a2b2fb1adad733127022f8c91a0577853ee20",
+      "size": 3387
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentGitSettingsView.swift",
+      "sha256": "d5d774e3ceaebaeb717d0bde399ed7acc0445ac8682edc3b60acaa8518a1b991",
+      "size": 6135
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentGitTaskView.swift",
+      "sha256": "839cd8b0d1769420f42c415774e0a50ca4fade12d7f8868b9868ec6928e1e42c",
+      "size": 8229
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentGitView.swift",
+      "sha256": "fc0b27cfd8b629b9497e99e91118e440ee7206cb803c03da338595969ba643d2",
+      "size": 13666
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentHomeView.swift",
+      "sha256": "35170d693a6a2eefb7e5cc8a9e29e0311d71f170a126c1f4565cbfa97c462f90",
+      "size": 3054
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentInputScope.c",
+      "sha256": "5efde392929b587d1a0bfd64fbe3a926968a0674ce1780755ddbbf1b9bab189c",
+      "size": 6151
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentInputScope.h",
+      "sha256": "58f055341e5385757dccd9cb0106933ddacf22f1461699c7ee045b886541079e",
+      "size": 1161
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeSettingsInstructions.swift",
+      "sha256": "1aab0950a8b02d30ad2f4f6ff19295ae70d13c5b21ae6fca2a890ec16982ffc3",
+      "size": 5659
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeSettingsPasscode.swift",
+      "sha256": "ecb0a3c8a5d94faf2b8f5a7a9adaff8905b199a1854345445f3f90b851fc95d7",
+      "size": 6362
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeSettingsPermissions.swift",
+      "sha256": "b0cd257050c62f9d7e127883a131b02fdce19cac2b872a0bfd68edf658cce6be",
+      "size": 5116
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeSettingsView.swift",
+      "sha256": "b90d7d8bd9900dd74dabe602b37f13e9f9c866493157289529b7143a67f4b2ec",
+      "size": 890
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeTerminalView.swift",
+      "sha256": "8b8e3afd1e4b7f38ece9783d179d2ae09d866d246ebd5ac842c26f97e6501311",
+      "size": 4384
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNavigation.swift",
+      "sha256": "94cbb20de24d15025a1b6dbdec0e38247bebbfa6baccd22f85815de4aac25629",
+      "size": 8880
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNewProjectView.swift",
+      "sha256": "725e2b5b34ec8ba83a430955898dfff5f95039297b932cb7e0a89a15243d4117",
+      "size": 12934
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentOperations+Coverage.swift",
+      "sha256": "f65cb7525d1633a1e86d579294f65f10f012269567750a8cc966bea8cbaee041",
+      "size": 4433
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentOperations.swift",
+      "sha256": "a88a49c3d8f1d124af74018b72362487de3d4c69508b423b73fc6d68fa107b3d",
+      "size": 11167
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentProjectCatalog.swift",
+      "sha256": "6871a86a499ab8d663e7b65dc6287d555caf1569764ba6ad1a5b9b67903c7c87",
+      "size": 3829
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentProjectFiles.swift",
+      "sha256": "47ac6ac5b671d2876434f9f67946a0116fb91cc1ae32f7ecf760e2502672ed4b",
+      "size": 11035
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentProjectSwitchIcon.swift",
+      "sha256": "55a3c539fe56374ba3ce8c525c24f9f971ebb863461dbaca1ee6c61fbec407a0",
+      "size": 1293
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentProjectTransferView.swift",
+      "sha256": "b7e02b6c6698ad2f3a8afea0fd62efdb7febde142356bb3c60f5638b5522f111",
+      "size": 4737
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentProjectsView.swift",
+      "sha256": "8283c8210487539153b33e0fefe7aa550e7203253c861eedf0db5e9a50f92283",
+      "size": 9575
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentProviderBalance.swift",
+      "sha256": "a45392ee3eebe5a3144d5c812a9f22f70dad7345fa1f4339da054ed758e13103",
+      "size": 1685
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentRootOwnerCheck.swift",
+      "sha256": "fdb65f1a5214da2de19e1ea6ca71946591377fec3851555a5bdfe191ec2aded0",
+      "size": 1100
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentRuntime.swift",
+      "sha256": "6d4933e0d04a690108e58ede2fe3c27a5f5cdac7bdd1d41ae3e8ed4b150a35d7",
+      "size": 22414
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentSDKFrameworkTools.swift",
+      "sha256": "552477abe28d1b7a4304069ca2e9a34799cc5aa81fd5fd1c8233e9752fd7f541",
+      "size": 24362
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentScreenView.swift",
+      "sha256": "6588751246ea6b853cbf6d4011b69591295da42f4579997d1dc291003a4ad7c2",
+      "size": 3660
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentSessionInput.swift",
+      "sha256": "5cf3a4c789a8e62826e08fc97ccb39ed33df484ef72403c8043697f0c8e2454c",
+      "size": 2509
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentSessionLinks.swift",
+      "sha256": "eede75cdaa4080085358954d6f836492cdc83513f2a4b1c64b0aaf5e01c6d1a6",
+      "size": 1734
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentTaskView.swift",
+      "sha256": "7d1ceb25f41463fdda5dad3cf9247861a60e31d9b8e6488ac37f1e153ae11457",
+      "size": 9619
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentTerminalChannel.swift",
+      "sha256": "457c9531841257633fa2e62e48b1c741d11a329baef17cb16a4bbb4a81b3983e",
+      "size": 2276
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentWorkspaceStore.swift",
+      "sha256": "a7cf92799f1f8ab836d2843023736c2bbdf76ad4610363eff764717fadd0b69b",
+      "size": 7654
+    },
+    {
+      "path": "src/ios/DevelopmentKit/INTEGRATION.md",
+      "sha256": "bf0b6c2bb95a1218d5f836470408ca349be101fb28bc1c91296384160da65161",
+      "size": 14165
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisApelinSkills.swift",
+      "sha256": "d8769f99f8db600f8e09d279625c531adcd7d05b71c9063f2a391ccc623ca268",
+      "size": 189165
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisDevBridge.swift",
+      "sha256": "87931a619933ef9320b3640f0c8f0edf4e6378633b861a98491b9e4c8900649c",
+      "size": 6476
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisDevOffload.h",
+      "sha256": "0df2da8a0a5205b85306b849b6867f65f4fbd8edd0432f894571d0252105bd1c",
+      "size": 276
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisDevOffload.m",
+      "sha256": "f0b955e1cbb5efaf03d760ff394a6516d0a406e8330dab4c9e179127fbabe69f",
+      "size": 7934
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyControls.swift",
+      "sha256": "bfaefd40581cb4eff7158b795fec58a2c723960500dd362ff5775bd2eb6d226e",
+      "size": 2211
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyHostingConfiguration.swift",
+      "sha256": "22faa344fe3d1e00ba7cd047d1a0bf776fe96ff2191031ab293d9a67edaa58d6",
+      "size": 4928
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyLabeledView.swift",
+      "sha256": "7f1df3d1945d056cba8af416e386d830629c36075e5898098fc57ba9f72c8332",
+      "size": 664
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyNavigation.swift",
+      "sha256": "efe4d774cf5a4af0b26e245a76fe7d827fed0656ed6c0bccb8fcdedd4579ad26",
+      "size": 7978
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyPhotoPicker.swift",
+      "sha256": "1edfa43bc4f90b6a524b900953df32af8647e412a61fceb6203e560bb5759713",
+      "size": 5065
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyPresentation.swift",
+      "sha256": "a87ea508c4df73bf6a5b530071b95e92b31938e722702af223c908cca6cedb80",
+      "size": 3825
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacySplitView.swift",
+      "sha256": "16bb872785ae335ea19aec7b91c1745d6a8422111476270591466f002d19ab69",
+      "size": 1293
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyTextField.swift",
+      "sha256": "d5e4ca68358d4f73524cca115595a957be7a4cf41a66726107eb7274f42d8e9b",
+      "size": 2457
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyToolbar.swift",
+      "sha256": "2c773593714ec29aa06a55aae8410a57e57319a01f821a4772b423b71b018463",
+      "size": 2218
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyViewModifiers.swift",
+      "sha256": "6b6321834398f3b05cbdff0e9850090194f44dcf509a71630ea4a64665394f37",
+      "size": 1445
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyWeather.swift",
+      "sha256": "3f82b0282312852fab69a2ce0537fa9b3c639a319c667a7eaa58cd36b2a38408",
+      "size": 5651
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Tests/DevelopmentEnvironmentBalanceSourceTests.py",
+      "sha256": "a822f59d0a61997e143c10668797cc218db7f6be0eae58113952947c13823e27",
+      "size": 2350
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Tests/DevelopmentEnvironmentSourceTests.py",
+      "sha256": "78002d6c04cf3ff168221196abfd7158744441cdc20a68da96b7fa458ee2d739",
+      "size": 11932
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Tests/DevelopmentEnvironmentTests.swift",
+      "sha256": "845673b28f5ff1dc6dbb1514a641fcc74e8d5a6c0727496cbe9765714c2034c6",
+      "size": 10988
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Tests/DevelopmentGitDistributionTests.swift",
+      "sha256": "6120e8f564052d2162347480ff998459dc45ba6a4f344dc505201b10dc10230f",
+      "size": 3506
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Tests/DevelopmentProtocolFixtureTests.swift",
+      "sha256": "754b60bb88906479652938c858b3baab03136a99dd6169b661f5249a348b6486",
+      "size": 4296
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Tests/check_source.py",
+      "sha256": "4ed971f546e8d76cfe71b5ba424536861d5646873c1f992a0211b0148f6a7d06",
+      "size": 8212
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Tests/test_external_approval.py",
+      "sha256": "b4626e3309c105d32e50463e5a57adb2d38b6abbda70a2d6a55dfaeea5eaa76a",
+      "size": 1949
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Tests/test_feature_integration.py",
+      "sha256": "75c50f38f0dcb514fbba78849e6f335e90060d53e34e51343d337457f7a54099",
+      "size": 5346
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Tests/test_ios15_adapters.py",
+      "sha256": "845714f6bda7cca3e96507e189de4d4fc69a92d55928c17917d59574493fb534",
+      "size": 5977
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Tests/test_navigation_runtime.py",
+      "sha256": "9f216c0a5465256ba892b51b0421fc7e769d2cdae55d57038f99978fc964b273",
+      "size": 3494
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Tests/test_root_authorization.py",
+      "sha256": "f89b5e4d1325bcc4abf4dfe88e981d07f63563e9569d51a36b709d1a159ba180",
+      "size": 10584
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Tests/test_routed_input.py",
+      "sha256": "a6af481821ffe9f5748091dccd51fc0f3e46baa751271e2dc766d40c3ae6a2a8",
+      "size": 7662
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Tests/test_tool_automation_modes.py",
+      "sha256": "a4aa86b7ad3bb960b6037f0d3dd2d0fcdbd392a1960a07e4290d7d62d1c12176",
+      "size": 4446
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Tests/test_tool_count_compaction.py",
+      "sha256": "1f5920fab417d7d1390083b0292894c0ff4634d9d9d4802f04e8f6e61bf741d6",
+      "size": 2605
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Upstream/AppProtocol.swift",
+      "sha256": "d232bf97a00f6562c87c5325db7b2fdef66b28aaf2c9425358b468f35d4e8164",
+      "size": 844
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Upstream/AppXPC.swift",
+      "sha256": "fb50238b4db4f21b26c11007454b9fd3505cca540506737fdc92ce3ea1e99769",
+      "size": 1380
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Upstream/DaemonClient.swift",
+      "sha256": "85ade1cbd193401c210688de8673d03561b0bd8ecf4db2999a631c576427ee1c",
+      "size": 7888
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Upstream/LICENSE.Apelin",
+      "sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523",
+      "size": 1071
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Upstream/RoothideRoot.swift",
+      "sha256": "c3ba991a1b1774a88fc71e87bbe893c0cdac89a05bba4ec4d04fa78f7d9dac54",
+      "size": 2766
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Upstream/XPCEnvelope.swift",
+      "sha256": "cf169ef546b220e622b37597d02c4413f96256e04fb0a0b78e207b69cfe001e2",
+      "size": 7354
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Upstream/XPCShim/module.modulemap",
+      "sha256": "6e03b57d2d01508e9f839b1c92ee229ab10b3b2465560605a545cd0f183a06ca",
+      "size": 1047
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Upstream/XPCShim/shim.h",
+      "sha256": "587909a4f95f388599208e57e8b97270d9dca899341b513dfaa812575df15915",
+      "size": 1008
+    }
+  ]
+}

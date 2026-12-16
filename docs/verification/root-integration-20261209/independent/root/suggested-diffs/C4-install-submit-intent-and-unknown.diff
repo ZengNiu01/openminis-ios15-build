@@ -1,0 +1,108 @@
+--- a/DevKit/Apelin/Apelind/Session/Install/InstallService.swift
++++ b/DevKit/Apelin/Apelind/Session/Install/InstallService.swift
+@@ -84,10 +84,13 @@
+ 
+     var code: Code
+     var message: String
++    /// True only for an explicit refusal known to precede execution.
++    var definitelyRejected: Bool
+ 
+-    init(_ code: Code, _ message: String = "") {
++    init(_ code: Code, _ message: String = "", definitelyRejected: Bool = false) {
+         self.code = code
+         self.message = message
++        self.definitelyRejected = definitelyRejected
+     }
+ 
+     var isTransient: Bool {
+--- a/DevKit/Apelin/Apelind/Session/Install/IrisinInstallService.swift
++++ b/DevKit/Apelin/Apelind/Session/Install/IrisinInstallService.swift
+@@ -83,6 +83,8 @@
+             return try await body()
+         } catch let error as IrisinClientError {
+             switch error.code {
++            case .invalidRequest, .notPermitted:
++                throw InstallServiceError(.refused, "Irisin explicitly rejected this request before execution.", definitelyRejected: true)
+             case .serviceUnavailable:
+                 throw InstallServiceError(.unavailable, "Irisin's service is not running, or it did not allow Apelin to connect. Try again.")
+             case .connectionInterrupted:
+--- a/DevKit/Apelin/Apelind/Session/Install/InstallBridge.swift
++++ b/DevKit/Apelin/Apelind/Session/Install/InstallBridge.swift
+@@ -289,6 +289,8 @@
+             }
+         }
+ 
++        var submissionDefinitelyRejected = false
++        var observedAmbiguousSubmission = false
+         do {
+             if record.status == .staged {
+                 let descriptor = open(staged.path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+@@ -296,12 +298,23 @@
+                     throw ApelinError(.internal, "The package to install could not be found. Install it again.")
+                 }
+                 defer { close(descriptor) }
++                // Persist intent before enqueue. A lost acknowledgement is
++                // not proof that Irisin did not start this transaction.
++                record = try await installations.update(installationID) { $0.status = .submitted }
+                 let status = try await withServiceGrace {
+-                    try await self.service.submitInstall(
+-                        transaction: transaction,
+-                        descriptor: descriptor,
+-                        sha256: record.artifactDigest,
+-                    )
++                    do {
++                        return try await self.service.submitInstall(
++                            transaction: transaction,
++                            descriptor: descriptor,
++                            sha256: record.artifactDigest,
++                        )
++                    } catch {
++                        let known = (error as? InstallServiceError)?.definitelyRejected == true
++                        if !known { observedAmbiguousSubmission = true }
++                        // A later refusal cannot undo an earlier lost reply.
++                        submissionDefinitelyRejected = known && !observedAmbiguousSubmission
++                        throw error
++                    }
+                 }
+                 record = try await installations.update(installationID) { $0.status = .submitted }
+                 await registry.append(taskID, kind: "stage", payload: .object([
+@@ -362,8 +375,8 @@
+                 await registry.finish(taskID, .failed, message: message)
+             }
+         } catch {
+-            let neverSubmitted = record.status == .staged
+-            if record.status == .staged {
++            let neverSubmitted = record.status == .staged || submissionDefinitelyRejected
++            if neverSubmitted {
+                 record.status = .failed
+                 _ = try? await installations.update(installationID) { $0.status = .failed }
+             }
+@@ -385,10 +398,17 @@
+                 await finishInstalled(record, expecting: expected, taskID: taskID)
+                 return
+             }
++            if !neverSubmitted {
++                await registry.append(taskID, kind: "outcome_unknown", payload: .object([
++                    "outcome_unknown": .bool(true), "do_not_retry": .bool(true),
++                    "transactionID": .string(record.transactionID),
++                ]))
++            }
+             await registry.finish(
+                 taskID,
+                 .failed,
+-                message: neverSubmitted ? submissionFailure(error) : Self.message(error),
++                message: neverSubmitted ? submissionFailure(error)
++                    : "OUTCOME_UNKNOWN: transaction \(record.transactionID) may still be running. Do not retry installation; reconcile Irisin status first. " + Self.message(error),
+             )
+         }
+     }
+@@ -460,6 +480,9 @@
+             throw ApelinError(.badRequest, "an installation ID is the lowercase UUID returned by the install")
+         }
+         let record = await installations.record(request.installationID)
++        if let record, record.status == .submitted || record.status == .removing {
++            throw ApelinError(.conflict, "An earlier install/removal has unresolved outcome; reconcile it before creating another.")
++        }
+         try await ManagedPackagePolicy.checkRemoval(
+             record,
+             installed: packages.installedPackages(),

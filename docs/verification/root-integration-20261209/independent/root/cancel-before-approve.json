@@ -1,0 +1,25 @@
+{
+  "timeUTC": "2026-12-08T17:40:51.475327+00:00",
+  "method": "production source ordering assertions only",
+  "cancelBeforeApproveDispatchFence": "PASS",
+  "assertions": 3,
+  "remaining": [
+    "No Swift Task cancellation injection",
+    "CLI guest stop -> detached ticket expiry not verified",
+    "Cancellation after enqueue remains outcome_unknown"
+  ],
+  "files": [
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentRunCode.swift",
+      "sha256": "67e06340c02441d01f6d5875a479109581e46f97ed5093cfef4d9d6c7417e0dd"
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Install/InstallBridge.swift",
+      "sha256": "2337730c621d0a1103c48e1398eb63ddd95e517330ce535c959974eb0194770d"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisDevBridge.swift",
+      "sha256": "a10824b39424747157965ddc6e854441935277c6fa5a9b44c9689270f9c475e6"
+    }
+  ]
+}

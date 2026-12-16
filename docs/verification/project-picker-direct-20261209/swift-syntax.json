@@ -1,0 +1,34 @@
+{
+  "scope": "Swift syntax trees only; no Apple SDK or Swift type checking",
+  "files": 112,
+  "errors": [
+    {
+      "file": "src/ios/Views/ContentView/ContentView+SessionList.swift",
+      "line": 286,
+      "type": "ERROR",
+      "text": "#endif"
+    },
+    {
+      "file": "src/ios/Agent/Jobs/ScheduledJobRunner.swift",
+      "line": 43,
+      "type": "ERROR",
+      "text": ""
+    }
+  ],
+  "newErrors": [],
+  "knownBaselineParserLimitations": [
+    {
+      "file": "src/ios/Views/ContentView/ContentView+SessionList.swift",
+      "line": 286,
+      "type": "ERROR",
+      "text": "#endif"
+    },
+    {
+      "file": "src/ios/Agent/Jobs/ScheduledJobRunner.swift",
+      "line": 43,
+      "type": "ERROR",
+      "text": ""
+    }
+  ],
+  "baselineArchiveSHA256": "02c329933e3491c0a7e6346fbffecfce7bf4961347d418bb1014814ae1465c94"
+}

@@ -1,0 +1,6 @@
+{
+  "path": "deps/build_ffmpeg.sh",
+  "before": "b3445aaddcc2cd11b7d926f03ea6821cc438a7f38aaf6be25b8259dcee72e492",
+  "after": "636b48ae3b532e86b6a1d917d132af78b3500eee81f326fa7a18ef51668816d7",
+  "change": "Explicit macOS host compiler/SDK, ad-hoc signature and bin2c execution probe; iOS target configuration retained."
+}

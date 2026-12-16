@@ -1,0 +1,24 @@
+[
+  {
+    "path": "src/ios/Providers/ProviderMigration.swift",
+    "reason": "Remove duplicate function tail after the type closing brace; Xcode run 47977647025 syntax errors at lines 321-328",
+    "beforeSHA256": "af443b173f61dce43b523c21ed34dbc4cb9ec676eb7bbd29d6a3bfe000dba586",
+    "afterSHA256": "320cf5a2d13c8300bd62c6e966c9b843a7b91819bce21f1e0dc3c0e72e4b18e1",
+    "removedLines": 8,
+    "buildVerified": false
+  },
+  {
+    "path": "src/ios/DevelopmentKit/DevelopmentRuntime.swift",
+    "reason": "Declare heterogeneous operation result as Any and explicitly unwrap errno; Xcode run 47982236503 errors at lines 78 and 286",
+    "beforeSHA256": "f1332008163e49e8e924a10e6ad1263e86435a67478a0ed2982d55225c560f3f",
+    "afterSHA256": "a58afb0ed1eec5fc9ab2163545b8bd981cbeef479904d670a026469d04e05c3e",
+    "buildVerified": false
+  },
+  {
+    "path": "scripts/cloud-thin.py",
+    "reason": "Accept arm64 static ar archives after lipo thinning while preserving exact architecture validation; run 47985014261 compiled app and engine, then failed on libarchive static framework",
+    "beforeSHA256": "95fae5320d0a41385dfcf1c4fcd243df285485c456282f09374dc2da3d49d4ad",
+    "afterSHA256": "ac7bc24bf2195b57e3d3907726c6dfb9eae96e4b074a0a90f416ee6544b94302",
+    "buildVerified": false
+  }
+]

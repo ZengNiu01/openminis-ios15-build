@@ -1,0 +1,82 @@
+[
+  {
+    "path": "docs/verification/root-integration-20261209/project-create-review/candidate.patch",
+    "sha256": "eb2df1f8f4baa06eb9602bf94f64ce90897fc64c6ebde7968437bb09291f4135",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  },
+  {
+    "path": "docs/verification/root-integration-20261209/project-create-review/REPORT.zh-CN.md",
+    "sha256": "10efae2519c6eb3aa2e06fe4d15007221a2df72959e50c48efdd3ffa6a52bcde",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  },
+  {
+    "path": "docs/verification/root-integration-20261209/project-create-review/review-hashes.json",
+    "sha256": "9b9d82f443e6c8134c364a1ce8a40038d71301339f9a4cfd4b2a42455d97672f",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  },
+  {
+    "path": "docs/verification/root-integration-20261209/project-create-review/candidate-results.json",
+    "sha256": "b293483053fb9529462d8850fe6ff481feb2fc901cb6d9ad62b28037b177ed7b",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  },
+  {
+    "path": "docs/verification/root-integration-20261209/project-create-review/reference-results.json",
+    "sha256": "d08a39b833472c1201a9ebc5909860d0d8f1d851445357e5728752e80b934f1d",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  },
+  {
+    "path": "docs/verification/root-integration-20261209/project-create-review/verification.log",
+    "sha256": "bcf24c1504c33a963ab65ac5788a79d781cfd42127a7f29814e2f887e8f1d0cc",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  },
+  {
+    "path": "docs/verification/root-integration-20261209/project-create-review/verify_candidate.py",
+    "sha256": "b85c3c9ff95de25ca7adc0530ffaf3c27085be4f6e7af711028d7ebf5e25595c",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  },
+  {
+    "path": "docs/verification/root-integration-20261209/project-create-review/verify_reference.py",
+    "sha256": "4dd4e7932d2bf0bed4586c96790869d9500da64caa9b61278670b72884ef7bbe",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  },
+  {
+    "path": "docs/verification/root-integration-20261209/navigation-review/new-project-read-only-load.patch",
+    "sha256": "a03860eec2a69e882a52b4a658cf1976da7268da6a62d4c45fb6325f5c792d95",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  },
+  {
+    "path": "docs/verification/root-integration-20261209/navigation-review/chat-project-loading-feedback.patch",
+    "sha256": "f1c8a3ac26b76b9e24a08940c9883c0b552d4a13f59393805602897558429f42",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  },
+  {
+    "path": "docs/verification/root-integration-20261209/navigation-review/REVIEW.zh-CN.md",
+    "sha256": "ea69b794270f37c073a335c7f6d1f7bc18f742798d84abfaf9e682f691fb83aa",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  },
+  {
+    "path": "docs/verification/root-integration-20261209/navigation-review/manifest.json",
+    "sha256": "d51f78d23aced73c100019ba13b1383f2683baa42dd2d12a45ed4f2ebe0da5be",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  },
+  {
+    "path": "docs/verification/root-integration-20261209/navigation-review/history-manifest.json",
+    "sha256": "49b4334b15786d5eae5ac3e9be79f250bdbfb8dba5a881ddf3bf78889d69d65f",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  },
+  {
+    "path": "docs/verification/root-integration-20261209/navigation-review/verification.json",
+    "sha256": "50a4d5d1cee82826554d00fd1af58c72ec7a0d9bc75ce713fa1e9bf379e758af",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  },
+  {
+    "path": "docs/verification/root-integration-20261209/navigation-review/verification.log",
+    "sha256": "311c269a1b3385e757eb477b40f41014c60445ced2a6acacf6b2c66dbc040b49",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  },
+  {
+    "path": "docs/verification/root-integration-20261209/navigation-review/swift-parse.json",
+    "sha256": "5b82f23568dda57ada4dfc6ea6b4bab84024362a36c8285366cfc356e5a18dad",
+    "kind": "read-only reviewer artifact; candidate patches manually merged, no claim of device verification"
+  }
+]

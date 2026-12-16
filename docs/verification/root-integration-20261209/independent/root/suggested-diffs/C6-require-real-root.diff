@@ -1,0 +1,12 @@
+--- a/DevKit/Apelin/Apelind/Session/Agent/AgentRunCode.swift
++++ b/DevKit/Apelin/Apelind/Session/Agent/AgentRunCode.swift
+@@ -202,6 +202,9 @@
+             nil
+         }
+         let asRoot = identity == .root
++        guard !asRoot || (getuid() == 0 && geteuid() == 0) else {
++            throw ApelinError(.denied, "root execution requires a host with real and effective uid 0")
++        }
+         let directory = try workingDirectory(request.workingDirectory, project: project.path)
+         let environment = Self.environment(
+             preset: preset,

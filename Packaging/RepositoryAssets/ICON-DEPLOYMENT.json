@@ -1,0 +1,10 @@
+{
+  "packageID": "com.zengniu.minis.app",
+  "packageIconURL": "https://ys8smjzty4-dot.github.io/ZengNiupackages/depictions/com.zengniu.minis.app/icon.png",
+  "repositoryOverlay": "Packaging/RepositoryAssets/",
+  "installedAppIcon": "src/ios/Assets.xcassets/AppIcon.appiconset",
+  "alternateIcons": "src/ios/Resources/AlternateIcons",
+  "remotePublished": false,
+  "existingDebsModified": false,
+  "iconSource": "assets/branding/cow-m-source.png"
+}

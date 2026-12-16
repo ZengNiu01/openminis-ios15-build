@@ -1,0 +1,8 @@
+[
+  {
+    "archive": "/var/minis/shared/minis-apelin/full-source-20261208-phone-confirm/Minis-ZN-Apelin-complete-source-20261208-phone-confirm.zip",
+    "member": "src/ios/DevelopmentKit/MinisLegacyNavigation.swift",
+    "sha256": "df52ac3c7ce9d28f5af29133c033c35ca1b1215e1e92161b1cee5db74f0c7337",
+    "output": "/var/minis/workspace/navigation-review/history/full-source-20261208-phone-confirm/MinisLegacyNavigation.swift"
+  }
+]

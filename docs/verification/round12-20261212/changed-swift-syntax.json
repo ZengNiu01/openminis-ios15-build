@@ -1,0 +1,191 @@
+{
+  "scope": "Swift grammar only, not Apple typecheck",
+  "files": [
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/AgentHandler.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/BuildHandler.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/FilesHandler.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/InstallHandler.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentRunCode.swift",
+      "currentHasSyntaxError": true,
+      "baselineHasSyntaxError": true
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/NativeExecution.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Install/InstallBridge.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Install/ManagedPackagePolicy.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/TaskRegistry.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinConsole/ConsoleRunner.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/SourceArchiveImport.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/AppOperation.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/AgentRunCode.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Files.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Install.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Tasks.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Tests/SessionHost/main.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Background/BackgroundKeepAliveManager.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+ToolDefinitions.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/MessageList/CollectionViewMessageListV3/Cells/BridgedAssistantFooterV3.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentAgentSessions.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentApprovalGate.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeExecution.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeInput.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativePermissions.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeSettingsPermissions.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeToolHosts.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentOperations+Coverage.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentOperations.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentRuntime.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentSessionInput.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisApelinSkills.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/NativeOperationExperience.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/SessionConnectionHealth.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView+MessagesArea.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    }
+  ],
+  "newSyntaxErrors": 0
+}

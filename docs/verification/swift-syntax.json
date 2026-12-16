@@ -1,0 +1,203 @@
+{
+  "validator": "tree-sitter-swift 0.7.4 (syntax only; NOT Apple-SDK typecheck)",
+  "files": [
+    {
+      "file": "src/ios/DevelopmentKit/DevelopmentApprovalGate.swift",
+      "errors": []
+    },
+    {
+      "file": "src/ios/DevelopmentKit/DevelopmentCenterView.swift",
+      "errors": []
+    },
+    {
+      "file": "src/ios/DevelopmentKit/DevelopmentOperations.swift",
+      "errors": []
+    },
+    {
+      "file": "src/ios/DevelopmentKit/DevelopmentProjectFiles.swift",
+      "errors": []
+    },
+    {
+      "file": "src/ios/DevelopmentKit/DevelopmentRuntime.swift",
+      "errors": []
+    },
+    {
+      "file": "src/ios/DevelopmentKit/MinisDevBridge.swift",
+      "errors": []
+    },
+    {
+      "file": "src/ios/DevelopmentKit/Tests/DevelopmentProtocolFixtureTests.swift",
+      "errors": []
+    },
+    {
+      "file": "src/ios/DevelopmentKit/Upstream/AppProtocol.swift",
+      "errors": []
+    },
+    {
+      "file": "src/ios/DevelopmentKit/Upstream/AppXPC.swift",
+      "errors": []
+    },
+    {
+      "file": "src/ios/DevelopmentKit/Upstream/DaemonClient.swift",
+      "errors": [
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 30,
+          "column": 1,
+          "text": "final class DaemonClient: ApelinTransport, @unchecked Sendable"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 30,
+          "column": 13,
+          "text": "DaemonClient"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 30,
+          "column": 27,
+          "text": "ApelinTransport"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 30,
+          "column": 46,
+          "text": "nchecked Sendable"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 31,
+          "column": 5,
+          "text": "static"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 33,
+          "column": 5,
+          "text": "private static"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 34,
+          "column": 5,
+          "text": "private static"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 35,
+          "column": 5,
+          "text": "private static"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 37,
+          "column": 5,
+          "text": "private static"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 39,
+          "column": 5,
+          "text": "private"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 45,
+          "column": 5,
+          "text": "private"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 46,
+          "column": 11,
+          "text": "private dynamic"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 47,
+          "column": 5,
+          "text": "private"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 48,
+          "column": 5,
+          "text": "private"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 88,
+          "column": 5,
+          "text": "private"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 107,
+          "column": 11,
+          "text": "private dynamic"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 113,
+          "column": 11,
+          "text": "private dynamic"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 119,
+          "column": 11,
+          "text": "private dynamic"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 160,
+          "column": 11,
+          "text": "private dynamic"
+        },
+        {
+          "kind": "ERROR",
+          "missing": false,
+          "line": 172,
+          "column": 11,
+          "text": "private dynamic"
+        }
+      ]
+    },
+    {
+      "file": "src/ios/DevelopmentKit/Upstream/RoothideRoot.swift",
+      "errors": []
+    },
+    {
+      "file": "src/ios/DevelopmentKit/Upstream/XPCEnvelope.swift",
+      "errors": []
+    },
+    {
+      "file": "src/ios/Views/Settings/SettingsSheet.swift",
+      "errors": []
+    },
+    {
+      "file": "src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift",
+      "errors": []
+    }
+  ],
+  "error_count": 20
+}

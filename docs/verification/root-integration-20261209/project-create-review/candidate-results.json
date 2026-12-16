@@ -1,0 +1,57 @@
+[
+  {
+    "check": "Swift tree-sitter syntax only",
+    "file": "src/ios/DevelopmentKit/DevelopmentAPI.swift",
+    "errors": []
+  },
+  {
+    "check": "Swift tree-sitter syntax only",
+    "file": "src/ios/DevelopmentKit/DevelopmentNewProjectView.swift",
+    "errors": []
+  },
+  {
+    "check": "UI default omission model",
+    "templates": 6,
+    "values": {},
+    "limit": "Python model of read Swift source, not execution of Swift"
+  },
+  {
+    "check": "upstream validator: missing-default structured value",
+    "kind": "bundleIDList",
+    "before": "string rejected",
+    "after": "parsed JSON accepted"
+  },
+  {
+    "check": "upstream validator: missing-default structured value",
+    "kind": "executableList",
+    "before": "string rejected",
+    "after": "parsed JSON accepted"
+  },
+  {
+    "check": "upstream validator: missing-default structured value",
+    "kind": "architectureMap",
+    "before": "string rejected",
+    "after": "parsed JSON accepted"
+  },
+  {
+    "check": "upstream enum validator",
+    "legal": "accepted",
+    "illegal": "rejected",
+    "limit": "TemplateParameter protocol omits allowed choices; candidate patch does not change protocol"
+  },
+  {
+    "check": "upstream template name validator",
+    "65 ASCII characters": "rejected",
+    "uiDirectoryLimit": 255
+  },
+  {
+    "check": "candidate source guard",
+    "errorVisible": true,
+    "typedRequestUnchanged": true,
+    "mutationRetryAdded": false
+  },
+  {
+    "check": "baseline hashes at verification time",
+    "changedByConcurrentWork": []
+  }
+]

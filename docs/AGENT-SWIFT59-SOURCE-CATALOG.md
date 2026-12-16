@@ -1,0 +1,31 @@
+# Agent fixed source acquisition catalog
+
+All revisions are exact. These are acquisitions, not a SwiftPM resolver output or a compiler result.
+
+|Identity|Version|Commit|Archive SHA-256|
+|---|---|---|---|
+|cstb|1.0.6|a47f4ecf3a139ac2f53ed27a984853c9f98097f1|b734d6872783cb09bea7851343dd9e95a7d2d1017e663414cb152235ce69766a|
+|kwwk|0.1.139|69e6e0bfac850366bb31e5706262421c9e3e74bb|c615e13ac7d1770afaa414005d185cf499442ea8c9bb96df50241ae790974af9|
+|libarchive.xcframework|1.0.1|554c59260965ac6afac43cfa6e813ea73917ac9d|23d997fce4222f9208facc3ab4ccec6b4e3003f13f926b8b64fef0d9075474ef|
+|libgit2.xcframework|1.0.0|983a47947dae35495cf367cf0bf7811ae59699e2|87b1e5fc02b07a18d1ba42a568a0ef933278afd80ebb4c9f581edd203c663662|
+|libpng|1.6.45|0eff23aca92a086b7892831f5cb4f58e15be9449|e9d3334ece47b4664566e397ffcd4faac785d7a933920a8bce989b1963d7ec3d|
+|libwebp|1.4.1|5f745a17b9a5c2a4283f17c2cde4517610ab5f99|66c731596f665aed19fae6487cc9c44f8767e9db6a309e8783415d2e2066db79|
+|swift-argument-parser|1.8.2|6a52f3251125d74daf04fcbd5e6f08a75d074382|23ab82e8be3b82b199a008e0044229ae327a8824734d917b78bcdde64ce81ec1|
+|swift-asn1|1.7.3|3b6410f7dee09eb33cdd26260c5fd47fda19b0e2|90c66e2d1efba093afc1bfee861d2208c43d122340218ce5558b3cebd1252b26|
+|swift-atomics|1.3.1|0442cb5a3f98ab802acb777929fdb446bda11a34|e2652977537003d50b8da1f330ef73d94e50e294b7f5a2fd0f2ddbb03fbf632f|
+|swift-collections|1.7.3|35a1edcb8ebd2bfe251d587f0b69e62af28f508c|53d8cd6a7a8647a47954f5207559834f0500579bc72394267c073ce23e222bda|
+|swift-crypto|4.5.2|da9d28d69ebe3894b18376c8f2395c2f37b8448f|a99226ce0535133ac5b54dc528904c3db7eddfca520853b2c3495b72f4f2b9cb|
+|swift-nio|2.103.0|21de5f08c1a166a6dd293d0e587ad977bf8dac5d|a01d201e948272035f080bc138a331ee2f34276eee198225ca712dd376ec0f3f|
+|swift-nio-http2|1.46.0|0f3e54e29c944c2e835ad52159da7d9e1c94ac69|1c480c39c01b8257f057df47b18a5cf9bc455fb4e6dcba1891c90ee07d7ec143|
+|swift-nio-ssl|2.37.5|322f3c2a4a21df31c84ca416bf65ee5e9059e440|bcf126465714339d8842af396bf9a670c00681f8e1df6f4b8a058b2e31d8a9df|
+|swift-system|1.8.1|869129b7bf4ecc57b97d0193ad29690ca2134750|bd18faa740f5bd92856c21bc6928d91511e153965087abbc81639c99491400a9|
+|zlib|1.3.2|f1d153b90420f9fcc6ef916cd67ea96f0e68d137|3c2df056498471bf9dacd415c48a31f053976b22b579b5ab3a56ee0f90c58fcb|
+|swift-nio-min|2.98.0|cd6710454f25733900e133c6caf5188952763c36|17d9db1c019879b3d4bf7b9127892b93ad517eb456de8395fe11904b0e4fdfec|
+|swift-certificates|1.19.4|449dbbecd0f31e82b510ada227ca152caa8b5e98|93f22f59f70b40600bff2e1debadd3e8f96d8579305e4a7755161baa81043db7|
+|libpng-c|gitlink|93bc3a848b533d612a121a0c31e304cd02be7465|19270a97f146438f74cc93582323d99810fb62dcd156e197335cdc76522fda63|
+|libwebp-c|gitlink|1344795cd5659d7526feee789be0991ba1e229fe|49fd6547daada901e891bbddf9bddc7a5f51fec3cef4467ba5bffe83bcf1c74f|
+|zlib-c|gitlink|afcd7d6652aaa890e426a22ee327d508783d76c8|4e7c4d6022ab062fba94013cbef518e6da0d2df01482a08dbb9c104883d404f1|
+
+Per-file inventories, source directories, manifest hashes and symlinks are in deps/agent-swift59/catalog.json. Each inventory is compared directly to its source tar archive by tools/agent-backport-check.py.
+
+Alternative evidence: swift-nio-min is only a comparison and never replaces selected swift-nio. Certificates is a declared test-only dependency acquisition, not an asserted root-lock resolver choice. Native C gitlinks are separate source objects.

@@ -1,0 +1,15 @@
+--- a/src/ios/DevelopmentKit/DevelopmentRuntime.swift
++++ b/src/ios/DevelopmentKit/DevelopmentRuntime.swift
+@@ -59,6 +59,12 @@
+                 result = success(try DevelopmentOperations.schema(fields["operation"]?.stringValue), operation: name, ticket: ticket)
+             } else {
+                 try ticket.check()
++                // CLI/AI PTY text bypasses per-operation screen/root consent.
++                // Keep direct interactive terminals in the manual UI only
++                // until an approved, command-bound input broker is available.
++                if ticket.cli && ["ptyOpen", "ptyAttach", "ptyResize", "ptyClose", "terminalInput"].contains(name) {
++                    throw MinisDevFailure(code: "terminal_manual_only", message: "原生交互终端仅可在开发中心手动使用；AI请使用逐次审批的原生agent执行设备命令。")
++                }
+                 let data: Any = try await MinisDevCall.$current.withValue(ticket) { () async throws -> Any in
+                     if DevelopmentAgentSessions.names.contains(name) {
+                         guard input == nil else { throw MinisDevFailure(code: "bad_request", message: "原生会话不接受文件描述符。") }

@@ -1,0 +1,571 @@
+{
+  "distributionRepositoryList": {
+    "keys": [
+      "repositories"
+    ],
+    "request": "DistributionRepositoryListRequest",
+    "file": "Distribution.swift"
+  },
+  "distributionRepositoryCreate": {
+    "keys": [
+      "name",
+      "description",
+      "owner"
+    ],
+    "request": "DistributionRepositoryCreateRequest",
+    "file": "Distribution.swift"
+  },
+  "distributionRepositoryLink": {
+    "keys": [
+      "fullName",
+      "overwrite"
+    ],
+    "request": "DistributionRepositoryLinkRequest",
+    "file": "Distribution.swift"
+  },
+  "distributionRepositoryUnlink": {
+    "keys": [],
+    "request": "DistributionRepositoryUnlinkRequest",
+    "file": "Distribution.swift"
+  },
+  "distributionPublish": {
+    "keys": [
+      "files",
+      "digests",
+      "repository"
+    ],
+    "request": "DistributionPublishRequest",
+    "file": "Distribution.swift"
+  },
+  "distributionRelease": {
+    "keys": [
+      "projectID",
+      "repository",
+      "files",
+      "digests",
+      "tag",
+      "commit",
+      "notes",
+      "problem"
+    ],
+    "request": "DistributionReleaseRequest",
+    "file": "Distribution.swift"
+  },
+  "feedbackSend": {
+    "keys": [
+      "title",
+      "body"
+    ],
+    "request": "FeedbackSendRequest",
+    "file": "Distribution.swift"
+  },
+  "feedbackRead": {
+    "keys": [
+      "number"
+    ],
+    "request": "FeedbackReadRequest",
+    "file": "Distribution.swift"
+  },
+  "feedbackEdit": {
+    "keys": [
+      "number",
+      "title",
+      "body",
+      "expectedTitle",
+      "expectedBody"
+    ],
+    "request": "FeedbackEditRequest",
+    "file": "Distribution.swift"
+  },
+  "feedbackStarState": {
+    "keys": [],
+    "request": "FeedbackStarStateRequest",
+    "file": "Distribution.swift"
+  },
+  "feedbackStar": {
+    "keys": [],
+    "request": "FeedbackStarRequest",
+    "file": "Distribution.swift"
+  },
+  "buildStart": {
+    "keys": [
+      "projectID",
+      "configuration",
+      "bootstrap"
+    ],
+    "request": "BuildStartRequest",
+    "file": "Build.swift"
+  },
+  "buildAttach": {
+    "keys": [
+      "taskID",
+      "afterSeq",
+      "waitMilliseconds"
+    ],
+    "request": "BuildAttachRequest",
+    "file": "Build.swift"
+  },
+  "buildCancel": {
+    "keys": [
+      "taskID"
+    ],
+    "request": "BuildCancelRequest",
+    "file": "Build.swift"
+  },
+  "environmentAttach": {
+    "keys": [
+      "taskID",
+      "afterSeq",
+      "waitMilliseconds"
+    ],
+    "request": "EnvironmentAttachRequest",
+    "file": "Environment.swift"
+  },
+  "environmentCancel": {
+    "keys": [
+      "taskID"
+    ],
+    "request": "EnvironmentCancelRequest",
+    "file": "Environment.swift"
+  },
+  "gitStatus": {
+    "keys": [
+      "projectID"
+    ],
+    "request": "GitStatusRequest",
+    "file": "Git.swift"
+  },
+  "gitDiff": {
+    "keys": [
+      "projectID",
+      "path",
+      "staged"
+    ],
+    "request": "GitDiffRequest",
+    "file": "Git.swift"
+  },
+  "gitStage": {
+    "keys": [
+      "projectID",
+      "paths"
+    ],
+    "request": "GitStageRequest",
+    "file": "Git.swift"
+  },
+  "gitUnstage": {
+    "keys": [
+      "projectID",
+      "paths"
+    ],
+    "request": "GitUnstageRequest",
+    "file": "Git.swift"
+  },
+  "gitCommit": {
+    "keys": [
+      "projectID",
+      "message",
+      "authorName",
+      "authorEmail",
+      "all"
+    ],
+    "request": "GitCommitRequest",
+    "file": "Git.swift"
+  },
+  "gitInit": {
+    "keys": [
+      "projectID"
+    ],
+    "request": "GitInitRequest",
+    "file": "Git.swift"
+  },
+  "gitClone": {
+    "keys": [
+      "url",
+      "branch",
+      "projectName"
+    ],
+    "request": "GitCloneRequest",
+    "file": "Git.swift"
+  },
+  "gitCloneInto": {
+    "keys": [
+      "projectID",
+      "url",
+      "branch"
+    ],
+    "request": "GitCloneIntoRequest",
+    "file": "Git.swift"
+  },
+  "gitFetch": {
+    "keys": [
+      "projectID",
+      "remote",
+      "branch"
+    ],
+    "request": "GitFetchRequest",
+    "file": "Git.swift"
+  },
+  "gitPull": {
+    "keys": [
+      "projectID",
+      "remote"
+    ],
+    "request": "GitPullRequest",
+    "file": "Git.swift"
+  },
+  "gitPush": {
+    "keys": [
+      "projectID",
+      "remote",
+      "branch",
+      "url",
+      "forceWithLease"
+    ],
+    "request": "GitPushRequest",
+    "file": "Git.swift"
+  },
+  "gitSettings": {
+    "keys": [],
+    "request": "GitSettingsRequest",
+    "file": "Git.swift"
+  },
+  "gitAuthorSet": {
+    "keys": [
+      "authorName",
+      "authorEmail"
+    ],
+    "request": "GitAuthorSetRequest",
+    "file": "Git.swift"
+  },
+  "gitCredentialSet": {
+    "keys": [
+      "host",
+      "username",
+      "token"
+    ],
+    "request": "GitCredentialSetRequest",
+    "file": "Git.swift"
+  },
+  "gitCredentialRemove": {
+    "keys": [
+      "host"
+    ],
+    "request": "GitCredentialRemoveRequest",
+    "file": "Git.swift"
+  },
+  "gitRepositoryCreate": {
+    "keys": [
+      "name",
+      "visibility",
+      "owner",
+      "description",
+      "problem"
+    ],
+    "request": "GitRepositoryCreateRequest",
+    "file": "Git.swift"
+  },
+  "gitIssueCreate": {
+    "keys": [
+      "repository",
+      "title",
+      "body",
+      "problem"
+    ],
+    "request": "GitIssueCreateRequest",
+    "file": "Git.swift"
+  },
+  "gitSquash": {
+    "keys": [
+      "projectID",
+      "base",
+      "count",
+      "message",
+      "expectedHead",
+      "preview"
+    ],
+    "request": "GitSquashRequest",
+    "file": "GitHistory.swift"
+  },
+  "gitRemoteList": {
+    "keys": [
+      "projectID"
+    ],
+    "request": "GitRemoteListRequest",
+    "file": "GitRemotes.swift"
+  },
+  "gitRemoteSet": {
+    "keys": [
+      "projectID",
+      "name",
+      "url"
+    ],
+    "request": "GitRemoteSetRequest",
+    "file": "GitRemotes.swift"
+  },
+  "gitRemoteRemove": {
+    "keys": [
+      "projectID",
+      "name"
+    ],
+    "request": "GitRemoteRemoveRequest",
+    "file": "GitRemotes.swift"
+  },
+  "gitResetPreview": {
+    "keys": [
+      "projectID",
+      "remote",
+      "branch"
+    ],
+    "request": "GitResetPreviewRequest",
+    "file": "GitReset.swift"
+  },
+  "gitResetToRemote": {
+    "keys": [
+      "projectID",
+      "remote",
+      "branch",
+      "expectedRemoteCommit",
+      "expectedHead",
+      "expectedURL"
+    ],
+    "request": "GitResetToRemoteRequest",
+    "file": "GitReset.swift"
+  },
+  "logStream": {
+    "keys": [
+      "filter",
+      "stream",
+      "afterSeq",
+      "waitMilliseconds",
+      "taskID"
+    ],
+    "request": "LogStreamRequest",
+    "file": "Logs.swift"
+  },
+  "crashList": {
+    "keys": [
+      "process",
+      "since"
+    ],
+    "request": "CrashListRequest",
+    "file": "Logs.swift"
+  },
+  "crashOpen": {
+    "keys": [
+      "id"
+    ],
+    "request": "CrashOpenRequest",
+    "file": "Logs.swift"
+  },
+  "crashSymbolicate": {
+    "keys": [
+      "id",
+      "projectID"
+    ],
+    "request": "CrashSymbolicateRequest",
+    "file": "Logs.swift"
+  },
+  "ptyOpen": {
+    "keys": [
+      "columns",
+      "rows",
+      "projectID",
+      "initialInput"
+    ],
+    "request": "PtyOpenRequest",
+    "file": "Terminal.swift"
+  },
+  "ptyAttach": {
+    "keys": [
+      "taskID",
+      "afterSeq",
+      "waitMilliseconds",
+      "wantsDescriptor"
+    ],
+    "request": "PtyAttachRequest",
+    "file": "Terminal.swift"
+  },
+  "ptyResize": {
+    "keys": [
+      "sessionID",
+      "columns",
+      "rows"
+    ],
+    "request": "PtyResizeRequest",
+    "file": "Terminal.swift"
+  },
+  "ptyClose": {
+    "keys": [
+      "sessionID"
+    ],
+    "request": "PtyCloseRequest",
+    "file": "Terminal.swift"
+  },
+  "installPackage": {
+    "keys": [
+      "artifactID",
+      "digest"
+    ],
+    "request": "InstallPackageRequest",
+    "file": "Install.swift"
+  },
+  "removePackage": {
+    "keys": [
+      "installationID"
+    ],
+    "request": "RemovePackageRequest",
+    "file": "Install.swift"
+  },
+  "installationList": {
+    "keys": [
+      "packageID",
+      "projectID"
+    ],
+    "request": "InstallationListRequest",
+    "file": "Install.swift"
+  },
+  "respring": {
+    "keys": [],
+    "request": "RespringRequest",
+    "file": "Install.swift"
+  },
+  "approvalDigestState": {
+    "keys": [
+      "projectID",
+      "kind",
+      "digest"
+    ],
+    "request": "ApprovalDigestStateRequest",
+    "file": "Install.swift"
+  },
+  "toolchainStatus": {
+    "keys": [],
+    "request": "ToolchainStatusRequest",
+    "file": "Toolchain.swift"
+  },
+  "toolchainCatalog": {
+    "keys": [],
+    "request": "ToolchainCatalogRequest",
+    "file": "Toolchain.swift"
+  },
+  "toolchainSetup": {
+    "keys": [
+      "source",
+      "components"
+    ],
+    "request": "ToolchainSetupRequest",
+    "file": "Toolchain.swift"
+  },
+  "toolchainSelfTest": {
+    "keys": [
+      "id"
+    ],
+    "request": "ToolchainSelfTestRequest",
+    "file": "Toolchain.swift"
+  },
+  "toolchainRemove": {
+    "keys": [
+      "id"
+    ],
+    "request": "ToolchainRemoveRequest",
+    "file": "Toolchain.swift"
+  },
+  "toolchainSetDefault": {
+    "keys": [
+      "id"
+    ],
+    "request": "ToolchainSetDefaultRequest",
+    "file": "Toolchain.swift"
+  },
+  "sdkList": {
+    "keys": [
+      "includeSources",
+      "readSources"
+    ],
+    "request": "SDKListRequest",
+    "file": "SDK.swift"
+  },
+  "sdkImport": {
+    "keys": [
+      "source"
+    ],
+    "request": "SDKImportRequest",
+    "file": "SDK.swift"
+  },
+  "sdkRemove": {
+    "keys": [
+      "id"
+    ],
+    "request": "SDKRemoveRequest",
+    "file": "SDK.swift"
+  },
+  "extensionList": {
+    "keys": [],
+    "request": "ExtensionListRequest",
+    "file": "Project.swift"
+  },
+  "projectCreate": {
+    "keys": [
+      "templateID",
+      "name",
+      "values",
+      "automaticallyName"
+    ],
+    "request": "ProjectCreateRequest",
+    "file": "Project.swift"
+  },
+  "projectRename": {
+    "keys": [
+      "projectID",
+      "displayName",
+      "onlyIfAutomatic"
+    ],
+    "request": "ProjectRenameRequest",
+    "file": "Project.swift"
+  },
+  "projectDelete": {
+    "keys": [
+      "projectID",
+      "projectName"
+    ],
+    "request": "ProjectDeleteRequest",
+    "file": "Project.swift"
+  },
+  "projectCheck": {
+    "keys": [
+      "projectID",
+      "purpose",
+      "bootstrap",
+      "environment"
+    ],
+    "request": "ProjectCheckRequest",
+    "file": "Project.swift"
+  },
+  "transferExport": {
+    "keys": [
+      "kind",
+      "id",
+      "createdBy"
+    ],
+    "request": "TransferExportRequest",
+    "file": "Transfer.swift"
+  },
+  "transferInspect": {
+    "keys": [
+      "source",
+      "fileName"
+    ],
+    "request": "TransferInspectRequest",
+    "file": "Transfer.swift"
+  },
+  "transferImport": {
+    "keys": [
+      "source",
+      "fileName",
+      "kind",
+      "projectName"
+    ],
+    "request": "TransferImportRequest",
+    "file": "Transfer.swift"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "applied": true,
+  "changes": [
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinCodeSign/CodeSigner.swift",
+      "call_commas_removed": 1,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Sources/ApelinMachO/MachOImage.swift",
+      "call_commas_removed": 1,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/MachO.swift",
+      "call_commas_removed": 1,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Support.swift",
+      "call_commas_removed": 2,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Types.swift",
+      "call_commas_removed": 1,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashReport/Model.swift",
+      "call_commas_removed": 1,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/Demangler.swift",
+      "call_commas_removed": 2,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinCrashSymbols/MachOSlice.swift",
+      "call_commas_removed": 1,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnostics/IcliSurface.swift",
+      "call_commas_removed": 4,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsCore/DiagnosticsTypes.swift",
+      "call_commas_removed": 2,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsCore/LiveLogs.swift",
+      "call_commas_removed": 1,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsCore/Logs.swift",
+      "call_commas_removed": 2,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DevicePasscode/DeviceUnlock.swift",
+      "call_commas_removed": 1,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DevicePasscode/PasscodeKeybag.swift",
+      "call_commas_removed": 1,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DiagnosticsWorker.swift",
+      "call_commas_removed": 2,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ConfirmLoaded/ConfirmLoaded.swift",
+      "call_commas_removed": 2,
+      "tests": []
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ConfirmLoaded/InjectionFilter.swift",
+      "call_commas_removed": 2,
+      "tests": []
+    }
+  ],
+  "semantic_typecheck": false
+}

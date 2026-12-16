@@ -1,0 +1,58 @@
+--- a/src/ios/DevelopmentKit/DevelopmentNavigation.swift
++++ b/src/ios/DevelopmentKit/DevelopmentNavigation.swift
+@@ -65,6 +65,7 @@
+     @State private var routeSessionID: String?
+     @State private var routeGeneration = UUID()
+     @State private var showing = false
++    @State private var routeLoading = false
+     @State private var routeProblem: String?
+     @ObservedObject private var workspace = DevelopmentWorkspaceStore.shared
+     func body(content: Content) -> some View {
+@@ -75,6 +76,13 @@
+                 let sid = vm.sessionId ?? vm.draftId ?? ""
+                 let generation = UUID()
+                 routeGeneration = generation
++                if requested != "fila" {
++                    route = requested
++                    routeProject = nil
++                    routeSessionID = sid
++                    routeLoading = true
++                    showing = true
++                }
+                 Task { @MainActor in
+                     await workspace.reload()
+                     guard routeGeneration == generation, sid == (vm.sessionId ?? vm.draftId ?? "") else { return }
+@@ -89,7 +97,7 @@
+                         UIApplication.shared.open(target, options: [:]) { ok in if !ok { Task { @MainActor in routeProblem = "Fila 未安装或未能打开当前会话目录。" } } }
+                         return
+                     }
+-                    route = requested; showing = true
++                    routeLoading = false
+                 }
+             }
+             .onAppear {
+@@ -106,9 +114,22 @@
+                 }
+             }
+             .alert("打开失败", isPresented: Binding(get: { routeProblem != nil }, set: { if !$0 { routeProblem = nil } })) { Button("确定") { routeProblem = nil } } message: { Text(routeProblem ?? "") }
+-            .sheet(isPresented: $showing) {
++            .sheet(isPresented: $showing, onDismiss: {
++                routeGeneration = UUID()
++                routeLoading = false
++            }) {
+                 MinisNavigationStack {
+-                    if let project = routeProject {
++                    if routeLoading {
++                        VStack(spacing: 16) {
++                            ProgressView("正在读取项目…")
++                            Button("关闭") {
++                                routeGeneration = UUID()
++                                showing = false
++                            }
++                        }
++                        .padding()
++                        .navigationTitle("读取项目")
++                    } else if let project = routeProject {
+                         Group {
+                             switch route {
+                             case "distribution": DevelopmentDistributionView(projectID: project.id)

@@ -1,0 +1,2525 @@
+{
+  "schemaVersion": 1,
+  "mode": "read-only-static-target-scope",
+  "buildTargets": [
+    "mainapp",
+    "Apelind",
+    "WorkerEnvironment",
+    "WorkerBuild",
+    "WorkerAgent",
+    "WorkerDiagnostics",
+    "WorkerLogReader"
+  ],
+  "configuration": "Release",
+  "platform": "iOS",
+  "compilerExecuted": false,
+  "semanticCompilationVerified": false,
+  "swiftPMResolutionVerified": false,
+  "buildReady": false,
+  "sourceCatalogProvenanceVerified": false,
+  "nativeTargets": [
+    {
+      "buildTarget": "mainapp",
+      "nativeTarget": "MinisShare",
+      "project": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "languageMode": "5.0",
+      "sourceCount": 4,
+      "products": []
+    },
+    {
+      "buildTarget": "mainapp",
+      "nativeTarget": "AgentWidgetExtension",
+      "project": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "languageMode": "5.0",
+      "sourceCount": 4,
+      "products": []
+    },
+    {
+      "buildTarget": "mainapp",
+      "nativeTarget": "MinisFileProvider",
+      "project": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "languageMode": "5.0",
+      "sourceCount": 6,
+      "products": []
+    },
+    {
+      "buildTarget": "mainapp",
+      "nativeTarget": "Minis",
+      "project": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "languageMode": "5.0",
+      "sourceCount": 693,
+      "products": [
+        {
+          "product": "ApelinCore",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "../../DevKit/Apelin/Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinProtocol",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "../../DevKit/Apelin/Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "SwiftAnthropic",
+          "packagePath": null,
+          "dependency": {
+            "kind": "url",
+            "location": "https://github.com/jamesrochabrun/SwiftAnthropic",
+            "requirement": {
+              "kind": "exactVersion",
+              "version": "2.2.0"
+            }
+          }
+        },
+        {
+          "product": "cmark-gfm",
+          "packagePath": null,
+          "dependency": {
+            "kind": "url",
+            "location": "https://github.com/swiftlang/swift-cmark",
+            "requirement": {
+              "kind": "upToNextMajorVersion",
+              "minimumVersion": "0.4.0"
+            }
+          }
+        },
+        {
+          "product": "cmark-gfm-extensions",
+          "packagePath": null,
+          "dependency": {
+            "kind": "url",
+            "location": "https://github.com/swiftlang/swift-cmark",
+            "requirement": {
+              "kind": "upToNextMajorVersion",
+              "minimumVersion": "0.4.0"
+            }
+          }
+        },
+        {
+          "product": "SwiftMath",
+          "packagePath": null,
+          "dependency": {
+            "kind": "url",
+            "location": "https://github.com/mgriebling/SwiftMath",
+            "requirement": {
+              "kind": "upToNextMajorVersion",
+              "minimumVersion": "1.7.3"
+            }
+          }
+        },
+        {
+          "product": "RealTimeCutVADLibrary",
+          "packagePath": null,
+          "dependency": {
+            "kind": "url",
+            "location": "https://github.com/helloooideeeeea/RealTimeCutVADLibrary.git",
+            "requirement": {
+              "kind": "upToNextMajorVersion",
+              "minimumVersion": "1.0.0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "buildTarget": "Apelind",
+      "nativeTarget": "Apelind",
+      "project": "/var/minis/workspace/mdv/DevKit/Apelin/Apelin.xcodeproj/project.pbxproj",
+      "languageMode": "5.0",
+      "sourceCount": 79,
+      "products": [
+        {
+          "product": "ApelinCore",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinProtocol",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinToolHost",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolHost",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinToolHost"
+          }
+        },
+        {
+          "product": "ApelinToolCore",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolHost",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinToolHost"
+          }
+        }
+      ]
+    },
+    {
+      "buildTarget": "WorkerEnvironment",
+      "nativeTarget": "WorkerEnvironment",
+      "project": "/var/minis/workspace/mdv/DevKit/Apelin/Apelin.xcodeproj/project.pbxproj",
+      "languageMode": "5.0",
+      "sourceCount": 1,
+      "products": [
+        {
+          "product": "ApelinCore",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinProtocol",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinEnvironment",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinGit",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        }
+      ]
+    },
+    {
+      "buildTarget": "WorkerBuild",
+      "nativeTarget": "WorkerBuild",
+      "project": "/var/minis/workspace/mdv/DevKit/Apelin/Apelin.xcodeproj/project.pbxproj",
+      "languageMode": "5.0",
+      "sourceCount": 1,
+      "products": [
+        {
+          "product": "ApelinCore",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinProtocol",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinProject",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinBuild",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        }
+      ]
+    },
+    {
+      "buildTarget": "WorkerAgent",
+      "nativeTarget": "WorkerAgent",
+      "project": "/var/minis/workspace/mdv/DevKit/Apelin/Apelin.xcodeproj/project.pbxproj",
+      "languageMode": "5.0",
+      "sourceCount": 1,
+      "products": [
+        {
+          "product": "ApelinCore",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinProtocol",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinProject",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinAgentWorker",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinAgent"
+          }
+        }
+      ]
+    },
+    {
+      "buildTarget": "WorkerDiagnostics",
+      "nativeTarget": "WorkerDiagnostics",
+      "project": "/var/minis/workspace/mdv/DevKit/Apelin/Apelin.xcodeproj/project.pbxproj",
+      "languageMode": "5.0",
+      "sourceCount": 1,
+      "products": [
+        {
+          "product": "ApelinCore",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinProtocol",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinDiagnosticsWorker",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinDiagnostics"
+          }
+        }
+      ]
+    },
+    {
+      "buildTarget": "WorkerLogReader",
+      "nativeTarget": "WorkerLogReader",
+      "project": "/var/minis/workspace/mdv/DevKit/Apelin/Apelin.xcodeproj/project.pbxproj",
+      "languageMode": "5.0",
+      "sourceCount": 1,
+      "products": [
+        {
+          "product": "ApelinCore",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinProtocol",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinKit"
+          }
+        },
+        {
+          "product": "ApelinLogReaderWorker",
+          "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+          "dependency": {
+            "kind": "path",
+            "location": "Packages/ApelinDiagnostics"
+          }
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "package": "ApelinAgent",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "manifest": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent/Package.swift",
+      "toolsVersion": "6.1",
+      "role": "compile-required",
+      "selectedTargets": [
+        "ApelinAgent",
+        "ApelinAgentWorker"
+      ],
+      "declaredLanguageModes": [
+        "6"
+      ],
+      "languageModeOrigin": "swiftLanguageModes"
+    },
+    {
+      "package": "ApelinDiagnostics",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "manifest": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics/Package.swift",
+      "toolsVersion": "5.10",
+      "role": "compile-required",
+      "selectedTargets": [
+        "ApelinCrashBlame",
+        "ApelinCrashReport",
+        "ApelinCrashSymbols",
+        "ApelinDiagnostics",
+        "ApelinDiagnosticsCore",
+        "ApelinDiagnosticsWorker",
+        "ApelinLogReader",
+        "ApelinLogReaderSPI",
+        "ApelinLogReaderWorker",
+        "ConfirmLoaded"
+      ],
+      "declaredLanguageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "SwiftPM default"
+    },
+    {
+      "package": "ApelinFormats",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "manifest": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats/Package.swift",
+      "toolsVersion": "6.0",
+      "role": "compile-required",
+      "selectedTargets": [
+        "ApelinCodeSign",
+        "ApelinDebArchive",
+        "ApelinDebian",
+        "ApelinMachO"
+      ],
+      "declaredLanguageModes": [
+        "6"
+      ],
+      "languageModeOrigin": "swiftLanguageModes"
+    },
+    {
+      "package": "ApelinKit",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "manifest": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit/Package.swift",
+      "toolsVersion": "5.9",
+      "role": "compile-required",
+      "selectedTargets": [
+        "ApelinBuild",
+        "ApelinCore",
+        "ApelinEnvironment",
+        "ApelinGit",
+        "ApelinGitOptions",
+        "ApelinProject",
+        "ApelinProtocol"
+      ],
+      "declaredLanguageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "swiftLanguageVersions"
+    },
+    {
+      "package": "ApelinToolHost",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolHost",
+      "manifest": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolHost/Package.swift",
+      "toolsVersion": "5.9",
+      "role": "compile-required",
+      "selectedTargets": [
+        "ApelinToolCore",
+        "ApelinToolHost"
+      ],
+      "declaredLanguageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "SwiftPM default"
+    },
+    {
+      "package": "ApelinToolchain",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolchain",
+      "manifest": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolchain/Package.swift",
+      "toolsVersion": "6.0",
+      "role": "compile-required",
+      "selectedTargets": [
+        "ApelinToolchain",
+        "CToolchainSystem"
+      ],
+      "declaredLanguageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "swiftLanguageModes"
+    }
+  ],
+  "selectedTargets": [
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "package": "ApelinAgent",
+      "target": "ApelinAgent",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerAgent/WorkerAgent",
+        "ApelinAgent:ApelinAgentWorker",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent:ApelinAgentWorker"
+      ],
+      "languageModes": [
+        "6"
+      ],
+      "languageModeOrigin": "swiftLanguageModes",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "package": "ApelinAgent",
+      "target": "ApelinAgentWorker",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerAgent/WorkerAgent",
+        "ApelinAgent:ApelinAgentWorker"
+      ],
+      "languageModes": [
+        "6"
+      ],
+      "languageModeOrigin": "swiftLanguageModes",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": "[.enableUpcomingFeature(\"ConciseMagicFile\")]",
+      "featureExpressions": [
+        ".enableUpcomingFeature(\"ConciseMagicFile\")"
+      ]
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "package": "ApelinDiagnostics",
+      "target": "ApelinCrashBlame",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerDiagnostics/WorkerDiagnostics",
+        "ApelinDiagnostics:ApelinDiagnosticsWorker",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "SwiftPM default",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "package": "ApelinDiagnostics",
+      "target": "ApelinCrashReport",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerDiagnostics/WorkerDiagnostics",
+        "ApelinDiagnostics:ApelinDiagnosticsWorker",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "SwiftPM default",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "package": "ApelinDiagnostics",
+      "target": "ApelinCrashSymbols",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerDiagnostics/WorkerDiagnostics",
+        "ApelinDiagnostics:ApelinDiagnosticsWorker",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "SwiftPM default",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "package": "ApelinDiagnostics",
+      "target": "ApelinDiagnostics",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerDiagnostics/WorkerDiagnostics",
+        "ApelinDiagnostics:ApelinDiagnosticsWorker",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "SwiftPM default",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "package": "ApelinDiagnostics",
+      "target": "ApelinDiagnosticsCore",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerDiagnostics/WorkerDiagnostics",
+        "ApelinDiagnostics:ApelinDiagnosticsWorker",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnostics"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "SwiftPM default",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "package": "ApelinDiagnostics",
+      "target": "ApelinDiagnosticsWorker",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerDiagnostics/WorkerDiagnostics",
+        "ApelinDiagnostics:ApelinDiagnosticsWorker"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "SwiftPM default",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": "[.enableUpcomingFeature(\"ConciseMagicFile\")]",
+      "featureExpressions": [
+        ".enableUpcomingFeature(\"ConciseMagicFile\")"
+      ]
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "package": "ApelinDiagnostics",
+      "target": "ApelinLogReader",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerDiagnostics/WorkerDiagnostics",
+        "ApelinDiagnostics:ApelinDiagnosticsWorker",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinLogReaderWorker"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "SwiftPM default",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "package": "ApelinDiagnostics",
+      "target": "ApelinLogReaderSPI",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerDiagnostics/WorkerDiagnostics",
+        "ApelinDiagnostics:ApelinDiagnosticsWorker",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinLogReaderWorker",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinLogReader"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "SwiftPM default",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "package": "ApelinDiagnostics",
+      "target": "ApelinLogReaderWorker",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerDiagnostics/WorkerDiagnostics",
+        "ApelinDiagnostics:ApelinDiagnosticsWorker",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "SwiftPM default",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": "[.enableUpcomingFeature(\"ConciseMagicFile\")]",
+      "featureExpressions": [
+        ".enableUpcomingFeature(\"ConciseMagicFile\")"
+      ]
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "package": "ApelinDiagnostics",
+      "target": "ConfirmLoaded",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerDiagnostics/WorkerDiagnostics",
+        "ApelinDiagnostics:ApelinDiagnosticsWorker",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "SwiftPM default",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "package": "ApelinFormats",
+      "target": "ApelinCodeSign",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerEnvironment/WorkerEnvironment",
+        "ApelinKit:ApelinEnvironment",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+        "ApelinToolchain:ApelinToolchain",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolchain:ApelinToolchain",
+        "ApelinFormats:ApelinCodeSign"
+      ],
+      "languageModes": [
+        "6"
+      ],
+      "languageModeOrigin": "swiftLanguageModes",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "package": "ApelinFormats",
+      "target": "ApelinDebArchive",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerEnvironment/WorkerEnvironment",
+        "ApelinKit:ApelinEnvironment",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+        "ApelinFormats:ApelinDebArchive"
+      ],
+      "languageModes": [
+        "6"
+      ],
+      "languageModeOrigin": "swiftLanguageModes",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "package": "ApelinFormats",
+      "target": "ApelinDebian",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerEnvironment/WorkerEnvironment",
+        "ApelinKit:ApelinEnvironment",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+        "ApelinFormats:ApelinDebian"
+      ],
+      "languageModes": [
+        "6"
+      ],
+      "languageModeOrigin": "swiftLanguageModes",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "package": "ApelinFormats",
+      "target": "ApelinMachO",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerEnvironment/WorkerEnvironment",
+        "ApelinKit:ApelinEnvironment",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+        "ApelinFormats:ApelinMachO"
+      ],
+      "languageModes": [
+        "6"
+      ],
+      "languageModeOrigin": "swiftLanguageModes",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "package": "ApelinKit",
+      "target": "ApelinBuild",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerBuild/WorkerBuild",
+        "ApelinKit:ApelinBuild"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "swiftLanguageVersions",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": "swiftSettings",
+      "featureExpressions": [
+        ".enableUpcomingFeature(\"ConciseMagicFile\")"
+      ]
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "package": "ApelinKit",
+      "target": "ApelinCore",
+      "kind": ".target",
+      "reachedBy": [
+        "mainapp/Minis",
+        "ApelinKit:ApelinCore"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "swiftLanguageVersions",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": "swiftSettings",
+      "featureExpressions": [
+        ".enableUpcomingFeature(\"ConciseMagicFile\")"
+      ]
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "package": "ApelinKit",
+      "target": "ApelinEnvironment",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerEnvironment/WorkerEnvironment",
+        "ApelinKit:ApelinEnvironment"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "swiftLanguageVersions",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": "swiftSettings",
+      "featureExpressions": [
+        ".enableUpcomingFeature(\"ConciseMagicFile\")"
+      ]
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "package": "ApelinKit",
+      "target": "ApelinGit",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerEnvironment/WorkerEnvironment",
+        "ApelinKit:ApelinEnvironment",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "swiftLanguageVersions",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": "swiftSettings",
+      "featureExpressions": [
+        ".enableUpcomingFeature(\"ConciseMagicFile\")"
+      ]
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "package": "ApelinKit",
+      "target": "ApelinGitOptions",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerEnvironment/WorkerEnvironment",
+        "ApelinKit:ApelinEnvironment",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinGit"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "swiftLanguageVersions",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "package": "ApelinKit",
+      "target": "ApelinProject",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerEnvironment/WorkerEnvironment",
+        "ApelinKit:ApelinEnvironment",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "swiftLanguageVersions",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": "swiftSettings",
+      "featureExpressions": [
+        ".enableUpcomingFeature(\"ConciseMagicFile\")"
+      ]
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "package": "ApelinKit",
+      "target": "ApelinProtocol",
+      "kind": ".target",
+      "reachedBy": [
+        "mainapp/Minis",
+        "ApelinKit:ApelinProtocol"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "swiftLanguageVersions",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": "swiftSettings",
+      "featureExpressions": [
+        ".enableUpcomingFeature(\"ConciseMagicFile\")"
+      ]
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolHost",
+      "package": "ApelinToolHost",
+      "target": "ApelinToolCore",
+      "kind": ".target",
+      "reachedBy": [
+        "Apelind/Apelind",
+        "ApelinToolHost:ApelinToolHost",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolHost:ApelinToolHost"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "SwiftPM default",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolHost",
+      "package": "ApelinToolHost",
+      "target": "ApelinToolHost",
+      "kind": ".target",
+      "reachedBy": [
+        "Apelind/Apelind",
+        "ApelinToolHost:ApelinToolHost"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "SwiftPM default",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolchain",
+      "package": "ApelinToolchain",
+      "target": "ApelinToolchain",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerEnvironment/WorkerEnvironment",
+        "ApelinKit:ApelinEnvironment",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+        "ApelinToolchain:ApelinToolchain"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "swiftLanguageModes",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolchain",
+      "package": "ApelinToolchain",
+      "target": "CToolchainSystem",
+      "kind": ".target",
+      "reachedBy": [
+        "WorkerEnvironment/WorkerEnvironment",
+        "ApelinKit:ApelinEnvironment",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+        "ApelinToolchain:ApelinToolchain",
+        "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolchain:ApelinToolchain"
+      ],
+      "languageModes": [
+        "5"
+      ],
+      "languageModeOrigin": "swiftLanguageModes",
+      "compilerSettingsParsed": true,
+      "compilerSettingsVerified": false,
+      "swiftSettingsExpression": ""
+    }
+  ],
+  "targetEdges": [
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinProtocol",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinCore",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolHost:ApelinToolHost",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolHost:ApelinToolCore",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinCore",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinProtocol",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinGit",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinGit",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinCore",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinGit",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinGitOptions",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinGit",
+      "product": "GitKit",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/Lakr233/libgit2.xcframework.git",
+        "identity": "libgit2.xcframework",
+        "alias": "libgit2.xcframework",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "packagePath": null,
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinProject",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinProject",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinCore",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinProject",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinProtocol",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+      "product": "ArchiveKit",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+        "identity": "libarchive.xcframework",
+        "alias": "libarchive.xcframework",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "packagePath": null,
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+      "product": "ApelinMachO",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinFormats",
+        "identity": "apelinformats",
+        "alias": "apelinformats",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+      "product": "ApelinDebian",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinFormats",
+        "identity": "apelinformats",
+        "alias": "apelinformats",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+      "product": "ApelinDebArchive",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinFormats",
+        "identity": "apelinformats",
+        "alias": "apelinformats",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats:ApelinDebArchive",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats:ApelinDebian",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats:ApelinDebArchive",
+      "product": "ArchiveKit",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+        "identity": "libarchive.xcframework",
+        "alias": "libarchive.xcframework",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "packagePath": null,
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinEnvironment",
+      "product": "ApelinToolchain",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinToolchain",
+        "identity": "apelintoolchain",
+        "alias": "apelintoolchain",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolchain",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolchain:ApelinToolchain",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolchain:CToolchainSystem",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolchain:ApelinToolchain",
+      "product": "ApelinCodeSign",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinFormats",
+        "identity": "apelinformats",
+        "alias": "apelinformats",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinBuild",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinCore",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinBuild",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinProtocol",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinBuild",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinProject",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinBuild",
+      "product": "ApelinMachO",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinFormats",
+        "identity": "apelinformats",
+        "alias": "apelinformats",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinBuild",
+      "product": "ApelinCodeSign",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinFormats",
+        "identity": "apelinformats",
+        "alias": "apelinformats",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinBuild",
+      "product": "ApelinDebian",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinFormats",
+        "identity": "apelinformats",
+        "alias": "apelinformats",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit:ApelinBuild",
+      "product": "ApelinDebArchive",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinFormats",
+        "identity": "apelinformats",
+        "alias": "apelinformats",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent:ApelinAgentWorker",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent:ApelinAgent",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent:ApelinAgent",
+      "product": "KWWKAgent",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/yellowplushq/kwwk.git",
+        "identity": "kwwk",
+        "alias": "kwwk",
+        "requirementExpression": {
+          "exact": "\"0.1.139\""
+        }
+      },
+      "packagePath": null,
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent:ApelinAgent",
+      "product": "KWWKMCP",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/yellowplushq/kwwk.git",
+        "identity": "kwwk",
+        "alias": "kwwk",
+        "requirementExpression": {
+          "exact": "\"0.1.139\""
+        }
+      },
+      "packagePath": null,
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent:ApelinAgent",
+      "product": "KWWKAI",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/yellowplushq/kwwk.git",
+        "identity": "kwwk",
+        "alias": "kwwk",
+        "requirementExpression": {
+          "exact": "\"0.1.139\""
+        }
+      },
+      "packagePath": null,
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent:ApelinAgent",
+      "product": "NIOCore",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/apple/swift-nio.git",
+        "identity": "swift-nio",
+        "alias": "swift-nio",
+        "requirementExpression": {
+          "_": [
+            "\"2.98.0\"..<\"2.104.0\""
+          ]
+        }
+      },
+      "packagePath": null,
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent:ApelinAgent",
+      "product": "ApelinProtocol",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinKit",
+        "identity": "apelinkit",
+        "alias": "apelinkit",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent:ApelinAgent",
+      "product": "ApelinCore",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinKit",
+        "identity": "apelinkit",
+        "alias": "apelinkit",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent:ApelinAgent",
+      "product": "ApelinProject",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinKit",
+        "identity": "apelinkit",
+        "alias": "apelinkit",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent:ApelinAgent",
+      "product": "ApelinToolCore",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinToolHost",
+        "identity": "apelintoolhost",
+        "alias": "apelintoolhost",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolHost",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent:ApelinAgentWorker",
+      "product": "KWWKAI",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/yellowplushq/kwwk.git",
+        "identity": "kwwk",
+        "alias": "kwwk",
+        "requirementExpression": {
+          "exact": "\"0.1.139\""
+        }
+      },
+      "packagePath": null,
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent:ApelinAgentWorker",
+      "product": "ApelinCore",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinKit",
+        "identity": "apelinkit",
+        "alias": "apelinkit",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent:ApelinAgentWorker",
+      "product": "ApelinProtocol",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinKit",
+        "identity": "apelinkit",
+        "alias": "apelinkit",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnostics",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnostics",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsCore",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnostics",
+      "product": "IcliKit",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/owngoal-dev/icli.git",
+        "identity": "icli",
+        "alias": "icli",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "packagePath": null,
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinCrashReport",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinCrashSymbols",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinCrashSymbols",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinCrashReport",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinCrashBlame",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinCrashBlame",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinCrashReport",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ConfirmLoaded",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ConfirmLoaded",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsCore",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinLogReaderWorker",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinLogReaderWorker",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinLogReader",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinLogReader",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsCore",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinLogReader",
+      "target": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinLogReaderSPI",
+      "kind": "target"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinLogReaderWorker",
+      "product": "ApelinCore",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinKit",
+        "identity": "apelinkit",
+        "alias": "apelinkit",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinLogReaderWorker",
+      "product": "ApelinProtocol",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinKit",
+        "identity": "apelinkit",
+        "alias": "apelinkit",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker",
+      "product": "ApelinCore",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinKit",
+        "identity": "apelinkit",
+        "alias": "apelinkit",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "kind": "product"
+    },
+    {
+      "source": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics:ApelinDiagnosticsWorker",
+      "product": "ApelinProtocol",
+      "dependency": {
+        "kind": "path",
+        "location": "../ApelinKit",
+        "identity": "apelinkit",
+        "alias": "apelinkit",
+        "requirementExpression": {}
+      },
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "kind": "product"
+    }
+  ],
+  "manifestDependencyDeclarations": [
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "kind": "url",
+      "location": "https://github.com/Lakr233/libgit2.xcframework.git",
+      "identity": "libgit2.xcframework",
+      "alias": "libgit2.xcframework",
+      "requirementExpression": {
+        "from": "\"1.0.0\""
+      },
+      "resolvedPath": null
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "kind": "url",
+      "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+      "identity": "libarchive.xcframework",
+      "alias": "libarchive.xcframework",
+      "requirementExpression": {
+        "from": "\"1.0.0\""
+      },
+      "resolvedPath": null
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "kind": "path",
+      "location": "../ApelinFormats",
+      "identity": "apelinformats",
+      "alias": "apelinformats",
+      "requirementExpression": {},
+      "resolvedPath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "kind": "url",
+      "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+      "identity": "libarchive.xcframework",
+      "alias": "libarchive.xcframework",
+      "requirementExpression": {
+        "from": "\"1.0.0\""
+      },
+      "resolvedPath": null
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "kind": "path",
+      "location": "../ApelinToolchain",
+      "identity": "apelintoolchain",
+      "alias": "apelintoolchain",
+      "requirementExpression": {},
+      "resolvedPath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolchain"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolchain",
+      "kind": "path",
+      "location": "../ApelinFormats",
+      "identity": "apelinformats",
+      "alias": "apelinformats",
+      "requirementExpression": {},
+      "resolvedPath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "kind": "url",
+      "location": "https://github.com/yellowplushq/kwwk.git",
+      "identity": "kwwk",
+      "alias": "kwwk",
+      "requirementExpression": {
+        "exact": "\"0.1.139\""
+      },
+      "resolvedPath": null
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "kind": "url",
+      "location": "https://github.com/apple/swift-nio.git",
+      "identity": "swift-nio",
+      "alias": "swift-nio",
+      "requirementExpression": {
+        "_": [
+          "\"2.98.0\"..<\"2.104.0\""
+        ]
+      },
+      "resolvedPath": null
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "kind": "path",
+      "location": "../ApelinKit",
+      "identity": "apelinkit",
+      "alias": "apelinkit",
+      "requirementExpression": {},
+      "resolvedPath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "kind": "path",
+      "location": "../ApelinToolHost",
+      "identity": "apelintoolhost",
+      "alias": "apelintoolhost",
+      "requirementExpression": {},
+      "resolvedPath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolHost"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "kind": "url",
+      "location": "https://github.com/owngoal-dev/icli.git",
+      "identity": "icli",
+      "alias": "icli",
+      "requirementExpression": {
+        "from": "\"1.0.0\""
+      },
+      "resolvedPath": null
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "kind": "path",
+      "location": "../ApelinKit",
+      "identity": "apelinkit",
+      "alias": "apelinkit",
+      "requirementExpression": {},
+      "resolvedPath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit"
+    }
+  ],
+  "unresolvedDependencies": [
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/Lakr233/libgit2.xcframework.git",
+        "identity": "libgit2.xcframework",
+        "alias": "libgit2.xcframework",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "No local source checkout for declared dependency",
+      "role": "manifest-declaration-envelope",
+      "product": null
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+        "identity": "libarchive.xcframework",
+        "alias": "libarchive.xcframework",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "No local source checkout for declared dependency",
+      "role": "manifest-declaration-envelope",
+      "product": null
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+        "identity": "libarchive.xcframework",
+        "alias": "libarchive.xcframework",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "No local source checkout for declared dependency",
+      "role": "manifest-declaration-envelope",
+      "product": null
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/jamesrochabrun/SwiftAnthropic",
+        "requirement": {
+          "kind": "exactVersion",
+          "version": "2.2.0"
+        }
+      },
+      "reason": "Direct Xcode product has no local source checkout",
+      "role": "compile-required",
+      "product": "SwiftAnthropic"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/swiftlang/swift-cmark",
+        "requirement": {
+          "kind": "upToNextMajorVersion",
+          "minimumVersion": "0.4.0"
+        }
+      },
+      "reason": "Direct Xcode product has no local source checkout",
+      "role": "compile-required",
+      "product": "cmark-gfm"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/swiftlang/swift-cmark",
+        "requirement": {
+          "kind": "upToNextMajorVersion",
+          "minimumVersion": "0.4.0"
+        }
+      },
+      "reason": "Direct Xcode product has no local source checkout",
+      "role": "compile-required",
+      "product": "cmark-gfm-extensions"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/mgriebling/SwiftMath",
+        "requirement": {
+          "kind": "upToNextMajorVersion",
+          "minimumVersion": "1.7.3"
+        }
+      },
+      "reason": "Direct Xcode product has no local source checkout",
+      "role": "compile-required",
+      "product": "SwiftMath"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/helloooideeeeea/RealTimeCutVADLibrary.git",
+        "requirement": {
+          "kind": "upToNextMajorVersion",
+          "minimumVersion": "1.0.0"
+        }
+      },
+      "reason": "Direct Xcode product has no local source checkout",
+      "role": "compile-required",
+      "product": "RealTimeCutVADLibrary"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/Lakr233/libgit2.xcframework.git",
+        "identity": "libgit2.xcframework",
+        "alias": "libgit2.xcframework",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "GitKit"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+        "identity": "libarchive.xcframework",
+        "alias": "libarchive.xcframework",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "ArchiveKit"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+        "identity": "libarchive.xcframework",
+        "alias": "libarchive.xcframework",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "ArchiveKit"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/yellowplushq/kwwk.git",
+        "identity": "kwwk",
+        "alias": "kwwk",
+        "requirementExpression": {
+          "exact": "\"0.1.139\""
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "KWWKAgent"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/yellowplushq/kwwk.git",
+        "identity": "kwwk",
+        "alias": "kwwk",
+        "requirementExpression": {
+          "exact": "\"0.1.139\""
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "KWWKMCP"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/yellowplushq/kwwk.git",
+        "identity": "kwwk",
+        "alias": "kwwk",
+        "requirementExpression": {
+          "exact": "\"0.1.139\""
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "KWWKAI"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/apple/swift-nio.git",
+        "identity": "swift-nio",
+        "alias": "swift-nio",
+        "requirementExpression": {
+          "_": [
+            "\"2.98.0\"..<\"2.104.0\""
+          ]
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "NIOCore"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/yellowplushq/kwwk.git",
+        "identity": "kwwk",
+        "alias": "kwwk",
+        "requirementExpression": {
+          "exact": "\"0.1.139\""
+        }
+      },
+      "reason": "No local source checkout for declared dependency",
+      "role": "manifest-declaration-envelope",
+      "product": null
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/apple/swift-nio.git",
+        "identity": "swift-nio",
+        "alias": "swift-nio",
+        "requirementExpression": {
+          "_": [
+            "\"2.98.0\"..<\"2.104.0\""
+          ]
+        }
+      },
+      "reason": "No local source checkout for declared dependency",
+      "role": "manifest-declaration-envelope",
+      "product": null
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/owngoal-dev/icli.git",
+        "identity": "icli",
+        "alias": "icli",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "IcliKit"
+    },
+    {
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/owngoal-dev/icli.git",
+        "identity": "icli",
+        "alias": "icli",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "No local source checkout for declared dependency",
+      "role": "manifest-declaration-envelope",
+      "product": null
+    }
+  ],
+  "blockers": [
+    {
+      "code": "unresolved-dependency",
+      "detail": "No local source checkout for declared dependency",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/Lakr233/libgit2.xcframework.git",
+        "identity": "libgit2.xcframework",
+        "alias": "libgit2.xcframework",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "No local source checkout for declared dependency",
+      "role": "manifest-declaration-envelope",
+      "product": null
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "No local source checkout for declared dependency",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+        "identity": "libarchive.xcframework",
+        "alias": "libarchive.xcframework",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "No local source checkout for declared dependency",
+      "role": "manifest-declaration-envelope",
+      "product": null
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "No local source checkout for declared dependency",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+        "identity": "libarchive.xcframework",
+        "alias": "libarchive.xcframework",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "No local source checkout for declared dependency",
+      "role": "manifest-declaration-envelope",
+      "product": null
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "Direct Xcode product has no local source checkout",
+      "packagePath": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/jamesrochabrun/SwiftAnthropic",
+        "requirement": {
+          "kind": "exactVersion",
+          "version": "2.2.0"
+        }
+      },
+      "reason": "Direct Xcode product has no local source checkout",
+      "role": "compile-required",
+      "product": "SwiftAnthropic"
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "Direct Xcode product has no local source checkout",
+      "packagePath": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/swiftlang/swift-cmark",
+        "requirement": {
+          "kind": "upToNextMajorVersion",
+          "minimumVersion": "0.4.0"
+        }
+      },
+      "reason": "Direct Xcode product has no local source checkout",
+      "role": "compile-required",
+      "product": "cmark-gfm"
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "Direct Xcode product has no local source checkout",
+      "packagePath": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/swiftlang/swift-cmark",
+        "requirement": {
+          "kind": "upToNextMajorVersion",
+          "minimumVersion": "0.4.0"
+        }
+      },
+      "reason": "Direct Xcode product has no local source checkout",
+      "role": "compile-required",
+      "product": "cmark-gfm-extensions"
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "Direct Xcode product has no local source checkout",
+      "packagePath": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/mgriebling/SwiftMath",
+        "requirement": {
+          "kind": "upToNextMajorVersion",
+          "minimumVersion": "1.7.3"
+        }
+      },
+      "reason": "Direct Xcode product has no local source checkout",
+      "role": "compile-required",
+      "product": "SwiftMath"
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "Direct Xcode product has no local source checkout",
+      "packagePath": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/helloooideeeeea/RealTimeCutVADLibrary.git",
+        "requirement": {
+          "kind": "upToNextMajorVersion",
+          "minimumVersion": "1.0.0"
+        }
+      },
+      "reason": "Direct Xcode product has no local source checkout",
+      "role": "compile-required",
+      "product": "RealTimeCutVADLibrary"
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "Selected product has no local source checkout",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/Lakr233/libgit2.xcframework.git",
+        "identity": "libgit2.xcframework",
+        "alias": "libgit2.xcframework",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "GitKit"
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "Selected product has no local source checkout",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+        "identity": "libarchive.xcframework",
+        "alias": "libarchive.xcframework",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "ArchiveKit"
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "Selected product has no local source checkout",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+        "identity": "libarchive.xcframework",
+        "alias": "libarchive.xcframework",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "ArchiveKit"
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "Selected product has no local source checkout",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/yellowplushq/kwwk.git",
+        "identity": "kwwk",
+        "alias": "kwwk",
+        "requirementExpression": {
+          "exact": "\"0.1.139\""
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "KWWKAgent"
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "Selected product has no local source checkout",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/yellowplushq/kwwk.git",
+        "identity": "kwwk",
+        "alias": "kwwk",
+        "requirementExpression": {
+          "exact": "\"0.1.139\""
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "KWWKMCP"
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "Selected product has no local source checkout",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/yellowplushq/kwwk.git",
+        "identity": "kwwk",
+        "alias": "kwwk",
+        "requirementExpression": {
+          "exact": "\"0.1.139\""
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "KWWKAI"
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "Selected product has no local source checkout",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/apple/swift-nio.git",
+        "identity": "swift-nio",
+        "alias": "swift-nio",
+        "requirementExpression": {
+          "_": [
+            "\"2.98.0\"..<\"2.104.0\""
+          ]
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "NIOCore"
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "No local source checkout for declared dependency",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/yellowplushq/kwwk.git",
+        "identity": "kwwk",
+        "alias": "kwwk",
+        "requirementExpression": {
+          "exact": "\"0.1.139\""
+        }
+      },
+      "reason": "No local source checkout for declared dependency",
+      "role": "manifest-declaration-envelope",
+      "product": null
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "No local source checkout for declared dependency",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/apple/swift-nio.git",
+        "identity": "swift-nio",
+        "alias": "swift-nio",
+        "requirementExpression": {
+          "_": [
+            "\"2.98.0\"..<\"2.104.0\""
+          ]
+        }
+      },
+      "reason": "No local source checkout for declared dependency",
+      "role": "manifest-declaration-envelope",
+      "product": null
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "Selected product has no local source checkout",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/owngoal-dev/icli.git",
+        "identity": "icli",
+        "alias": "icli",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "Selected product has no local source checkout",
+      "role": "compile-required",
+      "product": "IcliKit"
+    },
+    {
+      "code": "unresolved-dependency",
+      "detail": "No local source checkout for declared dependency",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "dependency": {
+        "kind": "url",
+        "location": "https://github.com/owngoal-dev/icli.git",
+        "identity": "icli",
+        "alias": "icli",
+        "requirementExpression": {
+          "from": "\"1.0.0\""
+        }
+      },
+      "reason": "No local source checkout for declared dependency",
+      "role": "manifest-declaration-envelope",
+      "product": null
+    }
+  ],
+  "excludedLocalPackages": [
+    {
+      "package": "Runestone",
+      "packagePath": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/Runestone",
+      "reason": "No selected native product, reachable target, or declared package edge"
+    }
+  ],
+  "requirements": {
+    "selectedManifestToolsVersionLowerBound": "6.1",
+    "declarationEnvelopeToolsVersionLowerBound": "6.1",
+    "declaredOrDefaultLanguageModes": [
+      "5",
+      "5.0",
+      "6"
+    ],
+    "languageModeCompilerLowerBound": "6",
+    "languageModeSelectionVerified": false,
+    "languageModePolicy": "minimum allowed mode per target, then maximum of target lower bounds; supported-mode lists are alternatives, not a requirement to use their highest mode",
+    "sourceSyntaxMinimumCompilerVersion": null,
+    "sourceSyntaxStatus": "not inferred from tools-version or language mode; requires real compiler/typecheck",
+    "completeness": "incomplete",
+    "declarationEnvelopePolicy": "all .package declarations of reachable packages, conservatively expanded; manifest-only packages are not asserted to be compiled or necessarily evaluated by a resolver"
+  },
+  "limitations": [
+    "Package.swift is executable Swift. This parser accepts literal graph fields only; no manifest execution.",
+    "No source download, pin solving, revision/hash authentication, SDK check, plugin execution or compilation.",
+    "Missing external packages may raise all reported lower bounds. No finite complete maximum is claimed.",
+    "Language modes are not source syntax/SDK/ABI availability proofs. Opaque settings are exposed.",
+    "A declared-but-unused dependency is in the separate resolution envelope, not the compile target closure.",
+    "Excluding a package in this report does not remove files or disable any production feature."
+  ],
+  "requiredPackages": [
+    {
+      "name": "ApelinAgent",
+      "path": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "manifest": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent/Package.swift",
+      "minimumToolsVersion": "6.1",
+      "selectedTargets": [
+        "ApelinAgent",
+        "ApelinAgentWorker"
+      ],
+      "declaredLanguageModes": [
+        "6"
+      ]
+    },
+    {
+      "name": "ApelinDiagnostics",
+      "path": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "manifest": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics/Package.swift",
+      "minimumToolsVersion": "5.10",
+      "selectedTargets": [
+        "ApelinCrashBlame",
+        "ApelinCrashReport",
+        "ApelinCrashSymbols",
+        "ApelinDiagnostics",
+        "ApelinDiagnosticsCore",
+        "ApelinDiagnosticsWorker",
+        "ApelinLogReader",
+        "ApelinLogReaderSPI",
+        "ApelinLogReaderWorker",
+        "ConfirmLoaded"
+      ],
+      "declaredLanguageModes": [
+        "5"
+      ]
+    },
+    {
+      "name": "ApelinFormats",
+      "path": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "manifest": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats/Package.swift",
+      "minimumToolsVersion": "6.0",
+      "selectedTargets": [
+        "ApelinCodeSign",
+        "ApelinDebArchive",
+        "ApelinDebian",
+        "ApelinMachO"
+      ],
+      "declaredLanguageModes": [
+        "6"
+      ]
+    },
+    {
+      "name": "ApelinKit",
+      "path": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "manifest": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit/Package.swift",
+      "minimumToolsVersion": "5.9",
+      "selectedTargets": [
+        "ApelinBuild",
+        "ApelinCore",
+        "ApelinEnvironment",
+        "ApelinGit",
+        "ApelinGitOptions",
+        "ApelinProject",
+        "ApelinProtocol"
+      ],
+      "declaredLanguageModes": [
+        "5"
+      ]
+    },
+    {
+      "name": "ApelinToolHost",
+      "path": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolHost",
+      "manifest": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolHost/Package.swift",
+      "minimumToolsVersion": "5.9",
+      "selectedTargets": [
+        "ApelinToolCore",
+        "ApelinToolHost"
+      ],
+      "declaredLanguageModes": [
+        "5"
+      ]
+    },
+    {
+      "name": "ApelinToolchain",
+      "path": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolchain",
+      "manifest": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinToolchain/Package.swift",
+      "minimumToolsVersion": "6.0",
+      "selectedTargets": [
+        "ApelinToolchain",
+        "CToolchainSystem"
+      ],
+      "declaredLanguageModes": [
+        "5"
+      ]
+    }
+  ],
+  "unusedPackages": [
+    {
+      "name": "Runestone",
+      "path": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/Runestone",
+      "reason": "No selected native product, reachable target, or declared package edge"
+    }
+  ],
+  "unresolvedExternalDependencies": [
+    {
+      "url": "https://github.com/Lakr233/libgit2.xcframework.git",
+      "requiredBy": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "product": null,
+      "role": "manifest-declaration-envelope",
+      "reason": "No local source checkout for declared dependency"
+    },
+    {
+      "url": "https://github.com/Lakr233/libarchive.xcframework.git",
+      "requiredBy": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "product": null,
+      "role": "manifest-declaration-envelope",
+      "reason": "No local source checkout for declared dependency"
+    },
+    {
+      "url": "https://github.com/Lakr233/libarchive.xcframework.git",
+      "requiredBy": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "product": null,
+      "role": "manifest-declaration-envelope",
+      "reason": "No local source checkout for declared dependency"
+    },
+    {
+      "url": "https://github.com/jamesrochabrun/SwiftAnthropic",
+      "requiredBy": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "product": "SwiftAnthropic",
+      "role": "compile-required",
+      "reason": "Direct Xcode product has no local source checkout"
+    },
+    {
+      "url": "https://github.com/swiftlang/swift-cmark",
+      "requiredBy": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "product": "cmark-gfm",
+      "role": "compile-required",
+      "reason": "Direct Xcode product has no local source checkout"
+    },
+    {
+      "url": "https://github.com/swiftlang/swift-cmark",
+      "requiredBy": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "product": "cmark-gfm-extensions",
+      "role": "compile-required",
+      "reason": "Direct Xcode product has no local source checkout"
+    },
+    {
+      "url": "https://github.com/mgriebling/SwiftMath",
+      "requiredBy": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "product": "SwiftMath",
+      "role": "compile-required",
+      "reason": "Direct Xcode product has no local source checkout"
+    },
+    {
+      "url": "https://github.com/helloooideeeeea/RealTimeCutVADLibrary.git",
+      "requiredBy": "/var/minis/workspace/mdv/src/ios/Minis.xcodeproj/project.pbxproj",
+      "product": "RealTimeCutVADLibrary",
+      "role": "compile-required",
+      "reason": "Direct Xcode product has no local source checkout"
+    },
+    {
+      "url": "https://github.com/Lakr233/libgit2.xcframework.git",
+      "requiredBy": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "product": "GitKit",
+      "role": "compile-required",
+      "reason": "Selected product has no local source checkout"
+    },
+    {
+      "url": "https://github.com/Lakr233/libarchive.xcframework.git",
+      "requiredBy": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinKit",
+      "product": "ArchiveKit",
+      "role": "compile-required",
+      "reason": "Selected product has no local source checkout"
+    },
+    {
+      "url": "https://github.com/Lakr233/libarchive.xcframework.git",
+      "requiredBy": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinFormats",
+      "product": "ArchiveKit",
+      "role": "compile-required",
+      "reason": "Selected product has no local source checkout"
+    },
+    {
+      "url": "https://github.com/yellowplushq/kwwk.git",
+      "requiredBy": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "product": "KWWKAgent",
+      "role": "compile-required",
+      "reason": "Selected product has no local source checkout"
+    },
+    {
+      "url": "https://github.com/yellowplushq/kwwk.git",
+      "requiredBy": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "product": "KWWKMCP",
+      "role": "compile-required",
+      "reason": "Selected product has no local source checkout"
+    },
+    {
+      "url": "https://github.com/yellowplushq/kwwk.git",
+      "requiredBy": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "product": "KWWKAI",
+      "role": "compile-required",
+      "reason": "Selected product has no local source checkout"
+    },
+    {
+      "url": "https://github.com/apple/swift-nio.git",
+      "requiredBy": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "product": "NIOCore",
+      "role": "compile-required",
+      "reason": "Selected product has no local source checkout"
+    },
+    {
+      "url": "https://github.com/yellowplushq/kwwk.git",
+      "requiredBy": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "product": null,
+      "role": "manifest-declaration-envelope",
+      "reason": "No local source checkout for declared dependency"
+    },
+    {
+      "url": "https://github.com/apple/swift-nio.git",
+      "requiredBy": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinAgent",
+      "product": null,
+      "role": "manifest-declaration-envelope",
+      "reason": "No local source checkout for declared dependency"
+    },
+    {
+      "url": "https://github.com/owngoal-dev/icli.git",
+      "requiredBy": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "product": "IcliKit",
+      "role": "compile-required",
+      "reason": "Selected product has no local source checkout"
+    },
+    {
+      "url": "https://github.com/owngoal-dev/icli.git",
+      "requiredBy": "/var/minis/workspace/mdv/DevKit/Apelin/Packages/ApelinDiagnostics",
+      "product": null,
+      "role": "manifest-declaration-envelope",
+      "reason": "No local source checkout for declared dependency"
+    }
+  ],
+  "minimumToolsVersion": "6.1",
+  "minimumToolsVersionComplete": false
+}

@@ -1,0 +1,7 @@
+5269f7119038ae8e8ff56f4794ac022245aeb75a Fix FFmpeg macOS host generator for round 3 cloud build
+155146f5b3329869314fdc5d30919c1d147fa63d Fix round 3 WidgetBundle availability dispatch
+9bc46b74a8477e723756b72e2299374528527512 Fix generic toolbar background and logging interpolation in round 3
+2b1ebe5e143d5c5b438f39c82cae718908e06423 Isolate initial session loading from the SwiftUI task builder
+2a76eb0d81fc31084d4e88fb239f23d776cd6c12 Qualify engine tool arguments with KWWKAI JSONValue
+0e7ac140e6e6b67738aeec099eeafb71e0b14f27 Retry round 3 build after hosted runner capacity failure
+bb519b7ea23bceba28e7f03fed539be7469877e1 Move round 3 cloud build to macOS 26 Intel runners

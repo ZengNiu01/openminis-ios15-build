@@ -1,0 +1,16 @@
+{
+  "swiftSyntaxErrors": [],
+  "sourceContractChecks": {
+    "no_fast_deep_product_cases": true,
+    "style_does_not_write_user_thinking": true,
+    "gate_before_native_shell_file_dispatch": true,
+    "plan_hard_refusal": true,
+    "per_task_cancellation_handler": true,
+    "one_tool_active_per_session": true,
+    "automatic_effective_value_sent_to_request": true,
+    "supported_levels_sorted": true,
+    "request_snapshot_preserved": true,
+    "no_native_permission_mode_changes": true
+  },
+  "scope": "Swift tree-sitter syntax and production-source contract checks; no Apple SDK Swift typecheck or device runtime"
+}

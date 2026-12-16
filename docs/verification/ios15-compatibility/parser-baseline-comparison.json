@@ -1,0 +1,58 @@
+[
+  {
+    "baseline": [
+      {
+        "type": "ERROR",
+        "text": "prefix +"
+      }
+    ],
+    "current": [
+      {
+        "type": "ERROR",
+        "text": "prefix +"
+      }
+    ],
+    "path": "src/ios/Views/Chat/ToolLiveSheet.swift",
+    "sameNodes": true
+  },
+  {
+    "baseline": [
+      {
+        "type": "!",
+        "text": ""
+      },
+      {
+        "type": "!",
+        "text": ""
+      }
+    ],
+    "current": [
+      {
+        "type": "!",
+        "text": ""
+      },
+      {
+        "type": "!",
+        "text": ""
+      }
+    ],
+    "path": "src/ios/Views/Chat/WebPreviewSheet.swift",
+    "sameNodes": true
+  },
+  {
+    "baseline": [
+      {
+        "type": "ERROR",
+        "text": "#endif"
+      }
+    ],
+    "current": [
+      {
+        "type": "ERROR",
+        "text": "#endif"
+      }
+    ],
+    "path": "src/ios/Views/ContentView/ContentView+SessionList.swift",
+    "sameNodes": true
+  }
+]

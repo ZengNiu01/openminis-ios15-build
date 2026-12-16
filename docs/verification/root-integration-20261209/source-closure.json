@@ -1,0 +1,21 @@
+{
+  "issues": [],
+  "targets": [
+    "MinisShare",
+    "AgentWidgetExtension",
+    "MinisFileProvider",
+    "Minis"
+  ],
+  "sources": {
+    "DevelopmentAgentSessions.swift": [
+      "/var/minis/workspace/mdv/src/ios/DevelopmentKit/DevelopmentAgentSessions.swift"
+    ],
+    "DevelopmentRootOwnerCheck.swift": [
+      "/var/minis/workspace/mdv/src/ios/DevelopmentKit/DevelopmentRootOwnerCheck.swift"
+    ],
+    "MinisLegacyNavigation.swift": [
+      "/var/minis/workspace/mdv/src/ios/DevelopmentKit/MinisLegacyNavigation.swift"
+    ]
+  },
+  "noTests": true
+}

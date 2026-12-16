@@ -1,0 +1,623 @@
+--- a/src/ios/Agent/Chat/AIChatViewModel+Fallback.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+Fallback.swift
+@@ -1,6 +1,193 @@
+ import Foundation
+ 
+ private let logger = AppLogger(category: "AIChatVM")
++
++// BEGIN ChatRateLimitRetryState
++/// One logical model request owns this state, across handshake and consumption.
++/// Never stored on the VM or keyed globally by session. Main-actor callers only.
++@MainActor
++final class ChatRateLimitRetryState {
++    static let maxRetries = 5
++    static let delaySeconds = 5
++    private var attempts: [String: Int] = [:]
++    private var errors: [String: LLMError] = [:]
++
++    struct Request {
++        let key: String
++        let provider: any AgentProvider
++        let messages: [AgentMessage]
++        let systemPrompt: String?
++        let tools: [AgentToolDefinition]
++        let maxTokens: Int
++        let thinkingLevel: ThinkingLevel
++        let entryId: String?
++    }
++    private var requests: [String: Request] = [:]
++    private(set) var openedRequest: Request?
++
++    func request(for key: String) -> Request? { requests[key] }
++    func remember(_ request: Request) { requests[request.key] = request }
++    func didOpen(_ request: Request) { openedRequest = request }
++    func failure(for key: String) -> LLMError? { errors[key] }
++
++    /// The initial failed send does not consume a retry; reserving a countdown
++    /// does. Keeping the error also prevents outer fallback layers from making
++    /// an uncounted extra request after the fifth retry fails.
++    func noteFailure(_ error: LLMError, for key: String) { errors[key] = error }
++
++    func reserveRetry(for key: String) -> Int? {
++        let count = attempts[key, default: 0]
++        guard count < Self.maxRetries else { return nil }
++        attempts[key] = count + 1
++        return count + 1
++    }
++
++    func responseSucceeded(for key: String) {
++        attempts[key] = nil
++        errors[key] = nil
++    }
++}
++// END ChatRateLimitRetryState
++
++extension AIChatViewModel {
++    /// Entry id distinguishes two configured instances serving the same model.
++    private func rateLimitRequestKey(provider: any AgentProvider, entryId: String?) -> String {
++        entryId ?? "\(provider.name)|\(provider.model.id)"
++    }
++
++    private func waitForRateLimitRetry(
++        state: ChatRateLimitRetryState, key: String, error: LLMError,
++        chatMessage: ChatMessage?, entryId: String?
++    ) async throws {
++        try Task.checkCancellation()
++        guard let attempt = state.reserveRetry(for: key) else {
++            RetryLogStore.shared.resolvePending(key: retryLogKey, outcome: .failed, kind: .autoRetry)
++            throw error
++        }
++        autoRetryAttempt = attempt
++        chatMessage?.error = "模型请求受到限流，5 秒后自动重试（\(attempt)/5）"
++        RetryLogStore.shared.record(RetryLogEvent(
++            kind: .autoRetry, attempt: attempt,
++            maxAttempts: ChatRateLimitRetryState.maxRetries,
++            delaySeconds: ChatRateLimitRetryState.delaySeconds,
++            reason: "模型限流，5 秒后重试", model: retryLogModelLabel(entryId: entryId)
++        ), key: retryLogKey)
++        defer {
++            autoRetryAttempt = 0
++            autoRetryCountdown = 0
++            chatMessage?.error = nil
++        }
++        for remaining in stride(from: ChatRateLimitRetryState.delaySeconds, through: 1, by: -1) {
++            autoRetryCountdown = remaining
++            try await Task.sleep(nanoseconds: 1_000_000_000)
++            try Task.checkCancellation()
++        }
++    }
++
++    /// Retry only the model request, never the agent/tool loop. The returned
++    /// lazy handle is NOT success. Stream-consumption recovery shares `state`.
++    func streamWithRateLimitRetry(
++        provider: any AgentProvider, messages: [AgentMessage], systemPrompt: String?,
++        tools: [AgentToolDefinition], maxTokens: Int, thinkingLevel: ThinkingLevel,
++        chatMessage: ChatMessage?, entryId: String?, state: ChatRateLimitRetryState
++    ) async throws -> AsyncThrowingStream<AgentStreamEvent, Error> {
++        let key = rateLimitRequestKey(provider: provider, entryId: entryId)
++        let retryRequest = state.failure(for: key) == nil ? nil : state.request(for: key)
++        let request = retryRequest ?? ChatRateLimitRetryState.Request(
++            key: key, provider: provider, messages: messages, systemPrompt: systemPrompt,
++            tools: tools, maxTokens: maxTokens, thinkingLevel: thinkingLevel, entryId: entryId
++        )
++        state.remember(request)
++        while true {
++            try Task.checkCancellation()
++            if let error = state.failure(for: key) {
++                try await waitForRateLimitRetry(state: state, key: key, error: error,
++                                               chatMessage: chatMessage, entryId: entryId)
++            }
++            try Task.checkCancellation()
++            if let chatMessage, !self.messages.contains(where: { $0.id == chatMessage.id }) {
++                throw CancellationError()
++            }
++            // Do not send using credentials captured before a provider removal.
++            if let hit = providerProblem(forEntryId: entryId) {
++                throw LLMError.providerError(message: ProviderAvailabilityRules.message(hit.problem, identity: hit.identity))
++            }
++            do {
++                let stream = try await request.provider.streamAgentMessage(
++                    messages: request.messages, systemPrompt: request.systemPrompt, tools: request.tools,
++                    maxTokens: request.maxTokens, thinkingLevel: request.thinkingLevel
++                )
++                state.didOpen(request)
++                return stream
++            } catch let error as LLMError where error.isRateLimitForChatRetry {
++                state.noteFailure(error, for: key)
++            }
++        }
++    }
++
++    /// Restart stream consumption with fresh parser locals after a 429. Partial
++    /// tool declarations have not executed: execution happens only after this
++    /// function returns. Committed history and terminal tool results stay put.
++    func processStreamWithRateLimitRetry(
++        stream: AsyncThrowingStream<AgentStreamEvent, Error>, msgIdx: Int,
++        provider: any AgentProvider, messages requestMessages: [AgentMessage],
++        systemPrompt: String?, tools: [AgentToolDefinition], maxTokens: Int,
++        chatMessage: ChatMessage?, entryId: String?, state: ChatRateLimitRetryState
++    ) async throws -> StreamResult {
++        // The auto-retry ladder may have honored an explicit user model switch.
++        // Always consume/retry with the identity and payload that opened THIS stream.
++        let opened = state.openedRequest
++        let responseProvider = opened?.provider ?? provider
++        let responseEntryId = opened?.entryId ?? entryId
++        let key = opened?.key ?? rateLimitRequestKey(provider: provider, entryId: entryId)
++        let messageId = chatMessage?.id
++        var currentStream = stream
++        var currentIndex = msgIdx
++        while true {
++            try Task.checkCancellation()
++            if let messageId {
++                guard let index = messages.firstIndex(where: { $0.id == messageId }) else {
++                    throw CancellationError()
++                }
++                currentIndex = index
++            }
++            do {
++                let result = try await processStreamEvents(stream: currentStream, msgIdx: currentIndex, provider: responseProvider)
++                try Task.checkCancellation()
++                // A completed usable response counts as reconnection. Metadata,
++                // keepalives, partial tokens followed by 429 and empty wrappers
++                // cannot repeatedly reset the consecutive-failure budget.
++                if !result.isStreamInterrupted && (!result.assistantText.isEmpty || !result.toolEntries.isEmpty
++                    || !(result.reasoningContent ?? "").isEmpty) {
++                    state.responseSucceeded(for: key)
++                    RetryLogStore.shared.resolvePending(key: retryLogKey, outcome: .succeeded, kind: .autoRetry)
++                }
++                return result
++            } catch let error as LLMError where error.isRateLimitForChatRetry {
++                try Task.checkCancellation()
++                state.noteFailure(error, for: key)
++                guard let messageId, let index = messages.firstIndex(where: { $0.id == messageId }) else {
++                    throw error
++                }
++                currentIndex = index
++                Self.clearUncommittedStreamTail(messages[index], committedBlockCount: committedBlockCount)
++                messages[index].streamInterruptCount += 1
++                messages[index].isAwaitingModelResponse = true
++                var thinkingLevel = sessionId.flatMap { ProviderConfigStore.shared.inferenceConfig(for: $0)?.thinkingLevel } ?? .off
++                if let responseEntryId, let entry = ProviderConfigStore.shared.entry(for: responseEntryId) {
++                    thinkingLevel = min(thinkingLevel, entry.effectiveMaxThinkingLevel)
++                }
++                currentStream = try await streamWithRateLimitRetry(
++                    provider: responseProvider, messages: opened?.messages ?? requestMessages,
++                    systemPrompt: opened?.systemPrompt ?? systemPrompt,
++                    tools: opened?.tools ?? tools, maxTokens: opened?.maxTokens ?? maxTokens,
++                    thinkingLevel: opened?.thinkingLevel ?? thinkingLevel,
++                    chatMessage: chatMessage, entryId: responseEntryId, state: state
++                )
++            }
++        }
++    }
++}
+ 
+ // MARK: - Auto-Retry + Group-Level Fallback
+ 
+@@ -26,9 +213,8 @@
+     /// 5xx status AND only inside a group. Deliberately not applied to every
+     /// `transientError`: a dropped connection, a DNS failure, a TTFB stall or
+     /// an empty response carries no status code, and switching models does not
+-    /// fix any of them — those keep the full 3/5/10/15/30s ladder. `always`
+-    /// never reaches here (it falls back before auto-retry), and `rateLimited`
+-    /// / `providerError` are `isFallbackable` and never reach here either.
++    /// fix any of them — those keep the full 3/5/10/15/30s ladder. Explicit
++    /// throttling has its separate shared 5 x 5s budget before any strategy.
+     nonisolated static func retryDelaysFor(error: Error, hasGroup: Bool) -> [Int] {
+         guard hasGroup, (error as? LLMError)?.isServerCapacityTransient == true else {
+             return retryDelays
+@@ -48,8 +234,10 @@
+         maxTokens: Int,
+         chatMessage: ChatMessage?,
+         delays: [Int]? = nil,
+-        entryId: String? = nil
++        entryId: String? = nil,
++        rateLimitState: ChatRateLimitRetryState? = nil
+     ) async throws -> AsyncThrowingStream<AgentStreamEvent, Error> {
++        let rateLimitState = rateLimitState ?? ChatRateLimitRetryState()
+         var lastError: Error?
+         var currentProvider = initialProvider
+         // [T-provider-live-check] The entry `currentProvider` was built for,
+@@ -57,6 +245,7 @@
+         var checkedEntryId = entryId
+         let retryDelays = delays ?? Self.retryDelays
+         for attempt in 0...retryDelays.count {
++            try Task.checkCancellation()
+             if attempt > 0 {
+                 // [T-stop-queued-cancel-error] A stopped turn must not start a
+                 // countdown: the failure it would show is most likely the
+@@ -124,19 +313,20 @@
+                     logger.error("🔀ROUTE auto-retry: entry=\(checkedEntryId ?? "nil") \(String(describing: hit.problem)) instance=\(hit.identity.instanceId) — not sending")
+                     throw LLMError.providerError(message: ProviderAvailabilityRules.message(hit.problem, identity: hit.identity))
+                 }
+-                let stream = try await currentProvider.streamAgentMessage(
++                try Task.checkCancellation()
++                let stream = try await streamWithRateLimitRetry(
++                    provider: currentProvider,
+                     messages: messages,
+                     systemPrompt: systemPrompt,
+                     tools: tools,
+                     maxTokens: maxTokens,
+-                    thinkingLevel: thinkLvl
++                    thinkingLevel: thinkLvl,
++                    chatMessage: chatMessage, entryId: checkedEntryId, state: rateLimitState
+                 )
+-                if attempt > 0 {
+-                    RetryLogStore.shared.resolvePending(key: retryLogKey, outcome: .succeeded, kind: .autoRetry)
+-                }
++                // A lazy handle is not response success; consumption resolves logs.
+                 self.autoRetryAttempt = 0
+                 return stream
+-            } catch let error as LLMError where error.isRetryable {
++            } catch let error as LLMError where error.isRetryable && !error.isRateLimitForChatRetry {
+                 lastError = error
+                 continue
+             } catch {
+@@ -182,8 +372,9 @@
+     /// recovery; only the `advancing`/`fallbackable` branches below are actual
+     /// fallback. [diag-0800 Q1]
+     ///
+-    /// On provider-level errors (rate limit, invalid key, provider rejection)
+-    /// immediately fallback to the next model in the group. On retryable errors
++    /// Explicit rate limits use five fixed 5s retries before group fallback,
++    /// including the `always` strategy. Invalid keys/provider rejections still
++    /// immediately fall back to the next model. On other retryable errors
+     /// (network, 5xx), retry with countdown on the current entry via
+     /// `streamWithAutoRetry`; if retries are exhausted, also fallback to the next
+     /// model in the group.
+@@ -197,8 +388,10 @@
+         lastContextTokens: Int = 0,
+         chatMessage: ChatMessage?,
+         activeGroupId: inout String?,
+-        activeEntryId: inout String?
++        activeEntryId: inout String?,
++        rateLimitState: ChatRateLimitRetryState? = nil
+     ) async throws -> AsyncThrowingStream<AgentStreamEvent, Error> {
++        let rateLimitState = rateLimitState ?? ChatRateLimitRetryState()
+         var currentProvider = initialProvider
+         var currentSystemPrompt = initialSystemPrompt
+         var currentEntryId = activeEntryId
+@@ -211,6 +404,7 @@
+         }
+ 
+         while true {
++            try Task.checkCancellation()
+             // [T-provider-live-check] Before EVERY request: is the provider
+             // instance this request would go to still there, and enabled?
+             //
+@@ -297,12 +491,14 @@
+                 if let eid = currentEntryId, let entry = ProviderConfigStore.shared.entry(for: eid) {
+                     thinkLvl = min(thinkLvl, entry.effectiveMaxThinkingLevel)
+                 }
+-                let stream = try await currentProvider.streamAgentMessage(
++                let stream = try await streamWithRateLimitRetry(
++                    provider: currentProvider,
+                     messages: messages,
+                     systemPrompt: currentSystemPrompt,
+                     tools: tools,
+                     maxTokens: maxTok,
+-                    thinkingLevel: thinkLvl
++                    thinkingLevel: thinkLvl,
++                    chatMessage: chatMessage, entryId: currentEntryId, state: rateLimitState
+                 )
+                 // Success — update binding if we fell back to a different entry
+                 let prevEntryId = activeEntryId
+@@ -341,9 +537,9 @@
+                     logger.info("🔀ROUTE success with original entry=\(currentEntryId ?? "nil")")
+                 }
+                 return stream
+-            } catch let error as LLMError where error.isFallbackable {
+-                // Provider-level error (rate limit, invalid key, provider rejection):
+-                // immediately try next model in group without retry countdown.
++            } catch let error as LLMError where error.isFallbackable || error.isRateLimitForChatRetry {
++                // Throttling reaches routing only after its shared retry budget.
++                // Other provider-level errors still advance without countdown.
+                 logger.error("🔀ROUTE entry=\(currentEntryId ?? "nil") fallbackable error: \(error.localizedDescription)")
+                 if let eid = currentEntryId, let entry = ProviderConfigStore.shared.entry(for: eid) {
+                     let inst = ProviderConfigStore.shared.instance(for: entry.providerInstanceId)?.label ?? entry.model.provider
+@@ -388,6 +584,7 @@
+                 currentSystemPrompt = rebuiltPrompt
+                 // continue loop — will try next entry immediately
+             } catch {
++                try Task.checkCancellation()
+                 // Check if group uses "always" fallback strategy — if so, treat all
+                 // errors as immediately fallbackable (skip auto-retry on current model).
+                 let groupFallbackStrategy = activeGroupId
+@@ -467,7 +664,8 @@
+                         maxTokens: dynamicMaxTokens(provider: currentProvider, model: retryModel, lastContextTokens: lastContextTokens),
+                         chatMessage: chatMessage,
+                         delays: retryDelaysFor(error: error, hasGroup: hasFallbackTarget),
+-                        entryId: currentEntryId
++                        entryId: currentEntryId,
++                        rateLimitState: rateLimitState
+                     )
+                     // Auto-retry succeeded
+                     let prevEntryId = activeEntryId
+@@ -491,6 +689,7 @@
+                     }
+                     return stream
+                 } catch {
++                    try Task.checkCancellation()
+                     // Auto-retry exhausted — attempt group fallback
+                     logger.error("🔀ROUTE auto-retry exhausted for entry=\(currentEntryId ?? "nil"), attempting group fallback")
+                     if let eid = currentEntryId, let entry = ProviderConfigStore.shared.entry(for: eid) {
+@@ -557,29 +756,53 @@
+         chatMessage: ChatMessage?,
+         msgIdx: Int,
+         activeGroupId: inout String?,
+-        activeEntryId: inout String?
++        activeEntryId: inout String?,
++        rateLimitState: ChatRateLimitRetryState? = nil
+     ) async throws -> StreamResult {
++        let rateLimitState = rateLimitState ?? ChatRateLimitRetryState()
++        var currentProvider = provider
++        var currentSystemPrompt = systemPrompt
+         // Track entries we've gotten empty responses from to avoid infinite loops.
+         var emptyResponseEntries: Set<String> = []
+ 
+         while true {
++            try Task.checkCancellation()
++            let previousEntryId = activeEntryId
+             let fbStream = try await streamWithGroupFallback(
+-                provider: provider,
++                provider: currentProvider,
+                 messages: messages,
+                 baseSystemPrompt: baseSystemPrompt,
+-                systemPrompt: systemPrompt,
++                systemPrompt: currentSystemPrompt,
+                 tools: tools,
+                 model: model,
+                 lastContextTokens: lastContextTokens,
+                 chatMessage: chatMessage,
+                 activeGroupId: &activeGroupId,
+-                activeEntryId: &activeEntryId
++                activeEntryId: &activeEntryId,
++                rateLimitState: rateLimitState
+             )
+-            let result = try await processStreamEvents(
+-                stream: fbStream,
+-                msgIdx: msgIdx,
+-                provider: provider
+-            )
++            if activeEntryId != previousEntryId, let entryId = activeEntryId,
++               let entry = ProviderConfigStore.shared.entry(for: entryId) {
++                currentProvider = await makeAgentProvider(for: entry)
++                currentSystemPrompt = baseSystemPrompt
++                if let fragment = entry.model.capabilityPromptFragment { currentSystemPrompt? += "\n\n" + fragment }
++                if let fragment = entry.model.agentBehaviorPromptFragment { currentSystemPrompt? += "\n\n" + fragment }
++            }
++            let result: StreamResult
++            do {
++                result = try await processStreamWithRateLimitRetry(
++                    stream: fbStream, msgIdx: msgIdx, provider: currentProvider,
++                    messages: messages, systemPrompt: currentSystemPrompt, tools: tools,
++                    maxTokens: dynamicMaxTokens(provider: currentProvider, model: currentProvider.model, lastContextTokens: lastContextTokens),
++                    chatMessage: chatMessage, entryId: activeEntryId, state: rateLimitState
++                )
++            } catch let error as LLMError where error.isRateLimitForChatRetry {
++                try Task.checkCancellation()
++                // The budget is exhausted. Re-enter routing with the SAME state:
++                // its preflight throws without sending on this entry, and the
++                // existing availability/tried-entry rules select the next one.
++                continue
++            }
+ 
+             // Empty-response detection: HTTP 200 + stream finished, but no text,
+             // no tool calls, no reasoning. Some providers (e.g. OpenAI gpt-5.5
+@@ -649,6 +872,12 @@
+                 if let nextEid, !emptyResponseEntries.contains(nextEid) {
+                     logger.info("🔀ROUTE-CONTENT manually advancing: \(currentEid) → \(nextEid)")
+                     activeEntryId = nextEid
++                    if let entry = ProviderConfigStore.shared.entry(for: nextEid) {
++                        currentProvider = await makeAgentProvider(for: entry)
++                        currentSystemPrompt = baseSystemPrompt
++                        if let fragment = entry.model.capabilityPromptFragment { currentSystemPrompt? += "\n\n" + fragment }
++                        if let fragment = entry.model.agentBehaviorPromptFragment { currentSystemPrompt? += "\n\n" + fragment }
++                    }
+                     // [T-ios-switch-model-fallback-clobber] A pending user switch owns
+                     // the binding; this path has the widest window (the whole empty
+                     // stream was consumed before it runs).
+--- a/src/ios/Agent/Chat/AIChatViewModel+AgentLoop.swift
++++ b/src/ios/Agent/Chat/AIChatViewModel+AgentLoop.swift
+@@ -1055,6 +1055,7 @@
+             // tool call instead of a model request; everything downstream
+             // (card, tool_use commit, execution, tool_result) is the normal
+             // path, and the next iteration is the only model request.
++            let rateLimitState = ChatRateLimitRetryState()
+             let stream: AsyncThrowingStream<AgentStreamEvent, Error>
+             if let preset = takePresetToolStream(tools: tools) {
+                 stream = preset
+@@ -1069,7 +1070,8 @@
+                     lastContextTokens: dispatchInputTokens,
+                     chatMessage: messages[msgIdx],
+                     activeGroupId: &activeGroupId,
+-                    activeEntryId: &activeEntryId
++                    activeEntryId: &activeEntryId,
++                    rateLimitState: rateLimitState
+                 )
+                 // [T-queued-callback-reminder] Dispatched: these jobs have
+                 // now been mentioned once and are not listed again.
+@@ -1241,10 +1243,12 @@
+             // to try the next model in the group.
+             let streamResult: StreamResult
+             do {
+-                let result = try await processStreamEvents(
+-                    stream: stream,
+-                    msgIdx: msgIdx,
+-                    provider: provider
++                let result = try await processStreamWithRateLimitRetry(
++                    stream: stream, msgIdx: msgIdx, provider: provider,
++                    messages: contextHistory, systemPrompt: userSystemPrompt, tools: tools,
++                    maxTokens: dynamicMaxTokens(provider: provider, model: activeModel, lastContextTokens: dispatchInputTokens),
++                    chatMessage: messages.first(where: { $0.id == runMsgId }),
++                    entryId: activeEntryId, state: rateLimitState
+                 )
+                 // Detect empty responses — the stream completed without producing any
+                 // content blocks or a stop reason.  This happens when the Anthropic API
+@@ -1320,7 +1324,8 @@
+                             lastContextTokens: dispatchInputTokens,
+                             chatMessage: messages[msgIdx],
+                             activeGroupId: &activeGroupId,
+-                            activeEntryId: &activeEntryId
++                            activeEntryId: &activeEntryId,
++                            rateLimitState: rateLimitState
+                         )
+                         await applyFallbackSwitch()
+                     } else {
+@@ -1331,13 +1336,16 @@
+                             tools: tools,
+                             maxTokens: dynamicMaxTokens(provider: provider, model: activeModel, lastContextTokens: dispatchInputTokens),
+                             chatMessage: messages[msgIdx],
+-                            entryId: activeEntryId
++                            entryId: activeEntryId,
++                            rateLimitState: rateLimitState
+                         )
+                     }
+-                    let reminderResult = try await processStreamEvents(
+-                        stream: reminderStream,
+-                        msgIdx: msgIdx,
+-                        provider: provider
++                    let reminderResult = try await processStreamWithRateLimitRetry(
++                        stream: reminderStream, msgIdx: msgIdx, provider: provider,
++                        messages: reminderHistory, systemPrompt: userSystemPrompt, tools: tools,
++                        maxTokens: dynamicMaxTokens(provider: provider, model: activeModel, lastContextTokens: dispatchInputTokens),
++                        chatMessage: messages.first(where: { $0.id == runMsgId }),
++                        entryId: activeEntryId, state: rateLimitState
+                     )
+                     if isEmptyResponse(reminderResult) {
+                         // Still empty after the nudge — a genuine failure, not a
+@@ -1351,7 +1359,8 @@
+                 } else {
+                     streamResult = result
+                 }
+-            } catch let streamError as LLMError where streamError.isRetryable || streamError.isFallbackable {
++            } catch let streamError as LLMError where streamError.isRetryable || streamError.isFallbackable || streamError.isRateLimitForChatRetry {
++                try Task.checkCancellation()
+                 // [T-fallback-midstream-fallbackable] `isRetryable` and
+                 // `isFallbackable` are DISJOINT sets (see LLMError's two
+                 // switches): retryable = networkError/transientError,
+@@ -1398,18 +1407,17 @@
+                     reason: Self.retryLogReason(streamError),
+                     model: retryLogModelLabel(entryId: activeEntryId)
+                 ), key: retryLogKey)
+-                // If group uses "always" fallback strategy, skip auto-retry and go straight
+-                // to group fallback for mid-stream errors too.
++                // Throttling has already used the shared budget in the stream
++                // consumer. Apply the existing group strategy to the final error.
+                 let midStreamFbStrategy = activeGroupId
+                     .flatMap { ProviderConfigStore.shared.group(for: $0) }?.fallbackStrategy ?? .limited
+                 // [T-fallback-midstream-fallbackable] A fallbackable error takes
+                 // the same direct-fallback path regardless of strategy, exactly
+-                // as it does before the stream opens (streamWithGroupFallback's
+-                // `catch ... where error.isFallbackable` advances immediately
+-                // rather than spending the retry ladder). Retrying the SAME
+-                // model on a 400/401 cannot succeed — the request is malformed
+-                // or the key is bad — and on a 429 it is actively harmful.
+-                if midStreamFbStrategy == .always || streamError.isFallbackable {
++                // as it does before the stream opens. 400/401 keep the existing
++                // immediate routing behavior. Explicit 429 / rate_limit_exceeded
++                // only escape the consumer after the shared retry budget ends.
++                // Explicit throttling reaches here only AFTER the shared 5 x 5s budget.
++                if midStreamFbStrategy == .always || streamError.isFallbackable || streamError.isRateLimitForChatRetry {
+                     logger.error("🔀STREAM \(midStreamFbStrategy == .always ? "always-strategy" : "fallbackable error"), skipping autoRetry — direct group fallback: \(streamError.localizedDescription)")
+                     if let eid = activeEntryId, let entry = ProviderConfigStore.shared.entry(for: eid) {
+                         let inst = ProviderConfigStore.shared.instance(for: entry.providerInstanceId)?.label ?? entry.model.provider
+@@ -1433,7 +1441,8 @@
+                         chatMessage: messages[msgIdx],
+                         msgIdx: msgIdx,
+                         activeGroupId: &activeGroupId,
+-                        activeEntryId: &activeEntryId
++                        activeEntryId: &activeEntryId,
++                        rateLimitState: rateLimitState
+                     )
+                     await applyFallbackSwitch()
+                 } else {
+@@ -1445,19 +1454,23 @@
+                     }
+                     msgIdx = resynced
+                     do {
++                        let retryHistory = applyRequestImageBudget(effectiveAgentHistory())
+                         let retryStream = try await streamWithAutoRetry(
+                             provider: provider,
+-                            messages: applyRequestImageBudget(effectiveAgentHistory()),
++                            messages: retryHistory,
+                             systemPrompt: userSystemPrompt,
+                             tools: tools,
+                             maxTokens: dynamicMaxTokens(provider: provider, model: activeModel, lastContextTokens: dispatchInputTokens),
+                             chatMessage: messages[msgIdx],
+-                            entryId: activeEntryId
++                            entryId: activeEntryId,
++                            rateLimitState: rateLimitState
+                         )
+-                        let retryResult = try await processStreamEvents(
+-                            stream: retryStream,
+-                            msgIdx: msgIdx,
+-                            provider: provider
++                        let retryResult = try await processStreamWithRateLimitRetry(
++                            stream: retryStream, msgIdx: msgIdx, provider: provider,
++                            messages: retryHistory, systemPrompt: userSystemPrompt, tools: tools,
++                            maxTokens: dynamicMaxTokens(provider: provider, model: activeModel, lastContextTokens: dispatchInputTokens),
++                            chatMessage: messages.first(where: { $0.id == runMsgId }),
++                            entryId: activeEntryId, state: rateLimitState
+                         )
+                         // If the retried stream is also empty, the provider is persistently
+                         // failing (e.g. Anthropic overloaded).  Trigger group fallback.
+@@ -1466,7 +1479,8 @@
+                             throw LLMError.providerError(message: "Server is overloaded")
+                         }
+                         streamResult = retryResult
+-                    } catch let retryError as LLMError where retryError.isFallbackable || retryError.isRetryable {
++                    } catch let retryError as LLMError where retryError.isFallbackable || retryError.isRetryable || retryError.isRateLimitForChatRetry {
++                        try Task.checkCancellation()
+                         // Auto-retry exhausted or still empty — attempt group fallback.
+                         logger.error("🔀STREAM retries exhausted, attempting group fallback: \(retryError.localizedDescription)")
+                         if let eid = activeEntryId, let entry = ProviderConfigStore.shared.entry(for: eid) {
+@@ -1514,7 +1528,8 @@
+                             chatMessage: messages[msgIdx],
+                             msgIdx: msgIdx,
+                             activeGroupId: &activeGroupId,
+-                            activeEntryId: &activeEntryId
++                            activeEntryId: &activeEntryId,
++                            rateLimitState: rateLimitState
+                         )
+                         await applyFallbackSwitch()
+                     }
+--- a/src/ios/Providers/LLMError.swift
++++ b/src/ios/Providers/LLMError.swift
+@@ -45,6 +45,24 @@
+         return false
+     }
+ 
++    /// Explicit throttling only. Some Responses-API adapters preserve the
++    /// machine code in a transient/provider message instead of `.rateLimited`.
++    /// Do not infer throttling from prose such as "quota" or "429" (billing
++    /// exhaustion and invalid requests must keep their existing error paths).
++    var isRateLimitForChatRetry: Bool {
++        switch self {
++        case .rateLimited:
++            return true
++        case .transientError(let message, _), .providerError(let message):
++            if message.range(of: #"\b(insufficient_quota|quota_exceeded|billing_hard_limit_reached)\b"#,
++                             options: [.regularExpression, .caseInsensitive]) != nil { return false }
++            return message.range(of: #"\b(rate_limit_exceeded|rate_limit_error)\b"#,
++                                 options: [.regularExpression, .caseInsensitive]) != nil
++        default:
++            return false
++        }
++    }
++
+     /// Errors that should be retried with countdown on the same provider.
+     /// Includes both network errors and transient server-side errors (5xx).
+     var isRetryable: Bool {
+@@ -57,8 +75,9 @@
+     }
+ 
+     /// Errors that indicate the provider itself cannot serve this request
+-    /// (rate limit, invalid key, permanent provider-side rejection). These trigger
+-    /// an immediate fallback to the next model in a group, without retry countdown.
++    /// (rate limit, invalid key, permanent provider-side rejection). Chat applies
++    /// its explicit rate-limit budget before routing rate limits to the group;
++    /// invalid keys and other permanent rejections still fall back immediately.
+     ///
+     /// Note: transientError and networkError are also fallbackable — after
+     /// auto-retry is exhausted on the current model, group fallback kicks in.

@@ -1,0 +1,25 @@
+{
+  "suite": "descriptor snapshot behavioral reference",
+  "passed": 13,
+  "paths": [
+    "portable copy",
+    "portable copy"
+  ],
+  "checks": [
+    "snapshot size matches",
+    "snapshot inode independent",
+    "preferred exact bytes",
+    "preferred source offset preserved",
+    "preferred private mode",
+    "preferred independent after source mutation",
+    "snapshot size matches",
+    "snapshot inode independent",
+    "forced fallback exact bytes",
+    "forced fallback source offset preserved",
+    "forced fallback private mode",
+    "forced fallback independent after source mutation",
+    "exclusive fallback keeps existing destination"
+  ],
+  "APFS_device_test": false,
+  "limit": "Tests a portable reference of the strategy; production Swift snapshot requires Apple SDK build/device execution."
+}

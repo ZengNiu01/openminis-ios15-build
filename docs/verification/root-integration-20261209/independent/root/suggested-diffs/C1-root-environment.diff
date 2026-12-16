@@ -1,0 +1,14 @@
+--- a/DevKit/Apelin/Apelind/Session/Agent/AgentRunCode.swift
++++ b/DevKit/Apelin/Apelind/Session/Agent/AgentRunCode.swift
+@@ -262,6 +262,11 @@
+             "TMPDIR=\(prefix(for: installRoot))/var/tmp",
+             "APELIN_PROJECT_ROOT=\(project.path)",
+         ]
++        if asRoot {
++            // A root shell and every child must use the same bootstrap-only
++            // PATH as invocation(), never mobile-owned toolchain records.
++            return common + ["PATH=\(base.joined(separator: ":"))"]
++        }
+         if let preset {
+             return preset.environment + ["PATH=\(base.joined(separator: ":"))"] + common
+         }

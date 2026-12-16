@@ -1,0 +1,14 @@
+[
+  {
+    "path": "src/ios/Agent/Chat/AIChatViewModel+Fallback.swift",
+    "sha256": "53cb33fba6d3dbe0eba0fe28839463f541c7dbb8a36d75279852c8210fa97f48"
+  },
+  {
+    "path": "src/ios/Agent/Chat/AIChatViewModel+AgentLoop.swift",
+    "sha256": "ea4a345ed58b6dbb73020e3ab8fda993c2962a25fc117b8245fea6b3c0928224"
+  },
+  {
+    "path": "src/ios/Providers/LLMError.swift",
+    "sha256": "4306c24667800dfca48f56d0af7a74111ba7c7955d52850dddbff474e4b659df"
+  }
+]

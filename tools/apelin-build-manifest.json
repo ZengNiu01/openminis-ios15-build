@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "status": "preflight-only",
+  "project": "src/ios/Minis.xcodeproj/project.pbxproj",
+  "rootTarget": "Minis",
+  "configurations": ["Debug", "Release"],
+  "platform": "iphoneos",
+  "architecture": "arm64",
+  "toolchainMinimumSwift": "6.0",
+  "enginePath": "DevKit/Apelin",
+  "namespace": "dev.openminis.devkit",
+  "requiredTools": {
+    "swiftc": "SWIFTC",
+    "clang": "CC",
+    "clang++": "CXX",
+    "ldid": "LDID",
+    "dpkg-deb": "DPKG_DEB"
+  },
+  "nativeInputs": [
+    {"path": "deps/libs/libish.a", "kind": "archive", "producer": "deps/build_ish.sh; needs a device-native port or prepared iOS arm64 cache"},
+    {"path": "deps/libs/libish_emu.a", "kind": "archive", "producer": "deps/build_ish.sh"},
+    {"path": "deps/libs/libfakefs.a", "kind": "archive", "producer": "deps/build_ish.sh"},
+    {"path": "deps/libs/libish_aot.a", "kind": "archive", "producer": "deps/build_aot.sh; force-loaded by OTHER_LDFLAGS"},
+    {"path": "deps/include/ish/ish.h", "kind": "file", "producer": "deps/build_ish.sh generated umbrella/header tree"},
+    {"path": "deps/include/ish/fs/devices.h", "kind": "file", "producer": "deps/build_ish.sh"},
+    {"path": "deps/resources/libvdso.so.elf", "kind": "file", "producer": "deps/build_ish.sh; guest ELF, not host Mach-O"},
+    {"path": "deps/resources/alpine-rootfs.zip", "kind": "rootfs", "producer": "deps/prepare_alpine_rootfs.sh; must be fakefs archive, not raw minirootfs"},
+    {"path": "deps/frameworks/FFmpeg.framework/Headers", "kind": "directory", "producer": "deps/build_ffmpeg.sh; preserve patched fftools API headers"},
+    {"path": "deps/frameworks/Rclone.xcframework", "kind": "xcframework", "producer": "deps/build_rclone_ios.sh; select ios/arm64, never simulator"},
+    {"path": "deps/frameworks/libavcodec.framework/libavcodec", "kind": "macho", "producer": "deps/build_ffmpeg.sh after LAME; verify MP3 encoder configuration"},
+    {"path": "deps/frameworks/libavformat.framework/libavformat", "kind": "macho", "producer": "deps/build_ffmpeg.sh"},
+    {"path": "deps/frameworks/libavutil.framework/libavutil", "kind": "macho", "producer": "deps/build_ffmpeg.sh"},
+    {"path": "deps/frameworks/libavfilter.framework/libavfilter", "kind": "macho", "producer": "deps/build_ffmpeg.sh"},
+    {"path": "deps/frameworks/libswresample.framework/libswresample", "kind": "macho", "producer": "deps/build_ffmpeg.sh"},
+    {"path": "deps/frameworks/libswscale.framework/libswscale", "kind": "macho", "producer": "deps/build_ffmpeg.sh"}
+  ],
+  "unfinishedStages": {
+    "toolchain-probe": "Compile/link/run small Swift+ObjC+C++ probes with the selected on-device toolchain, SDK overlays and arm64 device linker; --version alone is not proof.",
+    "settings": "Evaluate xcconfig includes, inherited/conditional flags, per-file flags, generated sources and all merged engine package target settings.",
+    "packages": "Resolve and pin the full SwiftPM graph offline, build source targets and binary device slices, generated resource accessors and package bundles; no recursive source glob.",
+    "native-validation": "Verify every archive member platform/minOS, Mach-O loads/install names, rclone slice, FFmpeg capabilities and fakefs contents/provenance.",
+    "resource-build": "Provide tested device-native actool/ibtool/string-catalog handling or compatible prepared compiled resources with source hashes; SDK alone is insufficient.",
+    "compile-link": "Implement target-topological swiftc/clang driver with Swift-generated ObjC headers, bridging headers, C++ flags and force-load/link/embed semantics.",
+    "sign-package": "Merge final plists, validate identifiers/entitlements, sign nested frameworks/extensions then app; verify; stage exactly one real .deb atomically into APELIN_PACKAGE_DIR.",
+    "device-validation": "Compile merged sources, install by the intended supported route and test actual full Minis + DevKit behavior on device. No successful build claimed yet."
+  }
+}

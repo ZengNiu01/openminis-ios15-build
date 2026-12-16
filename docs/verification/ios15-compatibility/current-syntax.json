@@ -1,0 +1,32 @@
+{
+  "scope": "syntax only; not Xcode semantics",
+  "files": 128,
+  "parserNodes": [
+    {
+      "path": "src/ios/Views/Chat/ToolLiveSheet.swift",
+      "line": 2484,
+      "type": "ERROR",
+      "text": "prefix +"
+    },
+    {
+      "path": "src/ios/Views/Chat/WebPreviewSheet.swift",
+      "line": 475,
+      "type": "!",
+      "text": ""
+    },
+    {
+      "path": "src/ios/Views/Chat/WebPreviewSheet.swift",
+      "line": 471,
+      "type": "!",
+      "text": ""
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView+SessionList.swift",
+      "line": 289,
+      "type": "ERROR",
+      "text": "#endif"
+    }
+  ],
+  "iOS15Built": false,
+  "iOS15Installed": false
+}

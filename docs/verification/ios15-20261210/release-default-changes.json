@@ -1,0 +1,20 @@
+{
+  "files": [
+    ".github/workflows/cloud-build.yml",
+    "DevKit/Apelin/Configuration/Base.xcconfig",
+    "DevKit/Apelin/Packages/ApelinAgent/Package.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Package.swift",
+    "DevKit/Apelin/Packages/ApelinFormats/Package.swift",
+    "DevKit/Apelin/Packages/ApelinKit/Package.swift",
+    "DevKit/Apelin/Packages/ApelinToolHost/Package.swift",
+    "DevKit/Apelin/Packages/ApelinToolchain/Configuration/Platforms.xcconfig",
+    "Packaging/MinisDevKit/profiles.json",
+    "deps/build_rclone_ios.sh",
+    "scripts/cloud-build.sh",
+    "scripts/cloud-package.py",
+    "scripts/cloud-prepare.py",
+    "src/ios/Minis.xcodeproj/project.pbxproj",
+    "tools/cloud-prepare-tests/test_cloud_prepare.py"
+  ],
+  "reason": "Actual source/CI floor aligned to15; no binary load commands patched; fresh Xcode build still required"
+}

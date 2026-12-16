@@ -1,0 +1,169 @@
+{
+  "manifestSHA256": "aa16522e5c4acffcb49bbbfebd07ce1e878694d718013ca8a35b32a95ec5da45",
+  "entries": 40459,
+  "mismatches": [
+    {
+      "path": ".github/workflows/cloud-build.yml",
+      "problem": "hash differs"
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+      "problem": "hash differs"
+    },
+    {
+      "path": "deps/agent-port59/agent-kwwk/overlay/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+      "problem": "hash differs"
+    },
+    {
+      "path": "deps/agent-port59/agent-kwwk/port.json",
+      "problem": "hash differs"
+    },
+    {
+      "path": "deps/build_ffmpeg.sh",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/build-identity.log",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/cloud-package.log",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/cloud-prepare.log",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/cloud-thin.log",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/devkit-build.log",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/environment.log",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/external-approval-model.log",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/feature-wiring.log",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/ios15-adapters.log",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/minis-compile.log",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/report.json",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/routed-input.log",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/runtime-source.log",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/stage.log",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/swift-syntax.log",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/final-review/tool-count-compaction.log",
+      "problem": "hash differs"
+    },
+    {
+      "path": "docs/verification/integration-20261208/swift-syntax.json",
+      "problem": "hash differs"
+    },
+    {
+      "path": "scripts/cloud-validate.py",
+      "problem": "hash differs"
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift",
+      "problem": "hash differs"
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+SystemPrompt.swift",
+      "problem": "hash differs"
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+ToolDefinitions.swift",
+      "problem": "hash differs"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentWidgetBundle.swift",
+      "problem": "hash differs"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentAPI.swift",
+      "problem": "hash differs"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNavigation.swift",
+      "problem": "hash differs"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNewProjectView.swift",
+      "problem": "hash differs"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentOperations.swift",
+      "problem": "hash differs"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentRuntime.swift",
+      "problem": "hash differs"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentWorkspaceStore.swift",
+      "problem": "hash differs"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyNavigation.swift",
+      "problem": "hash differs"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/Tests/test_ios15_adapters.py",
+      "problem": "hash differs"
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView.swift",
+      "problem": "hash differs"
+    },
+    {
+      "path": "src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift",
+      "problem": "hash differs"
+    },
+    {
+      "path": "tools/check-development-integration.py",
+      "problem": "hash differs"
+    },
+    {
+      "path": "tools/check-development-syntax.py",
+      "problem": "hash differs"
+    }
+  ],
+  "selectedNewFilesMissingFromManifest": [
+    "src/ios/DevelopmentKit/DevelopmentAgentSessions.swift",
+    "src/ios/DevelopmentKit/DevelopmentRootOwnerCheck.swift",
+    "src/ios/DevelopmentKit/Tests/test_navigation_runtime.py",
+    "src/ios/DevelopmentKit/Tests/test_root_authorization.py",
+    "tools/test-round3-integration.py"
+  ]
+}

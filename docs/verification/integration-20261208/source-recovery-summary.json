@@ -1,0 +1,12 @@
+{
+  "regularFiles": 40286,
+  "symbolicLinks": 7,
+  "allRestoredLinkTargetsMatch": true,
+  "olderCloudZipSymbolicLinks": 19,
+  "missingOriginalFiles": [
+    "DevKit/Apelin/Packaging/dev.openminis.devkitd.plist",
+    "DevKit/Apelin/Packaging/profile.d/dev.openminis.devkit.sh"
+  ],
+  "changedTextOrSizeCount": 76,
+  "baselineComparedFiles": 6
+}

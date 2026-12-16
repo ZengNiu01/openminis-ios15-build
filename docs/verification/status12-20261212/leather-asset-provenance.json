@@ -1,0 +1,16 @@
+{
+  "sourceFile": "pasted-1797076779611-16.png",
+  "sourceSHA256": "afc2ddcba0ee2df3b41b2b33e23874f3dc1c6cd91baaa7f6b759c44fb8896e09",
+  "crop": [
+    142,
+    274,
+    3500,
+    551
+  ],
+  "assetDimensions": [
+    1800,
+    148
+  ],
+  "bakedLabelsRemoved": true,
+  "purpose": "Live status background; no source text/icons/numbers retained"
+}

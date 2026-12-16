@@ -1,0 +1,1218 @@
+{
+  "schemaVersion": 1,
+  "kind": "minis-main-source-catalog",
+  "status": "blocked",
+  "sourceBuildReady": false,
+  "compilationSucceeded": false,
+  "completeBuildRecipe": false,
+  "sourceGraphComplete": false,
+  "lockValidationPassed": false,
+  "requiredProducts": [
+    "ApelinCore",
+    "ApelinProtocol",
+    "RealTimeCutVADLibrary",
+    "SwiftAnthropic",
+    "SwiftMath",
+    "cmark-gfm",
+    "cmark-gfm-extensions"
+  ],
+  "targetClosure": [
+    "MinisShare",
+    "AgentWidgetExtension",
+    "MinisFileProvider",
+    "Minis"
+  ],
+  "directPackages": [
+    {
+      "reference": "D3E000000000000000000010",
+      "referenceSha256": "f94e79ee64031ddd7ee03ac322da57cb1a1ac088103658327b8708dae1d1f4f0",
+      "products": [
+        "ApelinCore",
+        "ApelinProtocol"
+      ],
+      "targets": [
+        "Minis"
+      ],
+      "kind": "local-source",
+      "identity": "apelinkit",
+      "path": "DevKit/Apelin/Packages/ApelinKit",
+      "location": "../../DevKit/Apelin/Packages/ApelinKit",
+      "pin": null,
+      "pinPolicy": "local bytes are bound by observed manifest hash, not a fabricated Git revision"
+    },
+    {
+      "reference": "B318C2F47DB3F301A17E49BE",
+      "referenceSha256": "2329ef34888428343e2a8a75e2ba949875fc29f6a2219c881fd086086844efea",
+      "products": [
+        "RealTimeCutVADLibrary"
+      ],
+      "targets": [
+        "Minis"
+      ],
+      "kind": "external-source-package",
+      "identity": "realtimecutvadlibrary",
+      "location": "https://github.com/helloooideeeeea/RealTimeCutVADLibrary.git",
+      "requirement": {
+        "kind": "upToNextMajorVersion",
+        "minimumVersion": "1.0.0"
+      },
+      "pin": null
+    },
+    {
+      "reference": "E5M000020",
+      "referenceSha256": "af3260eadca1578e6d152006059ef0402b3710e7ec393af69a3cf7a50073ce3f",
+      "products": [
+        "cmark-gfm",
+        "cmark-gfm-extensions"
+      ],
+      "targets": [
+        "Minis"
+      ],
+      "kind": "external-source-package",
+      "identity": "swift-cmark",
+      "location": "https://github.com/swiftlang/swift-cmark",
+      "requirement": {
+        "kind": "upToNextMajorVersion",
+        "minimumVersion": "0.4.0"
+      },
+      "pin": null
+    },
+    {
+      "reference": "E52000020",
+      "referenceSha256": "bfbaafe2333bfc38b13a37237d9c58a8f1d3434d09aba794fd184965b5fbac21",
+      "products": [
+        "SwiftAnthropic"
+      ],
+      "targets": [
+        "Minis"
+      ],
+      "kind": "external-source-package",
+      "identity": "swiftanthropic",
+      "location": "https://github.com/jamesrochabrun/SwiftAnthropic",
+      "requirement": {
+        "kind": "exactVersion",
+        "version": "2.2.0"
+      },
+      "pin": null
+    },
+    {
+      "reference": "E5X000020",
+      "referenceSha256": "f8403f3fe5487fd7e7ae7bf81aa5b878080bbfdf85a8ba7067a9dcf6f224f917",
+      "products": [
+        "SwiftMath"
+      ],
+      "targets": [
+        "Minis"
+      ],
+      "kind": "external-source-package",
+      "identity": "swiftmath",
+      "location": "https://github.com/mgriebling/SwiftMath",
+      "requirement": {
+        "kind": "upToNextMajorVersion",
+        "minimumVersion": "1.7.3"
+      },
+      "pin": null
+    }
+  ],
+  "localPackages": [
+    {
+      "identity": "apelinformats",
+      "path": "DevKit/Apelin/Packages/ApelinFormats",
+      "manifestSha256": "9458490831787de5b1d4a23188fb4c7687a576df282f54a53936ffe81dd00b95",
+      "analysis": {
+        "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+        "swiftToolsVersion": "6.0",
+        "dependencies": [
+          {
+            "kind": "remote",
+            "identity": "libarchive.xcframework",
+            "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+            "requirement": {
+              "from": "1.0.0"
+            },
+            "requirementTokens": {
+              "from": [
+                "\"1.0.0\""
+              ]
+            },
+            "pin": {
+              "identity": "libarchive.xcframework",
+              "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+              "revision": "82687c75e530917b7fbeb15cd5f9369524637155",
+              "version": "1.0.0",
+              "branch": null
+            },
+            "pinScope": "embedded-independent-only",
+            "selectedMainProductDependency": "not-proven; package-declaration is not product linkage"
+          }
+        ],
+        "targets": {
+          "ApelinMachO": {
+            "kind": "target",
+            "localDependencies": [],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinDebian": {
+            "kind": "target",
+            "localDependencies": [],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinCodeSign": {
+            "kind": "target",
+            "localDependencies": [],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinDebArchive": {
+            "kind": "target",
+            "localDependencies": null,
+            "hasProductOrComputedDependencies": true
+          },
+          "ApelinMachOTests": {
+            "kind": "testTarget",
+            "localDependencies": [
+              "ApelinMachO"
+            ],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinDebianTests": {
+            "kind": "testTarget",
+            "localDependencies": [
+              "ApelinDebian"
+            ],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinCodeSignTests": {
+            "kind": "testTarget",
+            "localDependencies": [
+              "ApelinCodeSign",
+              "ApelinMachO"
+            ],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinDebArchiveTests": {
+            "kind": "testTarget",
+            "localDependencies": [
+              "ApelinDebArchive",
+              "ApelinDebian"
+            ],
+            "hasProductOrComputedDependencies": false
+          }
+        },
+        "products": {
+          "ApelinMachO": [
+            "ApelinMachO"
+          ],
+          "ApelinDebian": [
+            "ApelinDebian"
+          ],
+          "ApelinDebArchive": [
+            "ApelinDebArchive"
+          ],
+          "ApelinCodeSign": [
+            "ApelinCodeSign"
+          ]
+        },
+        "restrictions": [],
+        "limitations": [],
+        "semanticClosureVerified": false
+      }
+    },
+    {
+      "identity": "apelinkit",
+      "path": "DevKit/Apelin/Packages/ApelinKit",
+      "manifestSha256": "dc6929336a3bb0f263935a39a0a0e6d674fc3f7ff6fec57bc435ed9c32f25ccb",
+      "analysis": {
+        "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+        "swiftToolsVersion": "5.9",
+        "dependencies": [
+          {
+            "kind": "remote",
+            "identity": "libgit2.xcframework",
+            "location": "https://github.com/Lakr233/libgit2.xcframework.git",
+            "requirement": {
+              "from": "1.0.0"
+            },
+            "requirementTokens": {
+              "from": [
+                "\"1.0.0\""
+              ]
+            },
+            "pin": {
+              "identity": "libgit2.xcframework",
+              "location": "https://github.com/Lakr233/libgit2.xcframework.git",
+              "revision": "983a47947dae35495cf367cf0bf7811ae59699e2",
+              "version": "1.0.0",
+              "branch": null
+            },
+            "pinScope": "embedded-independent-only",
+            "selectedMainProductDependency": "not-proven; package-declaration is not product linkage"
+          },
+          {
+            "kind": "remote",
+            "identity": "libarchive.xcframework",
+            "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+            "requirement": {
+              "from": "1.0.0"
+            },
+            "requirementTokens": {
+              "from": [
+                "\"1.0.0\""
+              ]
+            },
+            "pin": {
+              "identity": "libarchive.xcframework",
+              "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+              "revision": "82687c75e530917b7fbeb15cd5f9369524637155",
+              "version": "1.0.0",
+              "branch": null
+            },
+            "pinScope": "embedded-independent-only",
+            "selectedMainProductDependency": "not-proven; package-declaration is not product linkage"
+          },
+          {
+            "kind": "local",
+            "path": "../ApelinFormats",
+            "resolvedLocalPath": "DevKit/Apelin/Packages/ApelinFormats"
+          },
+          {
+            "kind": "local",
+            "path": "../ApelinToolchain",
+            "resolvedLocalPath": "DevKit/Apelin/Packages/ApelinToolchain"
+          }
+        ],
+        "targets": {
+          "ApelinCore": {
+            "kind": "target",
+            "localDependencies": [],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinProtocol": {
+            "kind": "target",
+            "localDependencies": [
+              "ApelinCore"
+            ],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinEnvironment": {
+            "kind": "target",
+            "localDependencies": null,
+            "hasProductOrComputedDependencies": true
+          },
+          "ApelinBuild": {
+            "kind": "target",
+            "localDependencies": null,
+            "hasProductOrComputedDependencies": true
+          },
+          "ApelinProject": {
+            "kind": "target",
+            "localDependencies": [
+              "ApelinCore",
+              "ApelinProtocol"
+            ],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinGit": {
+            "kind": "target",
+            "localDependencies": null,
+            "hasProductOrComputedDependencies": true
+          },
+          "ApelinGitOptions": {
+            "kind": "target",
+            "localDependencies": [],
+            "hasProductOrComputedDependencies": false
+          },
+          "apelin-environment-harness": {
+            "kind": "executableTarget",
+            "localDependencies": null,
+            "hasProductOrComputedDependencies": true
+          },
+          "ApelinConsole": {
+            "kind": "target",
+            "localDependencies": [
+              "ApelinCore",
+              "ApelinProtocol"
+            ],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinReplay": {
+            "kind": "target",
+            "localDependencies": [
+              "ApelinCore",
+              "ApelinProtocol"
+            ],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinCoreTests": {
+            "kind": "testTarget",
+            "localDependencies": [
+              "ApelinCore"
+            ],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinProtocolTests": {
+            "kind": "testTarget",
+            "localDependencies": [
+              "ApelinProtocol"
+            ],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinEnvironmentTests": {
+            "kind": "testTarget",
+            "localDependencies": null,
+            "hasProductOrComputedDependencies": true
+          },
+          "ApelinBuildTests": {
+            "kind": "testTarget",
+            "localDependencies": null,
+            "hasProductOrComputedDependencies": true
+          },
+          "ApelinProjectTests": {
+            "kind": "testTarget",
+            "localDependencies": [
+              "ApelinProject"
+            ],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinGitTests": {
+            "kind": "testTarget",
+            "localDependencies": [
+              "ApelinGit"
+            ],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinConsoleTests": {
+            "kind": "testTarget",
+            "localDependencies": [
+              "ApelinConsole",
+              "ApelinCore",
+              "ApelinProtocol"
+            ],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinReplayTests": {
+            "kind": "testTarget",
+            "localDependencies": [
+              "ApelinReplay",
+              "ApelinCore",
+              "ApelinProtocol"
+            ],
+            "hasProductOrComputedDependencies": false
+          }
+        },
+        "products": {
+          "ApelinCore": [
+            "ApelinCore"
+          ],
+          "ApelinProtocol": [
+            "ApelinProtocol"
+          ],
+          "ApelinEnvironment": [
+            "ApelinEnvironment"
+          ],
+          "ApelinBuild": [
+            "ApelinBuild"
+          ],
+          "ApelinProject": [
+            "ApelinProject"
+          ],
+          "ApelinGit": [
+            "ApelinGit"
+          ],
+          "ApelinConsole": [
+            "ApelinConsole"
+          ],
+          "ApelinReplay": [
+            "ApelinReplay"
+          ]
+        },
+        "restrictions": [],
+        "limitations": [],
+        "semanticClosureVerified": false
+      },
+      "selectedProducts": [
+        "ApelinCore",
+        "ApelinProtocol"
+      ],
+      "selectedTargetClosure": {
+        "status": "literal-target-closure-only",
+        "targets": [
+          "ApelinCore",
+          "ApelinProtocol"
+        ],
+        "externalProductDependenciesObserved": false,
+        "swiftPMResolutionMayStillReadAllPackageDependencies": true,
+        "note": "Selected local products are not the whole Apelin worker/engine graph; no function was removed."
+      }
+    },
+    {
+      "identity": "apelintoolchain",
+      "path": "DevKit/Apelin/Packages/ApelinToolchain",
+      "manifestSha256": "fab64e4a84ac504c57a4ee988ecad2e6b902b5357bcdbd5ccf4bca174363f158",
+      "analysis": {
+        "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+        "swiftToolsVersion": "6.0",
+        "dependencies": [
+          {
+            "kind": "local",
+            "path": "../ApelinFormats",
+            "resolvedLocalPath": "DevKit/Apelin/Packages/ApelinFormats"
+          }
+        ],
+        "targets": {
+          "CToolchainSystem": {
+            "kind": "target",
+            "localDependencies": [],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinToolchain": {
+            "kind": "target",
+            "localDependencies": null,
+            "hasProductOrComputedDependencies": true
+          },
+          "ToolchainProbe": {
+            "kind": "executableTarget",
+            "localDependencies": [
+              "ApelinToolchain"
+            ],
+            "hasProductOrComputedDependencies": false
+          },
+          "ApelinToolchainTests": {
+            "kind": "testTarget",
+            "localDependencies": null,
+            "hasProductOrComputedDependencies": true
+          }
+        },
+        "products": {
+          "ApelinToolchain": [
+            "ApelinToolchain"
+          ],
+          "apelin-toolchain-probe": [
+            "ToolchainProbe"
+          ]
+        },
+        "restrictions": [],
+        "limitations": [],
+        "semanticClosureVerified": false
+      }
+    }
+  ],
+  "packages": [
+    {
+      "identity": "libarchive.xcframework",
+      "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+      "revision": "82687c75e530917b7fbeb15cd5f9369524637155",
+      "version": "1.0.0",
+      "branch": null,
+      "sourceType": "remote-source-package",
+      "mainAppLocked": false,
+      "sourceCheckoutVerified": false,
+      "sourceTreeSha256": null,
+      "manifestStatus": "unavailable",
+      "restrictions": null,
+      "restrictionsVerified": false
+    },
+    {
+      "identity": "libgit2.xcframework",
+      "location": "https://github.com/Lakr233/libgit2.xcframework.git",
+      "revision": "983a47947dae35495cf367cf0bf7811ae59699e2",
+      "version": "1.0.0",
+      "branch": null,
+      "sourceType": "remote-source-package",
+      "mainAppLocked": false,
+      "sourceCheckoutVerified": false,
+      "sourceTreeSha256": null,
+      "manifestStatus": "unavailable",
+      "restrictions": null,
+      "restrictionsVerified": false
+    },
+    {
+      "identity": "realtimecutvadlibrary",
+      "location": "https://github.com/helloooideeeeea/RealTimeCutVADLibrary.git",
+      "revision": null,
+      "version": null,
+      "branch": null,
+      "mainAppLocked": false,
+      "sourceType": "unlocked-external-package",
+      "sourceCheckoutVerified": false,
+      "sourceTreeSha256": null,
+      "manifestStatus": "blocked-no-pin",
+      "restrictions": null,
+      "restrictionsVerified": false
+    },
+    {
+      "identity": "swift-cmark",
+      "location": "https://github.com/swiftlang/swift-cmark",
+      "revision": null,
+      "version": null,
+      "branch": null,
+      "mainAppLocked": false,
+      "sourceType": "unlocked-external-package",
+      "sourceCheckoutVerified": false,
+      "sourceTreeSha256": null,
+      "manifestStatus": "blocked-no-pin",
+      "restrictions": null,
+      "restrictionsVerified": false
+    },
+    {
+      "identity": "swiftanthropic",
+      "location": "https://github.com/jamesrochabrun/SwiftAnthropic",
+      "revision": null,
+      "version": null,
+      "branch": null,
+      "mainAppLocked": false,
+      "sourceType": "unlocked-external-package",
+      "sourceCheckoutVerified": false,
+      "sourceTreeSha256": null,
+      "manifestStatus": "blocked-no-pin",
+      "restrictions": null,
+      "restrictionsVerified": false
+    },
+    {
+      "identity": "swiftmath",
+      "location": "https://github.com/mgriebling/SwiftMath",
+      "revision": null,
+      "version": null,
+      "branch": null,
+      "mainAppLocked": false,
+      "sourceType": "unlocked-external-package",
+      "sourceCheckoutVerified": false,
+      "sourceTreeSha256": null,
+      "manifestStatus": "blocked-no-pin",
+      "restrictions": null,
+      "restrictionsVerified": false
+    }
+  ],
+  "lockfiles": [
+    {
+      "path": "src/ios/Minis.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "scope": "main-app",
+      "status": "missing",
+      "pins": []
+    },
+    {
+      "path": "DevKit/Apelin/Apelin.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "scope": "embedded-independent",
+      "status": "observed",
+      "sha256": "72d55d72cbfac8a867d85a4b4cc948b16671d07951b1adca9e0b1907bfe7f3e6",
+      "pins": [
+        {
+          "identity": "alertcontroller",
+          "location": "https://github.com/Lakr233/AlertController",
+          "revision": "02806b7fb8424a609ddad9b5a60bb235c63e92cd",
+          "version": "3.0.0",
+          "branch": null
+        },
+        {
+          "identity": "cstb",
+          "location": "https://github.com/troughton/Cstb.git",
+          "revision": "a47f4ecf3a139ac2f53ed27a984853c9f98097f1",
+          "version": "1.0.6",
+          "branch": null
+        },
+        {
+          "identity": "displaylink",
+          "location": "https://github.com/Lakr233/DisplayLink",
+          "revision": "41bea2661e04bebcb1c4f15fc0b6197850100fdd",
+          "version": "3.0.1",
+          "branch": null
+        },
+        {
+          "identity": "dog",
+          "location": "https://github.com/Lakr233/Dog",
+          "revision": "68e7bce39115914dcb280c702843c1da8d72e24d",
+          "version": "0.1.2",
+          "branch": null
+        },
+        {
+          "identity": "icli",
+          "location": "https://github.com/owngoal-dev/icli.git",
+          "revision": "bd25a1d08ce951e10ac4ee572f432550525bd353",
+          "version": "1.0.0",
+          "branch": null
+        },
+        {
+          "identity": "kwwk",
+          "location": "https://github.com/yellowplushq/kwwk.git",
+          "revision": "69e6e0bfac850366bb31e5706262421c9e3e74bb",
+          "version": "0.1.139",
+          "branch": null
+        },
+        {
+          "identity": "libarchive.xcframework",
+          "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+          "revision": "82687c75e530917b7fbeb15cd5f9369524637155",
+          "version": "1.0.0",
+          "branch": null
+        },
+        {
+          "identity": "libghostty-spm",
+          "location": "https://github.com/Lakr233/libghostty-spm",
+          "revision": "42bacd1339f323a693ddbca779295f4f77e5a697",
+          "version": "2.2.2026101502",
+          "branch": null
+        },
+        {
+          "identity": "libgit2.xcframework",
+          "location": "https://github.com/Lakr233/libgit2.xcframework.git",
+          "revision": "983a47947dae35495cf367cf0bf7811ae59699e2",
+          "version": "1.0.0",
+          "branch": null
+        },
+        {
+          "identity": "libpng",
+          "location": "https://github.com/the-swift-collective/libpng.git",
+          "revision": "0eff23aca92a086b7892831f5cb4f58e15be9449",
+          "version": "1.6.45",
+          "branch": null
+        },
+        {
+          "identity": "libwebp",
+          "location": "https://github.com/the-swift-collective/libwebp.git",
+          "revision": "5f745a17b9a5c2a4283f17c2cde4517610ab5f99",
+          "version": "1.4.1",
+          "branch": null
+        },
+        {
+          "identity": "listviewkit",
+          "location": "https://github.com/Lakr233/ListViewKit",
+          "revision": "decb380cd0c243a73005880eb8cb557a596bdd79",
+          "version": "4.6.1",
+          "branch": null
+        },
+        {
+          "identity": "litext",
+          "location": "https://github.com/Lakr233/Litext",
+          "revision": "684b4a911be9d0b07ddd0303d22a72f6ae522a03",
+          "version": "3.6.5",
+          "branch": null
+        },
+        {
+          "identity": "lrucache",
+          "location": "https://github.com/nicklockwood/LRUCache",
+          "revision": "f0570e943ea4445d258113ba73f50cb2b7e564ac",
+          "version": "1.3.0",
+          "branch": null
+        },
+        {
+          "identity": "markdownview",
+          "location": "https://github.com/Lakr233/MarkdownView",
+          "revision": "3941f1857005d648f452fd1bfbdbe01d37961fd2",
+          "version": "4.8.5",
+          "branch": null
+        },
+        {
+          "identity": "scrubberkit",
+          "location": "https://github.com/Lakr233/ScrubberKit",
+          "revision": "b69932dc44461dd4a73aafeb78d514222f68d3e1",
+          "version": null,
+          "branch": null
+        },
+        {
+          "identity": "snapkit",
+          "location": "https://github.com/SnapKit/SnapKit",
+          "revision": "e27a338a03a5f388de759da63f9baf7988ed9e00",
+          "version": "6.0.0",
+          "branch": null
+        },
+        {
+          "identity": "spindicator",
+          "location": "https://github.com/ivanvorobei/SPIndicator",
+          "revision": "e8a045f91757b32bb29c6feff1644ef79c8daedf",
+          "version": "1.6.5",
+          "branch": null
+        },
+        {
+          "identity": "swift-argument-parser",
+          "location": "https://github.com/apple/swift-argument-parser.git",
+          "revision": "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+          "version": "1.8.2",
+          "branch": null
+        },
+        {
+          "identity": "swift-asn1",
+          "location": "https://github.com/apple/swift-asn1.git",
+          "revision": "3b6410f7dee09eb33cdd26260c5fd47fda19b0e2",
+          "version": "1.7.3",
+          "branch": null
+        },
+        {
+          "identity": "swift-atomics",
+          "location": "https://github.com/apple/swift-atomics.git",
+          "revision": "0442cb5a3f98ab802acb777929fdb446bda11a34",
+          "version": "1.3.1",
+          "branch": null
+        },
+        {
+          "identity": "swift-cmark",
+          "location": "https://github.com/swiftlang/swift-cmark",
+          "revision": "08ddb528923cc1a6527e02b7a1aee9e516ca749a",
+          "version": "0.9.0",
+          "branch": null
+        },
+        {
+          "identity": "swift-collections",
+          "location": "https://github.com/apple/swift-collections.git",
+          "revision": "35a1edcb8ebd2bfe251d587f0b69e62af28f508c",
+          "version": "1.7.3",
+          "branch": null
+        },
+        {
+          "identity": "swift-crypto",
+          "location": "https://github.com/apple/swift-crypto.git",
+          "revision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+          "version": "4.5.2",
+          "branch": null
+        },
+        {
+          "identity": "swift-nio",
+          "location": "https://github.com/apple/swift-nio.git",
+          "revision": "21de5f08c1a166a6dd293d0e587ad977bf8dac5d",
+          "version": "2.103.0",
+          "branch": null
+        },
+        {
+          "identity": "swift-nio-http2",
+          "location": "https://github.com/apple/swift-nio-http2.git",
+          "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+          "version": "1.46.0",
+          "branch": null
+        },
+        {
+          "identity": "swift-nio-ssl",
+          "location": "https://github.com/apple/swift-nio-ssl.git",
+          "revision": "322f3c2a4a21df31c84ca416bf65ee5e9059e440",
+          "version": "2.37.5",
+          "branch": null
+        },
+        {
+          "identity": "swift-system",
+          "location": "https://github.com/apple/swift-system.git",
+          "revision": "869129b7bf4ecc57b97d0193ad29690ca2134750",
+          "version": "1.8.1",
+          "branch": null
+        },
+        {
+          "identity": "swifterswift",
+          "location": "https://github.com/SwifterSwift/SwifterSwift",
+          "revision": "5d948a15446bddb6c367bc7e7100cfcbaa0e9b57",
+          "version": "8.0.0",
+          "branch": null
+        },
+        {
+          "identity": "swiftmath",
+          "location": "https://github.com/mgriebling/SwiftMath",
+          "revision": "fa8244ed032f4a1ade4cb0571bf87d2f1a9fd2d7",
+          "version": "1.7.3",
+          "branch": null
+        },
+        {
+          "identity": "swiftsoup",
+          "location": "https://github.com/scinfu/SwiftSoup",
+          "revision": "e7f85f4d3dd91ca9a1e94d3328aa1ed5120a8c0f",
+          "version": "2.14.3",
+          "branch": null
+        },
+        {
+          "identity": "then",
+          "location": "https://github.com/devxoul/Then",
+          "revision": "d41ef523faef0f911369f79c0b96815d9dbb6d7a",
+          "version": "3.0.0",
+          "branch": null
+        },
+        {
+          "identity": "zlib",
+          "location": "https://github.com/the-swift-collective/zlib.git",
+          "revision": "f1d153b90420f9fcc6ef916cd67ea96f0e68d137",
+          "version": "1.3.2",
+          "branch": null
+        }
+      ]
+    },
+    {
+      "path": "DevKit/Apelin/Extensions/AgentTools/Disassembler/Package.resolved",
+      "scope": "embedded-independent",
+      "status": "observed",
+      "sha256": "fecce3ef526fc59419f7ce91c2a87578a9905498802b7e25c2bcb5e482e749f7",
+      "pins": [
+        {
+          "identity": "libcapstone-spm",
+          "location": "https://github.com/Lakr233/libcapstone-spm.git",
+          "revision": "5d3f53a59fada26884ffc9ab32129288ce1ee48f",
+          "version": "0.1.3",
+          "branch": null
+        },
+        {
+          "identity": "libkeystone-spm",
+          "location": "https://github.com/Lakr233/libkeystone-spm.git",
+          "revision": "3ff184008e1ba49577b944579cd32d32c78451b5",
+          "version": null,
+          "branch": null
+        }
+      ]
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Package.resolved",
+      "scope": "embedded-independent",
+      "status": "observed",
+      "sha256": "d9213345676469dff992521734d8ededdf5bab5de29dc9a8d4f8ac556c02a29f",
+      "pins": [
+        {
+          "identity": "cstb",
+          "location": "https://github.com/troughton/Cstb.git",
+          "revision": "a47f4ecf3a139ac2f53ed27a984853c9f98097f1",
+          "version": "1.0.6",
+          "branch": null
+        },
+        {
+          "identity": "kwwk",
+          "location": "https://github.com/yellowplushq/kwwk.git",
+          "revision": "69e6e0bfac850366bb31e5706262421c9e3e74bb",
+          "version": "0.1.139",
+          "branch": null
+        },
+        {
+          "identity": "libarchive.xcframework",
+          "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+          "revision": "554c59260965ac6afac43cfa6e813ea73917ac9d",
+          "version": "1.0.1",
+          "branch": null
+        },
+        {
+          "identity": "libgit2.xcframework",
+          "location": "https://github.com/Lakr233/libgit2.xcframework.git",
+          "revision": "983a47947dae35495cf367cf0bf7811ae59699e2",
+          "version": "1.0.0",
+          "branch": null
+        },
+        {
+          "identity": "libpng",
+          "location": "https://github.com/the-swift-collective/libpng.git",
+          "revision": "0eff23aca92a086b7892831f5cb4f58e15be9449",
+          "version": "1.6.45",
+          "branch": null
+        },
+        {
+          "identity": "libwebp",
+          "location": "https://github.com/the-swift-collective/libwebp.git",
+          "revision": "5f745a17b9a5c2a4283f17c2cde4517610ab5f99",
+          "version": "1.4.1",
+          "branch": null
+        },
+        {
+          "identity": "swift-argument-parser",
+          "location": "https://github.com/apple/swift-argument-parser.git",
+          "revision": "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+          "version": "1.8.2",
+          "branch": null
+        },
+        {
+          "identity": "swift-asn1",
+          "location": "https://github.com/apple/swift-asn1.git",
+          "revision": "3b6410f7dee09eb33cdd26260c5fd47fda19b0e2",
+          "version": "1.7.3",
+          "branch": null
+        },
+        {
+          "identity": "swift-atomics",
+          "location": "https://github.com/apple/swift-atomics.git",
+          "revision": "0442cb5a3f98ab802acb777929fdb446bda11a34",
+          "version": "1.3.1",
+          "branch": null
+        },
+        {
+          "identity": "swift-collections",
+          "location": "https://github.com/apple/swift-collections.git",
+          "revision": "35a1edcb8ebd2bfe251d587f0b69e62af28f508c",
+          "version": "1.7.3",
+          "branch": null
+        },
+        {
+          "identity": "swift-crypto",
+          "location": "https://github.com/apple/swift-crypto.git",
+          "revision": "da9d28d69ebe3894b18376c8f2395c2f37b8448f",
+          "version": "4.5.2",
+          "branch": null
+        },
+        {
+          "identity": "swift-nio",
+          "location": "https://github.com/apple/swift-nio.git",
+          "revision": "21de5f08c1a166a6dd293d0e587ad977bf8dac5d",
+          "version": "2.103.0",
+          "branch": null
+        },
+        {
+          "identity": "swift-nio-http2",
+          "location": "https://github.com/apple/swift-nio-http2.git",
+          "revision": "0f3e54e29c944c2e835ad52159da7d9e1c94ac69",
+          "version": "1.46.0",
+          "branch": null
+        },
+        {
+          "identity": "swift-nio-ssl",
+          "location": "https://github.com/apple/swift-nio-ssl.git",
+          "revision": "322f3c2a4a21df31c84ca416bf65ee5e9059e440",
+          "version": "2.37.5",
+          "branch": null
+        },
+        {
+          "identity": "swift-system",
+          "location": "https://github.com/apple/swift-system.git",
+          "revision": "869129b7bf4ecc57b97d0193ad29690ca2134750",
+          "version": "1.8.1",
+          "branch": null
+        },
+        {
+          "identity": "zlib",
+          "location": "https://github.com/the-swift-collective/zlib.git",
+          "revision": "f1d153b90420f9fcc6ef916cd67ea96f0e68d137",
+          "version": "1.3.2",
+          "branch": null
+        }
+      ]
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Package.resolved",
+      "scope": "embedded-independent",
+      "status": "observed",
+      "sha256": "2ed295c470bdd627398f3b904d2a21a1027294beb631f7136512946e6af938de",
+      "pins": [
+        {
+          "identity": "icli",
+          "location": "https://github.com/owngoal-dev/icli.git",
+          "revision": "bd25a1d08ce951e10ac4ee572f432550525bd353",
+          "version": "1.0.0",
+          "branch": null
+        },
+        {
+          "identity": "libarchive.xcframework",
+          "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+          "revision": "554c59260965ac6afac43cfa6e813ea73917ac9d",
+          "version": "1.0.1",
+          "branch": null
+        },
+        {
+          "identity": "libgit2.xcframework",
+          "location": "https://github.com/Lakr233/libgit2.xcframework.git",
+          "revision": "983a47947dae35495cf367cf0bf7811ae59699e2",
+          "version": "1.0.0",
+          "branch": null
+        },
+        {
+          "identity": "swift-argument-parser",
+          "location": "https://github.com/apple/swift-argument-parser.git",
+          "revision": "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+          "version": "1.8.2",
+          "branch": null
+        }
+      ]
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinFormats/Package.resolved",
+      "scope": "embedded-independent",
+      "status": "observed",
+      "sha256": "06ef4c48833202201d1882b17408af41274fec4e588a64f32624653ada175df3",
+      "pins": [
+        {
+          "identity": "libarchive.xcframework",
+          "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+          "revision": "82687c75e530917b7fbeb15cd5f9369524637155",
+          "version": "1.0.0",
+          "branch": null
+        }
+      ]
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Package.resolved",
+      "scope": "embedded-independent",
+      "status": "observed",
+      "sha256": "d360121b5ca61e420d937e36ffc464b18414f4d90ba27174ae3b8d528e748c24",
+      "pins": [
+        {
+          "identity": "libarchive.xcframework",
+          "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+          "revision": "82687c75e530917b7fbeb15cd5f9369524637155",
+          "version": "1.0.0",
+          "branch": null
+        },
+        {
+          "identity": "libgit2.xcframework",
+          "location": "https://github.com/Lakr233/libgit2.xcframework.git",
+          "revision": "983a47947dae35495cf367cf0bf7811ae59699e2",
+          "version": "1.0.0",
+          "branch": null
+        }
+      ]
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolchain/Package.resolved",
+      "scope": "embedded-independent",
+      "status": "observed",
+      "sha256": "06ef4c48833202201d1882b17408af41274fec4e588a64f32624653ada175df3",
+      "pins": [
+        {
+          "identity": "libarchive.xcframework",
+          "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+          "revision": "82687c75e530917b7fbeb15cd5f9369524637155",
+          "version": "1.0.0",
+          "branch": null
+        }
+      ]
+    }
+  ],
+  "identityConflicts": [
+    {
+      "identity": "libarchive.xcframework",
+      "occurrences": [
+        {
+          "identity": "libarchive.xcframework",
+          "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+          "revision": "82687c75e530917b7fbeb15cd5f9369524637155",
+          "version": "1.0.0",
+          "branch": null,
+          "lockfile": "DevKit/Apelin/Apelin.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+          "scope": "embedded-independent"
+        },
+        {
+          "identity": "libarchive.xcframework",
+          "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+          "revision": "554c59260965ac6afac43cfa6e813ea73917ac9d",
+          "version": "1.0.1",
+          "branch": null,
+          "lockfile": "DevKit/Apelin/Packages/ApelinAgent/Package.resolved",
+          "scope": "embedded-independent"
+        },
+        {
+          "identity": "libarchive.xcframework",
+          "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+          "revision": "554c59260965ac6afac43cfa6e813ea73917ac9d",
+          "version": "1.0.1",
+          "branch": null,
+          "lockfile": "DevKit/Apelin/Packages/ApelinDiagnostics/Package.resolved",
+          "scope": "embedded-independent"
+        },
+        {
+          "identity": "libarchive.xcframework",
+          "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+          "revision": "82687c75e530917b7fbeb15cd5f9369524637155",
+          "version": "1.0.0",
+          "branch": null,
+          "lockfile": "DevKit/Apelin/Packages/ApelinFormats/Package.resolved",
+          "scope": "embedded-independent"
+        },
+        {
+          "identity": "libarchive.xcframework",
+          "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+          "revision": "82687c75e530917b7fbeb15cd5f9369524637155",
+          "version": "1.0.0",
+          "branch": null,
+          "lockfile": "DevKit/Apelin/Packages/ApelinKit/Package.resolved",
+          "scope": "embedded-independent"
+        },
+        {
+          "identity": "libarchive.xcframework",
+          "location": "https://github.com/Lakr233/libarchive.xcframework.git",
+          "revision": "82687c75e530917b7fbeb15cd5f9369524637155",
+          "version": "1.0.0",
+          "branch": null,
+          "lockfile": "DevKit/Apelin/Packages/ApelinToolchain/Package.resolved",
+          "scope": "embedded-independent"
+        }
+      ],
+      "policy": "do-not-merge-or-upgrade; incompatible pins cannot share one SwiftPM resolution"
+    }
+  ],
+  "manifestReads": [
+    {
+      "identity": "libarchive.xcframework",
+      "status": "unavailable",
+      "url": "https://raw.githubusercontent.com/lakr233/libarchive.xcframework/82687c75e530917b7fbeb15cd5f9369524637155/Package.swift",
+      "attempted": false,
+      "reason": "no pinned manifest bytes cached; network disabled"
+    },
+    {
+      "identity": "libgit2.xcframework",
+      "status": "unavailable",
+      "url": "https://raw.githubusercontent.com/lakr233/libgit2.xcframework/983a47947dae35495cf367cf0bf7811ae59699e2/Package.swift",
+      "attempted": false,
+      "reason": "no pinned manifest bytes cached; network disabled"
+    }
+  ],
+  "errors": [],
+  "blockers": [
+    "direct package lacks main-app lock pin: realtimecutvadlibrary",
+    "direct package lacks main-app lock pin: swift-cmark",
+    "direct package lacks main-app lock pin: swiftanthropic",
+    "direct package lacks main-app lock pin: swiftmath",
+    "main-app Package.resolved missing; PBX ranges/exact versions are not full Git revision pins",
+    "pinned manifest unavailable; artifacts/macros/plugins unknown: libarchive.xcframework",
+    "pinned manifest unavailable; artifacts/macros/plugins unknown: libgit2.xcframework"
+  ],
+  "warnings": [
+    "independent lock revisions conflict (not auto-merged): libarchive.xcframework"
+  ],
+  "provenance": {
+    "project": "src/ios/Minis.xcodeproj/project.pbxproj",
+    "mainLock": "src/ios/Minis.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+    "inputs": [
+      {
+        "path": "DevKit/Apelin/Apelin.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+        "sha256": "72d55d72cbfac8a867d85a4b4cc948b16671d07951b1adca9e0b1907bfe7f3e6"
+      },
+      {
+        "path": "DevKit/Apelin/Extensions/AgentTools/Disassembler/Package.resolved",
+        "sha256": "fecce3ef526fc59419f7ce91c2a87578a9905498802b7e25c2bcb5e482e749f7"
+      },
+      {
+        "path": "DevKit/Apelin/Packages/ApelinAgent/Package.resolved",
+        "sha256": "d9213345676469dff992521734d8ededdf5bab5de29dc9a8d4f8ac556c02a29f"
+      },
+      {
+        "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Package.resolved",
+        "sha256": "2ed295c470bdd627398f3b904d2a21a1027294beb631f7136512946e6af938de"
+      },
+      {
+        "path": "DevKit/Apelin/Packages/ApelinFormats/Package.resolved",
+        "sha256": "06ef4c48833202201d1882b17408af41274fec4e588a64f32624653ada175df3"
+      },
+      {
+        "path": "DevKit/Apelin/Packages/ApelinFormats/Package.swift",
+        "sha256": "9458490831787de5b1d4a23188fb4c7687a576df282f54a53936ffe81dd00b95"
+      },
+      {
+        "path": "DevKit/Apelin/Packages/ApelinKit/Package.resolved",
+        "sha256": "d360121b5ca61e420d937e36ffc464b18414f4d90ba27174ae3b8d528e748c24"
+      },
+      {
+        "path": "DevKit/Apelin/Packages/ApelinKit/Package.swift",
+        "sha256": "dc6929336a3bb0f263935a39a0a0e6d674fc3f7ff6fec57bc435ed9c32f25ccb"
+      },
+      {
+        "path": "DevKit/Apelin/Packages/ApelinToolchain/Package.resolved",
+        "sha256": "06ef4c48833202201d1882b17408af41274fec4e588a64f32624653ada175df3"
+      },
+      {
+        "path": "DevKit/Apelin/Packages/ApelinToolchain/Package.swift",
+        "sha256": "fab64e4a84ac504c57a4ee988ecad2e6b902b5357bcdbd5ccf4bca174363f158"
+      },
+      {
+        "path": "src/ios/Minis.xcodeproj/project.pbxproj",
+        "sha256": "fa6872936cca8c7fb921f365fc36893f643417871ac8d4a99939098af2f756f7"
+      },
+      {
+        "path": "tools/apelin-preflight.py",
+        "sha256": "635d42d50d2db687a3f37a04ce68e03e660b84e98ffa6314264b5a7525769014"
+      },
+      {
+        "path": "tools/minis-source-catalog.py",
+        "sha256": "bb3463d1d2fa2408d1d611437fc273a19ee5d348498dcd836981af1131d47b38"
+      }
+    ],
+    "policy": "Only main-app Package.resolved authorizes main remote pins. Embedded locks remain independent evidence; no resolution, upgrade, fabricated hashes or manifest execution."
+  },
+  "limits": [
+    "Literal manifest declarations are not evaluated SwiftPM product/target resolution.",
+    "Package@swift-*.swift variants, computed manifests, platform/toolchain conditions, source trees and generated accessors require actual SwiftPM/toolchain review.",
+    "No source checkout, artifact, macro host, plugin, compiler, linker, iOS16 runtime, or resource build was validated.",
+    "This is NOT the devkit-cache-build.py --sources checkout catalog or minis-cache-build.py executable recipe."
+  ]
+}

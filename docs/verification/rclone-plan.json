@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "mode": "plan",
+  "buildPerformed": false,
+  "buildSucceeded": false,
+  "source": "/var/minis/workspace/mdv/deps/rclone-mobile",
+  "sourceInputs": {
+    "go.mod": "9cab0c8b7e1c5a7de74f1ba0c011eb5c96c3a84f20dee770840df44d1aa031e0",
+    "go.sum": "219eece001650a20d00cafbab52f3fd443070416a9be88fafa4d67e143194f1b"
+  },
+  "environment": {
+    "CGO_ENABLED": "1",
+    "GOOS": "ios",
+    "GOARCH": "arm64",
+    "GOTOOLCHAIN": "local",
+    "CC": "clang -target arm64-apple-ios16.0 -isysroot /SDKROOT_REQUIRED",
+    "GOPROXY": "off",
+    "GOSUMDB": "off"
+  },
+  "argv": [
+    "go",
+    "build",
+    "-mod=readonly",
+    "-buildmode=c-archive",
+    "-trimpath",
+    "-ldflags=-s -w",
+    "-tags",
+    "ts_omit_logtail,ts_omit_portmapper",
+    "-o",
+    "/var/minis/workspace/mdv/deps/.apelin-rclone/device/librclone.a",
+    "./librclone"
+  ],
+  "output": "/var/minis/workspace/mdv/deps/.apelin-rclone/device/librclone.a",
+  "xcframework": "/var/minis/workspace/mdv/deps/frameworks/Rclone.xcframework",
+  "networkAllowed": false
+}

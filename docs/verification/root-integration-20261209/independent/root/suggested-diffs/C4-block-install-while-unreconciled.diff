@@ -1,0 +1,12 @@
+--- a/DevKit/Apelin/Apelind/Session/Install/ManagedPackagePolicy.swift
++++ b/DevKit/Apelin/Apelind/Session/Install/ManagedPackagePolicy.swift
+@@ -149,6 +149,9 @@
+         guard isValidPackageID(packageID) else {
+             throw ApelinError(.badRequest, "\(packageID) is not a valid package ID")
+         }
++        guard !records.contains(where: { $0.packageID == packageID && ($0.status == .submitted || $0.status == .removing) }) else {
++            throw ApelinError(.conflict, "This package has an unresolved install/removal transaction; reconcile it before submitting another.")
++        }
+         let current = installed[packageID]
+         guard !isReserved(packageID, installed: current, origin: origin) else {
+             throw ApelinError(

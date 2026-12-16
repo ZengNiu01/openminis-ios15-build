@@ -1,0 +1,412 @@
+{
+  "scope": "Compiled C API probe linked to local libarchive/zlib. Not production Swift/XPC execution.",
+  "results": [
+    {
+      "label": "trailing gzip",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "gzip integrity check failed"
+    },
+    {
+      "label": "trailing xz",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Lzma library error: Corrupted input data"
+    },
+    {
+      "label": "trailing bzip2",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "unconsumed compressed bytes: policy mismatch"
+    },
+    {
+      "label": "trailing zstd",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Zstd decompression failed: Unknown frame descriptor"
+    },
+    {
+      "label": "corrupt gzip",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "gzip integrity check failed"
+    },
+    {
+      "label": "corrupt xz",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Lzma library error: Corrupted input data"
+    },
+    {
+      "label": "corrupt bzip2",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: bzip decompression failed"
+    },
+    {
+      "label": "corrupt zstd",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Zstd decompression failed: Data corruption detected"
+    },
+    {
+      "label": "tar:none",
+      "expectedSuccess": true,
+      "exitCode": 0,
+      "output": "{\"entries\":5,\"bytes\":18,\"inputConsumed\":5632,\"version\":\"libarchive 3.8.11\"}",
+      "diagnostic": ""
+    },
+    {
+      "label": "tar:gzip",
+      "expectedSuccess": true,
+      "exitCode": 0,
+      "output": "{\"entries\":5,\"bytes\":18,\"inputConsumed\":236,\"version\":\"libarchive 3.8.11\"}",
+      "diagnostic": ""
+    },
+    {
+      "label": "tar:xz",
+      "expectedSuccess": true,
+      "exitCode": 0,
+      "output": "{\"entries\":5,\"bytes\":18,\"inputConsumed\":288,\"version\":\"libarchive 3.8.11\"}",
+      "diagnostic": ""
+    },
+    {
+      "label": "tar:bzip2",
+      "expectedSuccess": true,
+      "exitCode": 0,
+      "output": "{\"entries\":5,\"bytes\":18,\"inputConsumed\":251,\"version\":\"libarchive 3.8.11\"}",
+      "diagnostic": ""
+    },
+    {
+      "label": "tar:zstd",
+      "expectedSuccess": true,
+      "exitCode": 0,
+      "output": "{\"entries\":5,\"bytes\":18,\"inputConsumed\":247,\"version\":\"libarchive 3.8.11\"}",
+      "diagnostic": ""
+    },
+    {
+      "label": "tar:zip",
+      "expectedSuccess": true,
+      "exitCode": 0,
+      "output": "{\"entries\":1,\"bytes\":11,\"inputConsumed\":51,\"version\":\"libarchive 3.8.11\"}",
+      "diagnostic": ""
+    },
+    {
+      "label": "gzip trailer 8",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "gzip integrity check failed"
+    },
+    {
+      "label": "gzip trailer 4",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "gzip integrity check failed"
+    },
+    {
+      "label": "concatenated gzip",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "gzip integrity check failed"
+    },
+    {
+      "label": "raw:none",
+      "expectedSuccess": true,
+      "exitCode": 0,
+      "output": "{\"entries\":1,\"bytes\":10240,\"inputConsumed\":10240,\"version\":\"libarchive 3.8.11\"}",
+      "diagnostic": ""
+    },
+    {
+      "label": "raw:gzip",
+      "expectedSuccess": true,
+      "exitCode": 0,
+      "output": "{\"entries\":1,\"bytes\":10240,\"inputConsumed\":236,\"version\":\"libarchive 3.8.11\"}",
+      "diagnostic": ""
+    },
+    {
+      "label": "raw:xz",
+      "expectedSuccess": true,
+      "exitCode": 0,
+      "output": "{\"entries\":1,\"bytes\":10240,\"inputConsumed\":288,\"version\":\"libarchive 3.8.11\"}",
+      "diagnostic": ""
+    },
+    {
+      "label": "raw:bzip2",
+      "expectedSuccess": true,
+      "exitCode": 0,
+      "output": "{\"entries\":1,\"bytes\":10240,\"inputConsumed\":251,\"version\":\"libarchive 3.8.11\"}",
+      "diagnostic": ""
+    },
+    {
+      "label": "raw:zstd",
+      "expectedSuccess": true,
+      "exitCode": 0,
+      "output": "{\"entries\":1,\"bytes\":10240,\"inputConsumed\":247,\"version\":\"libarchive 3.8.11\"}",
+      "diagnostic": ""
+    },
+    {
+      "label": "single text gzip",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "single text xz",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "truncated gzip",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "gzip integrity check failed"
+    },
+    {
+      "label": "truncated xz",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Lzma library error:  No progress is possible"
+    },
+    {
+      "label": "truncated bzip2",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: truncated bzip2 input"
+    },
+    {
+      "label": "truncated zstd",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Truncated zstd input"
+    },
+    {
+      "label": "none as gzip",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "gzip integrity check failed"
+    },
+    {
+      "label": "none as xz",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "detected format/filter: policy mismatch"
+    },
+    {
+      "label": "none as bzip2",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "detected format/filter: policy mismatch"
+    },
+    {
+      "label": "none as zstd",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "detected format/filter: policy mismatch"
+    },
+    {
+      "label": "none as zip",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "gzip as none",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "gzip as xz",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "gzip as bzip2",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "gzip as zstd",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "gzip as zip",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "xz as none",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "xz as gzip",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "gzip integrity check failed"
+    },
+    {
+      "label": "xz as bzip2",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "xz as zstd",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "xz as zip",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "bzip2 as none",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "bzip2 as gzip",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "gzip integrity check failed"
+    },
+    {
+      "label": "bzip2 as xz",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "bzip2 as zstd",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "bzip2 as zip",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "zstd as none",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "zstd as gzip",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "gzip integrity check failed"
+    },
+    {
+      "label": "zstd as xz",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "zstd as bzip2",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "zstd as zip",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "zip as none",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "zip as gzip",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "gzip integrity check failed"
+    },
+    {
+      "label": "zip as xz",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "zip as bzip2",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    },
+    {
+      "label": "zip as zstd",
+      "expectedSuccess": false,
+      "exitCode": 1,
+      "output": "",
+      "diagnostic": "open: Unrecognized archive format"
+    }
+  ],
+  "swiftProductionFixtures": "SKIP: no Swift/Xcode/Apple SDK in this host"
+}

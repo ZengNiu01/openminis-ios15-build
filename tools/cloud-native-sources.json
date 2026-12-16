@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {"name":"ish", "directory":"ish", "archive":"ish.tar.gz", "url":"https://codeload.github.com/OpenMinis/ish-arm64/tar.gz/0fd17a135e78b7a0cf08a4f5831217bbb76ed22f", "sha256":"d26a47031c8ecf306e5c2c20989549be2383100c051c25cd0adab8d6e5c8e526", "commit":"0fd17a135e78b7a0cf08a4f5831217bbb76ed22f"},
+    {"name":"libapps", "directory":"ish/deps/libapps", "archive":"libapps.tar.gz", "url":"https://codeload.github.com/ish-app/libapps/tar.gz/b8cacae35e5b11d64bb736a053921c16ca7faf9e", "sha256":"500a3bed05e0da38b442b1b8c3ddcae8427aa1bedc435f743f21162ddfe8151f", "commit":"b8cacae35e5b11d64bb736a053921c16ca7faf9e"},
+    {"name":"libarchive", "directory":"ish/deps/libarchive", "archive":"libarchive.tar.gz", "url":"https://codeload.github.com/libarchive/libarchive/tar.gz/fc6563f5130d8a7ee1fc27c0e55baef35119f26c", "sha256":"b986a26c8ee7aea3bc6673c1e48dec8baf5a1cae4a1cde436aa107a6d2cfd2d7", "commit":"fc6563f5130d8a7ee1fc27c0e55baef35119f26c"},
+    {"name":"lame", "directory":"lame-3.100", "archive":"lame-3.100.tar.gz", "url":"https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz", "sha256":"ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e", "version":"3.100"},
+    {"name":"ffmpeg", "directory":"ffmpeg-6.1.2", "archive":"ffmpeg-6.1.2.tar.xz", "url":"https://ffmpeg.org/releases/ffmpeg-6.1.2.tar.xz", "sha256":"3b624649725ecdc565c903ca6643d41f33bd49239922e45c9b1442c63dca4e38", "version":"6.1.2"}
+  ],
+  "unusedLinuxSubmodule": {"directory":"ish/deps/linux", "commit":"8ec9bf17f89c6dba818f3ed2427de4223e78644a", "reason":"kernel=ish, not kernel=linux; upstream update=none"},
+  "resources": {
+    "rootfsSha256":"ab3b6123f1cfdc687b3e6f2a7d25c7765b0c0e18f7049082082ad5c0a1e07612",
+    "rootfsBytes":3936900,
+    "rootfsPatchTreeSha256":"abbc64d2a7f02be21d60e3390a06fdbecc4bee584d39f1dc81397f515a561cb8",
+    "upstreamAlpineURL":"https://dl-cdn.alpinelinux.org/alpine/v3.21/releases/aarch64/alpine-minirootfs-3.21.0-aarch64.tar.gz",
+    "upstreamAlpineSha256":"f31202c4070c4ef7de9e157e1bd01cb4da3a2150035d74ea5372c5e86f1efac1"
+  }
+}

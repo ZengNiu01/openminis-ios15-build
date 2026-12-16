@@ -1,0 +1,156 @@
+{
+  "scope": "tree-sitter syntax, no Swift typecheck",
+  "files": [
+    {
+      "path": "src/ios/Agent/Background/BackgroundKeepAliveManager.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+AgentLoop.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+BackgroundTask.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+Compaction.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+Fallback.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+Persistence.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+TitleGeneration.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+TurnCompletion.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/ChatStore+SessionQueries.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/UserAskCenter.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Intents/SendPromptIntent.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Offload/OffloadPermissionManager.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentApprovalGate.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentConfirmationController.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentEnvironmentView.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/MinisApp.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/NativeOffloads/ConfigOffloadBridge.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Shared/Config/Confirm/ConfigConfirmSheet.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Shared/Config/Confirm/ConfigConfirmationGate.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Shared/Config/Confirm/PendingConfigChange.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Chat/OffloadPermissionDialog.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Chat/UserAskCardView.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView+Navigation.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView+SectionHeaders.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView+SessionMenu.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Settings/AppearanceSettingsView.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Settings/OffloadPermissionSettingsView.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    }
+  ],
+  "newSyntaxErrors": 0
+}

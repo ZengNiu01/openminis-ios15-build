@@ -1,0 +1,48 @@
+{
+  "repository": "https://github.com/Lakr233/Irisin",
+  "commit": "39242846e35fb60740a6fb3a3940dd24bb9769c3",
+  "files": [
+    {
+      "path": "IrisinCLI/IrisinCLI.swift",
+      "url": "https://api.github.com/repos/Lakr233/Irisin/contents/IrisinCLI/IrisinCLI.swift?ref=39242846e35fb60740a6fb3a3940dd24bb9769c3",
+      "gitBlobSHA": "ae7c1afc40616dd127479df7976a3fbfb0035add",
+      "sha256": "3e1e5afe031428d356f7f5519eab0373153638991b4f8f1a47a973fe6cc73b1a",
+      "bytes": 6358
+    },
+    {
+      "path": "IrisinCLI/Context.swift",
+      "url": "https://api.github.com/repos/Lakr233/Irisin/contents/IrisinCLI/Context.swift?ref=39242846e35fb60740a6fb3a3940dd24bb9769c3",
+      "gitBlobSHA": "228fedfb57411e02f4be043f74507d7e20c56e48",
+      "sha256": "f8a2e368727b2381a065f3d70727c56b2e577d17e7d1313a2bae8b80230e45be",
+      "bytes": 7736
+    },
+    {
+      "path": "IrisinCLI/Commands/QueryCommands.swift",
+      "url": "https://api.github.com/repos/Lakr233/Irisin/contents/IrisinCLI/Commands/QueryCommands.swift?ref=39242846e35fb60740a6fb3a3940dd24bb9769c3",
+      "gitBlobSHA": "5ab383cbb9cec03f88285cf4e67dddf3cbe0dd8d",
+      "sha256": "f9361d7ae4f1db1e970416288c39452c9407a528d083eff1f7035bcb55b4c662",
+      "bytes": 8444
+    },
+    {
+      "path": "IrisinCLI/Commands/ChangeCommands.swift",
+      "url": "https://api.github.com/repos/Lakr233/Irisin/contents/IrisinCLI/Commands/ChangeCommands.swift?ref=39242846e35fb60740a6fb3a3940dd24bb9769c3",
+      "gitBlobSHA": "8e0bbcd05190bbe9e4e8693efbc7e90d117db789",
+      "sha256": "d9fdbdce56665105593a44e5dd188e00e4810b78a1f8fcca1a630cd484c58d2a",
+      "bytes": 7252
+    },
+    {
+      "path": "Documentation/CommandLine.md",
+      "url": "https://api.github.com/repos/Lakr233/Irisin/contents/Documentation/CommandLine.md?ref=39242846e35fb60740a6fb3a3940dd24bb9769c3",
+      "gitBlobSHA": "5687a4d24c9ca6e7832d7175a3cd8c13128bfa70",
+      "sha256": "2569818183553d8c562dec5461f9024f8d0fd3ed535018a5e89923509662e4d0",
+      "bytes": 10428
+    },
+    {
+      "path": "Documentation/ExternalClients.md",
+      "url": "https://api.github.com/repos/Lakr233/Irisin/contents/Documentation/ExternalClients.md?ref=39242846e35fb60740a6fb3a3940dd24bb9769c3",
+      "gitBlobSHA": "871d85c74dc0c96f6d7cd0dcd3d988c81ea8c1a7",
+      "sha256": "3ef65c333ac35a05c6815c3484fef49be9ddf655d3d202f06bc13cc53acfb7a2",
+      "bytes": 13982
+    }
+  ]
+}

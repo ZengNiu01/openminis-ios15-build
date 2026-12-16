@@ -1,0 +1,227 @@
+{
+  "sourceArchive": "source-latest.tar.gz",
+  "observedAt": "2026-12-08T02:07:56+08:00",
+  "additionalFinalEditsAfterObservation": ["scripts/ios-unit-tests.sh", "scripts/ios-unit-tests/data_guard.py"],
+  "archiveSHA256": "02c329933e3491c0a7e6346fbffecfce7bf4961347d418bb1014814ae1465c94",
+  "entries": 47512,
+  "regularFiles": 40286,
+  "symbolicLinks": 7,
+  "hardLinks": 0,
+  "restoredLinks": [
+    {
+      "path": "deps/agent-swift59/nio/Tests/NIOFSIntegrationTests/Test Data/Foo.symlink",
+      "archiveTarget": "Foo",
+      "existsAsSymlink": true,
+      "restoredTarget": "Foo"
+    },
+    {
+      "path": "deps/agent-swift59/nio/Tests/NIOFSIntegrationTests/Test Data/README.md.symlink",
+      "archiveTarget": "README.md",
+      "existsAsSymlink": true,
+      "restoredTarget": "README.md"
+    },
+    {
+      "path": "deps/agent-swift59/nm/Tests/NIOFSIntegrationTests/Test Data/Foo.symlink",
+      "archiveTarget": "Foo",
+      "existsAsSymlink": true,
+      "restoredTarget": "Foo"
+    },
+    {
+      "path": "deps/agent-swift59/nm/Tests/NIOFSIntegrationTests/Test Data/README.md.symlink",
+      "archiveTarget": "README.md",
+      "existsAsSymlink": true,
+      "restoredTarget": "README.md"
+    },
+    {
+      "path": "deps/agent-swift59/upstream/libarchive.xcframework/CLAUDE.md",
+      "archiveTarget": "AGENTS.md",
+      "existsAsSymlink": true,
+      "restoredTarget": "AGENTS.md"
+    },
+    {
+      "path": "deps/agent-swift59/upstream/swift-argument-parser/Plugins/GenerateDoccReference/GenerateCommon",
+      "archiveTarget": "../GenerateCommon",
+      "existsAsSymlink": true,
+      "restoredTarget": "../GenerateCommon"
+    },
+    {
+      "path": "deps/agent-swift59/upstream/swift-argument-parser/Plugins/GenerateManual/GenerateCommon",
+      "archiveTarget": "../GenerateCommon",
+      "existsAsSymlink": true,
+      "restoredTarget": "../GenerateCommon"
+    }
+  ],
+  "archiveRegularFilesNowSymlinks": [],
+  "missingOriginalFiles": [
+    "DevKit/Apelin/Packaging/dev.openminis.devkitd.plist",
+    "DevKit/Apelin/Packaging/profile.d/dev.openminis.devkit.sh"
+  ],
+  "changedTextOrSizePaths": [
+    ".github/workflows/cloud-build.yml",
+    "DevKit/Apelin/Apelin.xcodeproj/project.pbxproj",
+    "DevKit/Apelin/Apelind/Proxy/Proxy.swift",
+    "DevKit/Apelin/Apelind/Session/Agent/AgentUIActionRules.swift",
+    "DevKit/Apelin/Apelind/Session/Files/FileScopes.swift",
+    "DevKit/Apelin/Apelind/Session/Files/ProtectedEditPolicy.swift",
+    "DevKit/Apelin/Apelind/Session/Install/InstallBridge.swift",
+    "DevKit/Apelin/Apelind/Session/Install/ManagedPackagePolicy.swift",
+    "DevKit/Apelin/Apelind/Session/Install/ToolchainTreePruner.swift",
+    "DevKit/Apelin/Apelind/Session/Notice/NoticePoster.swift",
+    "DevKit/Apelin/Apelind/Session/SessionHost.swift",
+    "DevKit/Apelin/Apelind/Session/WorkerSupervisor.swift",
+    "DevKit/Apelin/Apelind/main.swift",
+    "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Credentials/KeychainCredentialSource.swift",
+    "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Paths/ApelinDataRoot.swift",
+    "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/AgentWorker.swift",
+    "DevKit/Apelin/Packages/ApelinDiagnostics/Sources/ApelinDiagnosticsWorker/DevicePasscode/DevicePasscodeStore.swift",
+    "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/DataFolder.swift",
+    "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Git/GitCredentialStore.swift",
+    "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinEnvironment/Toolchain/ToolchainPackaging.swift",
+    "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Extensions/ExtensionCatalog.swift",
+    "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Worker/WorkerRole.swift",
+    "DevKit/Apelin/Packages/ApelinToolHost/Sources/ApelinToolCore/ToolManifest.swift",
+    "DevKit/Apelin/Packages/ApelinToolchain/Sources/ApelinToolchain/Types.swift",
+    "DevKit/Apelin/Packaging/Apelin.entitlements",
+    "DevKit/Apelin/Packaging/ApelinWidgets.entitlements",
+    "DevKit/Apelin/Packaging/Apelind.entitlements",
+    "DevKit/Apelin/Packaging/Workers/apelin-agent.entitlements",
+    "DevKit/Apelin/Packaging/Workers/apelin-build.entitlements",
+    "DevKit/Apelin/Packaging/Workers/apelin-diagnostics.entitlements",
+    "DevKit/Apelin/Packaging/Workers/apelin-environment.entitlements",
+    "DevKit/Apelin/Packaging/Workers/apelin-log-reader.entitlements",
+    "DevKit/Apelin/Shared/Protocol/AppProtocol.swift",
+    "Packaging/MinisDevKit/Daemon.entitlements",
+    "Packaging/MinisDevKit/Minis.entitlements",
+    "Packaging/MinisDevKit/postinst",
+    "Packaging/MinisDevKit/postrm",
+    "Packaging/MinisDevKit/prerm",
+    "Packaging/MinisDevKit/profiles.json",
+    "scripts/__pycache__/cloud-package.cpython-312.pyc",
+    "scripts/cloud-build.sh",
+    "scripts/cloud-native.sh",
+    "scripts/cloud-package.py",
+    "src/ios/Agent/Chat/AIChatViewModel+Persistence.swift",
+    "src/ios/AgentWidget/AgentWidget.entitlements",
+    "src/ios/Configs/Minis-Jailbreak.xcconfig",
+    "src/ios/DevelopmentKit/DevelopmentOperations.swift",
+    "src/ios/DevelopmentKit/DevelopmentProjectFiles.swift",
+    "src/ios/DevelopmentKit/DevelopmentRuntime.swift",
+    "src/ios/DevelopmentKit/Upstream/AppProtocol.swift",
+    "src/ios/DevelopmentKit/Upstream/DaemonClient.swift",
+    "src/ios/FileProvider/FileProvider.entitlements",
+    "src/ios/FileProvider/Info.plist",
+    "src/ios/Info.plist",
+    "src/ios/Minis.entitlements",
+    "src/ios/Minis.xcodeproj/project.pbxproj",
+    "src/ios/Minis.xcodeproj/xcshareddata/xcschemes/Minis.xcscheme",
+    "src/ios/ShareExtension/ShareExtension.entitlements",
+    "src/ios/Views/Chat/AIChatView/AIChatView+NavigationTitle.swift",
+    "src/ios/Views/ContentView/ContentView+Navigation.swift",
+    "src/ios/Views/ContentView/ContentView+SessionList.swift",
+    "src/ios/Views/ContentView/ContentView+SidebarGrouping.swift",
+    "src/ios/Views/ContentView/ContentView.swift",
+    "tools/cloud-native-tests.py",
+    "tools/cloud-native.py",
+    "tools/cloud-package-tests/test_cloud_package.py",
+    "tools/devkit-build-tests/test_devkit_build.py",
+    "tools/devkit-build-tests/test_dyld.py",
+    "tools/devkit-build.py",
+    "tools/minis-compile-tests/test_driver.py",
+    "tools/minis-compile.py",
+    "tools/minis-device-build.py",
+    "tools/minis-stage.py",
+    "tools/stage-tests/test_dyld_stage.py",
+    "tools/stage-tests/test_service_lifecycle.py",
+    "tools/stage-tests/test_stage.py"
+  ],
+  "note": "Only actual source-latest.tar.gz link entries are authoritative. Do not invent 12 links to match older ZIP/catalog.",
+  "renamedSourcePaths": {
+    "DevKit/Apelin/Packaging/dev.openminis.devkitd.plist": "DevKit/Apelin/Packaging/com.zengniu.minis.devkitd.plist",
+    "DevKit/Apelin/Packaging/profile.d/dev.openminis.devkit.sh": "DevKit/Apelin/Packaging/profile.d/com.zengniu.minis.devkit.sh"
+  },
+  "historicalSourceManifestSHA256": "208a8431bf75703496b9e168b9ac9e24765998b61c8b6eab77b3f2a5f80b1c16",
+  "historicalMainCatalogSHA256": "ffc4e214396a3a47cdb7b37742a37fa2f16e37a8b1f750d169064aaa61267bd0",
+  "olderCloudZip": {
+    "name": "Minis-Apelin-GitHub-Cloud-source.zip",
+    "symbolicLinks": 19,
+    "entries": [
+      {
+        "path": "deps/agent-swift59/nio/Tests/NIOFSIntegrationTests/Test Data/Foo.symlink",
+        "target": "Foo"
+      },
+      {
+        "path": "deps/agent-swift59/nio/Tests/NIOFSIntegrationTests/Test Data/README.md.symlink",
+        "target": "README.md"
+      },
+      {
+        "path": "deps/agent-swift59/nm/Tests/NIOFSIntegrationTests/Test Data/Foo.symlink",
+        "target": "Foo"
+      },
+      {
+        "path": "deps/agent-swift59/nm/Tests/NIOFSIntegrationTests/Test Data/README.md.symlink",
+        "target": "README.md"
+      },
+      {
+        "path": "deps/agent-swift59/upstream/libarchive.xcframework/CLAUDE.md",
+        "target": "AGENTS.md"
+      },
+      {
+        "path": "deps/agent-swift59/upstream/swift-argument-parser/Plugins/GenerateDoccReference/GenerateCommon",
+        "target": "../GenerateCommon"
+      },
+      {
+        "path": "deps/agent-swift59/upstream/swift-argument-parser/Plugins/GenerateManual/GenerateCommon",
+        "target": "../GenerateCommon"
+      },
+      {
+        "path": "deps/libgit2-source/src/libgit2/tests/resources/testrepo-worktree/link_to_new.txt",
+        "target": "new.txt"
+      },
+      {
+        "path": "deps/local-swift59/libarchive.xcframework/CLAUDE.md",
+        "target": "AGENTS.md"
+      },
+      {
+        "path": "deps/local-swift59/native-sources/zstd/tests/cli-tests/bin/unzstd",
+        "target": "zstd"
+      },
+      {
+        "path": "deps/local-swift59/native-sources/zstd/tests/cli-tests/bin/zstdcat",
+        "target": "zstd"
+      },
+      {
+        "path": "deps/main-swift/src/docc/Plugins/Swift-DocC Convert/Symbolic Links/SharedPackagePluginExtensions",
+        "target": "../../SharedPackagePluginExtensions"
+      },
+      {
+        "path": "deps/main-swift/src/docc/Plugins/Swift-DocC Convert/Symbolic Links/SwiftDocCPluginUtilities",
+        "target": "../../../Sources/SwiftDocCPluginUtilities"
+      },
+      {
+        "path": "deps/main-swift/src/docc/Plugins/Swift-DocC Preview/Symbolic Links/SharedPackagePluginExtensions",
+        "target": "../../SharedPackagePluginExtensions"
+      },
+      {
+        "path": "deps/main-swift/src/docc/Plugins/Swift-DocC Preview/Symbolic Links/SwiftDocCPluginUtilities",
+        "target": "../../../Sources/SwiftDocCPluginUtilities"
+      },
+      {
+        "path": "deps/main-swift/src/n/Tests/NIOFileSystemIntegrationTests/Test Data/Foo.symlink",
+        "target": "Foo"
+      },
+      {
+        "path": "deps/main-swift/src/n/Tests/NIOFileSystemIntegrationTests/Test Data/README.md.symlink",
+        "target": "README.md"
+      },
+      {
+        "path": "deps/main-swift/src/n/Tests/NIOHTTP1Tests/TestUtils.swift",
+        "target": "../NIOPosixTests/TestUtils.swift"
+      },
+      {
+        "path": "deps/main-swift/src/swift-nio-ssl/Sources/NIOSSL/PrivacyInfo.xcprivacy",
+        "target": "../../.PrivacyInfo.xcprivacy"
+      }
+    ],
+    "note": "Historical ZIP inventory only; not the restored TAR layout."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "path": "src/ios/AgentWidget/AgentWidgetBundle.swift",
+  "before": "1d355ec4798ef9735b47c4482cbc106e08f46c44f6ef67d6b026effd352d95ce",
+  "after": "f0ad33779790d247fedbdfaaaaef108fbc079a552b71ea9edb0520f65f9d5683",
+  "change": "Explicit-return availability helper preserves exclusive legacy/Live Activity selection without builder buildEither."
+}
+Adapter anchor and branch preservation checks passed.
+Swift compilation remains pending on macOS runner.

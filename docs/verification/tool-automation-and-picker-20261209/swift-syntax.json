@@ -1,0 +1,12 @@
+{
+  "src/ios/Agent/Chat/ToolCountAutomationMode.swift": [],
+  "src/ios/Agent/Chat/AIChatViewModel.swift": [],
+  "src/ios/Agent/Chat/AIChatViewModel+Compaction.swift": [],
+  "src/ios/Agent/Chat/AIChatViewModel+Send.swift": [],
+  "src/ios/Agent/Chat/AIChatViewModel+ToolContinuation.swift": [],
+  "src/ios/Agent/Chat/AIChatViewModel+ToolCountCompaction.swift": [],
+  "src/ios/Views/Chat/AIChatView/AIChatView+Banners.swift": [],
+  "src/ios/DevelopmentKit/DevelopmentProjectsView.swift": [],
+  "src/ios/DevelopmentKit/DevelopmentNavigation.swift": [],
+  "src/ios/Views/ContentView/ContentView.swift": []
+}

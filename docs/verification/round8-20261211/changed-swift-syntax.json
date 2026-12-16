@@ -1,0 +1,76 @@
+{
+  "scope": "tree-sitter syntax, no Swift typecheck",
+  "files": [
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+AgentLoop.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+Fallback.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+Misc.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+Send.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+ToolCountCompaction.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/ToolCountAutomationMode.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentHomeView.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNavigation.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView+Banners.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView+MessagesArea.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Toolbar/ChatToolbarHost.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView+FAB.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Views/Settings/SettingsSheet.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    }
+  ],
+  "newSyntaxErrors": 0
+}

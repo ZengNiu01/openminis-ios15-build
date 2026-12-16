@@ -1,0 +1,63 @@
+{
+  "src/ios/Minis.xcodeproj/project.pbxproj": {
+    "sha256": "474e37f5cee433cddb469b5d260fc93a708b63f77b3da4b1fa2d3c30c461b787",
+    "targets": [
+      {
+        "target": "MinisShare",
+        "sourceCount": 4,
+        "selectedSources": [],
+        "duplicateSources": {},
+        "missingSources": []
+      },
+      {
+        "target": "AgentWidgetExtension",
+        "sourceCount": 4,
+        "selectedSources": [
+          "src/ios/AgentWidget/AgentWidgetBundle.swift"
+        ],
+        "duplicateSources": {},
+        "missingSources": []
+      },
+      {
+        "target": "MinisFileProvider",
+        "sourceCount": 6,
+        "selectedSources": [],
+        "duplicateSources": {},
+        "missingSources": []
+      },
+      {
+        "target": "Minis",
+        "sourceCount": 757,
+        "selectedSources": [
+          "src/ios/DevelopmentKit/DevelopmentAgentSessions.swift",
+          "src/ios/DevelopmentKit/DevelopmentRootOwnerCheck.swift",
+          "src/ios/Views/ContentView/ContentView.swift",
+          "src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift"
+        ],
+        "duplicateSources": {},
+        "missingSources": [
+          "src/ios/Generated/DebugSkillGenerated.swift",
+          "src/ios/Generated/ProviderCustomizationGenerated.swift"
+        ]
+      }
+    ],
+    "issues": []
+  },
+  "DevKit/Apelin/Apelin.xcodeproj/project.pbxproj": {
+    "sha256": "a8da8385fb88d2cc03f5ab7b28355855b4c33c1dc0a7ac99ae2e5f213e611688",
+    "targets": [
+      {
+        "target": "Apelind",
+        "sourceCount": 79,
+        "selectedSources": [
+          "DevKit/Apelin/Apelind/Dispatch/AgentHandler.swift",
+          "DevKit/Apelin/Apelind/Session/Agent/AgentApprovals.swift",
+          "DevKit/Apelin/Apelind/Session/Agent/AgentRunCode.swift"
+        ],
+        "duplicateSources": {},
+        "missingSources": []
+      }
+    ],
+    "issues": []
+  }
+}

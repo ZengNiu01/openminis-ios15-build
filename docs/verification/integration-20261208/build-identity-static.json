@@ -1,0 +1,318 @@
+{
+  "kind": "source/build/install identity audit; not compilation or device acceptance",
+  "checks": [
+    {
+      "name": "profile:packageID",
+      "passed": true
+    },
+    {
+      "name": "profile:appBundleIdentifier",
+      "passed": true
+    },
+    {
+      "name": "profile:appBundle",
+      "passed": true
+    },
+    {
+      "name": "profile:appExecutable",
+      "passed": true
+    },
+    {
+      "name": "profile:appGroup",
+      "passed": true
+    },
+    {
+      "name": "profile:engineNamespace",
+      "passed": true
+    },
+    {
+      "name": "profile:clientEntitlement",
+      "passed": true
+    },
+    {
+      "name": "profile:clientPath",
+      "passed": true
+    },
+    {
+      "name": "profile:daemonRelativePath",
+      "passed": true
+    },
+    {
+      "name": "profile:workerDirectory",
+      "passed": true
+    },
+    {
+      "name": "profile:extensionDirectory",
+      "passed": true
+    },
+    {
+      "name": "profile:rootStateDirectory",
+      "passed": true
+    },
+    {
+      "name": "profile:toolchainDirectory",
+      "passed": true
+    },
+    {
+      "name": "profile:launchLabel",
+      "passed": true
+    },
+    {
+      "name": "profile:serviceName",
+      "passed": true
+    },
+    {
+      "name": "profile:dataDirectory",
+      "passed": true
+    },
+    {
+      "name": "profile:loginProfile",
+      "passed": true
+    },
+    {
+      "name": "pbx:Minis:Debug",
+      "passed": true
+    },
+    {
+      "name": "pbx:product:Debug",
+      "passed": true
+    },
+    {
+      "name": "pbx:Minis:Release",
+      "passed": true
+    },
+    {
+      "name": "pbx:product:Release",
+      "passed": true
+    },
+    {
+      "name": "pbx:MinisShare:Debug",
+      "passed": true
+    },
+    {
+      "name": "pbx:MinisShare:Release",
+      "passed": true
+    },
+    {
+      "name": "pbx:MinisFileProvider:Debug",
+      "passed": true
+    },
+    {
+      "name": "pbx:MinisFileProvider:Release",
+      "passed": true
+    },
+    {
+      "name": "pbx:AgentWidgetExtension:Debug",
+      "passed": true
+    },
+    {
+      "name": "pbx:AgentWidgetExtension:Release",
+      "passed": true
+    },
+    {
+      "name": "DevelopmentKit:explicitFolders",
+      "passed": true
+    },
+    {
+      "name": "DevelopmentKit:membershipExceptions",
+      "passed": true
+    },
+    {
+      "name": "engine-signature:Apelind",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:Apelind:Debug",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:Apelind:Release",
+      "passed": true
+    },
+    {
+      "name": "engine-signature:WorkerEnvironment",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerEnvironment:Debug",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerEnvironment:Release",
+      "passed": true
+    },
+    {
+      "name": "engine-signature:WorkerBuild",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerBuild:Debug",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerBuild:Release",
+      "passed": true
+    },
+    {
+      "name": "engine-signature:WorkerAgent",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerAgent:Debug",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerAgent:Release",
+      "passed": true
+    },
+    {
+      "name": "engine-signature:WorkerDiagnostics",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerDiagnostics:Debug",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerDiagnostics:Release",
+      "passed": true
+    },
+    {
+      "name": "engine-signature:WorkerLogReader",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerLogReader:Debug",
+      "passed": true
+    },
+    {
+      "name": "engine-pbx:WorkerLogReader:Release",
+      "passed": true
+    },
+    {
+      "name": "app-group:Packaging/MinisDevKit/Minis.entitlements",
+      "passed": true
+    },
+    {
+      "name": "no-legacy-entitlement:Packaging/MinisDevKit/Minis.entitlements",
+      "passed": true
+    },
+    {
+      "name": "app-group:src/ios/Minis.entitlements",
+      "passed": true
+    },
+    {
+      "name": "no-legacy-entitlement:src/ios/Minis.entitlements",
+      "passed": true
+    },
+    {
+      "name": "app-group:src/ios/ShareExtension/ShareExtension.entitlements",
+      "passed": true
+    },
+    {
+      "name": "no-legacy-entitlement:src/ios/ShareExtension/ShareExtension.entitlements",
+      "passed": true
+    },
+    {
+      "name": "app-group:src/ios/FileProvider/FileProvider.entitlements",
+      "passed": true
+    },
+    {
+      "name": "no-legacy-entitlement:src/ios/FileProvider/FileProvider.entitlements",
+      "passed": true
+    },
+    {
+      "name": "app-group:src/ios/AgentWidget/AgentWidget.entitlements",
+      "passed": true
+    },
+    {
+      "name": "no-legacy-entitlement:src/ios/AgentWidget/AgentWidget.entitlements",
+      "passed": true
+    },
+    {
+      "name": "client-entitlement",
+      "passed": true
+    },
+    {
+      "name": "client-mach-lookup",
+      "passed": true
+    },
+    {
+      "name": "notification-target",
+      "passed": true
+    },
+    {
+      "name": "client-service:src/ios/DevelopmentKit/Upstream/AppProtocol.swift",
+      "passed": true
+    },
+    {
+      "name": "client-service:DevKit/Apelin/Shared/Protocol/AppProtocol.swift",
+      "passed": true
+    },
+    {
+      "name": "engine-data-root:DevKit/Apelin/Packages/ApelinKit/Sources/ApelinCore/DataFolder.swift",
+      "passed": true
+    },
+    {
+      "name": "engine-data-root:DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Paths/ApelinDataRoot.swift",
+      "passed": true
+    },
+    {
+      "name": "daemon-executable-path",
+      "passed": true
+    },
+    {
+      "name": "worker-executable-path",
+      "passed": true
+    },
+    {
+      "name": "host-private-state",
+      "passed": true
+    },
+    {
+      "name": "launchd-contract",
+      "passed": true
+    },
+    {
+      "name": "maintainer:postinst",
+      "passed": true
+    },
+    {
+      "name": "maintainer:prerm",
+      "passed": true
+    },
+    {
+      "name": "maintainer:postrm",
+      "passed": true
+    },
+    {
+      "name": "system-url-schemes",
+      "passed": true
+    },
+    {
+      "name": "file-provider-group",
+      "passed": true
+    },
+    {
+      "name": "checkout-not-release-asset",
+      "passed": true
+    },
+    {
+      "name": "go-run9",
+      "passed": true
+    },
+    {
+      "name": "llvm-metal",
+      "passed": true
+    },
+    {
+      "name": "thin-before-package",
+      "passed": true
+    }
+  ],
+  "failed": 0,
+  "runtimeAuditRequested": false,
+  "pendingRuntimeLiterals": [],
+  "macOSBuildExecuted": false,
+  "deviceTested": false
+}

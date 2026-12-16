@@ -1,0 +1,51 @@
+--- a/src/ios/DevelopmentKit/DevelopmentNewProjectView.swift
++++ b/src/ios/DevelopmentKit/DevelopmentNewProjectView.swift
+@@ -13,6 +13,7 @@
+     @State private var suggestion = ""
+     @State private var repository = ""
+     @State private var values: [String: String] = [:]
++    @State private var catalogLoading = false
+     @State private var working = false
+     @State private var problem: String?
+     private let kinds: [DevelopmentExtensionKind] = [.workspace, .app, .tweak, .commandLineTool, .preferenceBundle]
+@@ -75,13 +76,14 @@
+                 }
+             }
+             if let problem { Section { Text(problem).foregroundColor(.red).textSelection(.enabled); Button("重新读取模板") { Task { await load() } } } }
++            if catalogLoading { ProgressView("正在读取模板，可取消返回…") }
+             if working { ProgressView("正在请求原生引擎…") }
+         }
+         .disabled(working)
+         .navigationTitle("新建项目")
+         .toolbar {
+             ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() }.disabled(working) }
+-            ToolbarItem(placement: .confirmationAction) { Button("创建") { Task { await create() } }.disabled(working || selected == nil || ProjectName.validate(projectName) != nil) }
++            ToolbarItem(placement: .confirmationAction) { Button("创建") { Task { await create() } }.disabled(working || catalogLoading || selected == nil || ProjectName.validate(projectName) != nil) }
+         }
+         .interactiveDismissDisabled(working)
+         .task { await load() }
+@@ -100,7 +102,9 @@
+         })
+     }
+     private func load() async {
+-        guard !working else { return }; working = true; defer { working = false }
++        guard !catalogLoading, !working else { return }
++        catalogLoading = true
++        defer { catalogLoading = false }
+         if suggestion.isEmpty {
+             let occupied = Set(workspace.projects.map { $0.name.lowercased() })
+             let fruits = ["Apple", "Apricot", "Avocado", "Banana", "Cherry", "Coconut", "Fig", "Grape", "Guava", "Kiwi", "Lemon", "Lime", "Lychee", "Mango", "Melon", "Nectarine", "Orange", "Papaya", "Peach", "Pear", "Pineapple", "Plum", "Raspberry", "Strawberry"]
+@@ -129,10 +133,12 @@
+                 suggestion = fruits.first { !occupied.contains($0.lowercased()) } ?? "Project-\(UUID().uuidString.prefix(8))"
+             }
+             problem = nil
++        } catch is CancellationError {
++            return
+         } catch { problem = error.localizedDescription }
+     }
+     private func create() async {
+-        guard let template = selected, !working else { return }
++        guard let template = selected, !working, !catalogLoading else { return }
+         let address = repository.trimmingCharacters(in: .whitespacesAndNewlines)
+         if isWorkspace && !address.isEmpty {
+             guard let url = URLComponents(string: address), url.scheme?.lowercased() == "https", url.host?.isEmpty == false, url.user == nil, url.password == nil else {

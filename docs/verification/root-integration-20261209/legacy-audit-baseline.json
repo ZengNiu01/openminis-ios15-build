@@ -1,0 +1,14 @@
+[
+  {
+    "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Credentials/KeychainCredentialSource.swift",
+    "previousPackageSHA256": "d902106bc33320a39c6fb74e5b2d870e361bbbba9595359095b5034d6522f971",
+    "currentSHA256": "d902106bc33320a39c6fb74e5b2d870e361bbbba9595359095b5034d6522f971",
+    "unchangedFromPreviousFullSource": true
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Persistence/SessionEventLog.swift",
+    "previousPackageSHA256": "82d2ebdc35b68e2100eba04de905976fe796e7abc6b582efd38b5f397b3d1d43",
+    "currentSHA256": "82d2ebdc35b68e2100eba04de905976fe796e7abc6b582efd38b5f397b3d1d43",
+    "unchangedFromPreviousFullSource": true
+  }
+]

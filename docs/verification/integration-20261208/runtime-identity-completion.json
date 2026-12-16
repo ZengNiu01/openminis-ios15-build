@@ -1,0 +1,141 @@
+[
+  {
+    "path": "src/ios/Agent/Sync/CloudSyncEngine.swift",
+    "replacements": 1,
+    "locations": [
+      235
+    ]
+  },
+  {
+    "path": "src/ios/Agent/Sync/ICloudBackupManager.swift",
+    "replacements": 1,
+    "locations": [
+      85
+    ]
+  },
+  {
+    "path": "src/ios/Agent/Sync/V2/ICloudSharedZoneTransport.swift",
+    "replacements": 1,
+    "locations": [
+      30
+    ]
+  },
+  {
+    "path": "src/ios/Debug/DebugJSONRPC.swift",
+    "replacements": 5,
+    "locations": [
+      1343,
+      1397,
+      1445,
+      1942,
+      2643
+    ]
+  },
+  {
+    "path": "src/ios/Debug/StreamingHangLogger.swift",
+    "replacements": 1,
+    "locations": [
+      23
+    ]
+  },
+  {
+    "path": "src/ios/Providers/Anthropic/AnthropicModelsAPI.swift",
+    "replacements": 1,
+    "locations": [
+      150
+    ]
+  },
+  {
+    "path": "src/ios/Providers/Antigravity/AntigravityModelsAPI.swift",
+    "replacements": 1,
+    "locations": [
+      119
+    ]
+  },
+  {
+    "path": "src/ios/Providers/Gemini/GeminiModelsAPI.swift",
+    "replacements": 1,
+    "locations": [
+      180
+    ]
+  },
+  {
+    "path": "src/ios/Providers/ModelsDevAPI.swift",
+    "replacements": 1,
+    "locations": [
+      759
+    ]
+  },
+  {
+    "path": "src/ios/Providers/OpenAI/OpenAIModelsAPI.swift",
+    "replacements": 1,
+    "locations": [
+      491
+    ]
+  },
+  {
+    "path": "src/ios/Providers/OpenRouter/OpenRouterModelsAPI.swift",
+    "replacements": 1,
+    "locations": [
+      190
+    ]
+  },
+  {
+    "path": "src/ios/Providers/Voice/VoiceActivityDetector.swift",
+    "replacements": 1,
+    "locations": [
+      79
+    ]
+  },
+  {
+    "path": "src/ios/ShareExtension/ShareViewController.swift",
+    "replacements": 1,
+    "locations": [
+      89
+    ]
+  },
+  {
+    "path": "src/ios/Views/Rootfs/FileBrowserView.swift",
+    "replacements": 1,
+    "locations": [
+      1117
+    ]
+  },
+  {
+    "path": "src/ios/Views/Settings/MemoryManagementView.swift",
+    "replacements": 1,
+    "locations": [
+      339
+    ]
+  },
+  {
+    "path": "src/ios/Views/Settings/MountDetailView.swift",
+    "replacements": 1,
+    "locations": [
+      343
+    ]
+  },
+  {
+    "path": "src/ios/Views/Settings/SharedFolderVisibility.swift",
+    "replacements": 2,
+    "locations": [
+      9,
+      26
+    ]
+  },
+  {
+    "path": "src/ios/Views/Settings/SharedFoldersSettingsView.swift",
+    "replacements": 1,
+    "locations": [
+      227
+    ]
+  },
+  {
+    "path": "src/ios/Views/Settings/StorageManagementView.swift",
+    "replacements": 2,
+    "locations": [
+      190,
+      207
+    ]
+  }
+]

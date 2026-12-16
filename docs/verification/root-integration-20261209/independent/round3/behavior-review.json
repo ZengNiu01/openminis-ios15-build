@@ -1,0 +1,17 @@
+{
+  "uploadCurrentManifest": {
+    "blockedBeforeGit": true,
+    "error": "Changed delivery file: .github/workflows/cloud-build.yml"
+  },
+  "diagnosticFailureFixture": {
+    "exitCode": 37,
+    "expected": 37,
+    "output": "error: independent fixture failure\n::error title=Cloud build diagnostic::error: independent fixture failure\n",
+    "stderr": ""
+  },
+  "attachment": {
+    "sha256sumsEntries": 33,
+    "badChecksumMembers": [],
+    "zipCRCError": null
+  }
+}

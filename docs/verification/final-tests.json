@@ -1,0 +1,187 @@
+{
+  "generatedAt": "2026-12-05T06:29:43.555287+00:00",
+  "scope": "source integration and portable build-driver tests; NOT complete iOS compilation or device execution",
+  "checks": [
+    {
+      "name": "runtime-source",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 8,
+      "log": "runtime-source.log"
+    },
+    {
+      "name": "runtime-routed-input",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 7,
+      "log": "runtime-routed-input.log"
+    },
+    {
+      "name": "apelin",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 11,
+      "log": "apelin.log"
+    },
+    {
+      "name": "minis-compile",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 12,
+      "log": "minis-compile.log"
+    },
+    {
+      "name": "devkit-build",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 14,
+      "log": "devkit-build.log"
+    },
+    {
+      "name": "devkit-cache-build",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 11,
+      "log": "devkit-cache-build.log"
+    },
+    {
+      "name": "native",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 10,
+      "log": "native.log"
+    },
+    {
+      "name": "ffmpeg",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 10,
+      "log": "ffmpeg.log"
+    },
+    {
+      "name": "rclone",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 4,
+      "log": "rclone.log"
+    },
+    {
+      "name": "stage",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 6,
+      "log": "stage.log"
+    },
+    {
+      "name": "app-cache",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 4,
+      "log": "app-cache.log"
+    },
+    {
+      "name": "templates",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "templates.log"
+    },
+    {
+      "name": "shell-syntax",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "shell-syntax.log"
+    },
+    {
+      "name": "shellcheck",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "shellcheck.log"
+    },
+    {
+      "name": "preflight-report",
+      "passed": true,
+      "exitCode": 2,
+      "expectedExit": 2,
+      "tests": null,
+      "log": "preflight-report.log"
+    },
+    {
+      "name": "external-without-environment",
+      "passed": true,
+      "exitCode": 2,
+      "expectedExit": 2,
+      "tests": null,
+      "log": "external-without-environment.log"
+    },
+    {
+      "name": "engine-plan",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "engine-plan.log"
+    },
+    {
+      "name": "cache-plan",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "cache-plan.log"
+    },
+    {
+      "name": "native-plan",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "native-plan.log"
+    },
+    {
+      "name": "ffmpeg-plan",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "ffmpeg-plan.log"
+    },
+    {
+      "name": "rclone-plan",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "rclone-plan.log"
+    }
+  ],
+  "passed": 21,
+  "failed": 0,
+  "testCount": 97,
+  "fullIOSApplicationBuilt": false,
+  "deviceInstallOrLaunchTested": false,
+  "sourceBuildReadyOutOfBox": false,
+  "remainingBlockers": [
+    "Actual device Swift/SDK compatibility not established",
+    "Complete reviewed main-app dependency recipe and sources/cache not provided",
+    "Native asset/storyboard/string compilation environment not provided",
+    "Transitive binary targets/plugins require reviewed device ports",
+    "Full iSH,FFmpeg,rclone,SwiftPM on-device builds not executed"
+  ]
+}

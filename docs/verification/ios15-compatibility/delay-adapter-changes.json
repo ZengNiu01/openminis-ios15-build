@@ -1,0 +1,13 @@
+[
+  "src/ios/Providers/Voice/VoiceProviderResolver.swift",
+  "src/ios/Views/Providers/UnifiedModelPicker.swift",
+  "src/ios/Views/Chat/AIChatView/AIChatView+InputBar.swift",
+  "src/ios/Views/Chat/AIChatView/AIChatView.swift",
+  "src/ios/Views/Chat/Voice/SpeechPlayerControl.swift",
+  "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgentWorker/AgentWorker.swift",
+  "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Persistence/SessionEventLog.swift",
+  "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/AgentSession.swift",
+  "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/Deadline.swift",
+  "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Session/ProviderConfiguration.swift",
+  "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift"
+]

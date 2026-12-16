@@ -1,0 +1,248 @@
+diff --git a/.github/workflows/cloud-round3.yml b/.github/workflows/cloud-round3.yml
+index 9658404..a8c4bb3 100644
+--- a/.github/workflows/cloud-round3.yml
++++ b/.github/workflows/cloud-round3.yml
+@@ -1,4 +1,5 @@
+ name: Minis round 3 cloud build
++# Use the Intel pool after hosted macOS arm64 capacity failures.
+ on:
+   workflow_dispatch:
+   push:
+@@ -7,11 +8,11 @@ on:
+ permissions:
+   contents: read
+ concurrency:
+-  group: minis-round3-${{ github.ref }}
++  group: minis-round3-intel-${{ github.ref }}
+   cancel-in-progress: false
+ jobs:
+   build:
+-    runs-on: macos-26
++    runs-on: macos-26-intel
+     timeout-minutes: 180
+     env:
+       HOMEBREW_NO_AUTO_UPDATE: '1'
+@@ -119,6 +120,27 @@ jobs:
+             xcodebuild -downloadComponent MetalToolchain
+           fi
+           xcrun --sdk iphoneos metal --version
++      - name: Adapt and validate macOS FFmpeg host tool recipe
++        shell: bash
++        run: |
++          set -euo pipefail
++          python3 scripts/patch-round3-host-tools.py round3-source
++          bash -n round3-source/deps/build_ffmpeg.sh
++      - name: Adapt WidgetBundle availability dispatch
++        shell: bash
++        run: |
++          set -euo pipefail
++          python3 scripts/patch-round3-widget.py round3-source
++      - name: Adapt Swift toolbar and isolate initial session loading
++        shell: bash
++        run: |
++          set -euo pipefail
++          python3 scripts/patch-round3-swift.py round3-source
++      - name: Qualify engine tool argument JSON types
++        shell: bash
++        run: |
++          set -euo pipefail
++          python3 scripts/patch-round3-engine.py round3-source
+       - name: Build submitted application and engine
+         working-directory: round3-source
+         shell: bash
+diff --git a/scripts/patch-round3-engine.py b/scripts/patch-round3-engine.py
+new file mode 100644
+index 0000000..aaa5544
+--- /dev/null
++++ b/scripts/patch-round3-engine.py
+@@ -0,0 +1,29 @@
++#!/usr/bin/env python3
++"""Disambiguate agent tool arguments from ApelinCore's configuration JSON."""
++import hashlib
++import json
++from pathlib import Path
++import re
++import sys
++
++root = Path(sys.argv[1])
++paths = [
++    'DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift',
++    'deps/agent-port59/agent-kwwk/overlay/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift',
++]
++reports = []
++for relative in paths:
++    path = root / relative
++    original = path.read_bytes()
++    text = original.decode()
++    assert 'import struct ApelinCore.MemoryStore\n' in text and 'import KWWKAI\n' in text, relative
++    text, count = re.subn(r'(?<![\w.])JSONValue\b', 'KWWKAI.JSONValue', text)
++    assert count == 8, (relative, count)
++    path.write_text(text)
++    reports.append({'path': relative, 'qualifiedReferences': count,
++                    'before': hashlib.sha256(original).hexdigest(),
++                    'after': hashlib.sha256(path.read_bytes()).hexdigest()})
++evidence = root / 'cloud-output/evidence'
++evidence.mkdir(parents=True, exist_ok=True)
++(evidence / 'engine-json-adapter.json').write_text(json.dumps(reports, indent=2) + '\n')
++print(json.dumps(reports, indent=2))
+diff --git a/scripts/patch-round3-host-tools.py b/scripts/patch-round3-host-tools.py
+new file mode 100644
+index 0000000..48de411
+--- /dev/null
++++ b/scripts/patch-round3-host-tools.py
+@@ -0,0 +1,43 @@
++#!/usr/bin/env python3
++"""Adapt only the FFmpeg build recipe; retain original archive provenance."""
++import hashlib
++import json
++from pathlib import Path
++import sys
++
++root = Path(sys.argv[1])
++p = root / 'deps/build_ffmpeg.sh'
++text = p.read_text()
++before = hashlib.sha256(p.read_bytes()).hexdigest()
++old = '        --cc="$CC" \\\n'
++new = old + '''        --host-cc="$(xcrun --sdk macosx -f clang)" \\
++        --host-ld="$(xcrun --sdk macosx -f clang)" \\
++        --host-cflags="-target $(uname -m)-apple-macos11 -isysroot $(xcrun --sdk macosx --show-sdk-path) -O2" \\
++        --host-ldflags="-target $(uname -m)-apple-macos11 -isysroot $(xcrun --sdk macosx --show-sdk-path) -Wl,-adhoc_codesign" \\
++'''
++if text.count(old) != 1:
++    raise SystemExit('FFmpeg configure anchor changed; review required')
++text = text.replace(old, new)
++old = '    make -j$(sysctl -n hw.ncpu)\n'
++new = '''    # Validate the macOS generator before the expensive parallel iOS build.
++    make V=1 ffbuild/bin2c
++    file ffbuild/bin2c
++    xcrun vtool -show-build ffbuild/bin2c
++    codesign --force --sign - ffbuild/bin2c
++    codesign --verify --verbose=2 ffbuild/bin2c
++    printf 'Minis bin2c host probe\\n' > ffbuild/cloud-host-probe.bin
++    ffbuild/bin2c ffbuild/cloud-host-probe.bin ffbuild/cloud-host-probe.c cloud_host_probe
++    test -s ffbuild/cloud-host-probe.c
++    make -j$(sysctl -n hw.ncpu)
++'''
++if text.count(old) != 1:
++    raise SystemExit('FFmpeg build anchor changed; review required')
++text = text.replace(old, new)
++p.write_text(text)
++evidence = root / 'cloud-output/evidence'
++evidence.mkdir(parents=True, exist_ok=True)
++report = {'path': 'deps/build_ffmpeg.sh', 'before': before,
++          'after': hashlib.sha256(p.read_bytes()).hexdigest(),
++          'change': 'Explicit macOS host compiler/SDK, ad-hoc signature and bin2c execution probe; iOS target configuration retained.'}
++(evidence / 'host-tools-adapter.json').write_text(json.dumps(report, indent=2) + '\n')
++print(json.dumps(report, indent=2))
+diff --git a/scripts/patch-round3-swift.py b/scripts/patch-round3-swift.py
+new file mode 100644
+index 0000000..e74e023
+--- /dev/null
++++ b/scripts/patch-round3-swift.py
+@@ -0,0 +1,54 @@
++#!/usr/bin/env python3
++"""Adapt two Swift call sites identified by round-3 macOS compilation."""
++import hashlib
++import json
++from pathlib import Path
++import sys
++
++root = Path(sys.argv[1])
++changes = [
++    ('src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift',
++     '.minisToolbarBackground(background, for: .navigationBar)',
++     '.toolbarBackground(background, for: .navigationBar)'),
++    ('src/ios/Views/ContentView/ContentView.swift',
++     '                shareLog.info("[Share] .task: cold launch — opening new session \\(target.prefix(16)) for share")',
++     '                let shareTargetPrefix = String(target.prefix(16))\n'
++     '                shareLog.info("[Share] .task: cold launch — opening new session \\(shareTargetPrefix) for share")'),
++]
++reports = []
++for relative, old, new in changes:
++    path = root / relative
++    original = path.read_bytes()
++    text = original.decode()
++    if text.count(old) != 1:
++        raise SystemExit(f'Swift call-site anchor changed: {relative}')
++    if relative.endswith('MacOS27GlassWorkaround.swift'):
++        assert 'if #available(iOS 26.0, *), MacOS27GlassWorkaround.isActive {' in text
++    text = text.replace(old, new)
++    if relative.endswith('/ContentView.swift'):
++        start_anchor = '        .task {\n            // [T-p1-delegate-task]'
++        end_anchor = '\n        }\n        .onReceive(NotificationCenter.default.publisher(for: .cloudSyncDidFetchChanges))'
++        assert text.count(start_anchor) == 1 and text.count(end_anchor) == 1
++        start = text.index(start_anchor)
++        body_start = start + len('        .task {\n')
++        end = text.index(end_anchor, body_start)
++        task_body = text[body_start:end]
++        task_body = task_body.replace(
++            '            sessions = await ChatStore.shared.listSessions().filter { !$0.isChild }',
++            '            let loadedSessions: [ChatSession] = await ChatStore.shared.listSessions()\n'
++            '            sessions = loadedSessions.filter { session in !session.isChild }')
++        task_body = task_body.replace('\\(notificationTarget.prefix(8))', '\\(String(notificationTarget.prefix(8)))')
++        method = '\n    @MainActor\n    private func performInitialLoad() async {\n'
++        method += '\n'.join(line[4:] if line.startswith('    ') else line for line in task_body.splitlines())
++        method += '\n    }\n\n'
++        text = text[:start] + '        .task { await performInitialLoad() }' + text[end + len('\n        }'):]
++        insertion = '    // MARK: Stored state used by the extension files'
++        assert text.count(insertion) == 1
++        text = text.replace(insertion, method + insertion)
++    path.write_text(text)
++    reports.append({'path': relative, 'before': hashlib.sha256(original).hexdigest(),
++                    'after': hashlib.sha256(path.read_bytes()).hexdigest()})
++evidence = root / 'cloud-output/evidence'
++evidence.mkdir(parents=True, exist_ok=True)
++(evidence / 'swift-call-sites-adapter.json').write_text(json.dumps(reports, indent=2) + '\n')
++print(json.dumps(reports, indent=2))
+diff --git a/scripts/patch-round3-widget.py b/scripts/patch-round3-widget.py
+new file mode 100644
+index 0000000..d8b0964
+--- /dev/null
++++ b/scripts/patch-round3-widget.py
+@@ -0,0 +1,46 @@
++#!/usr/bin/env python3
++"""Move availability dispatch out of WidgetBundleBuilder's implicit builder."""
++import hashlib
++import json
++from pathlib import Path
++import sys
++
++root = Path(sys.argv[1])
++p = root / 'src/ios/AgentWidget/AgentWidgetBundle.swift'
++original = p.read_bytes()
++text = original.decode()
++old = '''    var body: some Widget {
++        if #available(iOSApplicationExtension 16.1, *) {
++            AgentLiveActivityWidget()
++        } else {
++            MinisLegacyLaunchWidget()
++        }
++    }
++'''
++new = '''    var body: some Widget {
++        availableWidgets()
++    }
++
++    // Explicit returns disable result-builder inference here. Swift permits
++    // distinct opaque return types across a runtime availability boundary.
++    private func availableWidgets() -> some Widget {
++        if #available(iOSApplicationExtension 16.1, *) {
++            return WidgetBundleBuilder.buildBlock(AgentLiveActivityWidget())
++        } else {
++            return WidgetBundleBuilder.buildBlock(MinisLegacyLaunchWidget())
++        }
++    }
++'''
++if text.count(old) != 1:
++    raise SystemExit('Widget bundle anchor changed; review required')
++p.write_text(text.replace(old, new))
++evidence = root / 'cloud-output/evidence'
++evidence.mkdir(parents=True, exist_ok=True)
++report = {
++    'path': str(p.relative_to(root)),
++    'before': hashlib.sha256(original).hexdigest(),
++    'after': hashlib.sha256(p.read_bytes()).hexdigest(),
++    'change': 'Explicit-return availability helper preserves exclusive legacy/Live Activity selection without builder buildEither.'
++}
++(evidence / 'widget-adapter.json').write_text(json.dumps(report, indent=2) + '\n')
++print(json.dumps(report, indent=2))

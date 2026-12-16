@@ -1,0 +1,18 @@
+[
+  {
+    "path": "deps/local-swift59/icli/Sources/IcliKit/Apps/AppRegistration.swift",
+    "commas": 1
+  },
+  {
+    "path": "deps/local-swift59/icli/Sources/IcliKit/Host/Syslog.swift",
+    "commas": 1
+  },
+  {
+    "path": "deps/local-swift59/icli/Sources/IcliKit/Host/SyslogFilter.swift",
+    "commas": 2
+  },
+  {
+    "path": "deps/local-swift59/icli/Sources/IcliKit/Input/Screen.swift",
+    "commas": 1
+  }
+]

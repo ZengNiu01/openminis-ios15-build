@@ -1,0 +1,23 @@
+{
+  "swiftSyntaxErrors": [],
+  "icuRegexPositiveCases": 16,
+  "icuRegexRejectionCases": 30,
+  "regexFailures": [],
+  "sourceContractChecks": {
+    "separate_persistent_keys": true,
+    "minis_and_globe_defaults": true,
+    "app_storage_live_updates": true,
+    "native_font_size_weight_color": true,
+    "unlimited_wrapping_natural_height": true,
+    "all_tools_before_model_caption": true,
+    "native_status_before_model_caption": true,
+    "ape_pending_wait_not_failure": true,
+    "neutral_pending_color": true,
+    "no_presentation_network_actions": true,
+    "separate_caption_and_counter_rows": true,
+    "no_new_overlay_offset": true,
+    "parent_measures_complete_stack": true,
+    "leather_status_strip_preserved": true
+  },
+  "scope": "Production Swift syntax + actual ICU regex rules + source contracts. No Swift compiler, Apple SDK, UserDefaults runtime or iOS device layout test."
+}

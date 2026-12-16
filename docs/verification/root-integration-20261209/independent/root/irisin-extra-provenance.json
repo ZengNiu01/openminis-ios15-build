@@ -1,0 +1,30 @@
+{
+  "commit": "39242846e35fb60740a6fb3a3940dd24bb9769c3",
+  "files": [
+    {
+      "path": "IrisinCLI/Output.swift",
+      "url": "https://api.github.com/repos/Lakr233/Irisin/contents/IrisinCLI/Output.swift?ref=39242846e35fb60740a6fb3a3940dd24bb9769c3",
+      "sha256": "9becb911909acca4a28a5d097fc123915434061023d5eee36002794144d27095",
+      "bytes": 4380
+    },
+    {
+      "path": "IrisinCLI/Transaction/Pipeline.swift",
+      "url": "https://api.github.com/repos/Lakr233/Irisin/contents/IrisinCLI/Transaction/Pipeline.swift?ref=39242846e35fb60740a6fb3a3940dd24bb9769c3",
+      "sha256": "860da26ff092102ae044d3c677b2e89289829cee12ccc13bc602dbbeba9fa65f",
+      "bytes": 9161
+    },
+    {
+      "path": "IrisinCLI/Transaction/Runner.swift",
+      "url": "https://api.github.com/repos/Lakr233/Irisin/contents/IrisinCLI/Transaction/Runner.swift?ref=39242846e35fb60740a6fb3a3940dd24bb9769c3",
+      "sha256": "ce712be2c689be3dfabd4a5c3e594a3a85d13add3d61de13a53774670af672e5",
+      "bytes": 4507
+    },
+    {
+      "path": "IrisinDaemon/PeerAuthenticator.swift",
+      "url": "https://api.github.com/repos/Lakr233/Irisin/contents/IrisinDaemon/PeerAuthenticator.swift?ref=39242846e35fb60740a6fb3a3940dd24bb9769c3",
+      "sha256": "538f332b1b3cfb6693c1ab9f87a438c2373b2a90883dcea51e702199b495d48e",
+      "bytes": 4459
+    }
+  ],
+  "originalBlobAndSHA256Verified": true
+}

@@ -1,0 +1,373 @@
+{
+  "skills": [
+    {
+      "name": "apelin-bootstrap-paths",
+      "upstream": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/BootstrapPaths.swift",
+      "upstreamSHA256": "6d97e4757d2f0f8544495ca53489a6c4ad7a6e871767121d322b629256a6540a",
+      "bodySHA256": "a9a9c8cce2ed8ffa218f69179254b13eced0dd2af70710854e956883e5d26ccb",
+      "files": {
+        "ApelinBootstrap.h": "77cb9cd02c05efb8dd9e47d4eea471679360a7c88d93e1a4cf32c729340e6016",
+        "references/upstream-source.swift": "6d97e4757d2f0f8544495ca53489a6c4ad7a6e871767121d322b629256a6540a",
+        "references/minis-native-usage.md": "02f5484a1063ad1567312ec658622db66700968f50a18f6715ebdeadef7c3c81"
+      },
+      "mappedTools": [
+        "apelin_skill_read",
+        "shell_run"
+      ],
+      "originalFilesUnchanged": true
+    },
+    {
+      "name": "apelin-crash-triage",
+      "upstream": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/CrashTriage.swift",
+      "upstreamSHA256": "da057588cfdd80a5cb0f455b326a7bc1e227ee45f5457f821403d7d0317bcf69",
+      "bodySHA256": "de9d53c65e1b6a07b3add83d5f2fd7b749377030ec35c6e808ce1fb20ff6cf48",
+      "files": {
+        "references/upstream-source.swift": "da057588cfdd80a5cb0f455b326a7bc1e227ee45f5457f821403d7d0317bcf69",
+        "references/minis-native-usage.md": "02f5484a1063ad1567312ec658622db66700968f50a18f6715ebdeadef7c3c81"
+      },
+      "mappedTools": [
+        "apelin_crash_list",
+        "apelin_crash_read",
+        "apelin_crash_symbolicate",
+        "apelin_log_read",
+        "apelin_package_confirm_loaded",
+        "apelin_package_remove",
+        "apelin_sdk_analyze_framework"
+      ],
+      "originalFilesUnchanged": true
+    },
+    {
+      "name": "apelin-icli",
+      "upstream": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/DeviceCLI.swift",
+      "upstreamSHA256": "b49392e00c2907eb62818d4d514e90b06dbc58e2d351363f6c559e1496217a89",
+      "bodySHA256": "aee2cc5d559241685f266644465f0e545f1f3051afa488034b70ae3bdf321d35",
+      "files": {
+        "references/upstream-source.swift": "b49392e00c2907eb62818d4d514e90b06dbc58e2d351363f6c559e1496217a89",
+        "references/minis-native-usage.md": "02f5484a1063ad1567312ec658622db66700968f50a18f6715ebdeadef7c3c81"
+      },
+      "mappedTools": [
+        "apelin_device_respring",
+        "apelin_log_read",
+        "apelin_package_install",
+        "apelin_screen_capture",
+        "apelin_screen_interact",
+        "apelin_screen_read_tree",
+        "shell_run"
+      ],
+      "originalFilesUnchanged": true
+    },
+    {
+      "name": "apelin-device-executables",
+      "upstream": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/DeviceExecutables.swift",
+      "upstreamSHA256": "c6c89eb0b0b6cd335a1cf5dcfcd174cb2a9612f43e53586d493f33c13336cc7d",
+      "bodySHA256": "54aa4c95200028b9820bad2ee55c0b5f31ae107326a3614ddf2b7df3f0ff19d4",
+      "files": {
+        "Tool.entitlements": "a2d29b0c5054d0435d310fcc24fd75ad49bb0b9df8fa44d82976814468daa06e",
+        "references/upstream-source.swift": "c6c89eb0b0b6cd335a1cf5dcfcd174cb2a9612f43e53586d493f33c13336cc7d",
+        "references/minis-native-usage.md": "02f5484a1063ad1567312ec658622db66700968f50a18f6715ebdeadef7c3c81"
+      },
+      "mappedTools": [
+        "apelin_skill_read",
+        "shell_run"
+      ],
+      "originalFilesUnchanged": true
+    },
+    {
+      "name": "apelin-external-build",
+      "upstream": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/ExternalBuild.swift",
+      "upstreamSHA256": "b2a38eee88f24887b51bf1d8720743a101caaa5c7972cc028eeb1ad9fedfbc02",
+      "bodySHA256": "580d8b40591a5f1500b76e21361b7b5f3cd81254cb89f8104cc25f7734a6b2f4",
+      "files": {
+        "references/upstream-source.swift": "b2a38eee88f24887b51bf1d8720743a101caaa5c7972cc028eeb1ad9fedfbc02",
+        "references/minis-native-usage.md": "02f5484a1063ad1567312ec658622db66700968f50a18f6715ebdeadef7c3c81"
+      },
+      "mappedTools": [
+        "apelin_package_confirm_loaded",
+        "apelin_package_install",
+        "apelin_package_remove",
+        "apelin_project_build",
+        "apelin_project_check_distribution",
+        "shell_run"
+      ],
+      "originalFilesUnchanged": true
+    },
+    {
+      "name": "apelin-github-actions",
+      "upstream": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/GitHubActions.swift",
+      "upstreamSHA256": "f7fc2d9886e3dfc7d3c0fee66e5253389890e3483e9305c2bf06ab9e6c87c215",
+      "bodySHA256": "961d80d0a0759d7340d481b40ac3d176addc669dea9672456ecc1858f60ea038",
+      "files": {
+        "references/upstream-source.swift": "f7fc2d9886e3dfc7d3c0fee66e5253389890e3483e9305c2bf06ab9e6c87c215",
+        "references/minis-native-usage.md": "02f5484a1063ad1567312ec658622db66700968f50a18f6715ebdeadef7c3c81"
+      },
+      "mappedTools": [
+        "apelin_package_publish",
+        "apelin_package_release",
+        "apelin_project_build",
+        "apelin_web_fetch",
+        "file_create",
+        "file_write",
+        "git_commit",
+        "shell_run"
+      ],
+      "originalFilesUnchanged": true
+    },
+    {
+      "name": "apelin-git-workflow",
+      "upstream": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/GitWorkflow.swift",
+      "upstreamSHA256": "ae5449b8b664993ad4d433f2a8f7c56c8a02289e25f3070fd478ec828bd461c5",
+      "bodySHA256": "6b93e370dce23ccc3fe83739625ceda806828cec7fc03293f89fd1aba1d97a58",
+      "files": {
+        "references/upstream-source.swift": "ae5449b8b664993ad4d433f2a8f7c56c8a02289e25f3070fd478ec828bd461c5",
+        "references/minis-native-usage.md": "02f5484a1063ad1567312ec658622db66700968f50a18f6715ebdeadef7c3c81"
+      },
+      "mappedTools": [
+        "apelin_conversation_create",
+        "apelin_git_create_repository",
+        "apelin_git_save_credential",
+        "apelin_package_confirm_loaded",
+        "apelin_project_build",
+        "apelin_project_create",
+        "git_commit",
+        "shell_run"
+      ],
+      "originalFilesUnchanged": true
+    },
+    {
+      "name": "apelin-package-dependencies",
+      "upstream": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PackageDependencies.swift",
+      "upstreamSHA256": "464f95e77c020cc95a71501e0c68b53d7914eacd63c79e1609f16adade39904b",
+      "bodySHA256": "0592f81196ab46833605d5d42ba93402559ba4ac5360abc5958c2a2d78d0e4a8",
+      "files": {
+        "references/upstream-source.swift": "464f95e77c020cc95a71501e0c68b53d7914eacd63c79e1609f16adade39904b",
+        "references/minis-native-usage.md": "02f5484a1063ad1567312ec658622db66700968f50a18f6715ebdeadef7c3c81"
+      },
+      "mappedTools": [
+        "apelin_package_confirm_loaded",
+        "apelin_package_install",
+        "apelin_package_remove",
+        "apelin_project_set_environment",
+        "apelin_sdk_import",
+        "apelin_toolchain_setup",
+        "shell_run"
+      ],
+      "originalFilesUnchanged": true
+    },
+    {
+      "name": "apelin-package-depiction",
+      "upstream": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PackageDepiction.swift",
+      "upstreamSHA256": "648dba9b85583b67e2c5ac3d55427cf86f8c5ae8ee02d964de88154440c476d5",
+      "bodySHA256": "476440923667ce8c1f31f1ab8b7771da5a44c7b2985427729c3c744dd8655e31",
+      "files": {
+        "depiction.json": "d683d017a7d249835cc3c32559813b8db2e2a5cedfa3c60bc5efabcd7b918cb9",
+        "references/upstream-source.swift": "648dba9b85583b67e2c5ac3d55427cf86f8c5ae8ee02d964de88154440c476d5",
+        "references/minis-native-usage.md": "02f5484a1063ad1567312ec658622db66700968f50a18f6715ebdeadef7c3c81"
+      },
+      "mappedTools": [
+        "apelin_skill_read",
+        "apelin_web_fetch"
+      ],
+      "originalFilesUnchanged": true
+    },
+    {
+      "name": "apelin-package-repository",
+      "upstream": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PackageRepository.swift",
+      "upstreamSHA256": "bea740e5e4c2cd2fec31387d138fa39af32f515a0c1729d50cb2d58cef9772df",
+      "bodySHA256": "41d922c608821b91ca42615d9afab1a3fffc70c08c1e540214f9e2ea77540ca9",
+      "files": {
+        "references/upstream-source.swift": "bea740e5e4c2cd2fec31387d138fa39af32f515a0c1729d50cb2d58cef9772df",
+        "references/minis-native-usage.md": "02f5484a1063ad1567312ec658622db66700968f50a18f6715ebdeadef7c3c81"
+      },
+      "mappedTools": [
+        "apelin_package_publish",
+        "apelin_package_release",
+        "apelin_web_fetch",
+        "git_commit",
+        "shell_run"
+      ],
+      "originalFilesUnchanged": true
+    },
+    {
+      "name": "apelin-packaging-and-install",
+      "upstream": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PackagingAndInstall.swift",
+      "upstreamSHA256": "3fe17e5faf555b2b0c6b1507d32fa8850c9d846a58430106d51679f56990e702",
+      "bodySHA256": "1bebf594e3b62d6f661ef956f54dcf69c273fc4aaf7de00482b290b2970b77e8",
+      "files": {
+        "references/upstream-source.swift": "3fe17e5faf555b2b0c6b1507d32fa8850c9d846a58430106d51679f56990e702",
+        "references/minis-native-usage.md": "02f5484a1063ad1567312ec658622db66700968f50a18f6715ebdeadef7c3c81"
+      },
+      "mappedTools": [
+        "apelin_crash_symbolicate",
+        "apelin_device_respring",
+        "apelin_log_read",
+        "apelin_package_confirm_loaded",
+        "apelin_package_install",
+        "apelin_package_list",
+        "apelin_package_publish",
+        "apelin_package_release",
+        "apelin_package_remove",
+        "apelin_project_build",
+        "apelin_project_create",
+        "file_grep",
+        "shell_run"
+      ],
+      "originalFilesUnchanged": true
+    },
+    {
+      "name": "apelin-preference-bundle",
+      "upstream": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/PreferenceBundle.swift",
+      "upstreamSHA256": "a571db895dfe0e59d5f2e403d1abfa1092bbb25a805a43f5bf0b13c68986f152",
+      "bodySHA256": "99c4893470544cbf98cb795aa43fd0945319dee1885c2954dc190ec40cd322bb",
+      "files": {
+        "references/upstream-source.swift": "a571db895dfe0e59d5f2e403d1abfa1092bbb25a805a43f5bf0b13c68986f152",
+        "references/minis-native-usage.md": "02f5484a1063ad1567312ec658622db66700968f50a18f6715ebdeadef7c3c81"
+      },
+      "mappedTools": [
+        "file_read"
+      ],
+      "originalFilesUnchanged": true
+    },
+    {
+      "name": "apelin-project-description",
+      "upstream": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/ProjectDescription.swift",
+      "upstreamSHA256": "e1d6baf511bd2c7d683f4f62e56988ad840229413714b7b41f20d2363dc7e070",
+      "bodySHA256": "1188fe48b5fd2aea9f66785492daf64331d16461b5985603e2efb03a9c795df4",
+      "files": {
+        "apelin-project.schema.json": "f2e6d06062f3898155a134df5e75beeaa5615957f5b28f6638e9a0f14a0b9dd7",
+        "references/upstream-source.swift": "e1d6baf511bd2c7d683f4f62e56988ad840229413714b7b41f20d2363dc7e070",
+        "references/minis-native-usage.md": "02f5484a1063ad1567312ec658622db66700968f50a18f6715ebdeadef7c3c81"
+      },
+      "mappedTools": [
+        "apelin_project_create",
+        "apelin_project_set_environment",
+        "apelin_skill_read",
+        "file_edit"
+      ],
+      "originalFilesUnchanged": true
+    },
+    {
+      "name": "apelin-tweak-development",
+      "upstream": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/TweakDevelopment.swift",
+      "upstreamSHA256": "c545a7dd383f26ec3d70c67f285153ea8e40f1d996b536cf2eb311b3fbfb14fc",
+      "bodySHA256": "b60c9f2d6a4b7e761d6b12035c322821c223265aeea6520930cf32c77d45e586",
+      "files": {
+        "references/upstream-source.swift": "c545a7dd383f26ec3d70c67f285153ea8e40f1d996b536cf2eb311b3fbfb14fc",
+        "references/minis-native-usage.md": "02f5484a1063ad1567312ec658622db66700968f50a18f6715ebdeadef7c3c81"
+      },
+      "mappedTools": [
+        "apelin_log_read",
+        "apelin_package_confirm_loaded",
+        "apelin_project_build",
+        "apelin_screen_interact",
+        "apelin_screen_read_tree",
+        "apelin_sdk_analyze_framework",
+        "apelin_sdk_read_header",
+        "file_create",
+        "file_edit",
+        "file_find",
+        "file_grep",
+        "file_read",
+        "file_write"
+      ],
+      "originalFilesUnchanged": true
+    },
+    {
+      "name": "apelin-tweak-runtime",
+      "upstream": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Skills/BuiltIn/TweakRuntime.swift",
+      "upstreamSHA256": "116f2a9c9b4391ca402128a2d2f178aa52b26ffb87da97697a43fc138f4fa52b",
+      "bodySHA256": "da6c20c821156f498caa3751bf446e92dc5537b736cb0c54bae54161fe13e36f",
+      "files": {
+        "references/upstream-source.swift": "116f2a9c9b4391ca402128a2d2f178aa52b26ffb87da97697a43fc138f4fa52b",
+        "references/minis-native-usage.md": "02f5484a1063ad1567312ec658622db66700968f50a18f6715ebdeadef7c3c81"
+      },
+      "mappedTools": [
+        "apelin_log_read",
+        "apelin_package_confirm_loaded"
+      ],
+      "originalFilesUnchanged": true
+    }
+  ],
+  "count": 15,
+  "upstreamCount": 15,
+  "originalAttachmentCount": 4,
+  "nativeRoutes": {
+    "file_write": "projectFileWrite / file_write",
+    "file_edit": "projectFileRead → projectFileWrite(expectedSHA256) / file_edit",
+    "file_create": "projectFileWrite(createOnly:true)",
+    "file_read": "projectFileRead / file_read",
+    "file_list": "projectFileList",
+    "file_grep": "projectFileRead + bounded text search; nativeRunStart for recursive native-root search",
+    "file_find": "projectFileList; nativeRunStart for native-root search",
+    "file_show": "projectFileRead; attachment export only for actual files",
+    "shell_run": "shell_execute for Alpine; nativeRunStart → nativeRunAttach for native device scripts",
+    "apelin_sdk_analyze_framework": "sdkAnalyzeFramework",
+    "apelin_sdk_read_header": "sdkReadHeader",
+    "apelin_project_build": "projectCheck → buildStart → buildAttach",
+    "apelin_package_install": "installPackage → buildAttach",
+    "apelin_package_remove": "installedPackageList → removeInstalledPackage → buildAttach (managed records may use removePackage)",
+    "apelin_package_list": "installedPackageList (all device packages); installationList (managed records)",
+    "apelin_package_publish": "distributionPublish → environmentAttach",
+    "apelin_package_release": "distributionRelease → environmentAttach",
+    "apelin_device_respring": "respring",
+    "apelin_package_confirm_loaded": "confirmLoaded → confirmLoadedAttach",
+    "apelin_log_read": "logStream",
+    "apelin_crash_list": "crashList",
+    "apelin_crash_read": "crashOpen",
+    "apelin_crash_symbolicate": "crashSymbolicate",
+    "apelin_screen_capture": "captureScreen",
+    "apelin_screen_read_tree": "readUITree",
+    "apelin_screen_interact": "uiAction",
+    "apelin_memory_list": "memory_get / memory directory read",
+    "apelin_memory_save": "memory_write",
+    "apelin_memory_delete": "file_edit/file_write on issuing session memory (explicit request)",
+    "apelin_skill_list": "skill_list(query: topic), enabled per issuing session",
+    "apelin_skill_read": "skill_read(name: id, file: relative, offset: next_offset)",
+    "apelin_skill_save": "Minis skill files via file_write; preserve user scope",
+    "apelin_skill_remove": "remove real skill only on explicit user request",
+    "apelin_notification_send": "Minis system notification/SessionAttention events; no direct arbitrary native notice API",
+    "apelin_web_fetch": "browser_use / shell HTTPS request",
+    "apelin_feedback_send": "feedbackSend",
+    "apelin_feedback_read": "feedbackRead",
+    "apelin_feedback_edit": "feedbackEdit",
+    "apelin_project_check_distribution": "projectCheck (purpose: distribution)",
+    "apelin_template_list": "extensionList",
+    "apelin_project_list": "projectList",
+    "apelin_project_create": "projectCreate",
+    "apelin_project_rename": "projectRename",
+    "apelin_project_delete": "projectDelete",
+    "git_status": "gitStatus",
+    "git_diff": "gitDiff",
+    "git_stage": "gitStage",
+    "git_unstage": "gitUnstage",
+    "git_commit": "gitCommit",
+    "git_init": "gitInit",
+    "git_fetch": "gitFetch → environmentAttach",
+    "git_pull": "gitPull → environmentAttach",
+    "git_push": "gitPush → environmentAttach",
+    "git_clone": "gitCloneInto / gitClone → environmentAttach",
+    "git_squash": "gitSquash (preview first)",
+    "git_remote_list": "gitRemoteList",
+    "git_remote_set": "gitRemoteSet",
+    "git_remote_remove": "gitRemoteRemove",
+    "git_reset_to_remote": "gitResetPreview → gitResetToRemote",
+    "apelin_git_read_settings": "gitSettings",
+    "apelin_git_set_author": "gitAuthorSet",
+    "apelin_git_save_credential": "gitCredentialSet",
+    "apelin_git_remove_credential": "gitCredentialRemove",
+    "apelin_git_create_repository": "gitRepositoryCreate",
+    "apelin_git_create_issue": "gitIssueCreate",
+    "apelin_conversation_create": "minis-sessions-cli send",
+    "apelin_conversation_send": "minis-sessions-cli send --session",
+    "apelin_conversation_list": "minis-sessions-cli list/search",
+    "apelin_conversation_read": "minis-sessions-cli messages",
+    "apelin_conversation_stop": "Minis task stop / caller-owned native agentAbort; no arbitrary foreign session stop via typed bridge",
+    "apelin_conversation_compact": "current Minis compaction; native agentCompact only for caller-owned native agent",
+    "apelin_toolchain_list": "toolchainStatus / toolchainCatalog",
+    "apelin_sdk_list": "sdkList(includeSources:true,readSources:true)",
+    "apelin_toolchain_setup": "environmentPrepare / toolchainSetup → environmentAttach",
+    "apelin_sdk_import": "environmentPrepare / sdkImport → environmentAttach",
+    "apelin_toolchain_self_test": "toolchainSelfTest → environmentAttach",
+    "apelin_project_set_environment": "projectSetEnvironment"
+  },
+  "scope": "source content/API mapping only; no Apple build/device execution"
+}

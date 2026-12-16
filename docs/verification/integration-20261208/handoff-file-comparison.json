@@ -1,0 +1,43 @@
+{
+  "sourceMode": "checkout; no release source-asset substitution",
+  "baselineRun": 47777856709,
+  "baselineCommit": "ce40ccf0b83d437584eb178c3cb76d16bff373b3",
+  "files": [
+    {
+      "path": "DevKit/Apelin/Apelin.xcodeproj/project.pbxproj",
+      "baselineSHA256": "783eca72631542df8a9ef4ca8c760c74cc9cbc96ba1e049b3292931d98857775",
+      "integratedSHA256": "a8da8385fb88d2cc03f5ab7b28355855b4c33c1dc0a7ac99ae2e5f213e611688",
+      "sameBytes": false
+    },
+    {
+      "path": "scripts/cloud-build.sh",
+      "baselineSHA256": "631dc4af3cacccbbbe655438a2140d20bd9dd5931b0100eb4f2b0b9bc5d76da3",
+      "integratedSHA256": "d81f12d5e2c09185493b653e4df9238df266ff8fcf2453ca9a977459d057c31b",
+      "sameBytes": false
+    },
+    {
+      "path": "scripts/cloud-package.py",
+      "baselineSHA256": "31d39c4de1697f3a757f130beaae9c39988e286fafb367e4cd0e8b7b5d485140",
+      "integratedSHA256": "c6959f7a0598a032e51863c7b9211a4f7daa7a536252514f75bf5eac0dd0a32e",
+      "sameBytes": false
+    },
+    {
+      "path": "src/ios/Minis.xcodeproj/project.pbxproj",
+      "baselineSHA256": "7d9ad155efbf822d7b2cc4279090d9b1a436f658200e72f8d125295eaed9ff93",
+      "integratedSHA256": "3ef2b84754eadf11cb3196d8e459ab885732192f2f54a33856c07b981d3a7233",
+      "sameBytes": false
+    },
+    {
+      "path": "tools/cloud-native.py",
+      "baselineSHA256": "f97dfcc10bd25f7b9ce8f0eb82b2bd8729fa306bc106e3506604f6ad2548d41b",
+      "integratedSHA256": "3b276eedbb30c4ae6cb2179509c6a9e18d304aaab9bc880ae28ca44d503b1af1",
+      "sameBytes": false
+    },
+    {
+      "path": "tools/devkit-dyld.py",
+      "baselineSHA256": "a3d9f6d7165a022f9800f9c8be78037e22a2841efa393d814ffc369acc9512f6",
+      "integratedSHA256": "a3d9f6d7165a022f9800f9c8be78037e22a2841efa393d814ffc369acc9512f6",
+      "sameBytes": true
+    }
+  ]
+}

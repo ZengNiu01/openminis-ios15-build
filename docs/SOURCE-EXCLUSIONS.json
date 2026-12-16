@@ -1,0 +1,552 @@
+[
+  {
+    "path": "DevKit/Apelin/Documents/Console/fixtures/apelin-smoke_1.0_all.deb",
+    "reason": "upstream installation/test fixture, excluded from source delivery",
+    "sha256": "282c2829cf1f5ffca8a11b4eb2e26f3d8ef0002b454efdc7fc46376c564a107d"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/Fixtures/fixture.dylib",
+    "reason": "upstream precompiled test fixture (not application code)",
+    "sha256": "a3e2e549259b0b2e1d79a97842ccc608a76a9388b9bccc8d91e7aeb54347d794"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/Fixtures/fixture.dylib.dSYM/Contents/Info.plist",
+    "reason": "upstream precompiled symbol/test fixture",
+    "sha256": "95fedd5e326246a54ac7c38ceef34660d46dbdf89ab7d29509af22bbb03ac14a"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/Fixtures/fixture.dylib.dSYM/Contents/Resources/DWARF/fixture.dylib",
+    "reason": "upstream precompiled symbol/test fixture",
+    "sha256": "659d35489488ce7e37029fb210e46472422054296b34241474f0eeedac891f5d"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinDiagnostics/Tests/ApelinCrashSymbolsTests/Fixtures/fixture.dylib.dSYM/Contents/Resources/Relocations/aarch64/fixture.dy",
+    "reason": "upstream precompiled symbol/test fixture",
+    "sha256": "74383898c8815d1558d78bc8d6f284025b5ecb528e17300f11fd2b96d1850034"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/expected/Fixture.dylib",
+    "reason": "upstream precompiled test fixture (not application code)",
+    "sha256": "30c20a19af5b311c449fc76a6cbf484dc11136d2e65e7bb075b73cf2c2846efd"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/expected/FixtureApp",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "1ff027c3ac4c6e22f155da0302dbdaa8802781da7179de64f237bf95f33f8ba0"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/expected/FixtureBundle",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "1d8c82bf8890e2f0a649bad5c5b55a9e55a8d9495559546845c12ddd3c2a8377"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/expected/Thin.dylib",
+    "reason": "upstream precompiled test fixture (not application code)",
+    "sha256": "94ab9f3f2d801ca6ce1b075f082ae33f7d469efda2b0a495049182363f6bda64"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/expected/Unsigned.dylib",
+    "reason": "upstream precompiled test fixture (not application code)",
+    "sha256": "25271d7ab904175c7100520ab95656a28ac84af8b8f94529a334bfe9cb6837eb"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/expected/fixture-tool",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "0a2f15b0006bde3efe8578b6667d4b2a2ead0cc2a5d273d9c35a4964eea2cdd5"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/expected/fixture-tool-entitled",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "e3f4ae5263acf0c8a2e5b2fb57886ab3cdb29003180f51d658fee43d4f499b32"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/input/Fixture.dylib",
+    "reason": "upstream precompiled test fixture (not application code)",
+    "sha256": "19697549855f2d5fe6bf8fde613c852afa4275bd2bb1a06a0c1d24f03cb986df"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/input/FixtureApp",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "441aa061b6cf950f1fa78ed3b84bc9522bf9909cb83b59945bcca65d01614bdd"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/input/FixtureBundle",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "37012069d213116d374b994f0bdc24b819541cf8344a326de1799f7043ca75b7"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/input/Thin.dylib",
+    "reason": "upstream precompiled test fixture (not application code)",
+    "sha256": "930f44d2be467e6f6a37720f1bbea754aca4ce08dd73158786d26ee4ab29e8d6"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/input/Unsigned.dylib",
+    "reason": "upstream precompiled test fixture (not application code)",
+    "sha256": "b76bfe454a8a84f93d1fb4425ec663455c3011b33a04f09cf3c4e49c63a43c90"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/input/fixture-tool",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "398a50536bcc661b7b25526ab10055b852c94e0402da8ca702ec8731e1b50c57"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinCodeSignTests/Fixtures/input/fixture-tool-entitled",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "398a50536bcc661b7b25526ab10055b852c94e0402da8ca702ec8731e1b50c57"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinMachOTests/Fixtures/binaries/ios-arm64.dylib",
+    "reason": "upstream precompiled test fixture (not application code)",
+    "sha256": "92d5950813221a8d2d21300cee316c119648ae6bf4d6ac43ac7416286eade563"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinMachOTests/Fixtures/binaries/ios-arm64e-plain-binds",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "67293acd83f34fa7ba3e909664bfb19e93b8f21af0511ea714ffcb3b44bbe557"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinMachOTests/Fixtures/binaries/ios-arm64e-threaded-binds",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "7247d23e40a28d1e74ccd305559b3500ddacfbcffed58f3cd69ed4511cc42479"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinMachOTests/Fixtures/binaries/ios-arm64e-unsigned",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "87176560c5fb8452999f1e7ba3bdcde56184c046c71abf481ec193a6173f088f"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinFormats/Tests/ApelinMachOTests/Fixtures/binaries/macos-fat",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "395cd6516bab284682359b09a6900b4535a29bfb945c5e5dcb43211b63f69333"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/expected/Fixture.dylib",
+    "reason": "upstream precompiled test fixture (not application code)",
+    "sha256": "d0cca2eb2fe59ee7fadb228ea8f05422706b8e8736beccb43f1b682871e804ca"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/expected/FixtureApp",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "62dc5966177f28f9cc5a8436fe79be6712f8254e7f21c66cec764b060dd7b772"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/expected/FixtureBundle",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "bbabfc26f2d816426eda7eccd9bdd12933bd6acde733c1cca254b0df745233d6"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/expected/FixtureCodesigned",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "b70a2b91564508568b8a0494ebd51e6ad9f838e74ec243aef6129a9c6e001200"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/expected/FixtureMixed",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "894a11c18206cc0594e86ebfc2c12395ec86bfdb01f9c2d85348ee2c33222a2e"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/expected/FixtureUnsigned.dylib",
+    "reason": "upstream precompiled test fixture (not application code)",
+    "sha256": "7962d34e9167474bc65bf407624de9b975fdd50e8ff503ef2ae5fd8ec27827fa"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/expected/FixtureUnsignedTool",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "2db0a92833ceab5eceb772c89227efbca9e337e03a1dcb339ac7d0fd5b264bd0"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/expected/fixture-tool",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "003c99ab57dbf6b6be5ad4d8ce9a9abb80aff44a04248ecc8f41bba71bdb8390"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/input/Fixture.dylib",
+    "reason": "upstream precompiled test fixture (not application code)",
+    "sha256": "1b68f8e8163d6540ec3b39452ad8f348391de656977294957edb35a4da29b256"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/input/FixtureApp",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "49de7c951b5c365cee4e426c68ceade52471974035ab77b335c82b601f7061f8"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/input/FixtureBundle",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "1f87f44356bb7fff413bcc989a755cbcfa788f916179878bb41b1c986e2c08fd"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/input/FixtureCodesigned",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "1bd6e2999fa2e3840d65106b0fdbc384f70f49d6502d1c77487deffc3ba253d7"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/input/FixtureMixed",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "b5a975aa2611db8531ddf85d71f1b218351c33417dbaf4b35a1876e1834ea4d3"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/input/FixtureUnsigned.dylib",
+    "reason": "upstream precompiled test fixture (not application code)",
+    "sha256": "a9f1a88e5e0e830de3a215162397eae5a007601b0215f32641793429f5c3f490"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/input/FixtureUnsignedTool",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "c1542d9fdad2291cf25e9a7feb745e8cac3c15c28a749c6f14b272e14ce6a72e"
+  },
+  {
+    "path": "DevKit/Apelin/Packages/ApelinToolchain/Tests/ApelinToolchainTests/Fixtures/input/fixture-tool",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "048fc1cea57a4b26f32332800e1034e4c63b6464ad42ff619c5c2c0a1f0e6578"
+  },
+  {
+    "path": "build-devkit-plan-check.json",
+    "reason": "temporary source-inventory output",
+    "sha256": "9b2f9183106095ad0c8095206a43f4c8d91f733081649a6001817b739be50c91"
+  },
+  {
+    "path": "deps/__pycache__/apelin-native.cpython-312.pyc",
+    "reason": "temporary/generated cache",
+    "sha256": "e5de08fbeb12dbfcea2285d1e4dd34267d8bd3f3eef50523ac15fd9691bed450"
+  },
+  {
+    "path": "deps/ish/benchmark/assets/cbench_lite_arm64",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "010db5b1abdb57033c4624b607fbb1668966e5f3a2df81e9c5a96d0671bd918d"
+  },
+  {
+    "path": "deps/ish/benchmark/assets/cbench_lite_macos",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "647c11eda8a408e33f2b9840a6f8816c676e03a52738c9d19e35b7a92ead8f48"
+  },
+  {
+    "path": "deps/ish/benchmark/assets/cbench_lite_x86",
+    "reason": "upstream precompiled binary fixture/benchmark (source counterparts retained)",
+    "sha256": "e6304bdbddcb90b0e222326cb73a865210fffedf124ff36e407abd52f6837896"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/VbrTag.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "93cda98783eaaec0f4762fff46819d175a8eb680b3f19060415d7cece4809ab4"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/VbrTag.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "970a0714cd8fb231f5bee0264b34e23e92149e405a8a7ae1d376036f1d35641b"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/bitstream.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "7fc9efb7d99610b631aed484b42328223d76afc2033a2d800f3d5d1d7aa446bd"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/bitstream.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "710a5af045b8e857af18e15a45a326562e81893a48a4e9fd3a1b4e3718e2b3a4"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/encoder.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "a7e9e0d375f70ce341b075654d290937ada3eb1dcc3a0dcf26877a6caf441475"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/encoder.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "d8dfbe522078da43f54c06e17498ff21f594c926d6a336b38e20e2c8c5c09785"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/fft.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "5b8242acdd54658bb943ce204e8b8105796ca58b97c592023683b7502e44f89d"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/fft.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "42ee6070e77481baa9d002a3aea45e49b078eccdb71467c4a7eed24771d6dd05"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/gain_analysis.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "63157219a40e919f86ab7bc5708d511f8687fa9070ce6e26fe3323c3d521c8a0"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/gain_analysis.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "d1110d308a7af3a2e9b474f45d8e040c94f2d0790f9c6f5f885b230e8b7dd44a"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/id3tag.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "8f3a4d9786874d944d3a1a74ef079bf08356e6924dbf1a1013adb214db125cbe"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/id3tag.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "07e37e03f52c70a14c9131e74dbab2fd29b07968a35ce165682f8fe36b9eed5e"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/lame.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "22abb30ab18c2b0f81b3d11ff0ff0a74b2badd2943fc3d08fe38ac7358b6901e"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/lame.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "958fb629583707bd9a261cb19838654017c56082bd57e56a2072adca3f84a449"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/mpglib_interface.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "c97e6fcce12f8cdda00efe98ea57a2c608b6257128e54f8f1df0d2ac26f9a014"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/mpglib_interface.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "c03adc4e830edd9c6fbb0c94dc0346c884ae6769f7cd6ddd54d69552dd63d63c"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/newmdct.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "9b3c2f6be83ce62a29c7db22d2277559f2912ed51d382811175465b5e34e1f51"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/newmdct.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "bcbac194d227f7c9afa1105ad4d49710e57639cfe6c8a3908a25d20a8e1aa89c"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/presets.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "b92cc04ba07297afd93ed243dc548551a2904ccc1d7804c858bbbfa00c6265a0"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/presets.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "ddc505c5dfc949458d4f4ce9fbc7846793b6d91f4b25edaeaf5b74b6ba50c100"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/psymodel.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "15e1aeece88ec22e8297610767013adecac0d2502b02a7a54b5c0c12821ecfda"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/psymodel.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "32a7512721c95db23f8273171dafab41265677a8121a319293c6269891d74d3e"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/quantize.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "5e09bdc7a3f341afc0c57f8b0bda29c13fbc8ff171b9e29703744b8cc4129c93"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/quantize.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "248c7c1d41f3eb4ee3d3e8c3f630eb1ca5700d23b3000d7bc3269c69b44a015f"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/quantize_pvt.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "b4ab0d3901be3ea8b2c2abf7a3c86d9aa901fd321ef5c31956613e59300468bf"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/quantize_pvt.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "3c9b1ebd5f8f07aa27bd6fbec248d23a99cf873cbaf4b24be1fc2b5c3f075543"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/reservoir.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "ce93a3cf48313821425619da6dcb200fd6664665275be22925ac89fbc9a60d40"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/reservoir.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "e91f4c19b7d8848c7d35234c0014f3a8652c883b111499abf3ab2a5ad5d0e2cf"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/set_get.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "8a0771a55969066864442b2d97fa4a2fca5a5189e9c70fbdb32fb95519e5ef4b"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/set_get.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "8ca42f6e62fa46309ae63b56564b7fbd20ac57e15a0cc908ef01ef9bfd1e5011"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/tables.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "8a3ae0f25a2f74be9e2724fba09faf6f4454f5801d2a3e6bd5a1dfe0a0ecbe11"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/tables.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "6059df64d8929f4c6458bd17202270725549024c47d96b297bcbe92c5c1a4e9c"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/takehiro.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "efe94d1b6aaeb488996b1fda48924505b7651554f0f4ad0a8bfa58a8189e38f3"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/takehiro.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "0203021cf0edabad6cd33b50758379f0d6cdeb0acbffe297d9bf9e5676aebf5b"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/util.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "c316800069e3089b7517751e8406ec5c9ef87036d91470b886b0ac041fdbd7e5"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/util.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "8fcd2d588d2b06a5ac666242549671efb092f105eb0338cc6a181aea813a904d"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/vbrquantize.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "e0fd72927ae7f2d100882da9d7cbd7ba16078eed34c81669db6eb4e50ff51abb"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/vbrquantize.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "7e337cc058cee3b827db678fea3dfbc8557c22d83f17d730bb5d9dd47912d662"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/version.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "7886c83e54f8d6865a6fad5719788172e81e268c541326c28bbc99da285f7af0"
+  },
+  {
+    "path": "deps/lame-3.100/libmp3lame/version.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "e34a400fd6c4e2ba75d8d0b15acf39e14279e90f210b960d997165ffc34ebaae"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/common.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "cd84ff5e321b186c3c20254369c769af02ff8d6d997199add2cbe81112f7b69f"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/common.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "5baf3ea48e3a7997713d75c8f08b16bff6f721ca1bccc3546e1045e29ce30ac7"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/dct64_i386.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "100710277844150bf4160a9624417215ab91fd9689d1e531e340346d8c4b75e7"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/dct64_i386.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "122d2bf47f14f9c0d9346816bc773f0d1e74422eeb873e9c25ef3976dab32ab1"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/decode_i386.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "0f364addc50b0aeeb9e0953ac6ec5296b1ccccea0d24268285a63f975f0d3d3f"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/decode_i386.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "e1b69851827b8ce147ef08cd0849489c09cb9839aa2780a2f66994068a751e3e"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/interface.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "b86bf246edf807f43e0dc9f4510e0214f6db2998a6bda59d6593a39584f13cb2"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/interface.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "96b23807039ad94b256e8a73a2d02ccb4887ab6875aaae3b1f2f26b87f20390a"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/layer1.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "8f86fcaf2b5521040790158cc0d7c693751406494414e55cbe120c94257a75f5"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/layer1.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "09a7e82c18c564d57915ec15e97c9362d84057edd64df9feb1a812714ba337ac"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/layer2.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "b0698a00ccdfcf766e97db121a25cd78abb5a642c010a692cf08f1b573a717d4"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/layer2.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "cf8c6d016e19f0df8ed9eae3210b9dcb3c72b9de8944090679e71d1696a6993d"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/layer3.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "05c7870e927cb7103d81f9e2152fe614818f8614c72c2beccb905727945c1cf2"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/layer3.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "7acb36917fce0b2577cdb04337e4ac6a0c6f4fee5efb1e825b2f67f29ad5c4fb"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/tabinit.lo",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "ae20ea8c7fe810d2f59338326d1d3b1bc38da4a2682fb55113f53d73927e5596"
+  },
+  {
+    "path": "deps/lame-3.100/mpglib/tabinit.o",
+    "reason": "upstream/local precompiled build intermediate",
+    "sha256": "88091a2c9155a3beca8a03989cb1cb9f4c555c1158b18940fd192df3cde9f5d4"
+  },
+  {
+    "path": "src/android/app/src/main/jniLibs/arm64-v8a/libproot-loader.so",
+    "reason": "Android-only upstream precompiled helper",
+    "sha256": "44ef39c1e1a18c09f6e4c4b5d6f8bba82d30596598bd155ec162d05c5122ff04"
+  },
+  {
+    "path": "src/android/app/src/main/jniLibs/arm64-v8a/libproot-loader32.so",
+    "reason": "Android-only upstream precompiled helper",
+    "sha256": "25f6bd90bc5a3d3088026289a0d3eaf3e502bd2b00e5cb74fadd9791132efa34"
+  },
+  {
+    "path": "src/ios/AOJITRestore/busybox-1.37.0-r8.apk",
+    "reason": "upstream installation/test fixture, excluded from source delivery",
+    "sha256": "b8b7cbc4c60f6cc277fc8c951ae51ff0cb995df499c62d07dbc65727a3cbae49"
+  },
+  {
+    "path": "src/ios/AOJITRestore/busybox-binsh-1.37.0-r8.apk",
+    "reason": "upstream installation/test fixture, excluded from source delivery",
+    "sha256": "0a51feb958d89685d366ef6f00bba28242918df84ec2f78fe029844398336379"
+  },
+  {
+    "path": "src/ios/AOJITRestore/musl-1.2.5-r8.apk",
+    "reason": "upstream installation/test fixture, excluded from source delivery",
+    "sha256": "38a3ff826c3d4a5b8fc8b918ad881ae83a094fa52c57c04a8a0e32e923cce163"
+  },
+  {
+    "path": "src/ios/AOJITRestore/musl-utils-1.2.5-r8.apk",
+    "reason": "upstream installation/test fixture, excluded from source delivery",
+    "sha256": "bf8a62bbbe1f47302abe40e00a329c1b99a22a731302ba05c1e5d066c95f1cb3"
+  },
+  {
+    "path": "src/ios/AOJITRestore/ssl_client-1.37.0-r8.apk",
+    "reason": "upstream installation/test fixture, excluded from source delivery",
+    "sha256": "c2f0db4b48aec382c321592ab73412e5a29591b50a9c1e5b1b1a439a1b6fec22"
+  },
+  {
+    "path": "tools/__pycache__/minis-device-build.cpython-312.pyc",
+    "reason": "temporary/generated cache",
+    "sha256": "e6ed001654395118a40892d50ccc2ce3b3ae8fff722638215f2f6b383a08f0a6"
+  },
+  {
+    "path": "tools/__pycache__/minis-stage.cpython-312.pyc",
+    "reason": "temporary/generated cache",
+    "sha256": "bfef056ccc647374c34e305702c98ad815fa9184e8cf54b7a1021b422d866003"
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "source": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/FrameworkTools.swift",
+  "sha256": "ed3542740e9e47efd982aaed41172c36393f8f51de5a109802159c27ab792bfb",
+  "changes": "Type names, protocol JSON accessors and bounded read-only root adapter only; original framework/header/TBD parsing retained. No SDK build executed."
+}

@@ -1,0 +1,73 @@
+{
+  "mode": "plan",
+  "buildPerformed": false,
+  "buildSucceeded": false,
+  "stages": [
+    "ish",
+    "lame",
+    "rootfs"
+  ],
+  "nativeHostRequired": "Darwin arm64 (not emulated Alpine)",
+  "sourceRoot": "/var/minis/workspace/mdv/deps/ish",
+  "sdkroot": "/__SDKROOT_REQUIRED__",
+  "outputRoot": "/var/minis/workspace/mdv/deps",
+  "commands": {
+    "vdsoCompile": [
+      "clang",
+      "-target",
+      "aarch64-linux-gnu",
+      "-ffreestanding",
+      "-fPIC",
+      "-c",
+      "<vdso.c / vdso.S>"
+    ],
+    "vdsoLink": [
+      "ld.lld",
+      "-m",
+      "aarch64elf",
+      "-shared",
+      "--hash-style=sysv",
+      "-T",
+      "<vdso.lds>",
+      "<objects>",
+      "-o",
+      "<libvdso.so.elf>"
+    ],
+    "ish": [
+      "meson setup <new-build> <staged-source> --cross-file <generated> -Ddefault_library=static -Dkernel=ish -Dengine=asbestos -Dguest_arch=arm64 -Djit=true -Djit_emit=false",
+      "ninja -C <build> -j 2 libish.a libish_emu.a libfakefs.a"
+    ],
+    "aot": [
+      "clang",
+      "-target",
+      "arm64-apple-ios16.0",
+      "-isysroot",
+      "/__SDKROOT_REQUIRED__",
+      "-fPIC",
+      "-c",
+      "<actual aot_none.c>",
+      "-o",
+      "<aot_none.o>"
+    ],
+    "lame": [
+      "sh <staged-lame/configure> --host=aarch64-apple-darwin --disable-shared --enable-static --disable-frontend --disable-decoder --disable-gtktest --with-pic",
+      "make -j 2",
+      "make install"
+    ],
+    "rootfs": [
+      "<built-native-fakefsify> <SHA256-verified-aarch64-minirootfs.tar.gz> <new-alpine-rootfs>",
+      "validate SQLite/fakefs and zip alpine-rootfs/{data,meta.db}"
+    ],
+    "ffmpeg": [
+      "BLOCKED: not implemented in this adapter; patched fftools/framework port remains required"
+    ]
+  },
+  "unsupportedStages": [
+    "ffmpeg"
+  ],
+  "warnings": [
+    "Plan does not verify tools or produce build artifacts.",
+    "Actual iOS execution is unverified until run on target device.",
+    "No source or SDK is downloaded."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "projectID": "79dfba76-e682-461b-b35b-073a72fb68d0",
+  "kind": "workspace",
+  "buildSystem": "external",
+  "displayName": "Minis merged source (preflight only)",
+  "autoName": false,
+  "external": {
+    "script": "scripts/apelin-build.sh",
+    "interpreter": "sh",
+    "arguments": []
+  }
+}

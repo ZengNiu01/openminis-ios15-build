@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+prefix='@PREFIX@'
+label='com.zengniu.minis.devkitd'
+for tool in "$prefix/usr/bin/launchctl" /usr/bin/launchctl /bin/launchctl; do
+    if [ -x "$tool" ]; then
+        "$tool" bootout system "$prefix/Library/LaunchDaemons/$label.plist" 2>/dev/null || true
+        for domain in system user/501 gui/501; do
+            "$tool" bootout "$domain/$label" 2>/dev/null || true
+        done
+        break
+    fi
+done
+# User projects, chats and dependency caches are intentionally retained.
+exit 0

@@ -1,0 +1,177 @@
+[
+  {
+    "template": "dev.openminis.devkit.dev.app/uikit-objc",
+    "parameters": [
+      {
+        "name": "productName",
+        "kind": "identifier",
+        "default": "ApelinApp"
+      },
+      {
+        "name": "displayName",
+        "kind": "string",
+        "default": "Apelin App"
+      },
+      {
+        "name": "summary",
+        "kind": "string",
+        "default": "Built on this device with Apelin."
+      },
+      {
+        "name": "author",
+        "kind": "string",
+        "default": "Apelin User"
+      }
+    ],
+    "errors": [],
+    "buildDigest": "sha256:dec25c67f6509af1a741b1f01afe9a68f216f5fcb29255197479478f330cd294",
+    "packagingDigest": "sha256:06f8e3840ea32914bb00082dfba1f47f90723a72daf648748d0c411de7a14f16"
+  },
+  {
+    "template": "dev.openminis.devkit.dev.app/uikit-swift",
+    "parameters": [
+      {
+        "name": "productName",
+        "kind": "identifier",
+        "default": "ApelinApp"
+      },
+      {
+        "name": "displayName",
+        "kind": "string",
+        "default": "Apelin App"
+      },
+      {
+        "name": "summary",
+        "kind": "string",
+        "default": "Built on this device with Apelin."
+      },
+      {
+        "name": "author",
+        "kind": "string",
+        "default": "Apelin User"
+      }
+    ],
+    "errors": [],
+    "buildDigest": "sha256:ad3bca6b450d14e2cb2391e567ed2af415c360397fc9a7ca760fcef3608c4b06",
+    "packagingDigest": "sha256:06f8e3840ea32914bb00082dfba1f47f90723a72daf648748d0c411de7a14f16"
+  },
+  {
+    "template": "dev.openminis.devkit.dev.cli/c",
+    "parameters": [
+      {
+        "name": "productName",
+        "kind": "identifier",
+        "default": "apelinhello"
+      },
+      {
+        "name": "displayName",
+        "kind": "string",
+        "default": "Apelin Hello"
+      },
+      {
+        "name": "summary",
+        "kind": "string",
+        "default": "Built on this device with Apelin."
+      },
+      {
+        "name": "author",
+        "kind": "string",
+        "default": "Apelin User"
+      }
+    ],
+    "errors": [],
+    "buildDigest": "sha256:f041468d68b52bbdb5269c4f2f787f0c4e1cfbacc78422cbd20515545b924db2",
+    "packagingDigest": "sha256:0c41e26470c68c3a394235c1bd05ff650025439394519196e90564b866be6a60"
+  },
+  {
+    "template": "dev.openminis.devkit.dev.cli/objc",
+    "parameters": [
+      {
+        "name": "productName",
+        "kind": "identifier",
+        "default": "apelinhello"
+      },
+      {
+        "name": "displayName",
+        "kind": "string",
+        "default": "Apelin Hello"
+      },
+      {
+        "name": "summary",
+        "kind": "string",
+        "default": "Built on this device with Apelin."
+      },
+      {
+        "name": "author",
+        "kind": "string",
+        "default": "Apelin User"
+      }
+    ],
+    "errors": [],
+    "buildDigest": "sha256:563d4745382c8dd79db8a57e32133366d8575bb7cc1d8d567a3d519d6d3d44fb",
+    "packagingDigest": "sha256:0c41e26470c68c3a394235c1bd05ff650025439394519196e90564b866be6a60"
+  },
+  {
+    "template": "dev.openminis.devkit.dev.preferences/objc-bundle",
+    "parameters": [
+      {
+        "name": "productName",
+        "kind": "identifier",
+        "default": "ApelinSettings"
+      },
+      {
+        "name": "displayName",
+        "kind": "string",
+        "default": "Apelin Settings"
+      },
+      {
+        "name": "summary",
+        "kind": "string",
+        "default": "Built on this device with Apelin."
+      },
+      {
+        "name": "author",
+        "kind": "string",
+        "default": "Apelin User"
+      }
+    ],
+    "errors": [],
+    "buildDigest": "sha256:4295591434a46bc66db7c7f5f634e44de90c3c421de6dac4ff2ef0e57128ed87",
+    "packagingDigest": "sha256:bf60149c92323fdb0dff41579a9802070515a635b7f5510712be761b6c9ceaf4"
+  },
+  {
+    "template": "dev.openminis.devkit.dev.tweak/objc-hook",
+    "parameters": [
+      {
+        "name": "productName",
+        "kind": "identifier",
+        "default": "ApelinTweak"
+      },
+      {
+        "name": "displayName",
+        "kind": "string",
+        "default": "Apelin Tweak"
+      },
+      {
+        "name": "summary",
+        "kind": "string",
+        "default": "Built on this device with Apelin."
+      },
+      {
+        "name": "author",
+        "kind": "string",
+        "default": "Apelin User"
+      },
+      {
+        "name": "filterBundles",
+        "kind": "bundleIDList",
+        "default": [
+          "com.apple.springboard"
+        ]
+      }
+    ],
+    "errors": [],
+    "buildDigest": "sha256:c21e73594cf094878892334bdfff36ddcc68220c1544fbaf53b4ecf1234451ff",
+    "packagingDigest": "sha256:1c1d8545e56ee9a0bf45a8a581be32ca17a7685419700b97e0d3c958edd8b563"
+  }
+]

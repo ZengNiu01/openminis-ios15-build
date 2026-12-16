@@ -1,0 +1,14 @@
+[
+  {
+    "path": "src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift",
+    "before": "4307460835fb9f6886fe3c23090d072a69c4c625bc1acf169ab7fa79a418b6ef",
+    "after": "c4c28a0324a6d4c324e136ab4728ee78094df34ab46eb16790bfa3d8dae636b3"
+  },
+  {
+    "path": "src/ios/Views/ContentView/ContentView.swift",
+    "before": "5eb37ad3c62fd51573258250d0738e58717628cbddee8c3a0557809d90d83e04",
+    "after": "011006a646a539926aadb3040c467551a7400428a63231e21d696837225fdd07"
+  }
+]
+
+PASS: adapter executes against submitted source; startup method and task boundary verified. Swift compilation requires macOS CI.

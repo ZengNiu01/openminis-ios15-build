@@ -1,0 +1,21 @@
+{
+  "sourceSHA256": "861b26cd770279dfe1fc8785f9640183cea14b7daf4cd611f3903f3c84dd85f5",
+  "design": "cow M preserved; pearl/rainbow soft light background, contact/ambient shadows; watermark outside crop",
+  "outputs": {
+    "src/ios/Assets.xcassets/AppIcon.appiconset/Icon-1024-Dark.png": "b1174d307a29886e7c4e811b33978475eae6ebc4621ccdb21c596c541f856487",
+    "src/ios/Assets.xcassets/AppIcon.appiconset/Icon-1024-Tinted.png": "a955ba2892ed500a51d59f4bfabc3fd3a63759dd1334f3f4a39973b1468ed53c",
+    "src/ios/Assets.xcassets/AppIcon.appiconset/Icon-1024.png": "bb5e8e387bc0814c3a59f6dbeb1be704f7ce3661540dba9298610c8029020c1a",
+    "src/ios/Assets.xcassets/AppIcon.appiconset/Icon-full-dark-expanded.png": "9afdcb0d7f3542ebbfe3dee15beec52ea771bd000a2139a5fff6ce156a33cf1d",
+    "src/ios/Assets.xcassets/AppIcon.appiconset/Icon-full-dark-expanded2.png": "d158570f0502b00e8a66feca982b657cd604db55ee8a80029be6d74a50b916d7",
+    "src/ios/Assets.xcassets/AppIcon.appiconset/Icon-full-dark.png": "471598f86570785b3578de1ed03f50b78c5a94e232fb926301c74ab435e5c0b0",
+    "src/ios/Assets.xcassets/AppIcon.appiconset/Icon-full-expanded.png": "ae570597025f47025f97507faa912c75804ee7cdd36317936b282d7272d78e47",
+    "src/ios/Assets.xcassets/AppIcon.appiconset/Icon-full-expanded2.png": "9f4bc43d17ed6ba97759d4d17378fbd3541f9892aac9b71172b921d3f6b6397b",
+    "src/ios/Assets.xcassets/AppIcon.appiconset/Icon-full.png": "28b1f25bbcc2f4a2ed5ebb6a0a32a6ba14e5943df5fb4faf4a060ab721c0d8aa",
+    "src/ios/Resources/AlternateIcons/AppIcon-Dark.png": "b1174d307a29886e7c4e811b33978475eae6ebc4621ccdb21c596c541f856487",
+    "src/ios/Resources/AlternateIcons/AppIcon-LegacyDark.png": "b1174d307a29886e7c4e811b33978475eae6ebc4621ccdb21c596c541f856487",
+    "src/ios/Resources/AlternateIcons/AppIcon-LegacyLight.png": "bb5e8e387bc0814c3a59f6dbeb1be704f7ce3661540dba9298610c8029020c1a",
+    "src/ios/Resources/AlternateIcons/AppIcon-Light.png": "bb5e8e387bc0814c3a59f6dbeb1be704f7ce3661540dba9298610c8029020c1a",
+    "assets/branding/minis-cow-icon.png": "bb5e8e387bc0814c3a59f6dbeb1be704f7ce3661540dba9298610c8029020c1a",
+    "assets/branding/minis-cow-package-icon.png": "7cd6d117c96a56bf7d3ab5119bbaef83fdf79fb0eb5ad5e94f53268fc67aea04"
+  }
+}

@@ -1,0 +1,16 @@
+First check: overlay uses scoped ApelinCore imports; corrected import anchor.
+[
+  {
+    "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+    "qualifiedReferences": 8,
+    "before": "e2151b0990577fb7eaeed7da8c1f2ec00d95237d7b47b85fbd9a75dd0680c922",
+    "after": "1be1e26541a576cefd0cec6cd853f3900906a6ed39bfff6c034c60763d351e8f"
+  },
+  {
+    "path": "deps/agent-port59/agent-kwwk/overlay/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+    "qualifiedReferences": 8,
+    "before": "4ccaecf86d28842bbfba145875c4c48e671bacfc4b8c9a407a56a2b23ffdcac0",
+    "after": "3db0d85dab619446f74d6a0b1e63215156acb02a7cf82da037888ba8a3a0aaf3"
+  }
+]
+PASS: original source anchors, 16 qualified references, Python syntax. Real Swift build pending.

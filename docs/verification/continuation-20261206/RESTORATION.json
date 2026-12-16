@@ -1,0 +1,10 @@
+{
+  "archive": "/var/minis/shared/minis-apelin/releases/0.2-source-checkpoint-ios16/Minis-1.15-Apelin-0.4.12-iOS16-source-checkpoint2.zip",
+  "archiveSHA256": "8b9c5f0346af741df8da75532f3dff9a82c96d250f9c9bef78139c6feb6f9b3f",
+  "destination": "/var/minis/workspace/mdv",
+  "verifiedManifestFiles": 7894,
+  "verifiedMembers": 7895,
+  "allCRCAndSHAAndReadbackVerified": true,
+  "overlaidOldSource": false,
+  "fullIOSApplicationBuilt": false
+}

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "kind": "official package candidates with recovered download evidence; not accepted build toolchains",
+  "targetHost": {"device": "iPhone 13 Pro Max (A15)", "ios": "16.1.1", "previouslyReportedBootstrap": "Dopamine rootless", "latestInstallRequirement": "RootHide", "currentBootstrapVersionVerified": false},
+  "candidate": {
+    "package": "swift-5.9.2",
+    "version": "5.9.2~RELEASE",
+    "architecture": "iphoneos-arm64",
+    "packageIndexBytes": 422018926,
+    "packageIndexSHA256": "4f176652e9e61ab1d3b76d18efbf7c2d397c944eb8a3b4ffcbe7fde1d229643a",
+    "url": "https://apt.procurs.us/pool/main/iphoneos-arm64-rootless/1800/llvm/swift-5.9.2_5.9.2~RELEASE_iphoneos-arm64.deb",
+    "declaredDependencies": ["libiosexec1 (>= 1.3.1)", "libllvm16", "ld64 (>= 609-3)", "build-essential"],
+    "knownPaths": ["/var/jb/usr/bin/swiftc-5.9.2", "/var/jb/usr/lib/llvm-16/bin/swiftc", "/var/jb/usr/lib/llvm-16/bin/swift-frontend"]
+  },
+  "provenance": {
+    "recoveredResearch": "docs/IOS16-SWIFT-CANDIDATE-EVIDENCE.md",
+    "packages": "https://apt.procurs.us/dists/iphoneos-arm64-rootless/1800/main/binary-iphoneos-arm64/Packages",
+    "contents": "https://apt.procurs.us/dists/iphoneos-arm64-rootless/1800/main/Contents-iphoneos-arm64",
+    "historicalRecipeCommit": "03bf1e3d9653f07faca80f874b2be58b07f6eab6",
+    "recipeDeploymentTarget": "15.0",
+    "SDK172SwiftUIInterfaceCompiler": "Apple Swift 5.9.2; not proof of upstream Swift binary equivalence"
+  },
+  "rootHideCandidate": {
+    "package": "swift-5.9.2",
+    "version": "5.9.2~RELEASE",
+    "architecture": "iphoneos-arm64e",
+    "repositoryComponent": "testing",
+    "repositorySuite": "iphoneos-arm64e/1900",
+    "packageIndexBytes": 360066068,
+    "packageIndexSHA256": "2e537e935dd7d1095d96f7085fd0e17ef602972d18a2ff868f08fd93f4a3ef81",
+    "url": "https://roothide.github.io/procursus/pool/testing/iphoneos-arm64e/1900/llvm/swift-5.9.2_5.9.2~RELEASE_iphoneos-arm64e.deb",
+    "declaredDependencies": ["roothide (>= 0.1.0)", "libiosexec1 (>= 1.3.1-2)", "libllvm16", "ld64 (>= 609-3)", "build-essential"],
+    "archivePaths": ["./usr/bin/swiftc-5.9.2", "./usr/lib/llvm-16/bin/swiftc", "./usr/lib/llvm-16/bin/swift-frontend"],
+    "packageDownloadedAndHashVerifiedInPriorSession": true,
+    "packageRehashedInCurrentSession": false,
+    "packagePresentInCurrentWorkspace": false,
+    "dependenciesDownloadedAndVerified": false,
+    "deviceInstallationVerified": false,
+    "deviceCompilerStartupTested": false,
+    "selectedSDKImportVerified": false,
+    "acceptedAsBuildToolchain": false,
+    "evidence": "docs/verification/continuation-20261206/recovered-device-toolchain.json"
+  },
+  "latestDeviceEvidence": {
+    "swift572StartupReportedSuccessful": true,
+    "swift572SDK172SwiftUITypecheckReportedFailed": true,
+    "evidenceLevel": "recovered previous-conversation screenshot interpretation; original screenshot not reread in this session",
+    "swift592DeviceResultReceived": true,
+    "swift592SDK172FoundationUIKitSwiftUITypecheckReportedPassed": true,
+    "swift592EvidenceLevel": "user screenshot of device assistant summary, not raw compiler logs or an independently reproduced result",
+    "swift592EvidenceSHA256": "23a406a9aeba9ec42322cd0fde3231bd6bad6ca0df2ded74f98762094c458bcc",
+    "swift592Evidence": "docs/verification/device-swift592-sdk172/device-report.json",
+    "nextStep": "Complete pinned source/native/resource preparation and full application object compilation/linking; do not repeat the already reported minimal probe"
+  },
+  "verification": {
+    "metadataEvidence": "Prior session checked public index, Contents, recipe and SDK interface; recovered package-hash tool results supplement it",
+    "packageDownloadedAndHashVerified": true,
+    "downloadVerificationScope": "original iphoneos-arm64 candidate, prior session; RootHide variant has separate verification fields above",
+    "packageRehashedInCurrentSession": false,
+    "machoLoadCommandsAudited": false,
+    "deviceInstalled": false,
+    "deviceCompilerStartupTested": false,
+    "SDK172UIKitSwiftUIImportTested": false,
+    "minisOrApelinSourceCompiled": false,
+    "automaticallyRegistered": false,
+    "automaticallySelected": false,
+    "CLT153Swift510Equivalent": false,
+    "Swift6CompilerEquivalent": false,
+    "sourceBuildReady": false
+  }
+}

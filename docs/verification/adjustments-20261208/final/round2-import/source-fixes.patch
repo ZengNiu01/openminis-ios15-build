@@ -1,0 +1,51 @@
+--- a/src/ios/Providers/ProviderMigration.swift
++++ b/src/ios/Providers/ProviderMigration.swift
+@@ -318,11 +318,3 @@
+         return raw == rawValue
+     }
+ }
+-  ]
+-        var result: AnyObject?
+-        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
+-              let data = result as? Data,
+-              let raw = String(data: data, encoding: .utf8) else { return false }
+-        return raw == rawValue
+-    }
+-}
+--- a/src/ios/DevelopmentKit/DevelopmentRuntime.swift
++++ b/src/ios/DevelopmentKit/DevelopmentRuntime.swift
+@@ -59,7 +59,7 @@
+                 result = success(try DevelopmentOperations.schema(fields["operation"]?.stringValue), operation: name, ticket: ticket)
+             } else {
+                 try ticket.check()
+-                let data = try await MinisDevCall.$current.withValue(ticket) {
++                let data: Any = try await MinisDevCall.$current.withValue(ticket) { () async throws -> Any in
+                     if name == "terminalInput" {
+                         guard input == nil, Set(fields.keys) == ["taskID", "text"],
+                               let id = fields["taskID"]?.stringValue, let text = fields["text"]?.stringValue,
+@@ -283,7 +283,7 @@
+                         _ = try DevelopmentProjectFiles.read(path: path, scope: scope)
+                         throw MinisDevFailure(code: "file_exists", message: "文件已存在，未覆盖原内容。")
+                     } catch let error as MinisDevFailure {
+-                        guard error.details["errno"] as? Int == ENOENT else { throw error }
++                        guard let code = error.details["errno"] as? Int, code == Int(ENOENT) else { throw error }
+                     }
+                 }
+                 return try DevelopmentProjectFiles.write(path: path, data: bytes!, scope: scope)
+--- a/scripts/cloud-thin.py
++++ b/scripts/cloud-thin.py
+@@ -47,7 +47,13 @@
+     temporary = Path(temporary)
+     try:
+         run([lipo, '-thin', 'arm64', path, '-output', temporary])
+-        arm64(temporary)
++        # Xcode also emits universal static framework archives. lipo -thin
++        # correctly produces an ar archive for those, not a Mach-O dylib.
++        # Retain the exact architecture check for both output formats.
++        with temporary.open('rb') as stream:
++            is_archive = stream.read(8) == b'!<arch>\n'
++        if not is_archive:
++            arm64(temporary)
+         if run([lipo, '-archs', temporary]).split() != ['arm64']:
+             raise ValueError('lipo did not produce exactly arm64: ' + str(path))
+         shutil.copystat(path, temporary)

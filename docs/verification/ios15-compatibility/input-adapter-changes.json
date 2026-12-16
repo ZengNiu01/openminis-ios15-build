@@ -1,0 +1,54 @@
+[
+  {
+    "path": "src/ios/DevelopmentKit/DevelopmentDistributionView.swift",
+    "multilineFields": 2
+  },
+  {
+    "path": "src/ios/Agent/BrowserUse/BrowserManagementView.swift",
+    "multilineFields": 5
+  },
+  {
+    "path": "src/ios/Views/Chat/UserAskCardView.swift",
+    "multilineFields": 9
+  },
+  {
+    "path": "src/ios/Views/MCP/MCPFormSheet.swift",
+    "multilineFields": 2
+  },
+  {
+    "path": "src/ios/Views/Providers/ModelGroupDetailView.swift",
+    "multilineFields": 0
+  },
+  {
+    "path": "src/ios/Views/Providers/ProviderInstanceDetailView.swift",
+    "multilineFields": 5
+  },
+  {
+    "path": "src/ios/Views/Rootfs/RootfsManagementView.swift",
+    "multilineFields": 6
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupSettingsView.swift",
+    "multilineFields": 0
+  },
+  {
+    "path": "src/ios/Views/Settings/EnvironmentVariablesView.swift",
+    "multilineFields": 5
+  },
+  {
+    "path": "src/ios/Views/Settings/HelperSettingsView.swift",
+    "multilineFields": 4
+  },
+  {
+    "path": "src/ios/Views/Chat/Voice/InlineVoiceInputView.swift",
+    "multilineFields": 9
+  },
+  {
+    "path": "src/ios/Views/Chat/AIChatView/Sheets/SubAgentRunDetail.swift",
+    "multilineFields": 7
+  },
+  {
+    "path": "src/ios/Views/ContentView/Sidebar/FolderPickerSheet.swift",
+    "multilineFields": 4
+  }
+]

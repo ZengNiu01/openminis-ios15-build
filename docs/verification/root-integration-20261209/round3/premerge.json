@@ -1,0 +1,246 @@
+{
+  "sha256sums": [
+    {
+      "path": "README-\u4f7f\u7528\u8bf4\u660e.md",
+      "expected": "86d13fa29231b2c27b173d52982c3fcf3b7f1cdcf1360dc470c41e9ff652bdd0",
+      "actual": "86d13fa29231b2c27b173d52982c3fcf3b7f1cdcf1360dc470c41e9ff652bdd0",
+      "ok": true
+    },
+    {
+      "path": "fixed/DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+      "expected": "1be1e26541a576cefd0cec6cd853f3900906a6ed39bfff6c034c60763d351e8f",
+      "actual": "1be1e26541a576cefd0cec6cd853f3900906a6ed39bfff6c034c60763d351e8f",
+      "ok": true
+    },
+    {
+      "path": "fixed/cloud-output/evidence/engine-json-adapter.json",
+      "expected": "7c9386336a284f146b28a78870f69c873e1b6900eeae5ebe01a898356556ba14",
+      "actual": "7c9386336a284f146b28a78870f69c873e1b6900eeae5ebe01a898356556ba14",
+      "ok": true
+    },
+    {
+      "path": "fixed/cloud-output/evidence/host-tools-adapter.json",
+      "expected": "2216efb0d0dccc2d6ae4121ad1dc95f4c5e8c0b7812fdd33a6ae3290dfe57b11",
+      "actual": "2216efb0d0dccc2d6ae4121ad1dc95f4c5e8c0b7812fdd33a6ae3290dfe57b11",
+      "ok": true
+    },
+    {
+      "path": "fixed/cloud-output/evidence/swift-call-sites-adapter.json",
+      "expected": "0538ac0c38358fa13a045072b3828eb36ed8b591f4b4961689233cf4e9eb46b6",
+      "actual": "0538ac0c38358fa13a045072b3828eb36ed8b591f4b4961689233cf4e9eb46b6",
+      "ok": true
+    },
+    {
+      "path": "fixed/cloud-output/evidence/widget-adapter.json",
+      "expected": "d4efaef8a28a922c149d6112583d55dc24d15300639dd26a7ad2b2314f5fa860",
+      "actual": "d4efaef8a28a922c149d6112583d55dc24d15300639dd26a7ad2b2314f5fa860",
+      "ok": true
+    },
+    {
+      "path": "fixed/deps/agent-port59/agent-kwwk/overlay/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+      "expected": "3db0d85dab619446f74d6a0b1e63215156acb02a7cf82da037888ba8a3a0aaf3",
+      "actual": "3db0d85dab619446f74d6a0b1e63215156acb02a7cf82da037888ba8a3a0aaf3",
+      "ok": true
+    },
+    {
+      "path": "fixed/deps/build_ffmpeg.sh",
+      "expected": "636b48ae3b532e86b6a1d917d132af78b3500eee81f326fa7a18ef51668816d7",
+      "actual": "636b48ae3b532e86b6a1d917d132af78b3500eee81f326fa7a18ef51668816d7",
+      "ok": true
+    },
+    {
+      "path": "fixed/src/ios/AgentWidget/AgentWidgetBundle.swift",
+      "expected": "f0ad33779790d247fedbdfaaaaef108fbc079a552b71ea9edb0520f65f9d5683",
+      "actual": "f0ad33779790d247fedbdfaaaaef108fbc079a552b71ea9edb0520f65f9d5683",
+      "ok": true
+    },
+    {
+      "path": "fixed/src/ios/Views/ContentView/ContentView.swift",
+      "expected": "011006a646a539926aadb3040c467551a7400428a63231e21d696837225fdd07",
+      "actual": "011006a646a539926aadb3040c467551a7400428a63231e21d696837225fdd07",
+      "ok": true
+    },
+    {
+      "path": "fixed/src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift",
+      "expected": "c4c28a0324a6d4c324e136ab4728ee78094df34ab46eb16790bfa3d8dae636b3",
+      "actual": "c4c28a0324a6d4c324e136ab4728ee78094df34ab46eb16790bfa3d8dae636b3",
+      "ok": true
+    },
+    {
+      "path": "logs/engine-check6.txt",
+      "expected": "c671cb563a335f4a9fddb28036dfe2a079c3b4add52bb19f4aadf5956aad7a03",
+      "actual": "c671cb563a335f4a9fddb28036dfe2a079c3b4add52bb19f4aadf5956aad7a03",
+      "ok": true
+    },
+    {
+      "path": "logs/export-validation.txt",
+      "expected": "cded274ed406f05e3f51b9b48951d5e4127a95d2e90d94e10f8c7891c7faa3aa",
+      "actual": "cded274ed406f05e3f51b9b48951d5e4127a95d2e90d94e10f8c7891c7faa3aa",
+      "ok": true
+    },
+    {
+      "path": "logs/host-tools-check.txt",
+      "expected": "389441b27ac9e6f5082519fbb385c6c39d5ea3c7b422823fe8b141f7eb119028",
+      "actual": "389441b27ac9e6f5082519fbb385c6c39d5ea3c7b422823fe8b141f7eb119028",
+      "ok": true
+    },
+    {
+      "path": "logs/run3-cloud-logs.zip",
+      "expected": "175a0d515a05033acd3d1f122365f6d0569796a0d2938806a6d43b85ecc5d366",
+      "actual": "175a0d515a05033acd3d1f122365f6d0569796a0d2938806a6d43b85ecc5d366",
+      "ok": true
+    },
+    {
+      "path": "logs/run4-cloud-logs.zip",
+      "expected": "5156ff502139273ac725c0fd3a90dd11048c08384b7effab89183ad0e94bcc17",
+      "actual": "5156ff502139273ac725c0fd3a90dd11048c08384b7effab89183ad0e94bcc17",
+      "ok": true
+    },
+    {
+      "path": "logs/run5-cloud-logs.zip",
+      "expected": "f5695e49343e51ab95805297cb45dfb3acfe8d5b55fab24d9e1a120521ce9c95",
+      "actual": "f5695e49343e51ab95805297cb45dfb3acfe8d5b55fab24d9e1a120521ce9c95",
+      "ok": true
+    },
+    {
+      "path": "logs/swift-check5.txt",
+      "expected": "a3705dcdcd7d83ff43229a7a18d1fa5d6c20b6088062e6a2031b01436651df42",
+      "actual": "a3705dcdcd7d83ff43229a7a18d1fa5d6c20b6088062e6a2031b01436651df42",
+      "ok": true
+    },
+    {
+      "path": "logs/widget-check.txt",
+      "expected": "5d705c5c02a805683f6c668e074d876a9a9521970b83931d35dc70a2754a20b5",
+      "actual": "5d705c5c02a805683f6c668e074d876a9a9521970b83931d35dc70a2754a20b5",
+      "ok": true
+    },
+    {
+      "path": "original/DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+      "expected": "e2151b0990577fb7eaeed7da8c1f2ec00d95237d7b47b85fbd9a75dd0680c922",
+      "actual": "e2151b0990577fb7eaeed7da8c1f2ec00d95237d7b47b85fbd9a75dd0680c922",
+      "ok": true
+    },
+    {
+      "path": "original/deps/agent-port59/agent-kwwk/overlay/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+      "expected": "4ccaecf86d28842bbfba145875c4c48e671bacfc4b8c9a407a56a2b23ffdcac0",
+      "actual": "4ccaecf86d28842bbfba145875c4c48e671bacfc4b8c9a407a56a2b23ffdcac0",
+      "ok": true
+    },
+    {
+      "path": "original/deps/build_ffmpeg.sh",
+      "expected": "b3445aaddcc2cd11b7d926f03ea6821cc438a7f38aaf6be25b8259dcee72e492",
+      "actual": "b3445aaddcc2cd11b7d926f03ea6821cc438a7f38aaf6be25b8259dcee72e492",
+      "ok": true
+    },
+    {
+      "path": "original/src/ios/AgentWidget/AgentWidgetBundle.swift",
+      "expected": "1d355ec4798ef9735b47c4482cbc106e08f46c44f6ef67d6b026effd352d95ce",
+      "actual": "1d355ec4798ef9735b47c4482cbc106e08f46c44f6ef67d6b026effd352d95ce",
+      "ok": true
+    },
+    {
+      "path": "original/src/ios/Views/ContentView/ContentView.swift",
+      "expected": "5eb37ad3c62fd51573258250d0738e58717628cbddee8c3a0557809d90d83e04",
+      "actual": "5eb37ad3c62fd51573258250d0738e58717628cbddee8c3a0557809d90d83e04",
+      "ok": true
+    },
+    {
+      "path": "original/src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift",
+      "expected": "4307460835fb9f6886fe3c23090d072a69c4c625bc1acf169ab7fa79a418b6ef",
+      "actual": "4307460835fb9f6886fe3c23090d072a69c4c625bc1acf169ab7fa79a418b6ef",
+      "ok": true
+    },
+    {
+      "path": "reference/cloud-round3.yml",
+      "expected": "71c572418de3a485c8fb8a8d30873704a99809f3a349f3dccca2f41a629c3733",
+      "actual": "71c572418de3a485c8fb8a8d30873704a99809f3a349f3dccca2f41a629c3733",
+      "ok": true
+    },
+    {
+      "path": "reference/commit-history.txt",
+      "expected": "4d7ff8e629b13add5acc092a47277f7e942f0439f2e92ce129e8d1c621ba3dfa",
+      "actual": "4d7ff8e629b13add5acc092a47277f7e942f0439f2e92ce129e8d1c621ba3dfa",
+      "ok": true
+    },
+    {
+      "path": "reference/repository-fixes.patch",
+      "expected": "bddaad909c9f9234b819c775f3dad7f48f8c8840fb651aa088fd6e7be36656b6",
+      "actual": "bddaad909c9f9234b819c775f3dad7f48f8c8840fb651aa088fd6e7be36656b6",
+      "ok": true
+    },
+    {
+      "path": "scripts/patch-round3-engine.py",
+      "expected": "a3d4818e8351026c03b03d819f8c9bad34397058401e611318822618450632a4",
+      "actual": "a3d4818e8351026c03b03d819f8c9bad34397058401e611318822618450632a4",
+      "ok": true
+    },
+    {
+      "path": "scripts/patch-round3-host-tools.py",
+      "expected": "d9e6da06febfc64be252465c4cb58aea70133eab45428c03f00b694263cff581",
+      "actual": "d9e6da06febfc64be252465c4cb58aea70133eab45428c03f00b694263cff581",
+      "ok": true
+    },
+    {
+      "path": "scripts/patch-round3-swift.py",
+      "expected": "29593d9a1c543335c44996648a24e7d59cf84de98ecdc143fac76116e4b68198",
+      "actual": "29593d9a1c543335c44996648a24e7d59cf84de98ecdc143fac76116e4b68198",
+      "ok": true
+    },
+    {
+      "path": "scripts/patch-round3-widget.py",
+      "expected": "9a3e58b4a76319f2f38901743d00d60b3c962e30e079c6c74c7bc1c1d99d283d",
+      "actual": "9a3e58b4a76319f2f38901743d00d60b3c962e30e079c6c74c7bc1c1d99d283d",
+      "ok": true
+    },
+    {
+      "path": "source-fixes.patch",
+      "expected": "979637e37705085a09b5e55ad04110728c07a12fc1d609fad6eaa2e1381d60d7",
+      "actual": "979637e37705085a09b5e55ad04110728c07a12fc1d609fad6eaa2e1381d60d7",
+      "ok": true
+    }
+  ],
+  "files": [
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+      "original": "e2151b0990577fb7eaeed7da8c1f2ec00d95237d7b47b85fbd9a75dd0680c922",
+      "current": "e2151b0990577fb7eaeed7da8c1f2ec00d95237d7b47b85fbd9a75dd0680c922",
+      "fixed": "1be1e26541a576cefd0cec6cd853f3900906a6ed39bfff6c034c60763d351e8f",
+      "status": "baseline-identical"
+    },
+    {
+      "path": "deps/agent-port59/agent-kwwk/overlay/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+      "original": "4ccaecf86d28842bbfba145875c4c48e671bacfc4b8c9a407a56a2b23ffdcac0",
+      "current": "4ccaecf86d28842bbfba145875c4c48e671bacfc4b8c9a407a56a2b23ffdcac0",
+      "fixed": "3db0d85dab619446f74d6a0b1e63215156acb02a7cf82da037888ba8a3a0aaf3",
+      "status": "baseline-identical"
+    },
+    {
+      "path": "deps/build_ffmpeg.sh",
+      "original": "b3445aaddcc2cd11b7d926f03ea6821cc438a7f38aaf6be25b8259dcee72e492",
+      "current": "b3445aaddcc2cd11b7d926f03ea6821cc438a7f38aaf6be25b8259dcee72e492",
+      "fixed": "636b48ae3b532e86b6a1d917d132af78b3500eee81f326fa7a18ef51668816d7",
+      "status": "baseline-identical"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentWidgetBundle.swift",
+      "original": "1d355ec4798ef9735b47c4482cbc106e08f46c44f6ef67d6b026effd352d95ce",
+      "current": "1d355ec4798ef9735b47c4482cbc106e08f46c44f6ef67d6b026effd352d95ce",
+      "fixed": "f0ad33779790d247fedbdfaaaaef108fbc079a552b71ea9edb0520f65f9d5683",
+      "status": "baseline-identical"
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView.swift",
+      "original": "5eb37ad3c62fd51573258250d0738e58717628cbddee8c3a0557809d90d83e04",
+      "current": "5eb37ad3c62fd51573258250d0738e58717628cbddee8c3a0557809d90d83e04",
+      "fixed": "011006a646a539926aadb3040c467551a7400428a63231e21d696837225fdd07",
+      "status": "baseline-identical"
+    },
+    {
+      "path": "src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift",
+      "original": "4307460835fb9f6886fe3c23090d072a69c4c625bc1acf169ab7fa79a418b6ef",
+      "current": "4307460835fb9f6886fe3c23090d072a69c4c625bc1acf169ab7fa79a418b6ef",
+      "fixed": "c4c28a0324a6d4c324e136ab4728ee78094df34ab46eb16790bfa3d8dae636b3",
+      "status": "baseline-identical"
+    }
+  ]
+}

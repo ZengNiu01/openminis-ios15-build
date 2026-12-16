@@ -1,0 +1,10 @@
+--- a/src/ios/DevelopmentKit/MinisDevBridge.swift
++++ b/src/ios/DevelopmentKit/MinisDevBridge.swift
+@@ -48,6 +48,7 @@
+     }
+ 
+     private func validateLocked() throws {
++        try Task.checkCancellation()
+         guard !ended, ProcessInfo.processInfo.systemUptime < deadline else {
+             throw MinisDevFailure(code: "timeout", message: "Request expired before dispatch; no further operation will be submitted.")
+         }

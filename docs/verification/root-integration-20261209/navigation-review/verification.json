@@ -1,0 +1,29 @@
+{
+  "scope": "SOURCE AND ABSTRACT MODEL ONLY \u2014 no SwiftUI/Xcode/device execution",
+  "checks": {
+    "shipped_exact_error_is_custom_registry_fallback": true,
+    "shipped_registry_is_not_published": true,
+    "shipped_and_reviewed_recursive_body_erased": true,
+    "reviewed_modern_uses_typed_native_destination": true,
+    "initial_review_missing_modern_append_writeback": true,
+    "live_modern_custom_link_updates_external_path": true,
+    "git_landing_has_no_startup_task": true,
+    "distribution_filesystem_snapshot_detached": true,
+    "template_read_original_locks_cancel": true,
+    "template_read_patch_uses_independent_state": true,
+    "abstract_registration_after_resolution_stays_fallback_without_invalidation": true
+  },
+  "all_passed": true,
+  "files_changed_since_snapshot": [
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentAgentSessions.swift",
+      "reviewed": "3b1ec2376877fad46e4eb4f48e668e75ef192dd21627d241000c5caabd17591f",
+      "current": "06414e08abf5c4303be22923da3572cdd4cce764ed406524b6fa069ec3aa690b"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyNavigation.swift",
+      "reviewed": "84f946dd91017fb5ab2c0155a63f6939ed6ba08e7bff16b0aaa927544aba33af",
+      "current": "efe4d774cf5a4af0b26e245a76fe7d827fed0656ed6c0bccb8fcdedd4579ad26"
+    }
+  ]
+}

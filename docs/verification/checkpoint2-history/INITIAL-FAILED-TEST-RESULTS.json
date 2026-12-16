@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-05T09:52:42.368785+00:00",
+  "sourceInputSHA256": "6eab4452aeed6757da094b2aa9f4e69cf47713a6c698742a8a4741fb3ee8d054",
+  "sourceInputFileCount": 7817,
+  "scope": "portable source and build-driver gates, including native Mach-O fixtures; NOT complete iOS application compilation or device execution",
+  "checks": [
+    {
+      "name": "runtime-source",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 8,
+      "log": "runtime-source.log"
+    },
+    {
+      "name": "runtime-routed-input",
+      "passed": false,
+      "exitCode": 1,
+      "expectedExit": 0,
+      "tests": 7,
+      "log": "runtime-routed-input.log"
+    },
+    {
+      "name": "apelin",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 11,
+      "log": "apelin.log"
+    },
+    {
+      "name": "minis-compile",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 12,
+      "log": "minis-compile.log"
+    },
+    {
+      "name": "devkit-build",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 14,
+      "log": "devkit-build.log"
+    },
+    {
+      "name": "devkit-cache-build",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 11,
+      "log": "devkit-cache-build.log"
+    },
+    {
+      "name": "native",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 10,
+      "log": "native.log"
+    },
+    {
+      "name": "ffmpeg",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 10,
+      "log": "ffmpeg.log"
+    },
+    {
+      "name": "rclone",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 4,
+      "log": "rclone.log"
+    },
+    {
+      "name": "stage",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 6,
+      "log": "stage.log"
+    },
+    {
+      "name": "app-cache",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 4,
+      "log": "app-cache.log"
+    },
+    {
+      "name": "compatibility",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 29,
+      "log": "compatibility.log"
+    },
+    {
+      "name": "source-requirements",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 24,
+      "log": "source-requirements.log"
+    },
+    {
+      "name": "source-catalog",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": 20,
+      "log": "source-catalog.log"
+    },
+    {
+      "name": "templates",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "templates.log"
+    },
+    {
+      "name": "shell-syntax",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "shell-syntax.log"
+    },
+    {
+      "name": "shellcheck",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "shellcheck.log"
+    },
+    {
+      "name": "probe-syntax",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "probe-syntax.log"
+    },
+    {
+      "name": "probe-shellcheck",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "probe-shellcheck.log"
+    },
+    {
+      "name": "preflight-report",
+      "passed": true,
+      "exitCode": 2,
+      "expectedExit": 2,
+      "tests": null,
+      "log": "preflight-report.log"
+    },
+    {
+      "name": "external-without-environment",
+      "passed": true,
+      "exitCode": 2,
+      "expectedExit": 2,
+      "tests": null,
+      "log": "external-without-environment.log"
+    },
+    {
+      "name": "engine-plan",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "engine-plan.log"
+    },
+    {
+      "name": "cache-plan",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "cache-plan.log"
+    },
+    {
+      "name": "native-plan",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "native-plan.log"
+    },
+    {
+      "name": "ffmpeg-plan",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "ffmpeg-plan.log"
+    },
+    {
+      "name": "rclone-plan",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "rclone-plan.log"
+    },
+    {
+      "name": "compatibility-inspect",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "compatibility-inspect.log"
+    },
+    {
+      "name": "read-only-inventory",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "read-only-inventory.log"
+    },
+    {
+      "name": "source-closure-blockers",
+      "passed": true,
+      "exitCode": 2,
+      "expectedExit": 2,
+      "tests": null,
+      "log": "source-closure-blockers.log"
+    },
+    {
+      "name": "main-catalog-consistency",
+      "passed": true,
+      "exitCode": 0,
+      "expectedExit": 0,
+      "tests": null,
+      "log": "main-catalog-consistency.log"
+    },
+    {
+      "name": "main-lock-missing",
+      "passed": true,
+      "exitCode": 2,
+      "expectedExit": 2,
+      "tests": null,
+      "log": "main-lock-missing.log"
+    },
+    {
+      "name": "semantic-closure-incomplete",
+      "passed": true,
+      "exitCode": 2,
+      "expectedExit": 2,
+      "tests": null,
+      "log": "semantic-closure-incomplete.log"
+    },
+    {
+      "name": "known-blocker-report-semantics",
+      "passed": true,
+      "tests": null,
+      "error": null
+    },
+    {
+      "name": "source-inputs-unchanged",
+      "passed": true,
+      "tests": null,
+      "beforeSHA256": "6eab4452aeed6757da094b2aa9f4e69cf47713a6c698742a8a4741fb3ee8d054",
+      "afterSHA256": "6eab4452aeed6757da094b2aa9f4e69cf47713a6c698742a8a4741fb3ee8d054"
+    }
+  ],
+  "passed": 33,
+  "failed": 1,
+  "testCount": 170,
+  "expectedNonzeroChecksAreNegativeGates": true,
+  "fullIOSApplicationBuilt": false,
+  "deviceInstallOrLaunchTested": false,
+  "sourceBuildReadyOutOfBox": false,
+  "remainingBlockers": [
+    "Actual target-device Swift startup, SDK import and full compilation unverified",
+    "Full pinned source/dependency closure and native resource recipe not ready",
+    "Selected engine packages declare newer SwiftPM requirements",
+    "Full iSH, FFmpeg, rclone and engine builds on the target device unverified",
+    "iOS15 runtime port incomplete"
+  ]
+}

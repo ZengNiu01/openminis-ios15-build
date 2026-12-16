@@ -1,0 +1,27 @@
+[
+  {
+    "full_name": "owngoal-dev/Apelin",
+    "html_url": "https://github.com/owngoal-dev/Apelin",
+    "description": "An on-device IDE for iOS, where an agent writes, builds and installs tweaks.",
+    "default_branch": "main",
+    "created_at": "2026-09-02T15:32:48Z",
+    "updated_at": "2026-12-03T01:40:39Z",
+    "pushed_at": "2026-11-27T17:29:02Z",
+    "archived": false,
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "tag_name": "v0.4.12",
+    "name": "Apelin 0.4.12",
+    "target_commitish": "main",
+    "published_at": "2026-11-27T17:29:39Z",
+    "html_url": "https://github.com/owngoal-dev/Apelin/releases/tag/v0.4.12",
+    "created_at": "2026-11-27T17:29:00Z"
+  }
+]

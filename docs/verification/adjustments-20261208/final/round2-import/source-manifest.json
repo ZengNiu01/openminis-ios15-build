@@ -1,0 +1,17 @@
+[
+  {
+    "path": "src/ios/Providers/ProviderMigration.swift",
+    "beforeSHA256": "af443b173f61dce43b523c21ed34dbc4cb9ec676eb7bbd29d6a3bfe000dba586",
+    "afterSHA256": "320cf5a2d13c8300bd62c6e966c9b843a7b91819bce21f1e0dc3c0e72e4b18e1"
+  },
+  {
+    "path": "src/ios/DevelopmentKit/DevelopmentRuntime.swift",
+    "beforeSHA256": "f1332008163e49e8e924a10e6ad1263e86435a67478a0ed2982d55225c560f3f",
+    "afterSHA256": "a58afb0ed1eec5fc9ab2163545b8bd981cbeef479904d670a026469d04e05c3e"
+  },
+  {
+    "path": "scripts/cloud-thin.py",
+    "beforeSHA256": "95fae5320d0a41385dfcf1c4fcd243df285485c456282f09374dc2da3d49d4ad",
+    "afterSHA256": "ac7bc24bf2195b57e3d3907726c6dfb9eae96e4b074a0a90f416ee6544b94302"
+  }
+]

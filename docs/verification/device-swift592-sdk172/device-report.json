@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "kind": "user-supplied device-assistant summary screenshot; not raw compiler output",
+  "receivedAt": "2026-12-06T10:01:12+08:00",
+  "sourceImage": "swift592-sdk172-summary.png",
+  "sourceImageSHA256": "23a406a9aeba9ec42322cd0fde3231bd6bad6ca0df2ded74f98762094c458bcc",
+  "visibleSummary": "Swift 5.9.2 的 SwiftUI 类型检查通过：使用 iOS 17.2 SDK、iOS 16.0 目标编译条件检查了 Foundation、UIKit、SwiftUI 导入及一个简单 SwiftUI View。临时探针已清理；这只验证了工具链和 SDK 的基本兼容性，不代表 Minis 项目已完整构建或运行。",
+  "reportedResult": {
+    "swiftCompilerVersion": "5.9.2",
+    "sdkVersion": "17.2",
+    "deploymentTargetVersion": "16.0",
+    "foundationUIKitSwiftUITypecheckPassed": true,
+    "simpleSwiftUIViewTypecheckPassed": true,
+    "temporaryProbeCleaned": true,
+    "compilerRanAsImpliedByReportedTypecheck": true
+  },
+  "evidenceLimitations": {
+    "rawTerminalLogReceived": false,
+    "compilerPathVisible": false,
+    "compilerExitCodeVisible": false,
+    "sdkPathVisible": false,
+    "deviceModelAndHostOSVisible": false,
+    "bootstrapVersionVisible": false,
+    "installedPackageSHA256ProvenByScreenshot": false,
+    "executionPerformedByThisAssistant": false,
+    "independentlyReproduced": false
+  },
+  "acceptance": {
+    "basicToolchainGate": "reported-pass; screenshot-summary evidence",
+    "repeatSameProbeRequiredForSourceWork": false,
+    "fullDependencyGraphCompatible": false,
+    "actualObjectCompileAndLinkVerified": false,
+    "fullIOSApplicationBuilt": false,
+    "deviceInstallOrLaunchTested": false,
+    "sourceBuildReadyOutOfBox": false,
+    "progressPercent": 50
+  },
+  "nextWork": [
+    "Resolve actual selected dependency graph tools6.0/6.1 and language-mode6 requirements for the known 5.9.2 candidate without deleting functionality or merely editing manifest version headers",
+    "Obtain reviewed pins and complete app/resource recipes",
+    "Then validate real object compilation, linking, signing and RootHide installation separately"
+  ],
+  "archivedCheckpoint3IsUnchanged": true
+}

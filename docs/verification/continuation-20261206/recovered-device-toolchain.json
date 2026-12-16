@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "kind": "prior-conversation evidence recovery, NOT new device or package execution",
+  "recoveredOn": "2026-12-06",
+  "previousSession": "AB9F5393-B273-4E1C-A278-C6DB1A630D83",
+  "userInstallRequirement": {
+    "at": "2026-12-05 23:30 +08:00",
+    "verbatim": "需要弄成roothide的 我才可以安装",
+    "currentBootstrapVersionVerified": false
+  },
+  "swift572": {
+    "at": "2026-12-05 23:26 +08:00",
+    "evidenceKind": "prior user screenshot followed by prior assistant interpretation",
+    "startupReportedSuccessful": true,
+    "SDK172SwiftUITypecheckReportedFailed": true,
+    "reportedDiagnostic": "SwiftUI module built with Swift5.9.2 is incompatible with Swift5.7.2",
+    "originalScreenshotReadInCurrentSession": false,
+    "rawCompilerLogAvailableInCurrentSession": false,
+    "fullMinisSourceCompiled": false
+  },
+  "rootHideSwift592": {
+    "finalVerificationAt": "2026-12-06 01:01 +08:00",
+    "verificationMessageId": "restored via previous-session messages offsets 188-206 with tool results",
+    "source": "RootHide Procursus",
+    "component": "testing",
+    "suite": "iphoneos-arm64e/1900",
+    "url": "https://roothide.github.io/procursus/pool/testing/iphoneos-arm64e/1900/llvm/swift-5.9.2_5.9.2~RELEASE_iphoneos-arm64e.deb",
+    "filename": "swift-5.9.2_5.9.2~RELEASE_iphoneos-arm64e.deb",
+    "bytes": 360066068,
+    "sha256": "2e537e935dd7d1095d96f7085fd0e17ef602972d18a2ff868f08fd93f4a3ef81",
+    "priorToolSHA256MatchesIndex": true,
+    "priorDpkgArchitecture": "iphoneos-arm64e",
+    "priorDpkgDepends": "roothide (>= 0.1.0), libiosexec1 (>= 1.3.1-2), libllvm16, ld64 (>= 609-3), build-essential",
+    "priorDpkgContentPaths": ["./usr/bin/swiftc-5.9.2", "./usr/lib/llvm-16/bin/swift-frontend", "./usr/lib/llvm-16/bin/swiftc -> swift-frontend"],
+    "rehashedInCurrentSession": false,
+    "currentWorkspaceHasPackage": false,
+    "dependencyArchiveDeliveryComplete": false,
+    "deviceInstallResultReceived": false,
+    "deviceVersionResultReceived": false,
+    "deviceSDKTypecheckResultReceived": false,
+    "fullMinisBuildVerified": false
+  },
+  "newWorkScope": {
+    "deviceExecutionPerformed": false,
+    "probe": "tools/probe-swift592.sh",
+    "probeTestsAreHostControlFlowFixtures": true,
+    "upstreamPackageOrSystemFilesModified": false,
+    "toolchainAutomaticallyRegistered": false
+  }
+}

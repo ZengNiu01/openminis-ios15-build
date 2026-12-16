@@ -1,0 +1,555 @@
+{
+  "target": "15.0",
+  "kind": "source compatibility review candidates; no Swift type checking",
+  "candidateFiles": 49,
+  "candidates": [
+    {
+      "path": "src/ios/Agent/Background/AgentLiveActivityManager.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import ActivityKit"
+    },
+    {
+      "path": "src/ios/Agent/Background/BackgroundKeepAliveManager.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import ActivityKit"
+    },
+    {
+      "path": "src/ios/Agent/BrowserUse/BrowserSheetView.swift",
+      "line": 559,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium, .large])"
+    },
+    {
+      "path": "src/ios/Agent/Intents/AskMinisIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/FollowUpSessionIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/GetSessionStatusIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/ListSessionsIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/MinisShortcutsProvider.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/ModelSelectionEntity.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/OpenSessionIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/QuickTaskIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/RetryRunIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/SaveEnvVarIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/SendPromptIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/SendPromptResult.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/SessionEntity.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/UserMessageEntity.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/MessageList/CollectionViewMessageListV3/Sheets/RetryLogSheet.swift",
+      "line": 85,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium, .large])"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentLiveActivityWidget.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import ActivityKit"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentLiveActivityWidget.swift",
+      "line": 44,
+      "kind": "modifiers",
+      "source": ".contentTransition(.numericText())"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentLiveActivityWidget.swift",
+      "line": 131,
+      "kind": "modifiers",
+      "source": ".contentTransition(.interpolate)"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentLiveActivityWidget.swift",
+      "line": 152,
+      "kind": "modifiers",
+      "source": ".contentTransition(.numericText())"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentLiveActivityWidget.swift",
+      "line": 246,
+      "kind": "modifiers",
+      "source": ".contentTransition(.numericText())"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentLiveActivityWidget.swift",
+      "line": 253,
+      "kind": "modifiers",
+      "source": ".contentTransition(.numericText())"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentLiveActivityWidget.swift",
+      "line": 319,
+      "kind": "modifiers",
+      "source": ".contentTransition(.interpolate)"
+    },
+    {
+      "path": "src/ios/Debug/SessionDataSimulator.swift",
+      "line": 582,
+      "kind": "controls",
+      "source": "### Grid Section"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyControls.swift",
+      "line": 17,
+      "kind": "controls",
+      "source": "SwiftUI.LabeledContent { content } label: { Text(title) }"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacySplitView.swift",
+      "line": 16,
+      "kind": "navigation",
+      "source": "SwiftUI.NavigationSplitView {"
+    },
+    {
+      "path": "src/ios/NativeOffloads/WeatherOffloadBridge.swift",
+      "line": 11,
+      "kind": "system-frameworks",
+      "source": "import WeatherKit"
+    },
+    {
+      "path": "src/ios/Shared/AgentActivityAttributes.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import ActivityKit"
+    },
+    {
+      "path": "src/ios/Shared/AudioTogglePlaybackIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Shared/Config/Confirm/ConfigConfirmSheet.swift",
+      "line": 97,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.fraction(0.75)])"
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView+NavigationTitle.swift",
+      "line": 546,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium])"
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView.swift",
+      "line": 1016,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.large])"
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView.swift",
+      "line": 1017,
+      "kind": "modifiers",
+      "source": ".presentationDragIndicator(.hidden)"
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView.swift",
+      "line": 1117,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.large])"
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/AIChatView.swift",
+      "line": 1121,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.fraction(0.8), .large])"
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Sheets/CompactSummarySheet.swift",
+      "line": 90,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.large])"
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Sheets/ProviderImportPrompt.swift",
+      "line": 136,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.height(360), .medium])"
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Sheets/ProviderImportPrompt.swift",
+      "line": 137,
+      "kind": "modifiers",
+      "source": ".presentationDragIndicator(.visible)"
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Sheets/SpeechLanguagePickerSheet.swift",
+      "line": 78,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium, .large])"
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Toolbar/NavBarModifiers.swift",
+      "line": 99,
+      "kind": "modifiers",
+      "source": ".toolbarBackground(ChatColors.background, for: .navigationBar)"
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Toolbar/NavBarModifiers.swift",
+      "line": 100,
+      "kind": "modifiers",
+      "source": ".toolbarBackground(.visible, for: .navigationBar)"
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Toolbar/NavBarModifiers.swift",
+      "line": 122,
+      "kind": "modifiers",
+      "source": ".toolbarBackground(ChatColors.background, for: .navigationBar)"
+    },
+    {
+      "path": "src/ios/Views/Chat/AIChatView/Toolbar/NavBarModifiers.swift",
+      "line": 123,
+      "kind": "modifiers",
+      "source": ".toolbarBackground(.visible, for: .navigationBar)"
+    },
+    {
+      "path": "src/ios/Views/Chat/ChatTurnScreenshot.swift",
+      "line": 62,
+      "kind": "modifiers",
+      "source": ".toolbarBackground(.visible, for: .navigationBar)"
+    },
+    {
+      "path": "src/ios/Views/Chat/HelperSheet.swift",
+      "line": 59,
+      "kind": "modifiers",
+      "source": ".presentationDetents(Self.detents, selection: $detent)"
+    },
+    {
+      "path": "src/ios/Views/Chat/HelperSheet.swift",
+      "line": 60,
+      "kind": "modifiers",
+      "source": ".presentationDragIndicator(.visible)"
+    },
+    {
+      "path": "src/ios/Views/Chat/Media/AudioPlayback.swift",
+      "line": 279,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.large])"
+    },
+    {
+      "path": "src/ios/Views/Chat/Media/AudioPlayback.swift",
+      "line": 280,
+      "kind": "modifiers",
+      "source": ".presentationDragIndicator(.hidden)"
+    },
+    {
+      "path": "src/ios/Views/Chat/Media/AudioPlayback.swift",
+      "line": 445,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.large])"
+    },
+    {
+      "path": "src/ios/Views/Chat/Media/AudioPlayback.swift",
+      "line": 446,
+      "kind": "modifiers",
+      "source": ".presentationDragIndicator(.hidden)"
+    },
+    {
+      "path": "src/ios/Views/Chat/MinisMediaViews.swift",
+      "line": 1185,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.large])"
+    },
+    {
+      "path": "src/ios/Views/Chat/MinisMediaViews.swift",
+      "line": 1189,
+      "kind": "modifiers",
+      "source": ".presentationDragIndicator(.hidden)"
+    },
+    {
+      "path": "src/ios/Views/Chat/OffloadPermissionDialog.swift",
+      "line": 15,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium, .large])"
+    },
+    {
+      "path": "src/ios/Views/Chat/ToolLiveSheet.swift",
+      "line": 1087,
+      "kind": "modifiers",
+      "source": ".presentationDragIndicator(.hidden)"
+    },
+    {
+      "path": "src/ios/Views/Chat/WebPreviewSheet.swift",
+      "line": 887,
+      "kind": "modifiers",
+      "source": ".toolbarBackground(.ultraThinMaterial, for: .navigationBar)"
+    },
+    {
+      "path": "src/ios/Views/Chat/WebPreviewSheet.swift",
+      "line": 888,
+      "kind": "modifiers",
+      "source": ".toolbarBackground(.visible, for: .navigationBar)"
+    },
+    {
+      "path": "src/ios/Views/Chat/WebPreviewSheet.swift",
+      "line": 907,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.large])"
+    },
+    {
+      "path": "src/ios/Views/Chat/WebPreviewSheet.swift",
+      "line": 913,
+      "kind": "modifiers",
+      "source": ".presentationDragIndicator(.hidden)"
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView.swift",
+      "line": 849,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium])"
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView.swift",
+      "line": 861,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium])"
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView.swift",
+      "line": 878,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium])"
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView.swift",
+      "line": 913,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium, .large])"
+    },
+    {
+      "path": "src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift",
+      "line": 101,
+      "kind": "modifiers",
+      "source": ".toolbarBackground(background, for: .navigationBar)"
+    },
+    {
+      "path": "src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift",
+      "line": 102,
+      "kind": "modifiers",
+      "source": ".toolbarBackground(.visible, for: .navigationBar)"
+    },
+    {
+      "path": "src/ios/Views/Providers/ModelGroupDetailView.swift",
+      "line": 369,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium, .large])"
+    },
+    {
+      "path": "src/ios/Views/Providers/ModelGroupDetailView.swift",
+      "line": 370,
+      "kind": "modifiers",
+      "source": ".presentationDragIndicator(.visible)"
+    },
+    {
+      "path": "src/ios/Views/Providers/ProviderInstanceDetailView.swift",
+      "line": 164,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium])"
+    },
+    {
+      "path": "src/ios/Views/Providers/ProviderInstanceDetailView.swift",
+      "line": 463,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium])"
+    },
+    {
+      "path": "src/ios/Views/Providers/ProviderInstanceDetailView.swift",
+      "line": 467,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium])"
+    },
+    {
+      "path": "src/ios/Views/Providers/ProviderInstanceDetailView.swift",
+      "line": 1739,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium, .large])"
+    },
+    {
+      "path": "src/ios/Views/Providers/ProviderInstanceDetailView.swift",
+      "line": 1740,
+      "kind": "modifiers",
+      "source": ".presentationDragIndicator(.visible)"
+    },
+    {
+      "path": "src/ios/Views/Providers/ShadowVoiceProviderDetailView.swift",
+      "line": 24,
+      "kind": "controls",
+      "source": "LabeledContent {"
+    },
+    {
+      "path": "src/ios/Views/Providers/ShadowVoiceProviderDetailView.swift",
+      "line": 35,
+      "kind": "controls",
+      "source": "LabeledContent {"
+    },
+    {
+      "path": "src/ios/Views/Providers/ShadowVoiceProviderDetailView.swift",
+      "line": 90,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium, .large])"
+    },
+    {
+      "path": "src/ios/Views/Providers/UnifiedModelPicker.swift",
+      "line": 754,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium, .large])"
+    },
+    {
+      "path": "src/ios/Views/Providers/UnifiedModelPicker.swift",
+      "line": 755,
+      "kind": "modifiers",
+      "source": ".presentationDragIndicator(.visible)"
+    },
+    {
+      "path": "src/ios/Views/Providers/UnifiedModelPicker.swift",
+      "line": 766,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium, .large])"
+    },
+    {
+      "path": "src/ios/Views/Providers/UnifiedModelPicker.swift",
+      "line": 767,
+      "kind": "modifiers",
+      "source": ".presentationDragIndicator(.visible)"
+    },
+    {
+      "path": "src/ios/Views/Settings/BackupRestoreView.swift",
+      "line": 1494,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.height(240)])"
+    },
+    {
+      "path": "src/ios/Views/Settings/EnvironmentVariablesView.swift",
+      "line": 313,
+      "kind": "modifiers",
+      "source": ".scrollContentBackground(.hidden)"
+    },
+    {
+      "path": "src/ios/Views/Settings/EnvironmentVariablesView.swift",
+      "line": 359,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium, .large])"
+    },
+    {
+      "path": "src/ios/Views/Settings/SoulSettingsView.swift",
+      "line": 249,
+      "kind": "modifiers",
+      "source": ".scrollContentBackground(.hidden)"
+    },
+    {
+      "path": "src/ios/Views/Settings/SoulSettingsView.swift",
+      "line": 497,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.height(380)])"
+    },
+    {
+      "path": "src/ios/Views/Sync/SyncMigrationDetailView.swift",
+      "line": 201,
+      "kind": "controls",
+      "source": "LabeledContent {"
+    },
+    {
+      "path": "src/ios/Views/Sync/SyncMigrationDetailView.swift",
+      "line": 208,
+      "kind": "controls",
+      "source": "LabeledContent {"
+    },
+    {
+      "path": "src/ios/Views/Sync/SyncMigrationDetailView.swift",
+      "line": 243,
+      "kind": "controls",
+      "source": "LabeledContent {"
+    },
+    {
+      "path": "src/ios/Views/Sync/SyncMigrationDetailView.swift",
+      "line": 1161,
+      "kind": "modifiers",
+      "source": ".presentationDetents([.medium])"
+    },
+    {
+      "path": "src/ios/Views/Sync/SyncMigrationDetailView.swift",
+      "line": 1162,
+      "kind": "modifiers",
+      "source": ".presentationDragIndicator(.visible)"
+    }
+  ],
+  "ios15InstallVerified": false,
+  "ios15RuntimeVerified": false,
+  "required": [
+    "iOS15 SwiftUI navigation compatibility",
+    "iOS16+ controls and framework availability guards",
+    "app/appex/engine and transitive binary minimum OS <=15",
+    "actual Xcode15-target compilation and iOS15 device acceptance"
+  ]
+}

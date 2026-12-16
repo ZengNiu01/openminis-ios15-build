@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "packageID": "com.zengniu.minis.app",
+  "version": "1.15.16",
+  "appBundle": "ZengniuMinis.app",
+  "appExecutable": "ZengniuMinis",
+  "appBundleIdentifier": "com.zengniu.minis.app",
+  "appGroup": "group.com.zengniu.minis.app",
+  "deepLinkScheme": "zengniu-minis",
+  "mcpOAuthScheme": "zengniu-minis-mcp",
+  "engineNamespace": "com.zengniu.minis.devkit",
+  "clientEntitlement": "com.zengniu.minis.devkit.client",
+  "clientPath": "/Applications/ZengniuMinis.app/ZengniuMinis",
+  "loginProfile": "etc/profile.d/com.zengniu.minis.devkit.sh",
+  "rootStateDirectory": "var/lib/zengniu-minis-devkit",
+  "toolchainDirectory": "usr/lib/zengniu-minis-devkit/toolchains",
+  "daemonExecutable": "zengniu-minis-devkitd",
+  "daemonRelativePath": "usr/libexec/zengniu-minis-devkitd",
+  "workerDirectory": "usr/libexec/zengniu-minis-devkit",
+  "workerExecutables": [
+    "apelin-environment",
+    "apelin-build",
+    "apelin-agent",
+    "apelin-diagnostics",
+    "apelin-log-reader"
+  ],
+  "extensionDirectory": "usr/share/zengniu-minis-devkit/development",
+  "dataDirectory": "/var/mobile/Documents/com.zengniu.minis.devkit",
+  "launchLabel": "com.zengniu.minis.devkitd",
+  "serviceName": "com.zengniu.minis.devkit.service",
+  "bootstrapProfiles": {
+    "rootless": {
+      "prefix": "/var/jb",
+      "architecture": "iphoneos-arm64"
+    },
+    "roothide": {
+      "prefix": "",
+      "architecture": "iphoneos-arm64e"
+    }
+  },
+  "installerBackend": "Irisin external client",
+  "installerClientCompatibilityVerified": false,
+  "nativeBuildDriverComplete": false,
+  "releaseState": "source-integration-checkpoint",
+  "cloudServicesVerified": false,
+  "preserveAppContainer": true,
+  "packageDisplayName": "Minis-曾牛牛",
+  "minimumIOS": "15.0"
+}

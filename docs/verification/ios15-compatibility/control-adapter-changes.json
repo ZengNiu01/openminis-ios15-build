@@ -1,0 +1,112 @@
+[
+  {
+    "path": "src/ios/DevelopmentKit/DevelopmentCatalogViews.swift",
+    "labeledRows": 1,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/DevelopmentKit/DevelopmentDistributionRepositoryView.swift",
+    "labeledRows": 0,
+    "shareButtons": 1
+  },
+  {
+    "path": "src/ios/DevelopmentKit/DevelopmentEnvironmentTasks.swift",
+    "labeledRows": 0,
+    "shareButtons": 1
+  },
+  {
+    "path": "src/ios/DevelopmentKit/DevelopmentGitTaskView.swift",
+    "labeledRows": 1,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/DevelopmentKit/DevelopmentProjectTransferView.swift",
+    "labeledRows": 3,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/DevelopmentKit/DevelopmentTaskView.swift",
+    "labeledRows": 2,
+    "shareButtons": 1
+  },
+  {
+    "path": "src/ios/Views/Chat/ChatShareSelectionView.swift",
+    "labeledRows": 0,
+    "shareButtons": 2
+  },
+  {
+    "path": "src/ios/Views/Chat/UsageStatsView.swift",
+    "labeledRows": 14,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/Views/MCP/SessionMCPsView.swift",
+    "labeledRows": 3,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/Views/Providers/QuotaDetailSheet.swift",
+    "labeledRows": 4,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/Views/Rootfs/RootfsManagementView.swift",
+    "labeledRows": 1,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupDestinationDetailView.swift",
+    "labeledRows": 8,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupHistoryDetailView.swift",
+    "labeledRows": 7,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupRestoreView.swift",
+    "labeledRows": 11,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupSettingsView.swift",
+    "labeledRows": 2,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/Views/Settings/BackupSkippedFilesView.swift",
+    "labeledRows": 2,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/Views/Settings/ConfigAuditDetailView.swift",
+    "labeledRows": 4,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/Views/Settings/LogManagementView.swift",
+    "labeledRows": 0,
+    "shareButtons": 1
+  },
+  {
+    "path": "src/ios/Views/Settings/SoulSettingsView.swift",
+    "labeledRows": 2,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/Views/Skills/SkillsManagementView.swift",
+    "labeledRows": 4,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/Views/Sync/CloudSyncSettingsV2View.swift",
+    "labeledRows": 2,
+    "shareButtons": 0
+  },
+  {
+    "path": "src/ios/Views/Sync/SyncMigrationDetailView.swift",
+    "labeledRows": 17,
+    "shareButtons": 0
+  }
+]

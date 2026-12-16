@@ -1,0 +1,97 @@
+#!/bin/sh
+set -eu
+# Source template; @PREFIX@ is replaced only by tools/minis-stage.py.
+prefix='@PREFIX@'
+label='com.zengniu.minis.devkitd'
+app="$prefix/Applications/ZengniuMinis.app"
+plist="$prefix/Library/LaunchDaemons/$label.plist"
+resolve_tool() {
+    for candidate in "$prefix/usr/bin/$1" "/usr/bin/$1" "/bin/$1"; do
+        if [ -x "$candidate" ]; then printf '%s\n' "$candidate"; return 0; fi
+    done
+    return 1
+}
+# Do not alter Minis's own data-container location or erase application data.
+# Only create the new, separate engine data root owned by mobile.
+for directory in /var/mobile/Documents /var/mobile/Documents/com.zengniu.minis.devkit; do
+    if [ -L "$directory" ]; then printf 'Refusing linked data root: %s\n' "$directory" >&2; exit 1; fi
+    if [ ! -d "$directory" ]; then mkdir -m 0755 "$directory"; chown -h 501:501 "$directory"; fi
+done
+daemon="$prefix/usr/libexec/zengniu-minis-devkitd"
+log_dir='/var/mobile/Documents/com.zengniu.minis.devkit'
+log="$log_dir/service-registration.log"
+# The service cannot start if its own payload is missing or not executable, and
+# launchd refuses a plist it cannot read. Check and repair the trivial cases
+# here so the failure is a sentence, not a silent "service not running".
+[ -f "$plist" ] || { printf 'LaunchDaemon plist missing: %s\n' "$plist" >&2; exit 1; }
+[ -f "$daemon" ] || { printf 'Daemon executable missing: %s\n' "$daemon" >&2; exit 1; }
+chmod 0755 "$daemon" 2>/dev/null || true
+chown 0:0 "$daemon" 2>/dev/null || true
+chmod 0644 "$plist" 2>/dev/null || true
+chown 0:0 "$plist" 2>/dev/null || true
+mkdir -p "$log_dir" 2>/dev/null || true
+: > "$log" 2>/dev/null || true
+launchctl_bin=$(resolve_tool launchctl) || { printf '%s\n' 'launchctl missing' >&2; exit 1; }
+uicache_bin=$(resolve_tool uicache) || { printf '%s\n' 'uicache missing' >&2; exit 1; }
+"$uicache_bin" -p "$app"
+loaded() {
+    for domain in system user/501 gui/501; do
+        if "$launchctl_bin" print "$domain/$label" >/dev/null 2>&1; then return 0; fi
+    done
+    return 1
+}
+# RootHide can redirect system + plist to the foreground user's domain.
+# Retain that form, and clear labels left in every supported domain.
+"$launchctl_bin" bootout system "$plist" 2>/dev/null || true
+for domain in system user/501 gui/501; do
+    "$launchctl_bin" bootout "$domain/$label" 2>/dev/null || true
+done
+waited=0
+while loaded; do
+    if [ "$waited" -ge 15 ]; then
+        printf 'Old service did not finish unloading: %s\n' "$label" >&2
+        exit 1
+    fi
+    waited=$((waited + 1))
+    sleep 1
+done
+"$launchctl_bin" enable "system/$label" 2>/dev/null || true
+# A registered job is not a running service: launchd loads the plist and only
+# starts the daemon on the first message to its Mach service. Kick it once here
+# so an install that would leave the app with "后台服务未运行" fails loudly.
+started() {
+    for domain in system user/501 gui/501; do
+        if "$launchctl_bin" print "$domain/$label" 2>/dev/null | grep -q 'state = running'; then return 0; fi
+    done
+    return 1
+}
+attempt=0
+failure='launchctl gave no reason'
+while [ "$attempt" -lt 15 ]; do
+    for domain in system user/501 gui/501; do
+        "$launchctl_bin" bootstrap "$domain" "$plist" 2>/dev/null || true
+    done
+    if loaded; then
+        for domain in system user/501 gui/501; do
+            "$launchctl_bin" kickstart -k "$domain/$label" 2>/dev/null || true
+        done
+        waited=0
+        while [ "$waited" -lt 10 ]; do
+            if started; then
+                printf 'Service running: %s\n' "$label" | tee -a "$log"
+                exit 0
+            fi
+            waited=$((waited + 1)); sleep 1
+        done
+        failure="registered but not running (payload or signature rejected?)"
+    else
+        failure=$("$launchctl_bin" bootstrap system "$plist" 2>&1) || true
+    fi
+    attempt=$((attempt + 1))
+    if [ "$attempt" -lt 15 ]; then sleep 1; fi
+done
+{
+    printf 'Service registration failed: %s: %s\n' "$label" "${failure:-launchctl gave no reason}"
+    "$launchctl_bin" print "system/$label" 2>&1 | head -20
+} | tee -a "$log" >&2
+exit 1

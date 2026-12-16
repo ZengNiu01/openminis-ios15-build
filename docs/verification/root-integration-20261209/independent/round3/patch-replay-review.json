@@ -1,0 +1,37 @@
+{
+  "patchExitCode": 0,
+  "stdout": "patching file deps/build_ffmpeg.sh\npatching file src/ios/AgentWidget/AgentWidgetBundle.swift\npatching file src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift\npatching file src/ios/Views/ContentView/ContentView.swift\npatching file DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift\npatching file deps/agent-port59/agent-kwwk/overlay/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift\n",
+  "stderr": "",
+  "files": [
+    {
+      "path": "deps/build_ffmpeg.sh",
+      "sha256": "636b48ae3b532e86b6a1d917d132af78b3500eee81f326fa7a18ef51668816d7",
+      "matchesFixed": true
+    },
+    {
+      "path": "deps/agent-port59/agent-kwwk/overlay/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+      "sha256": "3db0d85dab619446f74d6a0b1e63215156acb02a7cf82da037888ba8a3a0aaf3",
+      "matchesFixed": true
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+      "sha256": "1be1e26541a576cefd0cec6cd853f3900906a6ed39bfff6c034c60763d351e8f",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentWidgetBundle.swift",
+      "sha256": "f0ad33779790d247fedbdfaaaaef108fbc079a552b71ea9edb0520f65f9d5683",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView.swift",
+      "sha256": "011006a646a539926aadb3040c467551a7400428a63231e21d696837225fdd07",
+      "matchesFixed": true
+    },
+    {
+      "path": "src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift",
+      "sha256": "c4c28a0324a6d4c324e136ab4728ee78094df34ab46eb16790bfa3d8dae636b3",
+      "matchesFixed": true
+    }
+  ]
+}

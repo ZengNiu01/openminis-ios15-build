@@ -1,0 +1,65 @@
+{
+  "kind": "reviewed source merge; no new macOS/device execution",
+  "inputSHA256": "5ab9a371d1d154acdee4560300221b98c922026c1afcd4b2f8c94bd9e63b4d5e",
+  "inputCRCVerified": true,
+  "allInputSHA256SUMSPassed": true,
+  "files": [
+    {
+      "path": "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+      "original": "e2151b0990577fb7eaeed7da8c1f2ec00d95237d7b47b85fbd9a75dd0680c922",
+      "current": "e2151b0990577fb7eaeed7da8c1f2ec00d95237d7b47b85fbd9a75dd0680c922",
+      "fixed": "1be1e26541a576cefd0cec6cd853f3900906a6ed39bfff6c034c60763d351e8f",
+      "status": "baseline-identical",
+      "mergedSHA256": "1be1e26541a576cefd0cec6cd853f3900906a6ed39bfff6c034c60763d351e8f",
+      "matchesUserFixed": true
+    },
+    {
+      "path": "deps/agent-port59/agent-kwwk/overlay/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift",
+      "original": "4ccaecf86d28842bbfba145875c4c48e671bacfc4b8c9a407a56a2b23ffdcac0",
+      "current": "4ccaecf86d28842bbfba145875c4c48e671bacfc4b8c9a407a56a2b23ffdcac0",
+      "fixed": "3db0d85dab619446f74d6a0b1e63215156acb02a7cf82da037888ba8a3a0aaf3",
+      "status": "baseline-identical",
+      "mergedSHA256": "3db0d85dab619446f74d6a0b1e63215156acb02a7cf82da037888ba8a3a0aaf3",
+      "matchesUserFixed": true
+    },
+    {
+      "path": "deps/build_ffmpeg.sh",
+      "original": "b3445aaddcc2cd11b7d926f03ea6821cc438a7f38aaf6be25b8259dcee72e492",
+      "current": "b3445aaddcc2cd11b7d926f03ea6821cc438a7f38aaf6be25b8259dcee72e492",
+      "fixed": "636b48ae3b532e86b6a1d917d132af78b3500eee81f326fa7a18ef51668816d7",
+      "status": "baseline-identical",
+      "mergedSHA256": "636b48ae3b532e86b6a1d917d132af78b3500eee81f326fa7a18ef51668816d7",
+      "matchesUserFixed": true
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentWidgetBundle.swift",
+      "original": "1d355ec4798ef9735b47c4482cbc106e08f46c44f6ef67d6b026effd352d95ce",
+      "current": "1d355ec4798ef9735b47c4482cbc106e08f46c44f6ef67d6b026effd352d95ce",
+      "fixed": "f0ad33779790d247fedbdfaaaaef108fbc079a552b71ea9edb0520f65f9d5683",
+      "status": "baseline-identical",
+      "mergedSHA256": "f0ad33779790d247fedbdfaaaaef108fbc079a552b71ea9edb0520f65f9d5683",
+      "matchesUserFixed": true
+    },
+    {
+      "path": "src/ios/Views/ContentView/ContentView.swift",
+      "original": "5eb37ad3c62fd51573258250d0738e58717628cbddee8c3a0557809d90d83e04",
+      "current": "5eb37ad3c62fd51573258250d0738e58717628cbddee8c3a0557809d90d83e04",
+      "fixed": "011006a646a539926aadb3040c467551a7400428a63231e21d696837225fdd07",
+      "status": "baseline-identical",
+      "mergedSHA256": "011006a646a539926aadb3040c467551a7400428a63231e21d696837225fdd07",
+      "matchesUserFixed": true
+    },
+    {
+      "path": "src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift",
+      "original": "4307460835fb9f6886fe3c23090d072a69c4c625bc1acf169ab7fa79a418b6ef",
+      "current": "4307460835fb9f6886fe3c23090d072a69c4c625bc1acf169ab7fa79a418b6ef",
+      "fixed": "c4c28a0324a6d4c324e136ab4728ee78094df34ab46eb16790bfa3d8dae636b3",
+      "status": "baseline-identical",
+      "mergedSHA256": "c4c28a0324a6d4c324e136ab4728ee78094df34ab46eb16790bfa3d8dae636b3",
+      "matchesUserFixed": true
+    }
+  ],
+  "sourceFilesMerged": 6,
+  "ci": "Retained current macos-26 default and Python3.12/Go1.25.5/nojsonv2/Metal/diagnostics; added manual [macos-26,macos-26-intel] capacity choice; no old split workflow copied; no workflow triggered.",
+  "claim": "Input README reports run48083188229 bb519b7ea23bceba28e7f03fed539be7469877e1 success; full run8 logs absent; not independently validated."
+}

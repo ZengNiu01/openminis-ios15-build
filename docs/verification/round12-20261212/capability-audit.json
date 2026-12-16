@@ -1,0 +1,491 @@
+{
+  "upstreamToolCount": 77,
+  "minisSkillCount": 15,
+  "allUpstreamToolsMapped": true,
+  "deviceTested": false,
+  "routes": [
+    {
+      "tool": "file_write",
+      "route": "projectFileWrite / file_write",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "file_edit",
+      "route": "projectFileRead → projectFileWrite(expectedSHA256) / file_edit",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "file_create",
+      "route": "projectFileWrite(createOnly:true)",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "file_read",
+      "route": "projectFileRead / file_read",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "file_list",
+      "route": "projectFileList",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "file_grep",
+      "route": "projectFileRead + bounded text search; nativeRunStart for recursive native-root search",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "file_find",
+      "route": "projectFileList; nativeRunStart for native-root search",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "file_show",
+      "route": "projectFileRead; attachment export only for actual files",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "shell_run",
+      "route": "shell_execute for Alpine; nativeRunStart → nativeRunAttach for native device scripts",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_sdk_analyze_framework",
+      "route": "sdkAnalyzeFramework",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_sdk_read_header",
+      "route": "sdkReadHeader",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_project_build",
+      "route": "projectCheck → buildStart → buildAttach",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_package_install",
+      "route": "installPackage → buildAttach",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_package_remove",
+      "route": "installedPackageList → removeInstalledPackage → buildAttach (managed records may use removePackage)",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_package_list",
+      "route": "installedPackageList (all device packages); installationList (managed records)",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_package_publish",
+      "route": "distributionPublish → environmentAttach",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_package_release",
+      "route": "distributionRelease → environmentAttach",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_device_respring",
+      "route": "respring",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_package_confirm_loaded",
+      "route": "confirmLoaded → confirmLoadedAttach",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_log_read",
+      "route": "logStream",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_crash_list",
+      "route": "crashList",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_crash_read",
+      "route": "crashOpen",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_crash_symbolicate",
+      "route": "crashSymbolicate",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_screen_capture",
+      "route": "captureScreen",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_screen_read_tree",
+      "route": "readUITree",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_screen_interact",
+      "route": "uiAction",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_memory_list",
+      "route": "memory_get / memory directory read",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_memory_save",
+      "route": "memory_write",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_memory_delete",
+      "route": "file_edit/file_write on issuing session memory (explicit request)",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_skill_list",
+      "route": "skill_list(query: topic), enabled per issuing session",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_skill_read",
+      "route": "skill_read(name: id, file: relative, offset: next_offset)",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_skill_save",
+      "route": "Minis skill files via file_write; preserve user scope",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_skill_remove",
+      "route": "remove real skill only on explicit user request",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_notification_send",
+      "route": "Minis system notification/SessionAttention events; no direct arbitrary native notice API",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_web_fetch",
+      "route": "browser_use / shell HTTPS request",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_feedback_send",
+      "route": "feedbackSend",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_feedback_read",
+      "route": "feedbackRead",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_feedback_edit",
+      "route": "feedbackEdit",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_project_check_distribution",
+      "route": "projectCheck (purpose: distribution)",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_template_list",
+      "route": "extensionList",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_project_list",
+      "route": "projectList",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_project_create",
+      "route": "projectCreate",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_project_rename",
+      "route": "projectRename",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_project_delete",
+      "route": "projectDelete",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "git_status",
+      "route": "gitStatus",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "git_diff",
+      "route": "gitDiff",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "git_stage",
+      "route": "gitStage",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "git_unstage",
+      "route": "gitUnstage",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "git_commit",
+      "route": "gitCommit",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "git_init",
+      "route": "gitInit",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "git_fetch",
+      "route": "gitFetch → environmentAttach",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "git_pull",
+      "route": "gitPull → environmentAttach",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "git_push",
+      "route": "gitPush → environmentAttach",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "git_clone",
+      "route": "gitCloneInto / gitClone → environmentAttach",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "git_squash",
+      "route": "gitSquash (preview first)",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "git_remote_list",
+      "route": "gitRemoteList",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "git_remote_set",
+      "route": "gitRemoteSet",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "git_remote_remove",
+      "route": "gitRemoteRemove",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "git_reset_to_remote",
+      "route": "gitResetPreview → gitResetToRemote",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_git_read_settings",
+      "route": "gitSettings",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_git_set_author",
+      "route": "gitAuthorSet",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_git_save_credential",
+      "route": "gitCredentialSet",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_git_remove_credential",
+      "route": "gitCredentialRemove",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_git_create_repository",
+      "route": "gitRepositoryCreate",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_git_create_issue",
+      "route": "gitIssueCreate",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_conversation_create",
+      "route": "minis-sessions-cli send",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_conversation_send",
+      "route": "minis-sessions-cli send --session",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_conversation_list",
+      "route": "minis-sessions-cli list/search",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_conversation_read",
+      "route": "minis-sessions-cli messages",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_conversation_stop",
+      "route": "Minis task stop / caller-owned native agentAbort; no arbitrary foreign session stop via typed bridge",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_conversation_compact",
+      "route": "current Minis compaction; native agentCompact only for caller-owned native agent",
+      "integration": "minis_equivalent_or_scoped_agent",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_toolchain_list",
+      "route": "toolchainStatus / toolchainCatalog",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_sdk_list",
+      "route": "sdkList(includeSources:true,readSources:true)",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_toolchain_setup",
+      "route": "environmentPrepare / toolchainSetup → environmentAttach",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_sdk_import",
+      "route": "environmentPrepare / sdkImport → environmentAttach",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_toolchain_self_test",
+      "route": "toolchainSelfTest → environmentAttach",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    },
+    {
+      "tool": "apelin_project_set_environment",
+      "route": "projectSetEnvironment",
+      "integration": "native_bridge",
+      "status": "source-route; device verification pending"
+    }
+  ],
+  "unresolvedOrDistinct": [
+    "Optional separate native model agents still need their own provider credentials; core execution must not use them.",
+    "Git remote/API operations still need actual remote service credentials, independent of model inference.",
+    "Cross-session stop/compact are Minis session lifecycle equivalents, not arbitrary native agent takeover.",
+    "File export for native generated artifacts may require a user-facing attachment; raw input reads do not copy.",
+    "Dynamic ToolHost supports text/schema calls; independent installed-tool listing and attachment byte delivery remain explicit gaps.",
+    "Direct file input supports issuing-session workspace/attachments/offloads/browser. shared/memory/skills and external mounted-folder native access remain outside this descriptor opener."
+  ],
+  "dynamicExtensions": {
+    "operations": [
+      "toolHostOpen",
+      "toolHostCall",
+      "toolHostClose"
+    ],
+    "requiresModelSignIn": false,
+    "scope": "captured caller owns returned session",
+    "inputAttachments": false,
+    "outputAttachmentBytes": false,
+    "discoveryListAPI": false,
+    "manifestValidation": "host ToolManifestValidator.validate"
+  }
+}

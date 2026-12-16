@@ -1,0 +1,11 @@
+{
+  "initialLoadBodyPreservedExceptReviewedTransformations": true,
+  "historicalManifestSixOriginalHashesMatch": {
+    "DevKit/Apelin/Packages/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift": true,
+    "deps/agent-port59/agent-kwwk/overlay/ApelinAgent/Sources/ApelinAgent/Tools/ToolRunner.swift": true,
+    "deps/build_ffmpeg.sh": true,
+    "src/ios/AgentWidget/AgentWidgetBundle.swift": true,
+    "src/ios/Views/ContentView/ContentView.swift": true,
+    "src/ios/Views/ContentView/Support/MacOS27GlassWorkaround.swift": true
+  }
+}

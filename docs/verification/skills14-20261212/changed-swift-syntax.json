@@ -1,0 +1,86 @@
+{
+  "scope": "Swift grammar only, not Apple typecheck",
+  "files": [
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/FilesHandler.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Dispatch/ToolHostHandler.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/AgentRunCode.swift",
+      "currentHasSyntaxError": true,
+      "baselineHasSyntaxError": true
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/Agent/NativeExecution.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/ToolHost/AttachmentCopies.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Apelind/Session/ToolHost/ToolHostSessions.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/Files.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProtocol/Operations/ToolHost.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "DevKit/Apelin/Packages/ApelinToolHost/Sources/ApelinToolCore/ToolProtocolLimits.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/Agent/Chat/AIChatViewModel+Attachments.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeExecution.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeInput.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentNativeToolHosts.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentRuntime.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentSessionInput.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentToolHostAttachments.swift",
+      "currentHasSyntaxError": false,
+      "baselineHasSyntaxError": false
+    }
+  ],
+  "newSyntaxErrors": 0
+}

@@ -1,0 +1,351 @@
+{
+  "target": "15.0",
+  "kind": "source compatibility review candidates; no Swift type checking",
+  "candidateFiles": 30,
+  "candidates": [
+    {
+      "path": "src/ios/Agent/Background/AgentLiveActivityManager.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import ActivityKit"
+    },
+    {
+      "path": "src/ios/Agent/Background/BackgroundKeepAliveManager.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import ActivityKit"
+    },
+    {
+      "path": "src/ios/Agent/Intents/AskMinisIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/AskMinisIntent.swift",
+      "line": 16,
+      "kind": "modern-text",
+      "source": "static var title: LocalizedStringResource = \"Ask Minis\""
+    },
+    {
+      "path": "src/ios/Agent/Intents/FollowUpSessionIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/FollowUpSessionIntent.swift",
+      "line": 10,
+      "kind": "modern-text",
+      "source": "static var title: LocalizedStringResource = \"Follow Up Session\""
+    },
+    {
+      "path": "src/ios/Agent/Intents/GetSessionStatusIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/GetSessionStatusIntent.swift",
+      "line": 64,
+      "kind": "modern-text",
+      "source": "static var title: LocalizedStringResource = \"Get Session Status\""
+    },
+    {
+      "path": "src/ios/Agent/Intents/ListSessionsIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/ListSessionsIntent.swift",
+      "line": 7,
+      "kind": "modern-text",
+      "source": "static var title: LocalizedStringResource = \"List Sessions\""
+    },
+    {
+      "path": "src/ios/Agent/Intents/MinisShortcutsProvider.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/ModelSelectionEntity.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/ModelSelectionEntity.swift",
+      "line": 137,
+      "kind": "modern-text",
+      "source": "title: LocalizedStringResource(stringLiteral: group.name),"
+    },
+    {
+      "path": "src/ios/Agent/Intents/ModelSelectionEntity.swift",
+      "line": 138,
+      "kind": "modern-text",
+      "source": "subtitle: LocalizedStringResource(stringLiteral: \"Group · \\(group.memberEntryIds.count) model\\(group.memberEntryIds.count == 1 ? \"\" : \"s\")\")"
+    },
+    {
+      "path": "src/ios/Agent/Intents/ModelSelectionEntity.swift",
+      "line": 158,
+      "kind": "modern-text",
+      "source": "title: LocalizedStringResource(stringLiteral: entry.model.displayName),"
+    },
+    {
+      "path": "src/ios/Agent/Intents/ModelSelectionEntity.swift",
+      "line": 159,
+      "kind": "modern-text",
+      "source": "subtitle: LocalizedStringResource(stringLiteral: entry.model.id)"
+    },
+    {
+      "path": "src/ios/Agent/Intents/ModelSelectionEntity.swift",
+      "line": 169,
+      "kind": "modern-text",
+      "source": "LocalizedStringResource(\"Model Groups\"),"
+    },
+    {
+      "path": "src/ios/Agent/Intents/ModelSelectionEntity.swift",
+      "line": 179,
+      "kind": "modern-text",
+      "source": "LocalizedStringResource(stringLiteral: label),"
+    },
+    {
+      "path": "src/ios/Agent/Intents/OpenSessionIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/OpenSessionIntent.swift",
+      "line": 7,
+      "kind": "modern-text",
+      "source": "static var title: LocalizedStringResource = \"Open Session\""
+    },
+    {
+      "path": "src/ios/Agent/Intents/QuickTaskIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/QuickTaskIntent.swift",
+      "line": 56,
+      "kind": "modern-text",
+      "source": "static var title: LocalizedStringResource = \"Quick Task\""
+    },
+    {
+      "path": "src/ios/Agent/Intents/RetryRunIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/RetryRunIntent.swift",
+      "line": 9,
+      "kind": "modern-text",
+      "source": "static var title: LocalizedStringResource = \"Retry Run\""
+    },
+    {
+      "path": "src/ios/Agent/Intents/SaveEnvVarIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/SaveEnvVarIntent.swift",
+      "line": 26,
+      "kind": "modern-text",
+      "source": "static var title: LocalizedStringResource = \"Save Environment Variable to Minis\""
+    },
+    {
+      "path": "src/ios/Agent/Intents/SendPromptIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/SendPromptIntent.swift",
+      "line": 11,
+      "kind": "modern-text",
+      "source": "static var title: LocalizedStringResource = \"Send Prompt\""
+    },
+    {
+      "path": "src/ios/Agent/Intents/SendPromptResult.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/SessionEntity.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Agent/Intents/UserMessageEntity.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentLiveActivityWidget.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import ActivityKit"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentLiveActivityWidget.swift",
+      "line": 44,
+      "kind": "modifiers",
+      "source": ".contentTransition(.numericText())"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentLiveActivityWidget.swift",
+      "line": 131,
+      "kind": "modifiers",
+      "source": ".contentTransition(.interpolate)"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentLiveActivityWidget.swift",
+      "line": 152,
+      "kind": "modifiers",
+      "source": ".contentTransition(.numericText())"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentLiveActivityWidget.swift",
+      "line": 246,
+      "kind": "modifiers",
+      "source": ".contentTransition(.numericText())"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentLiveActivityWidget.swift",
+      "line": 253,
+      "kind": "modifiers",
+      "source": ".contentTransition(.numericText())"
+    },
+    {
+      "path": "src/ios/AgentWidget/AgentLiveActivityWidget.swift",
+      "line": 319,
+      "kind": "modifiers",
+      "source": ".contentTransition(.interpolate)"
+    },
+    {
+      "path": "src/ios/Debug/SessionDataSimulator.swift",
+      "line": 307,
+      "kind": "uikit-hosting",
+      "source": "- **Text blocks**: `SelfSizingCell` with `UIHostingConfiguration`"
+    },
+    {
+      "path": "src/ios/Debug/SessionDataSimulator.swift",
+      "line": 582,
+      "kind": "controls",
+      "source": "### Grid Section"
+    },
+    {
+      "path": "src/ios/Debug/SessionDataSimulator.swift",
+      "line": 697,
+      "kind": "uikit-hosting",
+      "source": "For dynamic content heights, use `UIHostingConfiguration` (iOS 16+):"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/DevelopmentDistributionRepositoryCardView.swift",
+      "line": 75,
+      "kind": "modern-text",
+      "source": "let renderer = ImageRenderer(content: card)"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyControls.swift",
+      "line": 17,
+      "kind": "controls",
+      "source": "SwiftUI.LabeledContent { content } label: { Text(LocalizedStringKey(title)) }"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyHostingConfiguration.swift",
+      "line": 24,
+      "kind": "uikit-hosting",
+      "source": "return UIHostingConfiguration { content }"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyLabeledView.swift",
+      "line": 11,
+      "kind": "controls",
+      "source": "SwiftUI.LabeledContent { content } label: { title }"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyNavigation.swift",
+      "line": 64,
+      "kind": "navigation",
+      "source": "SwiftUI.NavigationStack(path: Binding(get: { path.values }, set: { path.values = $0 })) {"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacyNavigation.swift",
+      "line": 66,
+      "kind": "modifiers",
+      "source": ".navigationDestination(for: AnyHashable.self) { value in router.destination(for: value) }"
+    },
+    {
+      "path": "src/ios/DevelopmentKit/MinisLegacySplitView.swift",
+      "line": 16,
+      "kind": "navigation",
+      "source": "SwiftUI.NavigationSplitView {"
+    },
+    {
+      "path": "src/ios/NativeOffloads/AlarmOffloadBridge.swift",
+      "line": 100,
+      "kind": "modern-text",
+      "source": "title: LocalizedStringResource(stringLiteral: label),"
+    },
+    {
+      "path": "src/ios/NativeOffloads/AlarmOffloadBridge.swift",
+      "line": 181,
+      "kind": "modern-text",
+      "source": "title: LocalizedStringResource(stringLiteral: label),"
+    },
+    {
+      "path": "src/ios/NativeOffloads/WeatherOffloadBridge.swift",
+      "line": 11,
+      "kind": "system-frameworks",
+      "source": "import WeatherKit"
+    },
+    {
+      "path": "src/ios/Shared/AgentActivityAttributes.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import ActivityKit"
+    },
+    {
+      "path": "src/ios/Shared/AppLocalization.swift",
+      "line": 138,
+      "kind": "modern-text",
+      "source": "func AppLocalized(resource: LocalizedStringResource) -> String {"
+    },
+    {
+      "path": "src/ios/Shared/AudioTogglePlaybackIntent.swift",
+      "line": 1,
+      "kind": "system-frameworks",
+      "source": "import AppIntents"
+    },
+    {
+      "path": "src/ios/Shared/AudioTogglePlaybackIntent.swift",
+      "line": 34,
+      "kind": "modern-text",
+      "source": "static var title: LocalizedStringResource = \"Play or Pause Narration\""
+    },
+    {
+      "path": "src/ios/Views/Chat/ChatInputBar.swift",
+      "line": 675,
+      "kind": "modern-text",
+      "source": "struct VideoFileTransferable: Transferable {"
+    }
+  ],
+  "ios15InstallVerified": false,
+  "ios15RuntimeVerified": false,
+  "required": [
+    "iOS15 SwiftUI navigation compatibility",
+    "iOS16+ controls and framework availability guards",
+    "app/appex/engine and transitive binary minimum OS <=15",
+    "actual Xcode15-target compilation and iOS15 device acceptance"
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "kind": "cloud source wiring verification; no xcodebuild executed",
+  "checks": [
+    {
+      "name": "input:.github/workflows/cloud-build.yml",
+      "passed": true
+    },
+    {
+      "name": "input:scripts/cloud-build.sh",
+      "passed": true
+    },
+    {
+      "name": "input:scripts/cloud-native.sh",
+      "passed": true
+    },
+    {
+      "name": "input:scripts/cloud-prepare.py",
+      "passed": true
+    },
+    {
+      "name": "input:scripts/cloud-package.py",
+      "passed": true
+    },
+    {
+      "name": "input:src/ios/Minis.xcodeproj/project.pbxproj",
+      "passed": true
+    },
+    {
+      "name": "input:src/ios/Minis.xcodeproj/xcshareddata/xcschemes/Minis.xcscheme",
+      "passed": true
+    },
+    {
+      "name": "input:DevKit/Apelin/Apelin.xcodeproj/project.pbxproj",
+      "passed": true
+    },
+    {
+      "name": "input:Packaging/MinisDevKit/profiles.json",
+      "passed": true
+    },
+    {
+      "name": "input:deps/resources/alpine-rootfs.zip",
+      "passed": true
+    },
+    {
+      "name": "input:deps/resources/RootfsPatch.bundle/manifest.plist",
+      "passed": true
+    },
+    {
+      "name": "bash-syntax:scripts/cloud-build.sh",
+      "passed": true
+    },
+    {
+      "name": "bash-syntax:scripts/cloud-native.sh",
+      "passed": true
+    },
+    {
+      "name": "python-syntax:scripts/cloud-prepare.py",
+      "passed": true
+    },
+    {
+      "name": "python-syntax:scripts/cloud-package.py",
+      "passed": true
+    },
+    {
+      "name": "manual-workflow-only",
+      "passed": true
+    },
+    {
+      "name": "hosted-macos-runner",
+      "passed": true
+    },
+    {
+      "name": "no-release-write-permission",
+      "passed": true
+    },
+    {
+      "name": "logs-upload-on-failure",
+      "passed": true
+    },
+    {
+      "name": "fail-fast-pipelines",
+      "passed": true
+    },
+    {
+      "name": "both-real-builds",
+      "passed": true
+    },
+    {
+      "name": "no-phone-entry",
+      "passed": true
+    },
+    {
+      "name": "isolated-source-copy",
+      "passed": true
+    },
+    {
+      "name": "no-auto-install",
+      "passed": true
+    },
+    {
+      "name": "no-reference-packager",
+      "passed": true
+    },
+    {
+      "name": "main-scheme-xml",
+      "passed": true
+    }
+  ],
+  "passed": 26,
+  "failed": 0,
+  "macOSBuildExecuted": false,
+  "deviceTested": false
+}

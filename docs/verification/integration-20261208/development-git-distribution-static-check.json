@@ -1,0 +1,20 @@
+{
+  "syntax": "tree-sitter-swift only; NOT semantic Swift/Xcode compilation",
+  "swift_files": 9,
+  "test_sources_parsed_not_executed": 1,
+  "git_operations": 23,
+  "distribution_operations": 6,
+  "missing": [],
+  "parse_errors": [],
+  "files": [
+    "DevelopmentDistributionArtifacts.swift",
+    "DevelopmentDistributionRepositoryCardView.swift",
+    "DevelopmentDistributionRepositoryView.swift",
+    "DevelopmentDistributionView.swift",
+    "DevelopmentGitHubDeviceFlow.swift",
+    "DevelopmentGitHubLoginView.swift",
+    "DevelopmentGitSettingsView.swift",
+    "DevelopmentGitTaskView.swift",
+    "DevelopmentGitView.swift"
+  ]
+}

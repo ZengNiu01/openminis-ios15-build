@@ -1,0 +1,21 @@
+{
+  "boundary": "tree-sitter syntax only, no Swift typecheck/iOS SDK/runtime",
+  "files": [
+    {
+      "path": "/var/minis/workspace/navigation-review/proposed/src/ios/DevelopmentKit/DevelopmentNewProjectView.swift",
+      "errors": []
+    },
+    {
+      "path": "/var/minis/workspace/navigation-review/proposed/src/ios/DevelopmentKit/DevelopmentNavigation.swift",
+      "errors": []
+    },
+    {
+      "path": "/var/minis/workspace/navigation-review/live-MinisLegacyNavigation.swift",
+      "errors": []
+    },
+    {
+      "path": "/var/minis/workspace/navigation-review/history/full-source-20261208-phone-confirm/MinisLegacyNavigation.swift",
+      "errors": []
+    }
+  ]
+}

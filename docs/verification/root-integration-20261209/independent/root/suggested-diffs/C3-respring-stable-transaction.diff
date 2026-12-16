@@ -1,0 +1,12 @@
+--- a/DevKit/Apelin/Apelind/Session/Install/InstallBridge.swift
++++ b/DevKit/Apelin/Apelind/Session/Install/InstallBridge.swift
+@@ -675,7 +675,8 @@
+ 
+     func respring() async throws {
+         try await requireService()
+-        _ = try await withServiceGrace { try await self.service.respring(transaction: UUID()) }
++        let transaction = UUID()
++        _ = try await withServiceGrace { try await self.service.respring(transaction: transaction) }
+     }
+ 
+     // MARK: Resume
