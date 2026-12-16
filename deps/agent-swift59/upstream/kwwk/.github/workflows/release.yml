@@ -1,0 +1,208 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  # Verify the tag across both macOS architectures and both toolchain extremes
+  # before publishing: macos-15 covers Apple Silicon and Intel at the old floor,
+  # while macos-26 supplies the newest Swift concurrency checking. Homebrew
+  # normally installs a prebuilt package, but source/HEAD installs and SwiftPM
+  # consumers still need every tagged release to compile across this range.
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, macos-26]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Select Swift 6.1 toolchain
+        if: startsWith(matrix.os, 'macos-15')
+        run: sudo xcode-select --switch /Applications/Xcode_16.4.app/Contents/Developer
+      - name: Verify release build
+        run: swift build -c release --product kwwk
+      - name: Verify bundled resources
+        run: .build/release/kwwk --self-test
+
+  linux-static:
+    # The prebuilt static Linux CLI attached to the release; see
+    # Scripts/build-linux-static.sh.
+    runs-on: ubuntu-latest
+    container:
+      image: swift:latest
+      # The runner's own resolver stopped answering inside a job's
+      # container network on 2026-11-11 (apt could not resolve
+      # archive.ubuntu.com), so the container names its resolvers.
+      options: --dns 1.1.1.1 --dns 8.8.8.8
+    steps:
+      - uses: actions/checkout@v5
+      - name: install curl and file (SDK download, static-link check)
+        run: apt-get update && apt-get install -y --no-install-recommends curl ca-certificates file
+      - name: build static binary
+        run: Scripts/build-linux-static.sh x86_64
+      - name: bundled resource self-test
+        run: dist/kwwk-linux-x86_64/kwwk --self-test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kwwk-linux-x86_64
+          path: |
+            dist/kwwk-linux-x86_64.tar.gz
+            dist/kwwk-linux-x86_64.tar.gz.sha256
+          if-no-files-found: error
+
+  release:
+    needs: [verify, linux-static]
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Compute tarball SHA256
+        id: hash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          url="https://github.com/${GITHUB_REPOSITORY}/archive/refs/tags/${tag}.tar.gz"
+          sha=$(curl -fsSL --retry 3 "$url" | shasum -a 256 | awk '{print $1}')
+          {
+            echo "tag=${tag}"
+            echo "url=${url}"
+            echo "sha256=${sha}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 \
+            || gh release create "${GITHUB_REF_NAME}" --generate-notes
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: kwwk-linux-x86_64
+          path: linux-static
+
+      - name: Attach the static Linux binary
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${GITHUB_REF_NAME}" --clobber \
+            linux-static/kwwk-linux-x86_64.tar.gz \
+            linux-static/kwwk-linux-x86_64.tar.gz.sha256
+
+      - name: Open or update homebrew-tap bump PR
+        env:
+          GH_TOKEN:       ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          TAP_REPOSITORY: EYHN/homebrew-tap
+          TAG:            ${{ steps.hash.outputs.tag }}
+          URL:            ${{ steps.hash.outputs.url }}
+          SHA256:         ${{ steps.hash.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          branch="automation/kwwk-${TAG}"
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${TAP_REPOSITORY}.git" tap
+          cd tap
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          remote_branch=""
+          if git show-ref --verify --quiet "refs/remotes/origin/${branch}"; then
+            remote_branch="$(git rev-parse "origin/${branch}")"
+          fi
+          git switch --create "${branch}" origin/main
+
+          # Only replace the formula's top-level source archive fields. A new
+          # source version must drop the previous version's bottle block;
+          # `brew pr-pull` writes the new checksums after all builders pass.
+          ruby <<'RUBY'
+          require "rubygems"
+
+          path = "Formula/kwwk.rb"
+          formula = File.read(path)
+          url_pattern = /^  url "[^"]*"$/
+          sha_pattern = /^  sha256 "[^"]*"$/
+          bottle_pattern = /\n  bottle do\n.*?^  end\n/m
+
+          abort "expected exactly one top-level source url" unless formula.scan(url_pattern).one?
+          abort "expected exactly one top-level source sha256" unless formula.scan(sha_pattern).one?
+
+          target_url = %(  url "#{ENV.fetch("URL")}")
+          target_sha = %(  sha256 "#{ENV.fetch("SHA256")}")
+          current_url = formula.match(url_pattern)&.to_s
+          current_sha = formula.match(sha_pattern)&.to_s
+          source_changed = current_url != target_url || current_sha != target_sha
+
+          current_tag = current_url&.match(%r{/archive/refs/tags/([^/]+)\.tar\.gz"$})&.[](1)
+          target_tag = ENV.fetch("TAG")
+          abort "cannot determine the current formula tag" unless current_tag
+
+          begin
+            current_version = Gem::Version.new(current_tag.delete_prefix("v"))
+            target_version = Gem::Version.new(target_tag.delete_prefix("v"))
+          rescue ArgumentError => error
+            abort "cannot compare formula versions: #{error.message}"
+          end
+          if target_version < current_version
+            abort "refusing to downgrade kwwk from #{current_tag} to #{target_tag}"
+          end
+
+          if source_changed
+            formula.sub!(url_pattern, target_url)
+            formula.sub!(sha_pattern, target_sha)
+            bottle_blocks = formula.scan(bottle_pattern)
+            abort "expected at most one bottle block" if bottle_blocks.length > 1
+            formula.sub!(bottle_pattern, "") if bottle_blocks.one?
+          end
+          File.write(path, formula)
+          RUBY
+
+          if git diff --quiet -- Formula/kwwk.rb; then
+            echo "tap main already matches ${TAG} — no PR needed"
+            exit 0
+          fi
+
+          if [[ -n "${remote_branch}" ]] && git diff --quiet "origin/${branch}" -- .; then
+            echo "remote bump branch already matches ${TAG}"
+          else
+            git add Formula/kwwk.rb
+            git commit -m "kwwk: bump to ${TAG}"
+            if [[ -n "${remote_branch}" ]]; then
+              git push \
+                --force-with-lease="refs/heads/${branch}:${remote_branch}" \
+                origin "HEAD:refs/heads/${branch}"
+            else
+              git push --set-upstream origin "${branch}"
+            fi
+          fi
+
+          title="kwwk: bump to ${TAG}"
+          body="$(printf 'Automated source release bump for %s.\n\nSource: %s\nSHA-256: %s\n' \
+            "${TAG}" "${URL}" "${SHA256}")"
+          pr_number="$(gh pr list \
+            --repo "${TAP_REPOSITORY}" \
+            --head "${branch}" \
+            --state open \
+            --json number \
+            --jq '.[0].number // empty')"
+
+          if [[ -n "${pr_number}" ]]; then
+            gh api \
+              --method PATCH \
+              "repos/${TAP_REPOSITORY}/pulls/${pr_number}" \
+              -f title="${title}" \
+              -f body="${body}" >/dev/null
+            echo "updated tap PR #${pr_number}"
+          else
+            gh pr create \
+              --repo "${TAP_REPOSITORY}" \
+              --base main \
+              --head "${branch}" \
+              --title "${title}" \
+              --body "${body}"
+          fi

@@ -1,0 +1,5 @@
+module ZLibC {
+  header "ZLibC.h"
+
+  export *
+}
