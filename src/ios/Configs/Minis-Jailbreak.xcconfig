@@ -1,0 +1,13 @@
+// Explicit development/distribution profile for the merged jailbreak build.
+// Isolated ZengniuMinis App Group/data container; no no-container entitlement.
+PRODUCT_BUNDLE_IDENTIFIER = com.zengniu.minis.app
+PRODUCT_NAME = ZengniuMinis
+PRODUCT_MODULE_NAME = Minis
+INFOPLIST_KEY_CFBundleDisplayName = Minis-ZN
+CODE_SIGN_ENTITLEMENTS = $(SRCROOT)/../../Packaging/MinisDevKit/Minis.entitlements
+CODE_SIGN_STYLE = Manual
+CODE_SIGNING_ALLOWED = NO
+MINIS_DEVKIT_BUILD = YES
+SWIFT_INCLUDE_PATHS = $(inherited) $(SRCROOT)/DevelopmentKit/Upstream/XPCShim
+// tools/minis-stage.py uses ldid and reads entitlements back from actual binaries.
+// This xcconfig by itself never signs, grants a privilege, or installs a service.

@@ -1,0 +1,251 @@
+import Foundation
+
+/// UI-independent values. nil means evidence is unavailable, never a fabricated zero.
+struct ChatRunStatusSnapshot: Equatable {
+    enum State: String, Equatable {
+        case working, waitingForConfirmation, reconnecting, failed, idle
+    }
+    struct CodeChanges: Equatable {
+        let addedLines: Int
+        let removedLines: Int
+    }
+    let state: State
+    /// Terminal includes success, failure and cancellation; this is completion, not success rate.
+    let completedTools: Int
+    let totalTools: Int
+    /// Ring 1: context occupancy; ring 2: this run's terminal tools / discovered tools.
+    let contextFraction: Double?
+    let toolCompletionFraction: Double?
+    let codeChanges: CodeChanges?
+    let outputTokensPerSecond: Double?
+    let outputSpeedIsEstimated: Bool
+    let outputTokens: Int?
+
+    // Stable strip-facing names; longer names above document their meaning.
+    var stateKind: State { state }
+    var stateTitle: String {
+        switch state {
+        case .working: return "工作中"
+        case .waitingForConfirmation: return "等待确认"
+        case .reconnecting: return "连接恢复中"
+        case .failed: return "失败"
+        case .idle: return "空闲"
+        case .building: return "构建中"
+        case .installing: return "安装中"
+        case .respringing: return "注销中"
+        case .compacting: return "压缩中"
+        case .transferring: return "传输中"
+        }
+    }
+    var toolFraction: Double? { toolCompletionFraction }
+    var addedLines: Int? { codeChanges?.addedLines }
+    var removedLines: Int? { codeChanges?.removedLines }
+    var tokensPerSecond: Double? { outputTokensPerSecond }
+    var speedEstimated: Bool { outputSpeedIsEstimated }
+}
+
+/// Owned by the VM, so leaving/reopening the strip does not reset a running measurement.
+/// Only lifecycle hooks mutate accounting; taking a snapshot never advances a counter.
+struct ChatRunStatusMetrics {
+    private struct StreamClock {
+        let start: Date
+        var end: Date?
+    }
+    private(set) var runID: UUID?
+    private(set) var active = false
+    private var baselineToolIDs: Set<UUID> = []
+    // Hold actual blocks across context compaction, without manufacturing terminal states.
+    private var knownTools: [UUID: AssistantBlock] = [:]
+    private var clocks: [UUID: StreamClock] = [:]
+    private var tokens: Int?
+    private var estimated = true
+    private var frozenToolCounts: (completed: Int, total: Int)?
+    private var codeChangeByTool: [String: FileToolIO.LineChanges] = [:]
+    private var unknownCodeChangeTools: Set<String> = []
+    private var frozenCodeChanges: ChatRunStatusSnapshot.CodeChanges?
+
+    mutating func recordCodeChange(run: UUID, tool: String, change: FileToolIO.LineChanges?, succeeded: Bool) {
+        guard active, runID == run, codeChangeByTool[tool] == nil else { return }
+        guard succeeded, let change else {
+            unknownCodeChangeTools.insert(tool)
+            return
+        }
+        codeChangeByTool[tool] = change
+        unknownCodeChangeTools.remove(tool)
+    }
+
+    func codeChanges(for tools: [AssistantBlock]) -> ChatRunStatusSnapshot.CodeChanges? {
+        guard runID != nil else { return nil }
+        if !active { return frozenCodeChanges }
+        guard unknownCodeChangeTools.isEmpty else { return nil }
+        for tool in tools {
+            switch tool.kind {
+            case .fileWriteTool, .fileEditTool:
+                guard let id = tool.toolUseId, codeChangeByTool[id] != nil else { return nil }
+            // These can alter files, but provide no complete before/after evidence.
+            case .shellTool, .delegateTool, .memoryTool: return nil
+            default: break
+            }
+        }
+        return ChatRunStatusSnapshot.CodeChanges(
+            addedLines: codeChangeByTool.values.reduce(0) { $0 + $1.addedLines },
+            removedLines: codeChangeByTool.values.reduce(0) { $0 + $1.removedLines })
+    }
+
+    @MainActor static func snapshot(vm: AIChatViewModel,
+                                    connection: SessionConnectionHealth.State? = nil,
+                                    now: Date = Date()) -> ChatRunStatusSnapshot {
+        vm.chatRunStatusSnapshot(now: now, connection: connection)
+    }
+
+    mutating func begin(run: UUID, existingTools: [AssistantBlock]) {
+        runID = run
+        active = true
+        baselineToolIDs = Set(existingTools.map(\.id))
+        knownTools.removeAll()
+        frozenToolCounts = nil
+        codeChangeByTool.removeAll()
+        unknownCodeChangeTools.removeAll()
+        frozenCodeChanges = nil
+        clocks.removeAll()
+        tokens = nil
+        estimated = true
+    }
+
+    mutating func startStream(run: UUID, stream: UUID, at date: Date) {
+        guard active, runID == run, clocks[stream] == nil else { return }
+        clocks[stream] = StreamClock(start: date, end: nil)
+    }
+
+    mutating func endStream(run: UUID, stream: UUID, at date: Date) {
+        guard active, runID == run, let clock = clocks[stream], clock.end == nil else { return }
+        clocks[stream]?.end = max(clock.start, date)
+    }
+
+    mutating func record(run: UUID, tokens: Int, estimated: Bool) {
+        guard active, runID == run else { return }
+        self.tokens = tokens > 0 ? tokens : nil
+        self.estimated = estimated
+    }
+
+    mutating func observeTools(_ blocks: [AssistantBlock]) {
+        guard active else { return }
+        for block in blocks where !baselineToolIDs.contains(block.id) {
+            knownTools[block.id] = block
+        }
+    }
+
+    mutating func finish(at date: Date, tools: [AssistantBlock]) {
+        guard active else { return }
+        observeTools(tools)
+        for id in Array(clocks.keys) {
+            guard let clock = clocks[id], clock.end == nil else { continue }
+            clocks[id]?.end = max(clock.start, date)
+        }
+        let blocks = Array(knownTools.values)
+        frozenToolCounts = (Self.completedCount(blocks), blocks.count)
+        frozenCodeChanges = codeChanges(for: blocks)
+        active = false
+    }
+
+    func toolCounts(visible: [AssistantBlock], all: [AssistantBlock]) -> (completed: Int, total: Int) {
+        if let frozenToolCounts { return frozenToolCounts }
+        let blocks = tools(visible: visible, all: all)
+        return (Self.completedCount(blocks), blocks.count)
+    }
+
+    func tools(visible: [AssistantBlock], all: [AssistantBlock]) -> [AssistantBlock] {
+        guard runID != nil else { return visible }
+        var result = knownTools
+        // `all` also retains this run's real blocks moved into compacted history.
+        // Never add late blocks to a finished run.
+        if active {
+            for block in all where !baselineToolIDs.contains(block.id) {
+                result[block.id] = block
+            }
+        }
+        return Array(result.values)
+    }
+
+    func output(now: Date) -> (tokens: Int?, speed: Double?, estimated: Bool) {
+        guard let tokens, tokens > 0 else { return (nil, nil, estimated) }
+        let duration = clocks.values.reduce(0.0) { total, clock in
+            total + max(0, (clock.end ?? now).timeIntervalSince(clock.start))
+        }
+        guard duration.isFinite, duration > 0 else { return (tokens, nil, estimated) }
+        let speed = Double(tokens) / duration
+        return (tokens, speed.isFinite ? speed : nil, estimated)
+    }
+
+    static func completedCount(_ blocks: [AssistantBlock]) -> Int {
+        blocks.reduce(0) { count, block in
+            switch block.toolStatus {
+            case .success?, .failed?, .cancelled?: return count + 1
+            case .streaming?, .running?, nil: return count
+            }
+        }
+    }
+
+    static func fraction(used: Int, total: Int) -> Double? {
+        guard used >= 0, total > 0 else { return nil }
+        return min(1, max(0, Double(used) / Double(total)))
+    }
+}
+
+@MainActor extension AIChatViewModel {
+    /// Poll from a modest TimelineView (e.g. 1Hz) while visible, or observe the
+    /// VM, nested blocks, UserAskCenter and SessionConnectionHealth. VM alone
+    /// does not forward all nested @Published changes. No click action is installed.
+    func chatRunStatusSnapshot(now: Date = Date(), connection: SessionConnectionHealth.State? = nil) -> ChatRunStatusSnapshot {
+        let allTools = messages.filter { $0.role == .assistant }
+            .flatMap { $0.blocks.filter { $0.toolStatus != nil } }
+        let visible: [AssistantBlock]
+        if chatRunMetrics.runID == nil {
+            // Loaded history has no trustworthy live clock. Scope tools to the
+            // latest committed user prompt; queued prompts are future input.
+            let start = messages.lastIndex { $0.role == .user && !$0.isQueued && !$0.isInternalBridge }
+            let ids = Set(messages.dropFirst(start.map { $0 + 1 } ?? messages.count)
+                .filter { $0.role == .assistant }.flatMap { $0.blocks }.map(\.id))
+            visible = toolPreviewBlocks.filter { ids.contains($0.id) }
+        } else {
+            visible = toolPreviewBlocks
+        }
+        let counts = chatRunMetrics.toolCounts(visible: visible, all: allTools)
+        let completed = counts.completed
+        let output = chatRunMetrics.output(now: now)
+        let sid = sessionId
+        let events = sid.map { id in SessionAttentionCenter.shared.events.filter { $0.sessionID == id } } ?? []
+        let awaiting = events.contains { ["approval", "permission", "question"].contains($0.kind) }
+            || UserAskCenter.shared.hasPendingAsk(inSession: sid)
+            || !ChatExecutionControl.shared.pending(for: executionControlSessionID).isEmpty
+            || showCompactBeforeSendPrompt || showContextExhaustedPrompt
+        let recovering = connection?.recovery ?? (sid.map { SessionConnectionHealth.shared.status($0).recovery } ?? false)
+        let tail = messages.last { !$0.isQueued && !$0.isInternalBridge && ($0.role == .assistant || $0.role == .user) }
+        let failed = (tail?.role == .assistant && tail?.error != nil) || errorMessage != nil
+        let state: ChatRunStatusSnapshot.State
+        // Native work and compaction are real, observable states of their own;
+        // they are not "working" (no model turn is running) and not "idle".
+        let globalKinds = Set(SessionAttentionCenter.shared.events.map(\.kind))
+        let sessionKinds = Set(events.map(\.kind))
+        let allKinds = globalKinds.union(sessionKinds)
+        if isCompacting { state = .compacting }
+        else if allKinds.contains("respringPrepared") { state = .respringing }
+        else if allKinds.contains("install") { state = .installing }
+        else if allKinds.contains("build") { state = .building }
+        else if awaiting { state = .waitingForConfirmation }
+        else if isProcessing && recovering { state = .reconnecting }
+        else if isProcessing { state = .working }
+        else if failed && !userDidCancel { state = .failed }
+        else { state = .idle }
+        let context = contextUsage.flatMap {
+            ChatRunStatusMetrics.fraction(used: $0.usedTokens, total: $0.windowTokens)
+        }
+        return ChatRunStatusSnapshot(
+            state: state, completedTools: completed, totalTools: counts.total,
+            contextFraction: context,
+            toolCompletionFraction: ChatRunStatusMetrics.fraction(used: completed, total: counts.total),
+            codeChanges: chatRunMetrics.codeChanges(for: chatRunMetrics.tools(visible: visible, all: allTools)),
+            outputTokensPerSecond: output.speed, outputSpeedIsEstimated: output.estimated,
+            outputTokens: output.tokens)
+    }
+}
