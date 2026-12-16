@@ -1,0 +1,2134 @@
+{
+  "packages": [
+    {
+      "name": "icli",
+      "revision": "bd25a1d08ce951e10ac4ee572f432550525bd353",
+      "archive_sha256": "1d082b27d2764e9d02a628f26da41f5d2d436941d16fbb82275128bdf12bd011",
+      "original_files": [
+        {
+          "path": ".github/workflows/release.yml",
+          "sha256": "5ea34e70ff73450739d44336b4a49e1eaec98c9d5862f9375b054562eba7edef"
+        },
+        {
+          "path": ".gitignore",
+          "sha256": "813377aa990a4365376bf22d5a00b9bf228261a2fe7a617d6b13bee7bb081889"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "79b8af7a9877c42384ecc70ee213d554ec4ba0c65a029ff3e6af2fe045595523"
+        },
+        {
+          "path": "Makefile",
+          "sha256": "2af53ed509b7f9862f9596196f39d9471db7bbfe25a90382a3140ed17f8eebad"
+        },
+        {
+          "path": "Package.resolved",
+          "sha256": "7922b461c8e73ed6a139100175942d5a5374308ab3e9b931bbf6a22b71258773"
+        },
+        {
+          "path": "Package.swift",
+          "sha256": "7c296a3281a4c892747dbbe048d5239fa6ec6a174e7d348c1ff020e3de778d63"
+        },
+        {
+          "path": "README.md",
+          "sha256": "4cf7defe74f5a536f3f4f9609dd034555e91aa4e5ff4045f758099c70855ed35"
+        },
+        {
+          "path": "Resources/Info.plist",
+          "sha256": "f9236e25526c071b5c0a90f10da4d5c677196d26d3de2494b811012a379a2d02"
+        },
+        {
+          "path": "Resources/Licenses/ios-mcp.txt",
+          "sha256": "8c0071d4e3af0f3ded6d6401004e2da4d5610f8fa0d9849ab57db8fd7b3d1133"
+        },
+        {
+          "path": "Resources/Licenses/libarchive.txt",
+          "sha256": "d026cb2ca04b2eae819639f5e64a09549badefbd2eb2c410ef0f92b1048e2e1b"
+        },
+        {
+          "path": "Resources/Licenses/swift-argument-parser.txt",
+          "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+        },
+        {
+          "path": "Resources/icli.entitlements",
+          "sha256": "cb99d24c66604244bd8bff99e24b8bb6ca6ff9f6b5f0f48c5d10e8ea55988e53"
+        },
+        {
+          "path": "Sources/IcliKit/Apps/AppRegistration.swift",
+          "sha256": "1ace402c84dd356f5f83b86636c0d60d5992e5e5fc1858a264837d490c0d38d8"
+        },
+        {
+          "path": "Sources/IcliKit/Apps/Apps.swift",
+          "sha256": "31ca6ddc8d32588f74a8b62279e6754a0055318951736fdaed2046d6e9ead7f7"
+        },
+        {
+          "path": "Sources/IcliKit/Apps/ContainerInstallation.swift",
+          "sha256": "8689a9b1a06ed14dac13a9407df3ca5bde03307a39bb17edb19df46e3f2fc82d"
+        },
+        {
+          "path": "Sources/IcliKit/Apps/Installation.swift",
+          "sha256": "1f3dca24e0572fd24f9dfb57e827caf9895fcd2d81d6fb7bea144b36ae347b6d"
+        },
+        {
+          "path": "Sources/IcliKit/Apps/MachO.swift",
+          "sha256": "32b389084ec063c4d6afd82bb0e98fb5e0018d9ea08d204476984f6d0e9d908a"
+        },
+        {
+          "path": "Sources/IcliKit/Clipboard.swift",
+          "sha256": "cfd167969e7477e08a01a59b27803d082545b454eb61923f3c25c912fa0bd8d0"
+        },
+        {
+          "path": "Sources/IcliKit/Device/Device.swift",
+          "sha256": "6498ac9f8b8ca87cdb3ed99d8e7f63469800cab494a49473659baad7a1cf8376"
+        },
+        {
+          "path": "Sources/IcliKit/Device/Passcode.swift",
+          "sha256": "49de98fcaaa3aefc2151f1262f134547b2b8bebdec2c0815518e51eb797e3c8b"
+        },
+        {
+          "path": "Sources/IcliKit/Device/PasscodeLedger.swift",
+          "sha256": "edad41051bdf197b0f6c016b8b1724af5268fc3ffd815b4358fb76ecfbbf6d8e"
+        },
+        {
+          "path": "Sources/IcliKit/Device/SystemControl.swift",
+          "sha256": "cb4702b98b00b6e50ef2e037277325843b4613e46834ea619eec5c00aaf6dc9a"
+        },
+        {
+          "path": "Sources/IcliKit/Device/SystemModes.swift",
+          "sha256": "6fb4f51a43406c877b76258f7fdb44bdc6bd1728ea06e11eccfc70312624f3ad"
+        },
+        {
+          "path": "Sources/IcliKit/Device/TimeZone.swift",
+          "sha256": "226ce838c76f56362a8e54566fa2721336dd3f24aa7173ccf0d80d911b79052a"
+        },
+        {
+          "path": "Sources/IcliKit/Envelope.swift",
+          "sha256": "93468dfa8fa3d7713e8291c9ae8518d637ef1949637a689fae8a53236a7c63da"
+        },
+        {
+          "path": "Sources/IcliKit/Filesystem.swift",
+          "sha256": "4a7d184d384ea2fa57f9dfbdaca20de928b43da76a400d62ed94ee01e0810b7f"
+        },
+        {
+          "path": "Sources/IcliKit/Host/FilePrefix.swift",
+          "sha256": "c21b6111c4690e398dd3caa4379b4a536eba4d7cbe7cbaf731a91523a3668059"
+        },
+        {
+          "path": "Sources/IcliKit/Host/Host.swift",
+          "sha256": "19fedd1704eeb5fe0015e5d10f318e78dba2ad7f7f32f815f168940f0e2c76bc"
+        },
+        {
+          "path": "Sources/IcliKit/Host/Packages.swift",
+          "sha256": "2336cc409ac0052c8f8388717385974973bea05e2ddc9e4ad29672fd868fdd6d"
+        },
+        {
+          "path": "Sources/IcliKit/Host/Syslog.swift",
+          "sha256": "24ef72086b704dd41d42785ebef260addecc8be4b528c0d22725dc45b0aae0a6"
+        },
+        {
+          "path": "Sources/IcliKit/Host/SyslogFilter.swift",
+          "sha256": "fb43f23120b15c437330e15b2bafbf7d80a2b75cbb1248ac1718bb3650c4bda1"
+        },
+        {
+          "path": "Sources/IcliKit/Input/InterfaceGeometry.swift",
+          "sha256": "d6b7d94a36298be725f2111270e17c8d333694a29f601cf9fc65f3e07b1e95fc"
+        },
+        {
+          "path": "Sources/IcliKit/Input/Pointer.swift",
+          "sha256": "928ad608081266de77875e118de8ea4299f7fbfe85973b8dad88ffb7b5335827"
+        },
+        {
+          "path": "Sources/IcliKit/Input/RawInput.swift",
+          "sha256": "cb0750df0f6848aeec8392f7906a9b43f71fba2e5c6cb5f33ba0ff04d51e5aea"
+        },
+        {
+          "path": "Sources/IcliKit/Input/Screen.swift",
+          "sha256": "4adc76f8f8c7f73efb231266156986bde9a6251483012712fa3074444502049a"
+        },
+        {
+          "path": "Sources/IcliKit/KeychainDatabase.swift",
+          "sha256": "45823bea34c20a6c5e0e8c1c7b8bbdb5bc574f98f263bce3f0db84b5b214ebe1"
+        },
+        {
+          "path": "Sources/IcliKit/Location.swift",
+          "sha256": "5fb8a378eb36fc06c078c8c40d3699fd7e5bc49c8b3634ed38132b82507761be"
+        },
+        {
+          "path": "Sources/IcliKit/Notifications.swift",
+          "sha256": "586553d46bd8250c518534c4c9a1c35c24fbf37ca67cb00c22b7f75026ad7bb4"
+        },
+        {
+          "path": "Sources/IcliKit/Preferences.swift",
+          "sha256": "e78bf9c428b759aef6debe19a97db4b5c1b7a1dba46a93b28a9d3540763d2c5f"
+        },
+        {
+          "path": "Sources/IcliKit/Probe.swift",
+          "sha256": "4f02104f136df81943cbac79312211e2a71733eef14f9cc8a7c72216b33ecc33"
+        },
+        {
+          "path": "Sources/IcliKit/SelfTests.swift",
+          "sha256": "cf7d9cc5c4e8fe31a1d3667dbf8de834bfb3f87aac9c91f873cc695b4e769a75"
+        },
+        {
+          "path": "Sources/IcliKit/Services.swift",
+          "sha256": "088b0ffaa0e80715c821864fa9b1d7d3c3c86c62296018c05b68328bdf59c987"
+        },
+        {
+          "path": "Sources/IcliLaunch/Launch.swift",
+          "sha256": "5764dfefaa77d60e9155532b8199c7b02acee7d521a07cf0f757a806a678ceeb"
+        },
+        {
+          "path": "Sources/IcliLaunchPrivate/Launch.m",
+          "sha256": "dd6e34f02320e4193261449e9c58ad92481be8702392a7ead309fba86bd22507"
+        },
+        {
+          "path": "Sources/IcliLaunchPrivate/include/IcliLaunchPrivate.h",
+          "sha256": "333debf679aa9b5b871e3ab159bead81e12b38bd4bc42ea83169c5291f1060d9"
+        },
+        {
+          "path": "Sources/IcliPrivate/Accessibility.m",
+          "sha256": "4f51e5ea6d6d7d50cae69f2b2ef58ef3e58b221c6e4e7e902890504552c0518d"
+        },
+        {
+          "path": "Sources/IcliPrivate/Account.m",
+          "sha256": "92450f744234871c1fda47380b3dc6c9f0442e350828852290bcd75b193d9a41"
+        },
+        {
+          "path": "Sources/IcliPrivate/AppHandlers.m",
+          "sha256": "29c5ca39b42c9fb43d6adced9977608fa2cadefcc1f2176c0c9b337bf3f49ee3"
+        },
+        {
+          "path": "Sources/IcliPrivate/AppRegistration.m",
+          "sha256": "999fb904a90aa497dd59ab8dfd9e8f45713fb7ce42e13d3d4ac7948878109080"
+        },
+        {
+          "path": "Sources/IcliPrivate/Archive.m",
+          "sha256": "5ef006db691a52cd87ae6c283f91a4ac5b6ff12c9cec00a6f049e02246949993"
+        },
+        {
+          "path": "Sources/IcliPrivate/ArchiveInternal.h",
+          "sha256": "a9ee5b2813f54bd05eaa6a60abf3b369428d37d7d440f601fd702398420a0356"
+        },
+        {
+          "path": "Sources/IcliPrivate/Audio.m",
+          "sha256": "c3b88820529679a91064ed7473737bfea330c0cc6bc44b16ae9eaf211c25c0d0"
+        },
+        {
+          "path": "Sources/IcliPrivate/BootLogo.m",
+          "sha256": "1e68a1ea819219c14e7dd7444ecec978dc419356a3f4a433f29443bf5a8caea6"
+        },
+        {
+          "path": "Sources/IcliPrivate/Capture.m",
+          "sha256": "570d98120461957df7736a9f056877c6142525303bc9318bd0226c367a759eca"
+        },
+        {
+          "path": "Sources/IcliPrivate/Containers.m",
+          "sha256": "288b99ca9df131c2ee80bd40eb7ee6a31f239bf1882540b381eddec264e5334a"
+        },
+        {
+          "path": "Sources/IcliPrivate/Deb.m",
+          "sha256": "62ab61a423e46ee16af9f92efef47c27dfa5df768a037c8d0be23053242d971d"
+        },
+        {
+          "path": "Sources/IcliPrivate/DebianVersion.c",
+          "sha256": "b5e9b9c6d01ccc7227b818d0ba4de3001c37929b6ea955dea57fb9586f88e96c"
+        },
+        {
+          "path": "Sources/IcliPrivate/IORegistry.m",
+          "sha256": "6964d6cce1c5adac82821a527b2bba09849defe37ec58ab5ca892723938e7f13"
+        },
+        {
+          "path": "Sources/IcliPrivate/IcliJSON.h",
+          "sha256": "4698bcb2bb8dd651f871f4810558a0b487473f4cde6cc8cac810b4ff6fa616d9"
+        },
+        {
+          "path": "Sources/IcliPrivate/IcliPrivate.m",
+          "sha256": "0b6f43efdd2f8e18004828226e10e036c0206b52527bd0c27b6b110617787360"
+        },
+        {
+          "path": "Sources/IcliPrivate/InterfaceGeometry.c",
+          "sha256": "a9867ee5376f4be5a018e6ebb9844ae9fb2121711b5dae10f21b3381e5908bcd"
+        },
+        {
+          "path": "Sources/IcliPrivate/Keybag.m",
+          "sha256": "4407abffaba738587fe3179c7771c69a1387c19f512669f980ccb34c562f4fad"
+        },
+        {
+          "path": "Sources/IcliPrivate/Levels.m",
+          "sha256": "87ac17b8cd8d91b7e0532c45d7e42888c806ec301694a956cc6287f534bd824c"
+        },
+        {
+          "path": "Sources/IcliPrivate/Location.m",
+          "sha256": "369bf7843349a2df52a292d9f6d165de214adda5e5b6204cfb21b6ee8affe384"
+        },
+        {
+          "path": "Sources/IcliPrivate/Logging.m",
+          "sha256": "a95d938bfec3c91a3e58c284a6f05eb2526135d12cc3bb95d3bc8863a42a9284"
+        },
+        {
+          "path": "Sources/IcliPrivate/Modes.m",
+          "sha256": "04f7dcec86fadf5b0ff6e224223dd3681e7ce27e759c92bad0e0cd23fa4b3fa1"
+        },
+        {
+          "path": "Sources/IcliPrivate/Notify.m",
+          "sha256": "70c7c5dac3eb30ad807a5c7b2aced72aff3159a501a83cc2c96ac40c796e5738"
+        },
+        {
+          "path": "Sources/IcliPrivate/OpenURLInternal.h",
+          "sha256": "623ca90f2733aa3b889ca653be7612ca035ce483440fe1c21448d8a6cc687ad9"
+        },
+        {
+          "path": "Sources/IcliPrivate/Pointer.m",
+          "sha256": "22f5080fb24f36aadffbd490e39428471dc57e05aa1c9830d69c4545f3958802"
+        },
+        {
+          "path": "Sources/IcliPrivate/RegistrationInternal.h",
+          "sha256": "1d4f5ebeb770513973d0b75a24738560a5fb5ff350d58ef3dd9d9c5c73d1035a"
+        },
+        {
+          "path": "Sources/IcliPrivate/RunningApps.m",
+          "sha256": "867e133b195cfcca37dfa07b080d27fd7a6cb395b3380794c9d99dd4948a7bb9"
+        },
+        {
+          "path": "Sources/IcliPrivate/SHA512Crypt.h",
+          "sha256": "e33bbfd68c3f9c449b49c0243ea3a5f54d2f880bdafab297871ffefe3bc3dffc"
+        },
+        {
+          "path": "Sources/IcliPrivate/SHA512Crypt.m",
+          "sha256": "28883fcfc380aec20225cc2b19bb3b4cbf3416a868d41f8dcc8d5d7828499e18"
+        },
+        {
+          "path": "Sources/IcliPrivate/Settle.h",
+          "sha256": "c13ca26095bcec4aebbd16ea7c2fc0166301a39f442ce0bfe1cb9ffaa17d813a"
+        },
+        {
+          "path": "Sources/IcliPrivate/Syslog.h",
+          "sha256": "05bcc8736bea19200b422e0a1057fffe0320de1bd518c80c940293e1d1de43fc"
+        },
+        {
+          "path": "Sources/IcliPrivate/System.m",
+          "sha256": "b850428924ef912694d2af9a898299c779823c108d1351a3b7e0693ac7d34745"
+        },
+        {
+          "path": "Sources/IcliPrivate/include/IcliInterfaceGeometry.h",
+          "sha256": "fae3087f4d5c428fdd8ae2b6c7f256df7c2d6b6503860b1572126dd424bd0527"
+        },
+        {
+          "path": "Sources/IcliPrivate/include/IcliPrivate.h",
+          "sha256": "441b4aefef36390a3ed1b256fa870ab22a4a23611a367a1481904030786d0472"
+        },
+        {
+          "path": "Sources/IcliProbe/IcliProbeBridge.h",
+          "sha256": "891965ca9855a3e99848e67a147d0a9c0fb38085287e1e01fd979dcf4f9c8419"
+        },
+        {
+          "path": "Sources/IcliProbe/IcliProbeBridge.m",
+          "sha256": "e85a54f00f39131d12ef7d81430d32cb401f48e4b7698368249394e675acaaf0"
+        },
+        {
+          "path": "Sources/IcliProbe/IcliProbeContext.m",
+          "sha256": "8718343ff3cbb4eedb153eb14959944ca5ed82055678842639145b5a15ea9a47"
+        },
+        {
+          "path": "Sources/IcliProbe/IcliProbeRepl.m",
+          "sha256": "9918a9157c1571e7db9e729be85e347d1160ea665e53e44ee23623ceeebe46ce"
+        },
+        {
+          "path": "Sources/IcliProbe/include/IcliProbe.h",
+          "sha256": "58727f1e9f3d0de60be7bb2861e760faecef334cc1aef0f456ca75b3fc1f5d61"
+        },
+        {
+          "path": "Sources/IcliSystem/Apps.swift",
+          "sha256": "bac937ccae0e962867c7ad833bd975b60df987ba3f6f4e66894360bc20d01c51"
+        },
+        {
+          "path": "Sources/IcliSystem/Device.swift",
+          "sha256": "2ab548c00c397aaf5bddc0667b73dfaf2be31e27e787d8d82182904bcf2d74ff"
+        },
+        {
+          "path": "Sources/IcliSystem/Errors.swift",
+          "sha256": "aa321db8fe9d43ca57ddc4a13bd362aa3d9395c234655d9855be63951476e08a"
+        },
+        {
+          "path": "Sources/IcliSystem/Host.swift",
+          "sha256": "a8ede08e989f29dd586651ef815eee0146fbb193ede6cddcd5668574bc3cf770"
+        },
+        {
+          "path": "Sources/IcliSystem/JSONSafe.swift",
+          "sha256": "aa1eac480580fa2d00a66ded2f888d26e84d5b69e3fdae208b0a32c72a67eb95"
+        },
+        {
+          "path": "Sources/IcliSystem/JailbreakRoot.swift",
+          "sha256": "99732f204b93f53f7d6d8a8942f7385ae4383e4a474b70e270db115710885a08"
+        },
+        {
+          "path": "Sources/IcliSystem/Jetsam.swift",
+          "sha256": "90a4be9ba0f77a0af686e4e4f1263f6ec155d35ac7f7997da3d5209c6dddd327"
+        },
+        {
+          "path": "Sources/IcliSystem/LaunchdPlistPaths.swift",
+          "sha256": "2d10691207637e93aeba9230e24140a2f0ba72c3d6a47ec42afaa0450165e8f6"
+        },
+        {
+          "path": "Sources/IcliSystem/Services.swift",
+          "sha256": "b494db485389ea6f984cb36b3f6af75e69d6618607fec4b1d1e765643566fa4f"
+        },
+        {
+          "path": "Sources/IcliSystemPrivate/ForegroundUID.h",
+          "sha256": "a9e40d44100f7e76dfbe8c803ba03eedd7b6b8640d274d9ba1a55b50ef45f823"
+        },
+        {
+          "path": "Sources/IcliSystemPrivate/Jetsam.m",
+          "sha256": "7346296eb54d915b76f815ac9c1f5a7210de95b7da9a81668d8bc0e71e598ec7"
+        },
+        {
+          "path": "Sources/IcliSystemPrivate/LaunchServices.m",
+          "sha256": "de3914b9d5f1d586ed631205ff06450b2d4750e2cd4d1a804475fb58cdf4f95e"
+        },
+        {
+          "path": "Sources/IcliSystemPrivate/Launchd.m",
+          "sha256": "840e811d1651b85cf44f60de2d74d3fcb7cc68ce4b79ee1148e15f3a93057ba2"
+        },
+        {
+          "path": "Sources/IcliSystemPrivate/RootHideRoot.c",
+          "sha256": "a060699be175c76550250a6880e48666ed054b4e0f77ab2c8e5459d926321b65"
+        },
+        {
+          "path": "Sources/IcliSystemPrivate/Runtime.m",
+          "sha256": "5e93eb081edf6470e6c8cba1f10340101e2c613bcab0104db93b5f59246c7c41"
+        },
+        {
+          "path": "Sources/IcliSystemPrivate/SystemJSON.h",
+          "sha256": "89165606d5c9c7b11c9f14f0b05a27d11fed9c156987cc1ace96a8a0a498d787"
+        },
+        {
+          "path": "Sources/IcliSystemPrivate/include/IcliSystemPrivate.h",
+          "sha256": "1fcbecf5a81cfb439ff6e04382e7552b70695fbec7842c2e36b2f436bd7ccb39"
+        },
+        {
+          "path": "Sources/icli/AppCommands.swift",
+          "sha256": "3c0ca1caa62dc0129734ad1394237f4c3d7d4290a2eafc2d532d81f08d66e145"
+        },
+        {
+          "path": "Sources/icli/DeviceCommands.swift",
+          "sha256": "d840057330c39bbd8d3824dcb1fedabf4eb9783941e402f44f646ff6a14f3624"
+        },
+        {
+          "path": "Sources/icli/FileSystemCommands.swift",
+          "sha256": "a4e8c8d112696f3fc8e4c29d7ef1db45a6ccd1a00e3f31f4bbb0d20e733ce44c"
+        },
+        {
+          "path": "Sources/icli/HostCommands.swift",
+          "sha256": "2b82b2da90a39ee4f98343e5d517311df3388b3d49b55504f4baaa9013055e73"
+        },
+        {
+          "path": "Sources/icli/Icli.swift",
+          "sha256": "75aceaa71f76e73ab02d9ed3db3010757b0db028985f92dd6e3775e785225896"
+        },
+        {
+          "path": "Sources/icli/LocationCommands.swift",
+          "sha256": "b1dd7b3d9e92700a454e34810219159a2826ff6d8665ba61c6749c223c780169"
+        },
+        {
+          "path": "Sources/icli/NotifyCommands.swift",
+          "sha256": "3b5a690ebc1e84beae2c548a8edb2914dd40208f729365cefc3b7d0647dbe8d7"
+        },
+        {
+          "path": "Sources/icli/PasscodeCommands.swift",
+          "sha256": "ba91274515e5c455f388bf98cc14ad851eeced4f14e35ae862ffe430e8976f0e"
+        },
+        {
+          "path": "Sources/icli/PrefsCommands.swift",
+          "sha256": "8a286a32d9d005581debcb1df6056f2f2f8bb64812ca5ee564ac8451f66b929a"
+        },
+        {
+          "path": "Sources/icli/ProbeCommands.swift",
+          "sha256": "1d21c72f148f372cac1c35577b890e901360f20c58243ab60390303a430a6301"
+        },
+        {
+          "path": "Sources/icli/ScreenCommands.swift",
+          "sha256": "d464432f696db251a606f12197fb7c9c3de1b078bf710a53670bc98848b725bc"
+        },
+        {
+          "path": "Sources/icli/SecurityCommands.swift",
+          "sha256": "455d61b4c23f3589241c842813eb7a5ea51a06b44e756b81669259af0bf5f291"
+        },
+        {
+          "path": "Sources/icli/ServiceCommands.swift",
+          "sha256": "7594b7f856b7d0ca626b99bf48885a95f0f07bfb62c100b212271007249122b1"
+        },
+        {
+          "path": "Sources/icli/TestCommands.swift",
+          "sha256": "981137fc4c64068b1158bb8f15fd457a5201f3305be860496a37a5eccf719490"
+        },
+        {
+          "path": "THIRD_PARTY_NOTICES.md",
+          "sha256": "c2d91f2bb33d7075b1fe3fc295e255108eeae9d52fa759b5650b9cdc94ce98cf"
+        },
+        {
+          "path": "Tests/ArchiveLocale/Bridge.h",
+          "sha256": "56e456377b32104888e303c1f2afc80a3e4420e08b1ddc394e6ef7efab38ab90"
+        },
+        {
+          "path": "Tests/ArchiveLocale/main.swift",
+          "sha256": "f397812ebd329c4e5e7ae4e15827f6c8bc3224add047cdb3afe87268d0c0d70a"
+        },
+        {
+          "path": "Tests/ForegroundUID/main.c",
+          "sha256": "bf08cb310d247df5551b49ba3476f531a72987d76503f17e653e23b7ad743d0b"
+        },
+        {
+          "path": "Tests/HostSoak/Package.swift",
+          "sha256": "251fe1dc417c768fd4f4855487a00e2e68855c262c990b3651cea58872eaeedc"
+        },
+        {
+          "path": "Tests/HostSoak/Sources/IcliHostSoak/main.swift",
+          "sha256": "d02c17cfce101315fc205898944e0121e259eebbb0f3fd509a0912fd82f61ccc"
+        },
+        {
+          "path": "Tests/InterfaceGeometry/main.swift",
+          "sha256": "6815bdcb78506cce3a4d38ef8f9645c2c0a7b7826e60fa27c2aa70640923e721"
+        },
+        {
+          "path": "Tests/LaunchdKickstart/main.c",
+          "sha256": "a7ba442a0caed4249c992828ced824442440b564ed2b828d52b93cd5ce70fcd9"
+        },
+        {
+          "path": "Tests/LaunchdPlistPaths/main.swift",
+          "sha256": "87907bd1efc972a22e23b4f9b601e589a27e0e86e3ec25eafc8c9a5888b517ee"
+        },
+        {
+          "path": "Tests/PackageConsumer/Package.swift",
+          "sha256": "a00f7e258664af59c3f04bde85b26adf2ac24a14c7623cfb7ad115bc76343866"
+        },
+        {
+          "path": "Tests/PackageConsumer/Sources/IcliLaunchConsumer/main.swift",
+          "sha256": "cbabb8b04b310c0e1a3e1014bd0ab8792109e9611f34aa9dda21a88803fa3790"
+        },
+        {
+          "path": "Tests/PackageConsumer/Sources/IcliPackageConsumer/main.swift",
+          "sha256": "c34834e45222c2529d13c88857f5d68082e98295d7a01bb6dc3772b31c33833d"
+        },
+        {
+          "path": "Tests/PackageConsumer/Sources/IcliSystemConsumer/main.swift",
+          "sha256": "dc40fbde81d711088e85777274eaa7b2be2fae5fdc85560ed2829a983148620f"
+        },
+        {
+          "path": "Tests/PasscodeLedger/main.swift",
+          "sha256": "10f9d31c25318fcddf525c8db3d8f96bd065fffa3abf4e7bdccf258c9708552b"
+        },
+        {
+          "path": "Tests/Probe/main.m",
+          "sha256": "504b5ab1d20d377e20bf939e3df4af84fbf6fc34665ae0ee878e64a0a8ba0c15"
+        },
+        {
+          "path": "Tests/RootHideRoot/main.c",
+          "sha256": "045db1514daa1fb63932259b53248a11b0764a7be520f792c7e11953b500bfdf"
+        },
+        {
+          "path": "Tests/SHA512Crypt/main.m",
+          "sha256": "764dcdbf68114271663ad8617f88fc10a7f58cf4c672187641a8457f14cb6c95"
+        },
+        {
+          "path": "Tests/SHA512Crypt/vectors.json",
+          "sha256": "dee36947e480d9a109913f3e3fd69611ce8adf134c073359cf75e7f66c4050b4"
+        },
+        {
+          "path": "Tests/Syslog/main.m",
+          "sha256": "5bc0e94394a3126b096f990b2fa979e29d45bf37d5b6f6c72ed8bc21ab01602f"
+        },
+        {
+          "path": "Tests/Syslog/main.swift",
+          "sha256": "ad281bdced297378d1e2fd0d2724f09081d3cb24ea7d8b387972613353f8fca3"
+        },
+        {
+          "path": "Tests/TVTestHost/Info.plist",
+          "sha256": "554f43f7ba4f2d2b891549fa0e813b9ddc3680efad00d156ee85f3034e10817b"
+        },
+        {
+          "path": "Tests/TVTestHost/entitlements.plist",
+          "sha256": "fa0404a8864217993cbce87e50ae90e04db1f372fb8ee025df01a66046eef308"
+        },
+        {
+          "path": "Tests/TVTestHost/main.m",
+          "sha256": "02129c2caf0b9c15cbbf53b07c0e9d71ccae4758c6e070ba10eb897a22f6fef3"
+        },
+        {
+          "path": "Tests/TestHost/Info.plist",
+          "sha256": "2b20a56e0207b9fc38a76ad4cf2c9694a253e7249db41d9e7e36ec3c87ece139"
+        },
+        {
+          "path": "Tests/TestHost/entitlements.plist",
+          "sha256": "0d33839ae1672a57e02ece4e0b943821dea3e08a6b985664338686f5b1124abe"
+        },
+        {
+          "path": "Tests/TestHost/main.m",
+          "sha256": "dde271bb4f2f8e798c17fce22bd1e3fe6660b5f16c6a4d38b519edc0259a95d1"
+        },
+        {
+          "path": "docs/development/building.md",
+          "sha256": "44ebd171236c4a272b3a2fd8ac2e9c03175cccd09f8d83bf14db8884b64823eb"
+        },
+        {
+          "path": "docs/development/passcode-unlock.md",
+          "sha256": "11e7da9d24c7626cf4c8d7237cb786c6e63fee37b1374c33562703d725321729"
+        },
+        {
+          "path": "docs/development/testing.md",
+          "sha256": "9cdc35e62c917176385d2c1975e50159d29689058fdc958a0a8a4be5002d7fe4"
+        },
+        {
+          "path": "docs/entitlements.md",
+          "sha256": "b544350df7f8c019600a931ff698ee87b17010ff451b989c9c1ddc1aa14d1235"
+        },
+        {
+          "path": "docs/icli-skill/SKILL.md",
+          "sha256": "aaee3f1382e1d3694447637450fcd42b6666e327050e206804cfbcd7619759d0"
+        },
+        {
+          "path": "docs/icli-skill/reference/apps.md",
+          "sha256": "a4fadaac449b3334b8cfe1e57bdf3631cfc04c0f2c2fd8ed6bec6d15fd6ae01e"
+        },
+        {
+          "path": "docs/icli-skill/reference/device.md",
+          "sha256": "cde4e4b48667fa6cb83a155a4fea378d171850dca3dddf2355c39e4c2b81457d"
+        },
+        {
+          "path": "docs/icli-skill/reference/files-logs.md",
+          "sha256": "b569ac93bf585403f5b4a0ac7b0ac7a2964e6eb3852131ad7d58a4b93141d2f3"
+        },
+        {
+          "path": "docs/icli-skill/reference/interaction.md",
+          "sha256": "76b2c6f7148e8d65d2b61bded4ca1c175ee83be4cce9b583f5e551b7e692018c"
+        },
+        {
+          "path": "docs/icli-skill/reference/packages.md",
+          "sha256": "6838bcccf6288ef0a5b04a70bff1075cc01bd544bb65f5a23afc6f9831b996b6"
+        },
+        {
+          "path": "docs/icli-skill/reference/system.md",
+          "sha256": "ea24c9e700aec5f3306bca2c863a6f37fb441239be48e331f2ccae0b8df4228d"
+        },
+        {
+          "path": "docs/install/install.md",
+          "sha256": "09f0cf8a301857fc60037d732fc09dfc8b515feecc194761fd326eb6e87ee5d4"
+        },
+        {
+          "path": "docs/platforms/tvos.md",
+          "sha256": "01ef14ab91882f26db250f4d1bcc05e7d092bb725a4bf02cc87ce33db8b541a3"
+        },
+        {
+          "path": "docs/releases/0.10.0-validation.md",
+          "sha256": "3a0e848bfb0b9d21d176307c9aa25e12a097df0b66fe6ce6bcb7719340855ef1"
+        },
+        {
+          "path": "docs/releases/0.10.0.md",
+          "sha256": "750ee104ca8636fe0079583b968b103d724e0d14007bf79815d1127179f01f8e"
+        },
+        {
+          "path": "docs/releases/0.11.0.md",
+          "sha256": "6ca3401fee4decf4124e12d1fef41d812baf069f018807cf15236ebdd9ae4458"
+        },
+        {
+          "path": "docs/releases/0.7.12.md",
+          "sha256": "c60a31cb9694c110278a597705f8429d5940916545fecb0d8cd32bdeda5c6904"
+        },
+        {
+          "path": "docs/releases/0.7.13.md",
+          "sha256": "cbcd264a29e5fa0cf718934a2c7ac6d6884c8d34dc980a0809b1834771108f2a"
+        },
+        {
+          "path": "docs/releases/0.7.14.md",
+          "sha256": "1c1d68f517ca46dc0d9492ef0fa6d6c0ceedf98514e950c97ca0019f44b00d09"
+        },
+        {
+          "path": "docs/releases/0.7.15.md",
+          "sha256": "6ac62528fea22428cd1fe14823c97aede0eaa0344133d328aeaa9d099d450a13"
+        },
+        {
+          "path": "docs/releases/0.7.16.md",
+          "sha256": "ddb66495596d6c1bf687892993c79f55841fbe1385e6554f1b230803a106039a"
+        },
+        {
+          "path": "docs/releases/0.7.17.md",
+          "sha256": "cd727fabdf9bc682b99702b22e3a40e11666c5f2fb2bdcfc0e1c4fd437c65448"
+        },
+        {
+          "path": "docs/releases/0.7.18.md",
+          "sha256": "e9088b10b98e296f27db177ddc750d0671be2f25dd12f21990b9e910b6f6a31d"
+        },
+        {
+          "path": "docs/releases/0.8.0.md",
+          "sha256": "bc9eed27a735a0474e1295297f8f0c19a6ac4b8c08df1be6848fff77a98fc6ec"
+        },
+        {
+          "path": "docs/releases/0.8.1.md",
+          "sha256": "3e273a6927e044a676a2bfa243bd5ae85d3de35444b674fead8ad7c0388c80f4"
+        },
+        {
+          "path": "docs/releases/0.8.2.md",
+          "sha256": "2684312af13a7d0ebbd75e13a1696eaf65f75c0e61e251f72f32ba70f3c7aac7"
+        },
+        {
+          "path": "docs/releases/0.8.3.md",
+          "sha256": "5c961de4d96733daa4d3585f554a79d6888fc0525972988cba734b381b273f78"
+        },
+        {
+          "path": "docs/releases/0.8.4.md",
+          "sha256": "e478da00ee0b6f450c4aa545d3b804cd60a5b26a96d5262fd6d9f3a50efe6863"
+        },
+        {
+          "path": "docs/releases/0.8.5.md",
+          "sha256": "543e7ef1654a4153b8102afbe02ca29b4fb2920c6c0361616377d2aa5848adf5"
+        },
+        {
+          "path": "docs/releases/0.8.6.md",
+          "sha256": "733b03648d688aaa0345dfa31775eb4d68926707c91171cba671ea815845f665"
+        },
+        {
+          "path": "docs/releases/0.9.0.md",
+          "sha256": "a6763c6e23e2094e8350ee8b4817feffbbb1ba088e12b5e27d21537232e4a4a6"
+        },
+        {
+          "path": "docs/releases/0.9.1-validation.md",
+          "sha256": "24e04815ad8a77d5ad270112fd84d5378f4a29fe26d00428caf8453e21d224d6"
+        },
+        {
+          "path": "docs/releases/0.9.1.md",
+          "sha256": "d9806e689479488898c5bb590e670208f710737c128072846a830cc4050567f3"
+        },
+        {
+          "path": "docs/releases/0.9.2.md",
+          "sha256": "9ebb0cd2154e83bb0ccd8542ccd7ba9b2e479ec22ccb47be20418700256703c0"
+        },
+        {
+          "path": "docs/releases/1.0.0.md",
+          "sha256": "60b9c412949bd9407e223690aa6e6603f7238aab96e6406f6a300b11cc39f9ad"
+        },
+        {
+          "path": "docs/rootless-acceptance.md",
+          "sha256": "0eb77f689b55fdf1a73886c6037dd04edd03e85c11b4cf90c39235388ee8dd17"
+        },
+        {
+          "path": "docs/swift-package.md",
+          "sha256": "c260bdca21fb2534a2583e952959eb34006e6aef5896960fedbbe8c36672b93e"
+        },
+        {
+          "path": "docs/usage/apps-files-logs.md",
+          "sha256": "581c43dc62fc69a36db912002695e8b3caaca32911e94d1ba4db685dc5f9c626"
+        },
+        {
+          "path": "docs/usage/device-settings.md",
+          "sha256": "6a5b76cbb946434f0280de726ddfbd7c9711fb947d59472cc76eecc3c384ffb9"
+        },
+        {
+          "path": "docs/usage/interaction.md",
+          "sha256": "85a1537b703dd6042065d424f209731d3bb1cbfc33efa682dd81660b70efb639"
+        },
+        {
+          "path": "docs/usage/output.md",
+          "sha256": "9dc6f73765eaf04dbbca7f42a988aeb9cca0a381bd6898fcdc7661d5c54adb05"
+        },
+        {
+          "path": "docs/usage/probe.md",
+          "sha256": "052773c902bd1f0327b7393b02defb5c93b8661db51ef1d7570ad51e2786434a"
+        },
+        {
+          "path": "docs/usage/services.md",
+          "sha256": "b081a740a115659057f06e0716556c11b97a3c4a9659aed506be2c0a42889629"
+        },
+        {
+          "path": "packaging/build-deb.sh",
+          "sha256": "854b4d5a67f01dcc13604aa0ae0822cdedf5889da89828e7b6ebe63628d15816"
+        },
+        {
+          "path": "scripts/acceptance.py",
+          "sha256": "dd7da00f5dd06398b9f4cdb1cab37116c486e3c3dce3738c6a37224d14d5949d"
+        },
+        {
+          "path": "scripts/assemble-release.py",
+          "sha256": "6f878521c7a59a82e4167c3d621f798f793cfc6b339f92ce7a61c482f3007e87"
+        },
+        {
+          "path": "scripts/build-install-fixtures.sh",
+          "sha256": "2b3536f4501a9449c2b6925b94a3b49301dc8e40da2153c4598c0480bf44c08f"
+        },
+        {
+          "path": "scripts/build-testhost.sh",
+          "sha256": "4122a28a46c9bf79d7c8db9c0db09eac354458887363e5d409558aaf7c810ca1"
+        },
+        {
+          "path": "scripts/build-tvos-fixtures.sh",
+          "sha256": "4e640b143758f2c8d241900a95afdfc5221845240676c098fb9d05f7bb9667a3"
+        },
+        {
+          "path": "scripts/check-entitlements.py",
+          "sha256": "0fb89381c21eed469be709ea0b1946f187d6f64c1cae66a4625b09daa8a88197"
+        },
+        {
+          "path": "scripts/check-package-consumer.py",
+          "sha256": "7b8becee4ece2300ef75c2fd51cc6889079895bd019b92967672f6487c9b1d23"
+        },
+        {
+          "path": "scripts/check-packages.sh",
+          "sha256": "2788d9ce744d3ece84827fb2c477c8612f9e282eba3baaadfeb0dd97b698681a"
+        },
+        {
+          "path": "scripts/floor-imports.txt",
+          "sha256": "f2aa341c0fd02fcae8d5b7752dd26667d83a9c8a2d12429cda8fc2e7098a948c"
+        },
+        {
+          "path": "scripts/host-soak.py",
+          "sha256": "625cb08b147bb6a870233cea0d3a62754d87b1a277d09f4b1413d969bcc187e8"
+        },
+        {
+          "path": "scripts/test-archive-locale.sh",
+          "sha256": "dec8b1b00056905feb19e26505ae8db7ccca148eb9e8f1c8372c3a21d6415566"
+        },
+        {
+          "path": "scripts/test-foreground-uid.sh",
+          "sha256": "3b9841e65eb0a57fb17d3f35005ca952e3d968f347af03ee0cec8db599f4e37b"
+        },
+        {
+          "path": "scripts/test-interface-geometry.sh",
+          "sha256": "b45ec39236e628da946950b90c9e79fc3d06f132efa599cf27350da3ff969298"
+        },
+        {
+          "path": "scripts/test-launchd-plist-paths.sh",
+          "sha256": "9ddf3fbfdf0d1d9fbcadb7cbfb004337518d1322f05ad43c4f56c1af28f8af4c"
+        },
+        {
+          "path": "scripts/test-passcode-ledger.sh",
+          "sha256": "12aa1cbf29cb0e05b8097352cfb478d617d11bcaab409efa9bc96ecdb6b6a854"
+        },
+        {
+          "path": "scripts/test-probe.sh",
+          "sha256": "beea976badb988b3813a97f653eed09754b8a6da45411aaa2af3b6fbb48f9cd6"
+        },
+        {
+          "path": "scripts/test-roothide-root.sh",
+          "sha256": "07b2ec52ed64fcc531f5b92c4faae54a0d9a8df785a9b7fc63d5473748a16265"
+        },
+        {
+          "path": "scripts/test-sha512-crypt.sh",
+          "sha256": "a643cd74e99c115fee8d7b08861e3835955686ebecb1946f7a4ebf12f1a914ac"
+        },
+        {
+          "path": "scripts/test-syslog.sh",
+          "sha256": "3c14d365c4a911d917af01f4fb550ee165d8fbad8cad286dd1f4b426eaebc020"
+        },
+        {
+          "path": "scripts/tvos-acceptance.py",
+          "sha256": "0b48671af694b4279a6fd3e73b4c004840178a7e43084d9e6f5c23fb0cf5110f"
+        },
+        {
+          "path": "scripts/tvos-iokit-stub.sh",
+          "sha256": "080eee761994d870c08e020a003d1b7815ef842345669c472fddad6d660e3f84"
+        },
+        {
+          "path": "scripts/verify-binary.py",
+          "sha256": "86629ed4f936bea3b924b8cf7dcd7354092d9ca93f8cdf3ef637d2cd35f726bc"
+        },
+        {
+          "path": "scripts/verify-packages.py",
+          "sha256": "4d525b5f6864f5f3291b11f0b7f2c4d188c2f4c056bb1304ba96511a5904dcc5"
+        }
+      ],
+      "patched_files": [
+        {
+          "path": "Package.resolved",
+          "original_sha256": "7922b461c8e73ed6a139100175942d5a5374308ab3e9b931bbf6a22b71258773",
+          "patched_sha256": "d877352e049f582309cc2564535be710c57028ac408ed086230befa191ec188d"
+        },
+        {
+          "path": "Package.swift",
+          "original_sha256": "7c296a3281a4c892747dbbe048d5239fa6ec6a174e7d348c1ff020e3de778d63",
+          "patched_sha256": "b416e0f837a4dbd6587a8bef4277e16b1c25a1f7f8cab1fce0ff1d9ba6eece38"
+        },
+        {
+          "path": "Sources/IcliKit/Apps/AppRegistration.swift",
+          "original_sha256": "1ace402c84dd356f5f83b86636c0d60d5992e5e5fc1858a264837d490c0d38d8",
+          "patched_sha256": "54209295c11890ae3e3731878079d91ec300ae2baf136562bf4d96750caac4ff"
+        },
+        {
+          "path": "Sources/IcliKit/Apps/Apps.swift",
+          "original_sha256": "31ca6ddc8d32588f74a8b62279e6754a0055318951736fdaed2046d6e9ead7f7",
+          "patched_sha256": "8fb59d2c9fe9d744205eff29d60a84c5864ffc9d119a11a2b55d7ef4f1d8c95e"
+        },
+        {
+          "path": "Sources/IcliKit/Apps/ContainerInstallation.swift",
+          "original_sha256": "8689a9b1a06ed14dac13a9407df3ca5bde03307a39bb17edb19df46e3f2fc82d",
+          "patched_sha256": "6df1af5ef96eb704f3a89c219d08ccb2723c438328fd1e23b85ee5a7c3479df0"
+        },
+        {
+          "path": "Sources/IcliKit/Apps/Installation.swift",
+          "original_sha256": "1f3dca24e0572fd24f9dfb57e827caf9895fcd2d81d6fb7bea144b36ae347b6d",
+          "patched_sha256": "d18d8d0936d1b0cc9f8d5b62cd250c1db98a4537d59a2251fc50a9f3f6e91edc"
+        },
+        {
+          "path": "Sources/IcliKit/Apps/MachO.swift",
+          "original_sha256": "32b389084ec063c4d6afd82bb0e98fb5e0018d9ea08d204476984f6d0e9d908a",
+          "patched_sha256": "e1315b706489b9e41eb144e6ff9902f8b5ff5aa460b89b06aa268f81835a9c71"
+        },
+        {
+          "path": "Sources/IcliKit/Device/Device.swift",
+          "original_sha256": "6498ac9f8b8ca87cdb3ed99d8e7f63469800cab494a49473659baad7a1cf8376",
+          "patched_sha256": "476b0925f36cd2b905e936173eed0db483e1710eb997ab4c3a71d91b3d804874"
+        },
+        {
+          "path": "Sources/IcliKit/Device/Passcode.swift",
+          "original_sha256": "49de98fcaaa3aefc2151f1262f134547b2b8bebdec2c0815518e51eb797e3c8b",
+          "patched_sha256": "ce38fc108bfcaefe3452c38d4af15ba43b50e9c7a179199e0a87390916dcef92"
+        },
+        {
+          "path": "Sources/IcliKit/Device/PasscodeLedger.swift",
+          "original_sha256": "edad41051bdf197b0f6c016b8b1724af5268fc3ffd815b4358fb76ecfbbf6d8e",
+          "patched_sha256": "78a4b88dfb31b57a3e96cac409f70b457613b808d8abf73ed89df8f25fdfa2e9"
+        },
+        {
+          "path": "Sources/IcliKit/Device/SystemControl.swift",
+          "original_sha256": "cb4702b98b00b6e50ef2e037277325843b4613e46834ea619eec5c00aaf6dc9a",
+          "patched_sha256": "fecf04202e7b0c1b8966fdd1d9fb7c3d1516c5df7ccbcdc6a70b63e698d90b27"
+        },
+        {
+          "path": "Sources/IcliKit/Envelope.swift",
+          "original_sha256": "93468dfa8fa3d7713e8291c9ae8518d637ef1949637a689fae8a53236a7c63da",
+          "patched_sha256": "55a3a5fe4d8d1b68357115a703619217cd00cfd9290a8baf598b75721b68bc1d"
+        },
+        {
+          "path": "Sources/IcliKit/Host/Host.swift",
+          "original_sha256": "19fedd1704eeb5fe0015e5d10f318e78dba2ad7f7f32f815f168940f0e2c76bc",
+          "patched_sha256": "0ec4a68c5db0bf218275eddd10ff554de95a85df64faeaa7d2a753940634c1e8"
+        },
+        {
+          "path": "Sources/IcliKit/Host/Packages.swift",
+          "original_sha256": "2336cc409ac0052c8f8388717385974973bea05e2ddc9e4ad29672fd868fdd6d",
+          "patched_sha256": "894d9f2c6311cc3934a7de712717eb2e70535003d123e487728d7a2b056fc8e3"
+        },
+        {
+          "path": "Sources/IcliKit/Host/Syslog.swift",
+          "original_sha256": "24ef72086b704dd41d42785ebef260addecc8be4b528c0d22725dc45b0aae0a6",
+          "patched_sha256": "ab2c0a9bb870532609674ac6202b324b186a11f5daa79559f18209ccd640e597"
+        },
+        {
+          "path": "Sources/IcliKit/Host/SyslogFilter.swift",
+          "original_sha256": "fb43f23120b15c437330e15b2bafbf7d80a2b75cbb1248ac1718bb3650c4bda1",
+          "patched_sha256": "295e198a0802ff45fc391fe0bcaf204f9b58c3711ee24da70ab48a5ec1dc9792"
+        },
+        {
+          "path": "Sources/IcliKit/Input/Pointer.swift",
+          "original_sha256": "928ad608081266de77875e118de8ea4299f7fbfe85973b8dad88ffb7b5335827",
+          "patched_sha256": "dccc65e36634be2d86d93b7b4565a4621f0230344b180e61008ec93fcfc509d9"
+        },
+        {
+          "path": "Sources/IcliKit/Input/Screen.swift",
+          "original_sha256": "4adc76f8f8c7f73efb231266156986bde9a6251483012712fa3074444502049a",
+          "patched_sha256": "6965855b74b15d727ff9bd4408ad186746993ccf3adfe3b7afcdd39897f01a08"
+        },
+        {
+          "path": "Sources/IcliKit/KeychainDatabase.swift",
+          "original_sha256": "45823bea34c20a6c5e0e8c1c7b8bbdb5bc574f98f263bce3f0db84b5b214ebe1",
+          "patched_sha256": "e5c701dd20a767ef7c23ae906f08e373935abea545132cb8ad8673bad90ab369"
+        },
+        {
+          "path": "Sources/IcliKit/Location.swift",
+          "original_sha256": "5fb8a378eb36fc06c078c8c40d3699fd7e5bc49c8b3634ed38132b82507761be",
+          "patched_sha256": "6dc1adee889681fa71045a78f872c4e6f5f8354481fe976ba0edff4d9d22f77b"
+        },
+        {
+          "path": "Sources/IcliKit/Preferences.swift",
+          "original_sha256": "e78bf9c428b759aef6debe19a97db4b5c1b7a1dba46a93b28a9d3540763d2c5f",
+          "patched_sha256": "abdca2ddfa20e29b43579989bb9463ca522a97c6d69d38fe1351bc4a89d6cc85"
+        },
+        {
+          "path": "Sources/IcliKit/SelfTests.swift",
+          "original_sha256": "cf7d9cc5c4e8fe31a1d3667dbf8de834bfb3f87aac9c91f873cc695b4e769a75",
+          "patched_sha256": "0e020b1b1ee945cdd2612b160b5fe4ff1cb149ddc9352b522bf428d7a00d42aa"
+        },
+        {
+          "path": "Sources/IcliKit/Services.swift",
+          "original_sha256": "088b0ffaa0e80715c821864fa9b1d7d3c3c86c62296018c05b68328bdf59c987",
+          "patched_sha256": "448adadb00df27441dcaa1a166e4a8e12fdc8e505cba265e68c809e2cea701d7"
+        },
+        {
+          "path": "Sources/IcliSystem/Host.swift",
+          "original_sha256": "a8ede08e989f29dd586651ef815eee0146fbb193ede6cddcd5668574bc3cf770",
+          "patched_sha256": "3f84eddd724a143e1a1b884c51d2b49ad550b30b9e61fc7611f26a10c747443c"
+        },
+        {
+          "path": "Sources/IcliSystem/JailbreakRoot.swift",
+          "original_sha256": "99732f204b93f53f7d6d8a8942f7385ae4383e4a474b70e270db115710885a08",
+          "patched_sha256": "44dbe41e9bbced34304a9096c776d79f918aab8047e9ee32436a570629aa3540"
+        },
+        {
+          "path": "Sources/IcliSystem/LaunchdPlistPaths.swift",
+          "original_sha256": "2d10691207637e93aeba9230e24140a2f0ba72c3d6a47ec42afaa0450165e8f6",
+          "patched_sha256": "594364069231d359c087e0a186e1517c454cf400e7ca4a8d1c60f812aacd7294"
+        },
+        {
+          "path": "Sources/icli/AppCommands.swift",
+          "original_sha256": "3c0ca1caa62dc0129734ad1394237f4c3d7d4290a2eafc2d532d81f08d66e145",
+          "patched_sha256": "652ad01b3e8220244fed8c098fbef6c2aa03759978e2a27981dd781c6ca33701"
+        },
+        {
+          "path": "Sources/icli/DeviceCommands.swift",
+          "original_sha256": "d840057330c39bbd8d3824dcb1fedabf4eb9783941e402f44f646ff6a14f3624",
+          "patched_sha256": "b55e2988a819ecd463bdba95853c6575f06781b65c6e53efeaa81f4f7cdf0568"
+        },
+        {
+          "path": "Sources/icli/FileSystemCommands.swift",
+          "original_sha256": "a4e8c8d112696f3fc8e4c29d7ef1db45a6ccd1a00e3f31f4bbb0d20e733ce44c",
+          "patched_sha256": "8bd97679021766fcd1b58adeade8c10082b4433c9de7c0eaa4c12d2acfa9b634"
+        },
+        {
+          "path": "Sources/icli/HostCommands.swift",
+          "original_sha256": "2b82b2da90a39ee4f98343e5d517311df3388b3d49b55504f4baaa9013055e73",
+          "patched_sha256": "3b436b275350adcd82242d765600d3f0bca570073d19ff0c749076bbb2737728"
+        },
+        {
+          "path": "Sources/icli/Icli.swift",
+          "original_sha256": "75aceaa71f76e73ab02d9ed3db3010757b0db028985f92dd6e3775e785225896",
+          "patched_sha256": "f90d4460b0adad3bd351165b2801e5881cb090a8e8b7d34e84f5aaf1ab264dcf"
+        },
+        {
+          "path": "Sources/icli/LocationCommands.swift",
+          "original_sha256": "b1dd7b3d9e92700a454e34810219159a2826ff6d8665ba61c6749c223c780169",
+          "patched_sha256": "e171d0d4c27b5879404fb801f4fccb53845cfb8790e0c7c4dcf7dfa3231d2d8d"
+        },
+        {
+          "path": "Sources/icli/NotifyCommands.swift",
+          "original_sha256": "3b5a690ebc1e84beae2c548a8edb2914dd40208f729365cefc3b7d0647dbe8d7",
+          "patched_sha256": "9009744899461dba1af912d7f4e6f3b414816c900c6adb45861400b47ed17542"
+        },
+        {
+          "path": "Sources/icli/PasscodeCommands.swift",
+          "original_sha256": "ba91274515e5c455f388bf98cc14ad851eeced4f14e35ae862ffe430e8976f0e",
+          "patched_sha256": "3e99d9db3b2cb33322b2b36c28e0afad7478aae0443eb7cec8a52d258d664fec"
+        },
+        {
+          "path": "Sources/icli/PrefsCommands.swift",
+          "original_sha256": "8a286a32d9d005581debcb1df6056f2f2f8bb64812ca5ee564ac8451f66b929a",
+          "patched_sha256": "c7bda6aad2fbba7bb326d3c293b15bde3748a8f13bdd51ff0293d24bb99d5643"
+        },
+        {
+          "path": "Sources/icli/ProbeCommands.swift",
+          "original_sha256": "1d21c72f148f372cac1c35577b890e901360f20c58243ab60390303a430a6301",
+          "patched_sha256": "432ab3276fc137463b07223c25e68f2ae8e8c8bf54a847b96b721e4e8aaa1515"
+        },
+        {
+          "path": "Sources/icli/ScreenCommands.swift",
+          "original_sha256": "d464432f696db251a606f12197fb7c9c3de1b078bf710a53670bc98848b725bc",
+          "patched_sha256": "af21c589e1e45b5632b1d9571261b30692cedae18357136276e880a8faec6e98"
+        },
+        {
+          "path": "Sources/icli/SecurityCommands.swift",
+          "original_sha256": "455d61b4c23f3589241c842813eb7a5ea51a06b44e756b81669259af0bf5f291",
+          "patched_sha256": "84589efee9f92c558085705b7f3226701b4c26ca6eeaef458384035d92f47ef4"
+        },
+        {
+          "path": "Sources/icli/ServiceCommands.swift",
+          "original_sha256": "7594b7f856b7d0ca626b99bf48885a95f0f07bfb62c100b212271007249122b1",
+          "patched_sha256": "c830eaf32abb88ca73acf38c5618f463203be02d9b6680c65d49ae97405d5365"
+        },
+        {
+          "path": "Sources/icli/TestCommands.swift",
+          "original_sha256": "981137fc4c64068b1158bb8f15fd457a5201f3305be860496a37a5eccf719490",
+          "patched_sha256": "e6d8786ccbeb5921ab53d6406194cfeecf5685b0466d8b927eb82329ef175354"
+        },
+        {
+          "path": "Tests/ArchiveLocale/main.swift",
+          "original_sha256": "f397812ebd329c4e5e7ae4e15827f6c8bc3224add047cdb3afe87268d0c0d70a",
+          "patched_sha256": "009a37b649c6a0a94fc3a85197a0f7c37a0f000feaf92d4bb96c3b45dde341b9"
+        },
+        {
+          "path": "Tests/HostSoak/Package.swift",
+          "original_sha256": "251fe1dc417c768fd4f4855487a00e2e68855c262c990b3651cea58872eaeedc",
+          "patched_sha256": "dce74ebad44552e29f4bec908d1b7071ae1e273f9dac4477f5146d686ab77538"
+        },
+        {
+          "path": "Tests/HostSoak/Sources/IcliHostSoak/main.swift",
+          "original_sha256": "d02c17cfce101315fc205898944e0121e259eebbb0f3fd509a0912fd82f61ccc",
+          "patched_sha256": "ad84b2d985fe837d21dcbbdddf759ab317a2bd9c41acde977c1cbb7574b46880"
+        },
+        {
+          "path": "Tests/LaunchdPlistPaths/main.swift",
+          "original_sha256": "87907bd1efc972a22e23b4f9b601e589a27e0e86e3ec25eafc8c9a5888b517ee",
+          "patched_sha256": "9565ea052cae354618fd30d737523ce34fbed37d8d640e9fae72dd8368b0cbef"
+        },
+        {
+          "path": "Tests/PackageConsumer/Package.swift",
+          "original_sha256": "a00f7e258664af59c3f04bde85b26adf2ac24a14c7623cfb7ad115bc76343866",
+          "patched_sha256": "917a867e0f2c2cfbb1b96481382c97c5df285151393058cc1fc19e0b61bd25a5"
+        }
+      ],
+      "repository": "https://github.com/owngoal-dev/icli.git"
+    },
+    {
+      "name": "libarchive.xcframework",
+      "revision": "554c59260965ac6afac43cfa6e813ea73917ac9d",
+      "archive_sha256": "23d997fce4222f9208facc3ab4ccec6b4e3003f13f926b8b64fef0d9075474ef",
+      "original_files": [
+        {
+          "path": ".github/workflows/build.yml",
+          "sha256": "e01bbc3ceeaf4ada19559ded833a86eb644f8683be45ab7406b23ead052acf99"
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "sha256": "9818d4ec4ed68cfd7d14458f2848af0c70f96b00290f746c41abb2954eb8b97c"
+        },
+        {
+          "path": ".gitignore",
+          "sha256": "04e72c457b2b30fb9f5a29b516e2316a4e5c375a09f87a0b6e1fad9d4465698e"
+        },
+        {
+          "path": ".root",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "1a3022ad6850b19a56bd7c231dde1a8b5e66b2fe2c1760fbfa06c5d3afe3d656"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/ArchiveApp.swift",
+          "sha256": "6b1103590c35e4664ccde1586c8969aad970a1c39c42511f7f4782c56d09e72d"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Assets.xcassets/AccentColor.colorset/Contents.json",
+          "sha256": "01051084996ea5d07dfc70108de7b7eae8b63285da49956b8823f0d22f5a98d8"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Assets.xcassets/AlertIcon.imageset/Contents.json",
+          "sha256": "e2ff5a2fbc1f9cd8aab3e760b4191075ac6867135ec539a4bb0617b54c3b9a25"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Assets.xcassets/AlertIcon.imageset/alert-icon-dark.png",
+          "sha256": "73d7f0101839b18023b62f72f02aada34859193b98c1a03082b8fda814e27d52"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Assets.xcassets/AlertIcon.imageset/alert-icon-light.png",
+          "sha256": "789e956fc7f08d87ce59ca4b53a5dfde0dcc9747fe6320621004373b6f6747d8"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+          "sha256": "73d7f0101839b18023b62f72f02aada34859193b98c1a03082b8fda814e27d52"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Assets.xcassets/AppIcon.appiconset/Contents.json",
+          "sha256": "3725fefca1cc2f15dcff52b03b7db47884c8141e5be1d4e559367b76117f8c48"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Assets.xcassets/Contents.json",
+          "sha256": "0fd49ba3c3585c709678e0046a821c3c60685ec7063720d30d3a3448be3a208b"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Engine/AppLog.swift",
+          "sha256": "efd0c11916b431e31433c39adc1fb420c760b9872871bf2a7ba6010115404c61"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Engine/AppModel.swift",
+          "sha256": "9f3da03c166008975030d1ae1040b02a9976a117c85e5b14e60e283e46e2dbd7"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Engine/ArchiveOperations.swift",
+          "sha256": "30f2d57e3563cfb4182dccd863ee3ed971da6e79ec048564e4a4cd961272692a"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Engine/JobCenter.swift",
+          "sha256": "3fad9e1e65f517628e9baca6f6c66412224f16974e0801619282360bcfeb8c63"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Engine/LogReader.swift",
+          "sha256": "08f190c5885ed54525dad58d28be9f2bef22f17b92538b448207f195bc58ae8e"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Engine/SampleWorkspace.swift",
+          "sha256": "237b76e38370dee9744dec871530afd699c1dff447bfb0048f17f989ccac4be4"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Screens/ActivityView.swift",
+          "sha256": "8dbe39d28f3a8009fac23f5b835e7637f865a410ef4c76756092519b89e3df3e"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Screens/ExtractSingleView.swift",
+          "sha256": "890ba4d72176f5b0f213a791d6a269686da1c8a45f931c8b6d7fd33fd27e721f"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Screens/InspectorView.swift",
+          "sha256": "f88648e56ee08e553b77f2681433313e7a04f966e65c1581f8fff765759c6ee9"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Screens/LogsView.swift",
+          "sha256": "0b7eeab9bfdf06233e338eadcd7ce48e8449568429f3340455552a7c79655373"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Screens/PackAdvancedView.swift",
+          "sha256": "df4e132068859d5c9ae2948b408a13df95ba4eeb63066ec2170482e91e948b8d"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Screens/PackView.swift",
+          "sha256": "02c7b1bcf9503b36f95357e310f0ad415d85796870e8c8a7ff68221a8e471a79"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Screens/PreviewView.swift",
+          "sha256": "7bdb1a01bac7a359b32f657348dc246d0137a082b4262c1084629b56b4ef5f61"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Screens/RootView.swift",
+          "sha256": "06f8d7ca67f5ad909313e9b6dbac4a02949384558486e6cba5a806060e9b5d81"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Screens/SettingsView.swift",
+          "sha256": "6358cec1c92fdabb5aab47385c29031129aefebbb7651cbe0f09c66392c77530"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Screens/UnpackView.swift",
+          "sha256": "32c04b98a1cb2c3f14a8ac9ef6db98e1db81cffbdb02749acd20b3e5186efd6c"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Support/AlertCardView.swift",
+          "sha256": "b2d02649d97464f22e185ab63e36090485bf09b587cb3329bb12ca1416e1a90f"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Support/AlertPresenter.swift",
+          "sha256": "8ad7cafad1f3ad6ccc6fa3ca15bf8d49d494cbe4541d68f92b3eb4821368634d"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Support/AlertViewController.swift",
+          "sha256": "80cd02f716a224fe0b188dc291eef4c396e46fd5991b0db6b1f15bc2d26e8170"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Support/Components.swift",
+          "sha256": "63506bf752d75530f77d655d927dc6e468de2722b4830ea717a423abf7bb915f"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Support/DesignSystem.swift",
+          "sha256": "98c676d7bf35b1cc825b285e49ebad4780d929d1ed7f9f5789517e8371dd260c"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Support/DocumentPicker.swift",
+          "sha256": "45be0bde2365b1559d4170c63ddd761d012a321af43928a5b4a6ab688262f3e7"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Support/Formatters.swift",
+          "sha256": "fdd5ef7e78579a7348c7d62135e3322c59917ffe2a1330f996e862bfc7a0eb32"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Support/GlassStyle.swift",
+          "sha256": "07c98843713e660ffc239798350061bf1430eba36630af990564822ffb2254c1"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Support/InterfaceTextSize.swift",
+          "sha256": "3993aa75bac626386b5792a47b6273e449a2bccff3c008ee89f6d7fe0e43d335"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Support/OverlayPanelController.swift",
+          "sha256": "a8da516c4daf59dc21b45d4eb17dc69af25034c1a9e5c9cd461ffef6096bfba0"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Support/ShareSheet.swift",
+          "sha256": "81d10b5a12b037f1112b5c76f1f5676b9269511b6f23fa67c65dba57478ff8d3"
+        },
+        {
+          "path": "Example/ArchiveViewerApp/Support/WindowReader.swift",
+          "sha256": "32f676f94afedffb9e9a893ebd3336eb732989db76e73a3e2a46c6356df62c87"
+        },
+        {
+          "path": "Example/ArchiveViewerApp.xcodeproj/project.pbxproj",
+          "sha256": "c8fc3da8f99f4a34c1117423a3c3b5266604c0d2ec86c1847cbbe509775491ee"
+        },
+        {
+          "path": "Example/ArchiveViewerApp.xcodeproj/project.xcworkspace/contents.xcworkspacedata",
+          "sha256": "7f3b00b5c3fdb45242d7b87e1e5c4e25d1fa8129a16c94295ecc4e8ea2235c5f"
+        },
+        {
+          "path": "Example/ArchiveViewerApp.xcodeproj/xcshareddata/xcschemes/ArchiveViewerApp.xcscheme",
+          "sha256": "a722cfd42b41e77ee6eddb6b5d6127523c81f25d1f95a0e1dc4f7d14e0545e4d"
+        },
+        {
+          "path": "Example/ArchiveViewerAppTests/ArchiveOperationsTests.swift",
+          "sha256": "5257700997738c40a346312a0198038afff8513a589b1b61ebc98af3d87c07cd"
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "d026cb2ca04b2eae819639f5e64a09549badefbd2eb2c410ef0f92b1048e2e1b"
+        },
+        {
+          "path": "Package.swift",
+          "sha256": "cabb050c97e74d3d61e95420e4e8715be638229b704bea253712f65efaa2e057"
+        },
+        {
+          "path": "Package.swift.template",
+          "sha256": "be1f3d32d9abde3517d07781143ec762524288a230dab280e277f80f34514db0"
+        },
+        {
+          "path": "README.md",
+          "sha256": "8d377748032a4cf2b5c4f6cde062658a8b2a16baece6bb64cef2921a1557f5db"
+        },
+        {
+          "path": "Script/build-manifest.sh",
+          "sha256": "fbd94b22598d8612881e74efaa921bf0e4503f3f11e83c37d336302d427736ac"
+        },
+        {
+          "path": "Script/build-platform.sh",
+          "sha256": "91f6a6c232f4b822c83538a8242a7ab7ea74db2e0455d09fda3b6ccc7876e344"
+        },
+        {
+          "path": "Script/build-variant.sh",
+          "sha256": "a2e2b7b8c75bff542540695cf3c25c1a8c27e3e1d9ed8ed69ed46c6c4a1e3052"
+        },
+        {
+          "path": "Script/build.sh",
+          "sha256": "96f765af5d225a49f447fcd9280da200ef1e28d89565e16e1607d1a655b4e8a2"
+        },
+        {
+          "path": "Script/fetch-upstream.sh",
+          "sha256": "517c573d4824b0a45819245633ab7b462e873edac9ecd2720775cdc3e3b86092"
+        },
+        {
+          "path": "Script/merge-xcframework.sh",
+          "sha256": "7357ee86592a49f90cf698af6b15270816d221aa4200760dc3e3c67566ffd656"
+        },
+        {
+          "path": "Script/next-tag.sh",
+          "sha256": "a2af8185b846163fc83710f1ba9b46faa825c0ff8234872553717216bbe57406"
+        },
+        {
+          "path": "Script/resolve-upstream.sh",
+          "sha256": "4f0ecdceff8f163f67c6329f41e91ec2d0b6e3a0a661cb2d76a75642ad487747"
+        },
+        {
+          "path": "Script/test.sh",
+          "sha256": "f8e2840dc472cba463e03d321643acb6300431cd1da69af26477224e61cec309"
+        },
+        {
+          "path": "Sources/ArchiveKit/ArchiveKit.swift",
+          "sha256": "d6275e37864312992e3492a179f3b1dead8562c91f434e51a14975210472de60"
+        },
+        {
+          "path": "Tests/ArchiveKitTests/Fixtures/README.md",
+          "sha256": "7df8fab29c6d2a8647b17a000119d465cd6388330bc6ebf4f443bc79da2295cf"
+        },
+        {
+          "path": "Tests/ArchiveKitTests/Fixtures/cab.cab",
+          "sha256": "0672797c111fca020fefe1b4b86de410f0eed36b52482a5bd282527392124d0e"
+        },
+        {
+          "path": "Tests/ArchiveKitTests/Fixtures/cpio.rpm",
+          "sha256": "dcc4f3ab933335bf3822d94079fdf4f0b7ac4c65773ca8e9a973a1cec7c553d6"
+        },
+        {
+          "path": "Tests/ArchiveKitTests/Fixtures/lha.lzh",
+          "sha256": "35fa46a93d8fb0c1697afcc8c0aea0ad355e37296cfda8e87e36d6f61ea8f4cd"
+        },
+        {
+          "path": "Tests/ArchiveKitTests/Fixtures/rar4.rar",
+          "sha256": "d421b86f6290aefad61b2a36737253b2b30fe27c156bd95abfc230f24fe0307e"
+        },
+        {
+          "path": "Tests/ArchiveKitTests/Fixtures/rar5.rar",
+          "sha256": "35d75e315d164d2e329afc28f7d844f013271b4fcffd4ddd78efcdd114a383a7"
+        },
+        {
+          "path": "Tests/ArchiveKitTests/FormatCoverageTests.swift",
+          "sha256": "9198e9d2b319c3ecce78a6f5af5c7a7f333213f04bb6913be2c78603e8f068e6"
+        },
+        {
+          "path": "Tests/ArchiveKitTests/Test.swift",
+          "sha256": "c503400a5f8f1eabf8b287612aece09fb8bcadaf6368cc57d0600463125b4ab0"
+        },
+        {
+          "path": "Upstream.versions",
+          "sha256": "6a812367aef0d90adc3df4a712f698d38aa6798f5164e2b5bea63a122b634b49"
+        },
+        {
+          "path": "Vendor/CMakeLists.txt",
+          "sha256": "addb0ebf09db84a8abe459b8b022d08762d2ce8daad646605016eb7eaa5291e0"
+        },
+        {
+          "path": "Vendor/filter_fork_stub.c",
+          "sha256": "be03504c227542efa36968c5f6db70be04b255d6b33fa17f4638b0262766e92b"
+        }
+      ],
+      "patched_files": [],
+      "repository": "https://github.com/Lakr233/libarchive.xcframework.git"
+    },
+    {
+      "name": "swift-argument-parser",
+      "revision": "46989693916f56d1186bd59ac15124caef896560",
+      "archive_sha256": "4d964f874b251abc280ee28f0f187de3c13a6122a9561524f66a10768ca2d837",
+      "original_files": [
+        {
+          "path": ".github/ISSUE_TEMPLATE/BUG_REPORT.md",
+          "sha256": "8d80293c6aa29e891629d40ce29193a809f77e9e7eb84d8d16c80e3364be27dc"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/FEATURE_REQUEST.md",
+          "sha256": "c79733787ac3eb8104d1931e353e61b819df497d95de1c94fa0efc451ac32879"
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/config.yml",
+          "sha256": "7fb95e41ccc2098a9a09bb6e34c74aff26ed7a3e0e669a32ed7ea18691c8b984"
+        },
+        {
+          "path": ".github/PULL_REQUEST_TEMPLATE/NEW.md",
+          "sha256": "f6d9ef549511e1555dea7b12c765529f1a901897dc7810d947da7a4e54eb9629"
+        },
+        {
+          "path": ".github/PULL_REQUEST_TEMPLATE.md",
+          "sha256": "52efcf2a5d2eca918e1dc56b30173402fbba45fbe1833ae6833cd9456c1d4049"
+        },
+        {
+          "path": ".gitignore",
+          "sha256": "13cea7cd50cc9d5c80f1d9096229d460c77379cb845ad526e330b19cf895a698"
+        },
+        {
+          "path": ".spi.yml",
+          "sha256": "4e36be0daf7091270aca1cfb2ad73ccb5ffe5ed44e0cac66f18490bc2a398cf0"
+        },
+        {
+          "path": "CHANGELOG.md",
+          "sha256": "90cf99b55b5a8c325160859d0237faca8baf87894c83fe72a38dbedc3b47e1f6"
+        },
+        {
+          "path": "CMakeLists.txt",
+          "sha256": "7cc762e69eaa9a813473b9d824a467b78b703060b7ebbd3054e8a19719aa8c8a"
+        },
+        {
+          "path": "CODE_OF_CONDUCT.md",
+          "sha256": "2d04ee0ce4960a79aa1d3b10fe43a94d63eb9739d13403b6e096daf47bd3bcb9"
+        },
+        {
+          "path": "CONTRIBUTING.md",
+          "sha256": "bf573ed19fb90d0cbfa73a2a455bfe639ca562ed623bb815685bfeb5acebb997"
+        },
+        {
+          "path": "Examples/CMakeLists.txt",
+          "sha256": "54310ede98c3bcb6b0fb6c496e50e1f9fac78a9895c44bb7d9dd6fd742f489a8"
+        },
+        {
+          "path": "Examples/count-lines/CountLines.swift",
+          "sha256": "41a1b2c380b0fbf6ed3f3a335f13ff6bbd70b6fe2a7a2c53a5c62121fe77526a"
+        },
+        {
+          "path": "Examples/math/Math.swift",
+          "sha256": "d2e89c7ee0b8dd00bc57ca7531c7489fc5b3af158b81861e35573a8222ee0b0b"
+        },
+        {
+          "path": "Examples/repeat/Repeat.swift",
+          "sha256": "3f011e3d0ac5bbecc09309dd19ec39bc01eabb809fb1f56d721384197f0021df"
+        },
+        {
+          "path": "Examples/roll/SplitMix64.swift",
+          "sha256": "3e90899ecb02868c36ce68edd5416e2bc917f6afdba3e2beaa589a9b74295ae6"
+        },
+        {
+          "path": "Examples/roll/main.swift",
+          "sha256": "c94cbc7e67d9f4a3a6d917a6cde881b7a263da022a5c3f47898bae7e48866118"
+        },
+        {
+          "path": "LICENSE.txt",
+          "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+        },
+        {
+          "path": "Package.swift",
+          "sha256": "5c0ea7f615b82bfb850c64f66224124a7041e1d0004406543cd24c8ab526d84e"
+        },
+        {
+          "path": "Package@swift-5.8.swift",
+          "sha256": "7bb6825ac51434e0b987b446a7a84d277fa45e867e0aae7165ff81d1cf3c0241"
+        },
+        {
+          "path": "Plugins/GenerateManual/GenerateManualPlugin.swift",
+          "sha256": "575e8a725fb97085e511bef3326f66ad56e3cdb608531ecc48f918d53d20fdd5"
+        },
+        {
+          "path": "Plugins/GenerateManual/GenerateManualPluginError.swift",
+          "sha256": "382610b01be96c80213655cfcb01a2325736806876ac3de85dc18923e93b46ba"
+        },
+        {
+          "path": "Plugins/GenerateManual/PackagePlugin+Helpers.swift",
+          "sha256": "b5c52c33522349908207b07670938d07249a729e6c898c6d23c243ff312e63bf"
+        },
+        {
+          "path": "README.md",
+          "sha256": "6dbf4401cd38f6045efc1ef140e276e6a79ec533c42daa12f3d7583403d41b41"
+        },
+        {
+          "path": "Scripts/environment.sh",
+          "sha256": "ffe7e91a24fbfa826eb816f66cdb315097fe841a7b67a476865aec1ad7a4dda0"
+        },
+        {
+          "path": "Sources/ArgumentParser/CMakeLists.txt",
+          "sha256": "cdf129cd4e970f22be051613c48aefa9b8da184acee9b82a5451e22cdea5aa46"
+        },
+        {
+          "path": "Sources/ArgumentParser/Completions/BashCompletionsGenerator.swift",
+          "sha256": "3f2c674e6c4df100397a5bf3d16f9f1b96bf78a004ddcc3dd2048117108dfd52"
+        },
+        {
+          "path": "Sources/ArgumentParser/Completions/CompletionsGenerator.swift",
+          "sha256": "3a92ddceb548998feb199fce75226560136b759d59182b482e5fb1c918c78705"
+        },
+        {
+          "path": "Sources/ArgumentParser/Completions/FishCompletionsGenerator.swift",
+          "sha256": "bd7295d33ae1b4917b6750e3e0e8a666eb6804ec37519b29a5b1b29ae6d6f456"
+        },
+        {
+          "path": "Sources/ArgumentParser/Completions/ZshCompletionsGenerator.swift",
+          "sha256": "c7827505d5b3a4b99fb35a5bef690abbb7d41702b987314a8eab26deb46da75d"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/ArgumentParser.md",
+          "sha256": "f70982d829ee1891cf6f972cbe7f0fbccfb1b90916501afc6b501c78ed1ab93a"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Articles/CommandsAndSubcommands.md",
+          "sha256": "51ff6b453fe2c259fa23de18f087704d4a708cb3ed71f88ddc445f79e86deec2"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Articles/CustomizingCommandHelp.md",
+          "sha256": "93f4be4cc0282bcae2325e57e569fe58d5ca5fe81d984012d7dd5e74c059e3d9"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Articles/CustomizingCompletions.md",
+          "sha256": "846f24d408edfdd7c45aa0a84655a50b0f56893c93513c35174a570f9cfeb4d8"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Articles/CustomizingHelp.md",
+          "sha256": "66994d736c4153653e1cb38df87e9e07ae56922c61a2cca24c4168f3a6862f3e"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Articles/DeclaringArguments.md",
+          "sha256": "c74fe550e164168415e08e9b029b281e2fe0bbd19b468fcdc5b31ec0695c6e52"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Articles/ExperimentalFeatures.md",
+          "sha256": "0660831f315d6f14f7d9000fc7325dc1205d53c445a35eeade9901cefe1b5396"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Articles/GettingStarted.md",
+          "sha256": "43709a59fea70a680ccf6000c112a199de479bae4df7bac0054af9e7b4ce3394"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Articles/InstallingCompletionScripts.md",
+          "sha256": "229e0a5918fe216f510493960ab73778b24a7b0b598a98eea162614eac170a56"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Articles/ManualParsing.md",
+          "sha256": "a4e76296632def8d25b7bd8f798c6edd564dff83091daf2ffcb883e4a6204a61"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Articles/Validation.md",
+          "sha256": "d0ba6507dc1cbacd930a3b3fc9f2ceec7d07b0cad6217a4a0b809d78a9f56608"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Extensions/Argument.md",
+          "sha256": "ac67a06d92c0dfea34b4db3b332d9b84695a9a48c0a94e6ccd19aa69b0bd4a3d"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Extensions/ArgumentArrayParsingStrategy.md",
+          "sha256": "ffdcfd8c016a17e917d0298eb5a40e897fc0aa86c27cd39c9702da3e7f6abe06"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Extensions/AsyncParsableCommand.md",
+          "sha256": "deb3126e09dfe226d748e6b81b85c22af5e124c9592b6666f54629b955907ae4"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Extensions/CommandConfiguration.md",
+          "sha256": "1c7745da8cd45054edf7764655e8cac7187ff460eb7d6a56bc3ebdb01e76abc7"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Extensions/Flag.md",
+          "sha256": "cb24e2faf3a2541c624f9ded4556b72d5ce8bd2e9e3e579e65abc5da5ab2337f"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Extensions/Option.md",
+          "sha256": "df3595f9e411b3966a939b46c74d21b3a084f7c3e0a534fb3ef25081c256ed85"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Extensions/OptionGroup.md",
+          "sha256": "3a3d8664ed0993b33dc06524fcf0a154a86dcc6b2079a7fe28bb4853530c0ffa"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Extensions/ParsableArguments.md",
+          "sha256": "88eaf4e84c7ab1cc453053c418442f3c35d0f7aec6a94d7c6f034e5fe7242675"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Extensions/ParsableCommand.md",
+          "sha256": "8928b006f3d6dd1f30dc2cb337ebe74a32d0645cddd6f736c5939c4442065986"
+        },
+        {
+          "path": "Sources/ArgumentParser/Documentation.docc/Images/repeat.png",
+          "sha256": "72ea7aaf3bb9ea13da117a5d2f811a88874acd1ccea953c5b5ac0f07612a187c"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Properties/Argument.swift",
+          "sha256": "b5d973dd4f10189070843a966f0128adc88f2aa8d5674b9ae782e94891970a93"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Properties/ArgumentHelp.swift",
+          "sha256": "1b433d14e26232360d76c0228b772aa1c0244beeaff68661b691225e6e5617c6"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Properties/ArgumentVisibility.swift",
+          "sha256": "bfae50d525d96698374a01bbbd4ec84438cfd664f716faf0252f133aa1b60b8a"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Properties/CompletionKind.swift",
+          "sha256": "1b8d39a4ca9111459b1920ad77c42be9910576d48cc0c133c59ac6988365e6a6"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Properties/Errors.swift",
+          "sha256": "b1c3b214a91df45d457597fb73e416e1b99787a4c5617ae9fbf579310276be4e"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Properties/Flag.swift",
+          "sha256": "b91d6c3d478955831e164b175fc3416f858de3c5c0a56fcc9fa49c5c4c4028f4"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Properties/NameSpecification.swift",
+          "sha256": "4b1f1ccfa5bee63c48bea3b267c37696cb85b8fa3c81fc203a563bbb2fe83460"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Properties/Option.swift",
+          "sha256": "0d63594b10b4f07bd2eab3e1addefcdfe38d71d17d2837b7b2afaec4cad76209"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Properties/OptionGroup.swift",
+          "sha256": "6fdc2b0e403ab00ceda3e24370e954a0beda994f85d39598c989122f4f36eb6d"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Types/AsyncParsableCommand.swift",
+          "sha256": "1f83323256bc9e0644a0b9e6f237807eced0b68f3f0a178e0a79bad322332aeb"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Types/CommandConfiguration.swift",
+          "sha256": "f7c96db22c05f1b70306f2724d5e95654add1d5e17fedfee8aa316d08d7a3c0d"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Types/EnumerableFlag.swift",
+          "sha256": "742421d98692726168877121e4205460548e0d58d01febc3dbe55f017e1807d0"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Types/ExpressibleByArgument.swift",
+          "sha256": "154d52296efe783b838fa593fdeae42b623f580e4ddb9f6eda1c6a0ad92b39d2"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Types/ParsableArguments.swift",
+          "sha256": "582d442f52e92ab790127923c14bdae2b619b1aa30da16ca4cb2b31bb2fdb9bb"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Types/ParsableArgumentsValidation.swift",
+          "sha256": "4b512544176633d030d0db79a31442232b60baec734ce8af377c583b0adb35d7"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsable Types/ParsableCommand.swift",
+          "sha256": "c2d03e57e761b26d6f14d917c9ef44e0bf5017bbe2a51cedd155a130f82df835"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsing/ArgumentDecoder.swift",
+          "sha256": "dd9acf9a241a452380119100e0861932770bb1c790e376175bd2d19c4508deb2"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsing/ArgumentDefinition.swift",
+          "sha256": "d64c2059325e1315600f37b93a2c54bb1e13a7567f98fb295935905b897d77e6"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsing/ArgumentSet.swift",
+          "sha256": "81ec975516d57a6d66f2093ac4363fada44913a6c5fe011be8ae2a76ff3c219c"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsing/CommandParser.swift",
+          "sha256": "b4f97daa5d04a3c912ba76d09e0360db9369c13154029ba93abb636dcb0a07cb"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsing/InputKey.swift",
+          "sha256": "d2a0ea7c322df046b3cd9a1cd7c7f3459075f6af6eda59f5cbb176cfea4bf638"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsing/InputOrigin.swift",
+          "sha256": "e884dec207daaaf65ab6a8cada278f8ea2293eed8b1343e0f4d58d4302bed9bb"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsing/Name.swift",
+          "sha256": "0387443a567562bb01b137553d5482daf5280b246e070e5b58855b1ad15aba0c"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsing/Parsed.swift",
+          "sha256": "ffe8c86c5c822ac5c5375621d17687326df0030021ba06582271328b5c698474"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsing/ParsedValues.swift",
+          "sha256": "c97d9be69b4557dfcb3485eacd357975fba4ab4d25391b9226ddda2bd69cfaa3"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsing/ParserError.swift",
+          "sha256": "e285ee6bbff586fa558ace6398dea9a5233a7df323a8293a38ea93ee274d95df"
+        },
+        {
+          "path": "Sources/ArgumentParser/Parsing/SplitArguments.swift",
+          "sha256": "51e2523a68a94f90a7c409079777f0ff298e7a78952318e8ac36351d5cce6257"
+        },
+        {
+          "path": "Sources/ArgumentParser/Usage/DumpHelpGenerator.swift",
+          "sha256": "77701feab3b38de6e61441f0a10b8ba71f4ce640300f6202fd704f8bf21e3f4f"
+        },
+        {
+          "path": "Sources/ArgumentParser/Usage/HelpCommand.swift",
+          "sha256": "26b7c9b0c0f4550502e715e588e21b8aeb13ea4a08f596b091581c418b8397a9"
+        },
+        {
+          "path": "Sources/ArgumentParser/Usage/HelpGenerator.swift",
+          "sha256": "9621130b33ab27956948c6325fea8d297c53546e984d4b30cdc00434bf7ea42e"
+        },
+        {
+          "path": "Sources/ArgumentParser/Usage/MessageInfo.swift",
+          "sha256": "d069db48bd1602835d1749427706e88d949e66f94ddbab22c476d1c5ef1ba2f6"
+        },
+        {
+          "path": "Sources/ArgumentParser/Usage/UsageGenerator.swift",
+          "sha256": "e8069f5b19fe65e0a5c8b1141417b51283ddba092b76005b7edae16752f21fe7"
+        },
+        {
+          "path": "Sources/ArgumentParser/Utilities/CollectionExtensions.swift",
+          "sha256": "e5e0379db6be7817a9c503d6a30d2cef76da5ff7cc3eba4584eeb24640ac1afc"
+        },
+        {
+          "path": "Sources/ArgumentParser/Utilities/Platform.swift",
+          "sha256": "8d0c3de8515e2a6378e39bf8c231f84c4c3a58c5d11a0d7ce4d392d9a43e73fb"
+        },
+        {
+          "path": "Sources/ArgumentParser/Utilities/SequenceExtensions.swift",
+          "sha256": "0c9fdb8f42ab97d274ebbd1d5f659a35faba10e1f60531c227589760d4a78ca3"
+        },
+        {
+          "path": "Sources/ArgumentParser/Utilities/StringExtensions.swift",
+          "sha256": "d152f2fad260c8c76609b9cf86a7f58021b89b16e955317f32f8e96aa571c6f8"
+        },
+        {
+          "path": "Sources/ArgumentParser/Utilities/Tree.swift",
+          "sha256": "1c11702021034bb07f7ee5b79a97bf54913985de0b70d65d6aef312f6694359e"
+        },
+        {
+          "path": "Sources/ArgumentParserTestHelpers/CMakeLists.txt",
+          "sha256": "da71fe600fca5727a0876ff055e8a55e6acb073d739eb379ff03380245fb577b"
+        },
+        {
+          "path": "Sources/ArgumentParserTestHelpers/StringHelpers.swift",
+          "sha256": "52121c33e88229ecd321d47127f26930ba5e637c34c99d30a146fdf07d246205"
+        },
+        {
+          "path": "Sources/ArgumentParserTestHelpers/TestHelpers.swift",
+          "sha256": "bd80c2b1469ee80f464c5582763ea8a7417c8e954440254589d5700dea241291"
+        },
+        {
+          "path": "Sources/ArgumentParserToolInfo/CMakeLists.txt",
+          "sha256": "53e74944e838691df441733aec7e8f8106d7e7daeadb42c8157adccb629c9ebd"
+        },
+        {
+          "path": "Sources/ArgumentParserToolInfo/ToolInfo.swift",
+          "sha256": "e357849ac96e4191b0b6c51f2e5b4fb15bb1988906e94761495dd4a616f82f3c"
+        },
+        {
+          "path": "Sources/CMakeLists.txt",
+          "sha256": "ecc4408f65eca82d6c0c8b7fad56cde3978856572dbb9f88e42cb5e21e2781a8"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/CMakeLists.txt",
+          "sha256": "d016c5148d6825cbd6121390bf023e79964332ba533505ef27bfce4db1db8d72"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/CustomParsingEndToEndTests.swift",
+          "sha256": "cf01d4aa899f1bc0c14ee707ad9a06b925ff7a731856e1be31137b0653c34fe1"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/DefaultSubcommandEndToEndTests.swift",
+          "sha256": "7ff8b3a78044791bfc7544f58a452eea17d6f752ec1a1f27a78016ad0f908481"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/DefaultsEndToEndTests.swift",
+          "sha256": "0c7f946439f122a1e1193a0bc1b293429fb8d9aff23ad1b500359048df91ce89"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/EnumEndToEndTests.swift",
+          "sha256": "9afb86e515170b71d9369633e05b195a43eaa3a93a5d346a135bda95b56acb83"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/EqualsEndToEndTests.swift",
+          "sha256": "23f601dc0ac8cbf7fb0824cbd911044ca991abc55f1bb09b4f80532f558443f2"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/FlagsEndToEndTests.swift",
+          "sha256": "a5d8d378a39e72a5da910170aa5c41726e31187ee574871099ad202013b95626"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/JoinedEndToEndTests.swift",
+          "sha256": "7ef6427ef5d45ea56c5cc999119b4721688ed35d3cdd4e4f526da708623ece92"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/LongNameWithShortDashEndToEndTests.swift",
+          "sha256": "fd94d1b274673ac1b3037ec77dbb7064ec7a232d7296fec17c7fde236181d1a4"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/NestedCommandEndToEndTests.swift",
+          "sha256": "0e0a4e9c51a17a5af9941b1bc132d5e23329ef8cc62ef0427419678392a93aed"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/OptionGroupEndToEndTests.swift",
+          "sha256": "8a85d14abab547f287372ea31555b34c1f456fae6850138d3dc0af71cd139d67"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/OptionalEndToEndTests.swift",
+          "sha256": "95384c0504a693b6d5f719f2ae2f80f3bcb4c6ccdd0926192de171f4130f2d4e"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/PositionalEndToEndTests.swift",
+          "sha256": "7fa6eab603f64d452489b3c210646d8781a56e37cc151fbf4e810bb63dfe79e2"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/RawRepresentableEndToEndTests.swift",
+          "sha256": "01859553b72148581cc19288b7d21157ae871065eeaadc908f934d8dc1d3836a"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/RepeatingEndToEndTests+ParsingStrategy.swift",
+          "sha256": "6135cff2e7c355114843ec72c469116cea6f7bd249e8e103f3f20141c47704f2"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/RepeatingEndToEndTests.swift",
+          "sha256": "a12ef626968d325589b6843d939fa50b2542f339dbbe2c6cf171432f53e2fc7d"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/ShortNameEndToEndTests.swift",
+          "sha256": "047b80ca1a906dd99f185981fd99fbc34e77e7f1b4a23dd4f1d89868e468af01"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/SimpleEndToEndTests.swift",
+          "sha256": "3963ef9d067be2c09362289f03d5e3cf9daee2246e8fb1b6b9f335839c5354ff"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/SingleValueParsingStrategyTests.swift",
+          "sha256": "40f66a9f1deb182ad2209b20996a2545495dc71140d0736f5b0beba47adcbab3"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/SourceCompatEndToEndTests.swift",
+          "sha256": "f78dc922d3f007c0d8d01d9480f0e98c8c18d42e024404dc3395602ff7442eb8"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/SubcommandEndToEndTests.swift",
+          "sha256": "6438d877ed68f543d34634c8b9d174a5cfc643cde866f9afbc743f856af23de2"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/TransformEndToEndTests.swift",
+          "sha256": "0f8a200c38930aeaa10f6543dc9e3c227bed4b0d1d0edf9af98311ea60fe9fb7"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/UnparsedValuesEndToEndTest.swift",
+          "sha256": "3c64da005a6ecb37e594f32634ca8387a8948fc8eabafcb91809c083138a14f4"
+        },
+        {
+          "path": "Tests/ArgumentParserEndToEndTests/ValidationEndToEndTests.swift",
+          "sha256": "9ab2543939cb515265617e8f83eb2cb15aedd5c3616e874211f83a19315b2a09"
+        },
+        {
+          "path": "Tests/ArgumentParserExampleTests/CountLinesExampleTests.swift",
+          "sha256": "3d6e23e8873e061ebce605d85f401fdf4b4c608aee0897605291ee51033315d7"
+        },
+        {
+          "path": "Tests/ArgumentParserExampleTests/CountLinesTest.txt",
+          "sha256": "5adc0acbc7a11061204a8cb868fa983a31d421ad5a946ddb5ed3446c460972d0"
+        },
+        {
+          "path": "Tests/ArgumentParserExampleTests/MathExampleTests.swift",
+          "sha256": "9884116381b0737e3b2111b477528e48c373d024b9e76942b7902f96e92244a5"
+        },
+        {
+          "path": "Tests/ArgumentParserExampleTests/RepeatExampleTests.swift",
+          "sha256": "90e542c9e83e8c5fd289cf37e8a172b7bb248dbead8a4b0a80eeed1477e393e4"
+        },
+        {
+          "path": "Tests/ArgumentParserExampleTests/RollDiceExampleTests.swift",
+          "sha256": "d77a9ea992c058013b8943781d2f3a813857367d35795e083beef9d6637fc7f3"
+        },
+        {
+          "path": "Tests/ArgumentParserGenerateManualTests/CountLinesGenerateManualTests.swift",
+          "sha256": "d7f8a9cc642d9af426727e65e4d08cdf955fafa02f5138e7f354d5a37e19e774"
+        },
+        {
+          "path": "Tests/ArgumentParserGenerateManualTests/MathGenerateManualTests.swift",
+          "sha256": "6f6df232578ae79496a59b9e6f7ec68cca867cdef0ffde4a7a62812ad6014928"
+        },
+        {
+          "path": "Tests/ArgumentParserGenerateManualTests/RepeatGenerateManualTests.swift",
+          "sha256": "4ab6cc3f076c731658b05d7f01021e07f9c6dafb2649ab5adc5da1edfc86f071"
+        },
+        {
+          "path": "Tests/ArgumentParserGenerateManualTests/RollDiceGenerateManualTests.swift",
+          "sha256": "68b787e1887266533a0855133bba44c97b054c8c955db3965998f1610aba4670"
+        },
+        {
+          "path": "Tests/ArgumentParserPackageManagerTests/CMakeLists.txt",
+          "sha256": "b89074b7ccd3e5eaca75186dfd365bdc308702d78b8081c088fd4ae1b9965b4c"
+        },
+        {
+          "path": "Tests/ArgumentParserPackageManagerTests/HelpTests.swift",
+          "sha256": "f28881af534e72ea37d5e1bd595e23e79587da32c07af650ea23e77ed6c05045"
+        },
+        {
+          "path": "Tests/ArgumentParserPackageManagerTests/PackageManager/Clean.swift",
+          "sha256": "f5ac3727c35660698d1721fdb56faaa250108b01cace204acf75d08c2e3284f4"
+        },
+        {
+          "path": "Tests/ArgumentParserPackageManagerTests/PackageManager/Config.swift",
+          "sha256": "0835d3c0c7f3b37707837968e1ede7ceb9d438c60c4bea9ca2771cb642f3c547"
+        },
+        {
+          "path": "Tests/ArgumentParserPackageManagerTests/PackageManager/Describe.swift",
+          "sha256": "5314b25661cb38ac3dc0bc52b021eefed6657437cf2cd718c4343306817a0ba5"
+        },
+        {
+          "path": "Tests/ArgumentParserPackageManagerTests/PackageManager/GenerateXcodeProject.swift",
+          "sha256": "92c0b42419ae82cf5b4e9a549c15718fa2ee9a484344888276f7b995ec7924a1"
+        },
+        {
+          "path": "Tests/ArgumentParserPackageManagerTests/PackageManager/Options.swift",
+          "sha256": "7fc5c4aa4e3b2e201691a46c3af3eff40d702c3fc16b39a87a25ea0ad0ddedfe"
+        },
+        {
+          "path": "Tests/ArgumentParserPackageManagerTests/Tests.swift",
+          "sha256": "5ec4a93f3ebb69d0a381eb7d0a25cec8d3247646f123da23b685c70df5b68967"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/CMakeLists.txt",
+          "sha256": "ed5cc811913752876a78abbe836fabae47022db2b32cfb37dc527bad9dd7ed90"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/CompletionScriptTests.swift",
+          "sha256": "cde700f00a234131eb300468c5c4d7639ecf6027e00efb4b2dc7232265648651"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/DumpHelpGenerationTests.swift",
+          "sha256": "37697e3df17bab57cacf18575b6282f4e36b488f581fcd1272a11acbb439f392"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/ErrorMessageTests.swift",
+          "sha256": "f06352851373777dc3ec6e3c2ad2730c4f6860eb6352c53bff8f619072e49651"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/ExitCodeTests.swift",
+          "sha256": "5efdf8463d62867e3f4da2f35b09cb6b47144f094a9718f7d34d4f3011d7fdfe"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/HelpGenerationTests+AtArgument.swift",
+          "sha256": "b2577779b38ad0c6f96656c2304d0c2fb1350fe004d36b8ec7e3a748b1dd1f25"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/HelpGenerationTests+AtOption.swift",
+          "sha256": "8d473d652086d8e7990233f95b267a8dd5423946ca70bb3e1a21a1d8ee549424"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/HelpGenerationTests+GroupName.swift",
+          "sha256": "bb23f328fdfc20457be08c823cc2337a1f34b0b4ca8f605d07127db7fc28f713"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/HelpGenerationTests.swift",
+          "sha256": "2cfd10c1d5e1564cf4b53b933481180aeb6902cffb8e29124c964f1c3d3acb79"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/InputOriginTests.swift",
+          "sha256": "7bc520b4a3d86288ac9d612deaf60c16a448febec8b4e26b2382e9c5d684d5bd"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/MirrorTests.swift",
+          "sha256": "5cf8a2cdee2d1d5707a9f763f8d44559033c21df1f43e78f5a564edfcffcb588"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/NameSpecificationTests.swift",
+          "sha256": "f2714c3b9600b0a4ed1b9dbc37e5e8d37b1d603122f3a01b79fa53b07f184568"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/ParsableArgumentsValidationTests.swift",
+          "sha256": "fad08478c23201ad04e98400f57fa5674d596d8cffe19cea539a648a3dbbb174"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/SendableTests.swift",
+          "sha256": "0bf984b1165b3799043fb9202e005480880aa9cecdae4039e86dffed564c8d37"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/SequenceExtensionTests.swift",
+          "sha256": "a51613751a8d785b3496187c39d876199a06030bb7cd6ea81bb44513eda33f1a"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/SplitArgumentTests.swift",
+          "sha256": "d73e61c8eeb0ac905cccf9523e2bd0245dc7ea0f4b4d755f09bb8e5f283cf911"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/StringEditDistanceTests.swift",
+          "sha256": "56ade78f890943d81778cffcfe4d09aa0717ac85c0060f0f69f1acabdfd1f14e"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/StringSnakeCaseTests.swift",
+          "sha256": "47b2d7726d5d296a459c73dc277dc52b8647c1b8923abe60f874345c61ced244"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/StringWrappingTests.swift",
+          "sha256": "e4a1f4da271dab0457fdd59153b7f00c64f93e8799f7d3fd21c594c3601e788c"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/TreeTests.swift",
+          "sha256": "97054e90d7618e8b4eca363c6f1265ac176ce8290c40120ff32bd6e91f2834da"
+        },
+        {
+          "path": "Tests/ArgumentParserUnitTests/UsageGenerationTests.swift",
+          "sha256": "c4d1e70a0dbbe4ebd47de867510921b6377ea13615604489356d01502644edcc"
+        },
+        {
+          "path": "Tests/CMakeLists.txt",
+          "sha256": "f3f32115229c5bf57fb4e8f68ab2729950b68288459e6c67bc8fa854dd8371fa"
+        },
+        {
+          "path": "Tools/changelog-authors/ChangelogAuthors.swift",
+          "sha256": "5f48c417d882100d95bad80aced6d510bc27337b77f51ae5622a6f31330d23d8"
+        },
+        {
+          "path": "Tools/changelog-authors/Models.swift",
+          "sha256": "c53d5936f5436f5d75df82486734d734edf16916c177b317235e0489038005e2"
+        },
+        {
+          "path": "Tools/changelog-authors/Util.swift",
+          "sha256": "d5fe84bcba338ff26679158a6d356e7a245f59e06f2bee0829653f2a92aedb2d"
+        },
+        {
+          "path": "Tools/generate-manual/AuthorArgument.swift",
+          "sha256": "090495f38b4e857f7ee5d16c91d55105368e8fae2616da70b42421aad3ef76f5"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/ArgumentSynopsis.swift",
+          "sha256": "108c6bc2cd076bb048f2a1a0f3f8dd7acfdd85682c02341fd6e91778f74a2ca7"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/Author.swift",
+          "sha256": "0b76b673a46e1c64e1b048c787fa0047aa70979d5893f268d572fd9eb65f7165"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/Authors.swift",
+          "sha256": "89a66124149cf509183de73201e9070a92f91cc823d948f424b32ff0b310b6eb"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/Core/Container.swift",
+          "sha256": "1ddc1e6463f68cd255ed96039c2ffb99f0205ef6a242007ea1ac55469fef3d8c"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/Core/Empty.swift",
+          "sha256": "df0becf48b12811da5785ed90b8ea6f6d1e3b8adea4416d2bd24cf229e5701b5"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/Core/ForEach.swift",
+          "sha256": "31b2b969479c34ac5ac071257c52b48fff06dff5a1b80c97d101fb6ff47a4ca2"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/Core/MDocASTNodeWrapper.swift",
+          "sha256": "67b9e9ac8cf4766ee23c66ed3823817a747aeb79d82dc439ccb4448bb52a5c1d"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/Core/MDocBuilder.swift",
+          "sha256": "98928dd50360fccacc40137c622878373ca098aa39d6d14132126751ee05401a"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/Core/MDocComponent.swift",
+          "sha256": "a1e00c64b31592b75349ffa53c2ca5ef9f56c6dddfa1ae105c251f3888a40426"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/Document.swift",
+          "sha256": "e7290ce25962fc0b48341872eb0ea0bc76b68dba81dd247f8e4dd81979edf0de"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/DocumentDate.swift",
+          "sha256": "9e3639d576a332996456f1cd5d9b79d6bb30faa29c0849c352ef50a4db6b60b2"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/Exit.swift",
+          "sha256": "c27376f17265e4b23d0ad8155d0a237393c870dafada0c1bddbb70822acc2c96"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/List.swift",
+          "sha256": "53d75c8ab3c81a850a3e5202fd207de415e89b9863cde284df046a9a16c56347"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/MultiPageDescription.swift",
+          "sha256": "0eb31a25cc42506ce23c419155488a6c565897e8f1575de9bee149de04dc010f"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/Name.swift",
+          "sha256": "b6c76838b7a68cb362667eddb36cb189e2dfa51b928c5723df22c9ba5db6867b"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/Preamble.swift",
+          "sha256": "0799318306bc5fd842277a1d6b71d754af9c6b57583d009011ba72120ff30104"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/Section.swift",
+          "sha256": "d50345972a6606b1f1e5fb682ce51d5926e32fbca9091afbdb7dd17bb33f6ddc"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/SeeAlso.swift",
+          "sha256": "816e125d0b51fb56e49ebf76240bbb5851549a8f604e92f91776c1cd7b45d5e1"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/SinglePageDescription.swift",
+          "sha256": "8840b0342f33f42b989168e7fdc277f28863a90b5f8d67dc7c7cfd3e6f9114d2"
+        },
+        {
+          "path": "Tools/generate-manual/DSL/Synopsis.swift",
+          "sha256": "456d0d744f4253eb33f62609785152424d85652ab5b5de781742c0ec657637d0"
+        },
+        {
+          "path": "Tools/generate-manual/Extensions/ArgumentParser+MDoc.swift",
+          "sha256": "c51b72405c17744e06bd28e19553691ef9bec9f19dd954d9ac4988565eb9905c"
+        },
+        {
+          "path": "Tools/generate-manual/Extensions/Date+ExpressibleByArgument.swift",
+          "sha256": "4b69b11d50dc4c0e936d789b079f093540e8af939b0d06710c0fe3943929fefe"
+        },
+        {
+          "path": "Tools/generate-manual/Extensions/Process+SimpleAPI.swift",
+          "sha256": "e047f2daba0452c33bbbcff6d3105d894cf77ac9b59fb03681831fac57ed7392"
+        },
+        {
+          "path": "Tools/generate-manual/GenerateManual.swift",
+          "sha256": "71dd56fba64ab438bfb9b6596ac6f7885d877520198b43be763762eb078889d6"
+        },
+        {
+          "path": "Tools/generate-manual/MDoc/MDocASTNode.swift",
+          "sha256": "43aaa74b71810578036459ce1666dbf0488ec050a37c16d31b4eb786d9c732eb"
+        },
+        {
+          "path": "Tools/generate-manual/MDoc/MDocMacro.swift",
+          "sha256": "d546bf912a550dadb8a496bda9bc4c5c69a2b47b9830d4ae96ba8c64e403d3d1"
+        },
+        {
+          "path": "Tools/generate-manual/MDoc/MDocSerializationContext.swift",
+          "sha256": "ecce3efdf0d708462e891c6a2365cdf1ed599b2cfb7de249189c09d084ebf01a"
+        },
+        {
+          "path": "Tools/generate-manual/MDoc/String+Escaping.swift",
+          "sha256": "9c3ea2c1d6063efbdb60355fb2842cab0d415ef509d5928d61d8cf3ce7a37034"
+        },
+        {
+          "path": "cmake/modules/ArgumentParserConfig.cmake.in",
+          "sha256": "049d3dda9b264c8ae28aae492b79c533520348c3914f829d4703ec1833ffda1a"
+        },
+        {
+          "path": "cmake/modules/CMakeLists.txt",
+          "sha256": "124c09115566c97728cfa6089eaf1628ca4cbf39e1be7f76f7d65cabd21b6cf5"
+        },
+        {
+          "path": "cmake/modules/SwiftSupport.cmake",
+          "sha256": "b428e02c65f5c38f19355b133164c17261f615f56342cc1f73b168bbcfde9861"
+        }
+      ],
+      "patched_files": [],
+      "repository": "https://github.com/apple/swift-argument-parser.git"
+    }
+  ],
+  "swift_typechecked": false
+}
