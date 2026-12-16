@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "sourceArchiveSHA256": "f31202c4070c4ef7de9e157e1bd01cb4da3a2150035d74ea5372c5e86f1efac1",
+  "sourceArchiveBytes": 3851686,
+  "archiveEntries": 519,
+  "verifiedRegularFiles": 88,
+  "fakefsMetadataPaths": 520,
+  "busyboxArchitecture": "aarch64",
+  "busyboxSHA256": "4fdbb21a7598f076e5ca490f73ff370a5363e461a0be381e4efde2bc7c7dccee",
+  "converterSources": {
+    "deps/ish/tools/fakefsify.c": "477721b817d6dbfcd16920083189fb36c8baf2ea61fc5885b9b5c0db5f67d51d",
+    "deps/ish/tools/fakefs.c": "37e3d6dc498d226e1739468fbaec2fa83af370bb4e9346b0ad51ac3c0740fcaf",
+    "deps/ish/util/fchdir.c": "08bddafa0386e830b025c4c3713e4eb310079415c17641fe0aec1690e1409127",
+    "deps/ish/fs/fake-db.c": "2b4f628143a7bb6bb7ace8c2cc3e12747709d441e3d8621c13fcdaa29a2fb2ef",
+    "deps/ish/fs/fake-migrate.c": "6f0ff59b5245e29bfeff57333c329ffdede4f5d186cc79f696ccbb6190659eff",
+    "deps/ish/fs/fake-rebuild.c": "b53b00eff0c030f48b887a23cde77f8fdbfe5471c23175ecc779c64a96f3adb3",
+    "deps/fakefsify-host-log.c": "47c39149114c2bda7b3a8036c87db8e7ab70d9768f9258aa9bd959064aa17c1e"
+  },
+  "converterCommand": [
+    "/usr/bin/clang",
+    "-O1",
+    "-I/var/minis/workspace/mdv/deps/ish",
+    "/var/minis/workspace/mdv/deps/ish/tools/fakefsify.c",
+    "/var/minis/workspace/mdv/deps/ish/tools/fakefs.c",
+    "/var/minis/workspace/mdv/deps/ish/util/fchdir.c",
+    "/var/minis/workspace/mdv/deps/ish/fs/fake-db.c",
+    "/var/minis/workspace/mdv/deps/ish/fs/fake-migrate.c",
+    "/var/minis/workspace/mdv/deps/ish/fs/fake-rebuild.c",
+    "/var/minis/workspace/mdv/deps/fakefsify-host-log.c",
+    "-lsqlite3",
+    "-larchive",
+    "-o",
+    "/tmp/rf4/fakefsify-host"
+  ],
+  "converterSHA256": "f9c6571fd45d074da602747c0353297ead267aa3a70e143aa3f8c36db3496972",
+  "rootfsZIP": {
+    "path": "alpine-rootfs.zip",
+    "sha256": "ab3b6123f1cfdc687b3e6f2a7d25c7765b0c0e18f7049082082ad5c0a1e07612",
+    "bytes": 3936900
+  },
+  "rootfsPatchFiles": [
+    {
+      "path": "files/lib/fetch-polyfill.js",
+      "sha256": "e8f179b505b444d6d6fe4efeea385d25c0c65a03f5c5b5aca6ef066cc173b957"
+    },
+    {
+      "path": "files/lib/wasm-polyfill.js",
+      "sha256": "85dd2122eb70ee4c0f172d0623b3925636b269c16692345d10bcb0eb451afd6b"
+    },
+    {
+      "path": "manifest.plist",
+      "sha256": "af04c31999bad711913cd0c939b9ca3516cbf3051522176d65af42b3efa6827d"
+    }
+  ],
+  "resourcesProduced": true,
+  "guestProgramsExecuted": false,
+  "applicationBuilt": false,
+  "deviceExecutionVerified": false,
+  "configuration": "Unmodified official Alpine filesystem; application runtime supplies session setup.",
+  "archiveURL": "https://dl-cdn.alpinelinux.org/alpine/v3.21/releases/aarch64/alpine-minirootfs-3.21.0-aarch64.tar.gz",
+  "checksumURL": "https://dl-cdn.alpinelinux.org/alpine/v3.21/releases/aarch64/alpine-minirootfs-3.21.0-aarch64.tar.gz.sha256",
+  "producer": "deps/prepare-source-rootfs.py",
+  "producerSHA256": "b31357eab75e2ec4248b95e693a43cca9c2d0ac0d000cdcdc2ebb57ac6c0ebba",
+  "publishedResources": [
+    {
+      "path": "deps/resources/alpine-rootfs.zip",
+      "sha256": "ab3b6123f1cfdc687b3e6f2a7d25c7765b0c0e18f7049082082ad5c0a1e07612"
+    },
+    {
+      "path": "deps/resources/RootfsPatch.bundle/files/lib/fetch-polyfill.js",
+      "sha256": "e8f179b505b444d6d6fe4efeea385d25c0c65a03f5c5b5aca6ef066cc173b957"
+    },
+    {
+      "path": "deps/resources/RootfsPatch.bundle/files/lib/wasm-polyfill.js",
+      "sha256": "85dd2122eb70ee4c0f172d0623b3925636b269c16692345d10bcb0eb451afd6b"
+    },
+    {
+      "path": "deps/resources/RootfsPatch.bundle/manifest.plist",
+      "sha256": "af04c31999bad711913cd0c939b9ca3516cbf3051522176d65af42b3efa6827d"
+    }
+  ]
+}

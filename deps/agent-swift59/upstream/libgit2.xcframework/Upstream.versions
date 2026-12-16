@@ -1,0 +1,21 @@
+# Pinned upstream source used to assemble the libgit2 XCFramework.
+# The SHA pin is a full 40-character lowercase commit hash.
+#
+# libgit2 is the only thing cloned. What it needs beyond that comes from the
+# Apple SDKs (zlib, iconv, Security, CoreFoundation, CommonCrypto) or from
+# libgit2's own deps/ directory (xdiff, llhttp, sha1dc), which ships inside the
+# libgit2 checkout and is compiled into the same static archive.
+#
+# LIBGIT2_REF names the binary release tag: upstream.<short ref>.<rev>.
+# CI picks the next free rev on every build, so rebuilding the same upstream
+# after touching the build scripts is fine.
+#
+# "latest" only moves within the pinned major.minor series (1.9.x): a new minor
+# or major of libgit2 changes its C API, and a nightly job must not publish
+# that as a patch release of this package. Move to a new series by hand.
+#
+# Re-pin with: ./Script/resolve-upstream.sh latest --write
+
+LIBGIT2_REPO=https://github.com/libgit2/libgit2.git
+LIBGIT2_VERSION=1.9.7
+LIBGIT2_REF=49e408b3208bc3093757a1c2db938d3590f3f412

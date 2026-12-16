@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "compatibilityProfile": "dopamine-rootless-clt15.3",
+  "packageVersion": "1.15+devkit0.1",
+  "target": "arm64-apple-ios16.0",
+  "appCache": {
+    "path": "/ABSOLUTE/PATH/TO/REVIEWED/app-cache.json",
+    "sha256": "REPLACE_WITH_INDEPENDENTLY_VERIFIED_64_HEX_SHA256"
+  },
+  "engineCache": {
+    "path": "/ABSOLUTE/PATH/TO/REVIEWED/engine-cache.json",
+    "sha256": "REPLACE_WITH_INDEPENDENTLY_VERIFIED_64_HEX_SHA256"
+  }
+}

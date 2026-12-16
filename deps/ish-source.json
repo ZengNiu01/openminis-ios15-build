@@ -1,0 +1,9 @@
+{
+  "repo": "https://github.com/OpenMinis/ish-arm64",
+  "commit": "0fd17a135e78b7a0cf08a4f5831217bbb76ed22f",
+  "gitlinkSource": "https://api.github.com/repos/OpenMinis/OpenMinis/contents/deps/ish?ref=1a71df0f381cefde80bf912b723de6f9831bc177",
+  "archiveSha256": "d26a47031c8ecf306e5c2c20989549be2383100c051c25cd0adab8d6e5c8e526",
+  "archiveBytes": 2990131,
+  "regularFiles": 1852,
+  "verifiedFromOriginalGitlink": true
+}
