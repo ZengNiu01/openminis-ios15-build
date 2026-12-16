@@ -1,0 +1,26 @@
+[
+  {
+    "path": "LICENSE",
+    "bytes": 1072,
+    "sha256": "c675b44364d79e0e4dded2d202544952212c6da5690c1e4d8e5650da8c858f2c",
+    "gitBlobSHA1": "131af4d7007efb0bc917ff2d9de11d3ef7ae7806",
+    "gitTreeVerified": true,
+    "kind": "file",
+    "included": true,
+    "reason": null,
+    "category": "source-or-text-metadata",
+    "executablePermission": false
+  },
+  {
+    "path": "README.md",
+    "bytes": 3972,
+    "sha256": "13ab7082a1ce2e6f76b6a4a42a9f9f86707b68f2060743ef67265207e4492dbd",
+    "gitBlobSHA1": "5fd0bc0751f4e0802907ac994410ab9a1a757751",
+    "gitTreeVerified": true,
+    "kind": "file",
+    "included": true,
+    "reason": null,
+    "category": "source-or-text-metadata",
+    "executablePermission": false
+  }
+]

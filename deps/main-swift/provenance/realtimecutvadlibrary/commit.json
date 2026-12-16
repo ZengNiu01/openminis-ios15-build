@@ -1,0 +1,35 @@
+{
+  "sha": "b059608836a055dc0ce74ca2d0eeb19fc54cb7d4",
+  "node_id": "C_kwDONznyi9oAKGIwNTk2MDg4MzZhMDU1ZGMwY2U3NGNhMmQwZWViMTlmYzU0Y2I3ZDQ",
+  "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/commits/b059608836a055dc0ce74ca2d0eeb19fc54cb7d4",
+  "html_url": "https://github.com/helloooideeeeea/RealTimeCutVADLibrary/commit/b059608836a055dc0ce74ca2d0eeb19fc54cb7d4",
+  "author": {
+    "name": "Yasushi Sakita",
+    "email": "yasushi.sakita@gmail.com",
+    "date": "2026-01-01T08:17:10Z"
+  },
+  "committer": {
+    "name": "Yasushi Sakita",
+    "email": "yasushi.sakita@gmail.com",
+    "date": "2026-01-01T08:17:10Z"
+  },
+  "tree": {
+    "sha": "b6aed7e1221b0e93114ef8dfe68d04bc56f4ead1",
+    "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/trees/b6aed7e1221b0e93114ef8dfe68d04bc56f4ead1"
+  },
+  "message": "fix: resolve App Store validation error by removing redundant static linking\n- Removed onnxruntime and webrtc_audio_processing from explicit dependencies in Package.swift and .podspec.\n- These libraries are already statically linked into the RealTimeCutVADCXXLibrary dylib.\n- This fix prevents the \"minimum OS version\" error during App Store Connect upload caused by redundant framework embedding.",
+  "parents": [
+    {
+      "sha": "3ee973def486fe1397d1c2ec6ee9be13c3e7fa8c",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/commits/3ee973def486fe1397d1c2ec6ee9be13c3e7fa8c",
+      "html_url": "https://github.com/helloooideeeeea/RealTimeCutVADLibrary/commit/3ee973def486fe1397d1c2ec6ee9be13c3e7fa8c"
+    }
+  ],
+  "verification": {
+    "verified": false,
+    "reason": "unsigned",
+    "signature": null,
+    "payload": null,
+    "verified_at": null
+  }
+}

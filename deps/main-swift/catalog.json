@@ -1,0 +1,3406 @@
+{
+  "schemaVersion": 1,
+  "reviewDate": "2026-12-06",
+  "status": "reviewed-source-acquisition-with-explicit-build-blockers",
+  "notOriginalUpstreamLock": true,
+  "candidateLockNotResolverOutput": true,
+  "swiftVersionTarget": "5.9.2",
+  "sdkTarget": "17.2",
+  "hostTarget": "iPhone13ProMax iOS16.1.1",
+  "scope": "four remote main-app packages plus conservative root-manifest declaration closure; excludes separate local Apelin workspace graph",
+  "sourceOnlyPolicy": "UTF8 source and metadata; binary assets inventoried, not exported; fetched scripts never executed",
+  "packages": [
+    {
+      "identity": "abseil-cpp",
+      "repository": "https://github.com/abseil/abseil-cpp",
+      "tag": "20230125.1",
+      "branchObserved": null,
+      "version": "20230125.1",
+      "revision": "c8a2f92586fe9b4e1aff049108f5db8064924d8e",
+      "archiveURL": "https://codeload.github.com/abseil/abseil-cpp/tar.gz/c8a2f92586fe9b4e1aff049108f5db8064924d8e",
+      "archiveSHA256": "d18a8c81cd9e87df0c435cc0bfb29a29e05cf8c6401daeb4480f4a446e08c1f6",
+      "archiveBytes": 2120547,
+      "gitBlobsChecked": null,
+      "mismatches": [],
+      "gitlinks": [],
+      "method": "official tag/branch codeload tar PAX Git commit comment, then pinned-commit codeload archive; all regular-file SHA256 equal; no independent Git tree API due rate limit",
+      "cryptographicSignatureVerified": false,
+      "role": "native-support",
+      "sourcePath": "deps/main-swift/src/abseil-cpp",
+      "inventoryPath": "deps/main-swift/catalog/abseil-cpp.files.json",
+      "sourceFileCount": 1484,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": null,
+      "manifests": []
+    },
+    {
+      "identity": "async-http-client",
+      "repository": "https://github.com/swift-server/async-http-client",
+      "tag": "1.25.2",
+      "version": "1.25.2",
+      "revision": "333f51104b75d1a5b94cb3b99e4c58a3b442c9f7",
+      "tagObjectChain": [
+        {
+          "sha": "333f51104b75d1a5b94cb3b99e4c58a3b442c9f7",
+          "type": "commit",
+          "url": "https://api.github.com/repos/swift-server/async-http-client/git/commits/333f51104b75d1a5b94cb3b99e4c58a3b442c9f7"
+        }
+      ],
+      "tree": "a1c6b0b24f7b2da9dd527adb230e084650fa96bc",
+      "archiveURL": "https://codeload.github.com/swift-server/async-http-client/tar.gz/333f51104b75d1a5b94cb3b99e4c58a3b442c9f7",
+      "archiveSHA256": "24d2d274d2292f2166eb19d5f11d723371ef86883f2cc53916de53ec5984d90b",
+      "archiveBytes": 293099,
+      "gitBlobsChecked": 153,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:38:32Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "transitive-package-declaration",
+      "sourcePath": "deps/main-swift/src/async-http-client",
+      "inventoryPath": "deps/main-swift/catalog/async-http-client.files.json",
+      "sourceFileCount": 153,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 153,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.8",
+          "dependencies": [
+            {
+              "kind": "remote",
+              "identity": "swift-nio",
+              "location": "https://github.com/apple/swift-nio.git",
+              "requirement": {
+                "from": "2.78.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"2.78.0\""
+                ]
+              }
+            },
+            {
+              "kind": "remote",
+              "identity": "swift-nio-ssl",
+              "location": "https://github.com/apple/swift-nio-ssl.git",
+              "requirement": {
+                "from": "2.27.1"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"2.27.1\""
+                ]
+              }
+            },
+            {
+              "kind": "remote",
+              "identity": "swift-nio-http2",
+              "location": "https://github.com/apple/swift-nio-http2.git",
+              "requirement": {
+                "from": "1.19.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.19.0\""
+                ]
+              }
+            },
+            {
+              "kind": "remote",
+              "identity": "swift-nio-extras",
+              "location": "https://github.com/apple/swift-nio-extras.git",
+              "requirement": {
+                "from": "1.13.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.13.0\""
+                ]
+              }
+            },
+            {
+              "kind": "remote",
+              "identity": "swift-nio-transport-services",
+              "location": "https://github.com/apple/swift-nio-transport-services.git",
+              "requirement": {
+                "from": "1.19.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.19.0\""
+                ]
+              }
+            },
+            {
+              "kind": "remote",
+              "identity": "swift-log",
+              "location": "https://github.com/apple/swift-log.git",
+              "requirement": {
+                "from": "1.4.4"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.4.4\""
+                ]
+              }
+            },
+            {
+              "kind": "remote",
+              "identity": "swift-atomics",
+              "location": "https://github.com/apple/swift-atomics.git",
+              "requirement": {
+                "from": "1.0.2"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.0.2\""
+                ]
+              }
+            },
+            {
+              "kind": "remote",
+              "identity": "swift-algorithms",
+              "location": "https://github.com/apple/swift-algorithms.git",
+              "requirement": {
+                "from": "1.0.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.0.0\""
+                ]
+              }
+            }
+          ],
+          "targets": {
+            "CAsyncHTTPClient": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "AsyncHTTPClient": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "AsyncHTTPClientTests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            }
+          },
+          "products": {
+            "AsyncHTTPClient": [
+              "AsyncHTTPClient"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "e931fbe0158b2ceab2d7be69af67e6ef3ccc1265d761a359233bd1aa55c4aa8c",
+          "platformDeclaration": []
+        }
+      ]
+    },
+    {
+      "identity": "realtimecutvadcxxlibrary",
+      "repository": "https://github.com/helloooideeeeea/RealTimeCutVADCXXLibrary",
+      "tag": "v1.0.2",
+      "version": "1.0.2",
+      "revision": "0e4217522995745712cb2684ea74bd69d80d65f1",
+      "tagObjectChain": [
+        {
+          "type": "commit",
+          "sha": "0e4217522995745712cb2684ea74bd69d80d65f1"
+        }
+      ],
+      "tree": "2328ba302fe362bccae8c22307d6eade192057fd",
+      "archiveURL": "https://codeload.github.com/helloooideeeeea/RealTimeCutVADCXXLibrary/tar.gz/0e4217522995745712cb2684ea74bd69d80d65f1",
+      "archiveSHA256": "ebeda2b52fe830729ffa7ddf8ced45b2197c8c0ddccfaec2275c730d4192db80",
+      "archiveBytes": 4242450,
+      "gitBlobsChecked": 31,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:42:03Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "native-support",
+      "sourcePath": "deps/main-swift/src/realtimecutvadcxxlibrary",
+      "inventoryPath": "deps/main-swift/catalog/realtimecutvadcxxlibrary.files.json",
+      "sourceFileCount": 31,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 31,
+      "manifests": []
+    },
+    {
+      "identity": "realtimecutvadlibrary",
+      "repository": "https://github.com/helloooideeeeea/RealTimeCutVADLibrary",
+      "tag": "1.0.14",
+      "version": "1.0.14",
+      "revision": "b059608836a055dc0ce74ca2d0eeb19fc54cb7d4",
+      "tagObjectChain": [
+        {
+          "sha": "57a70f9559f7b19b62f43f0257f47e86d9ae417c",
+          "type": "tag",
+          "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/tags/57a70f9559f7b19b62f43f0257f47e86d9ae417c"
+        },
+        {
+          "sha": "b059608836a055dc0ce74ca2d0eeb19fc54cb7d4",
+          "type": "commit",
+          "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/commits/b059608836a055dc0ce74ca2d0eeb19fc54cb7d4"
+        }
+      ],
+      "tree": "b6aed7e1221b0e93114ef8dfe68d04bc56f4ead1",
+      "archiveURL": "https://codeload.github.com/helloooideeeeea/RealTimeCutVADLibrary/tar.gz/b059608836a055dc0ce74ca2d0eeb19fc54cb7d4",
+      "archiveSHA256": "271d62c6af01fc32e0877ebc20e06958bdfc07db174d9ec8318fc3f40a67dfda",
+      "archiveBytes": 4248061,
+      "gitBlobsChecked": 24,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:38:33Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "direct",
+      "sourcePath": "deps/main-swift/src/realtimecutvadlibrary",
+      "inventoryPath": "deps/main-swift/catalog/realtimecutvadlibrary.files.json",
+      "sourceFileCount": 24,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 24,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.7",
+          "dependencies": [],
+          "targets": {
+            "RealTimeCutVADLibrary": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "RealTimeCutVADCXXLibrary": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "RealTimeCutVADLibrary": [
+              "RealTimeCutVADLibrary"
+            ]
+          },
+          "restrictions": [
+            {
+              "kind": "binaryTarget",
+              "name": "RealTimeCutVADCXXLibrary",
+              "url": "https://github.com/helloooideeeeea/RealTimeCutVADLibraryForXCFramework/releases/download/v1.0.3/RealTimeCutVADCXXLibrary.xcframework.zip",
+              "path": null,
+              "declaredChecksum": "00c4a8cd5a22e634f34d744eb06aa88a4494e12a5f9d4573989129a1f4c7e76d",
+              "downloaded": false,
+              "usableOnDeviceVerified": false,
+              "policy": "artifact-not-downloaded; source-or-verified-device-slice-required"
+            }
+          ],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "b7589a58a19c29d0539a6dc3ccaf9cdb3a338876c016eaa35567362f7babd13b",
+          "platformDeclaration": [
+            "\n        .iOS(.v15),\n        .macOS(.v11)\n    "
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "realtimecutvadlibraryforxcframework",
+      "repository": "https://github.com/helloooideeeeea/RealTimeCutVADLibraryForXCFramework",
+      "tag": "v1.0.3",
+      "version": "1.0.3",
+      "revision": "9607ad9bc7eecca60d3af6b1be139ee5b5174c9c",
+      "tagObjectChain": [
+        {
+          "type": "commit",
+          "sha": "9607ad9bc7eecca60d3af6b1be139ee5b5174c9c"
+        }
+      ],
+      "tree": "d45de6a8c98b39b34ac0e7cc1b362974ac6f134e",
+      "archiveURL": "https://codeload.github.com/helloooideeeeea/RealTimeCutVADLibraryForXCFramework/tar.gz/9607ad9bc7eecca60d3af6b1be139ee5b5174c9c",
+      "archiveSHA256": "0409d7cc76d77531622a2e02a800425b616dae9fc584cc0e34212e93ba79a9e9",
+      "archiveBytes": 2037,
+      "gitBlobsChecked": 2,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:42:03Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "native-support",
+      "sourcePath": "deps/main-swift/src/vad-distribution",
+      "inventoryPath": "deps/main-swift/catalog/realtimecutvadlibraryforxcframework.files.json",
+      "sourceFileCount": 2,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 2,
+      "manifests": []
+    },
+    {
+      "identity": "swift-algorithms",
+      "repository": "https://github.com/apple/swift-algorithms",
+      "tag": "1.0.0",
+      "version": "1.0.0",
+      "revision": "b14b7f4c528c942f121c8b860b9410b2bf57825e",
+      "tagObjectChain": [
+        {
+          "sha": "b14b7f4c528c942f121c8b860b9410b2bf57825e",
+          "type": "commit",
+          "url": "https://api.github.com/repos/apple/swift-algorithms/git/commits/b14b7f4c528c942f121c8b860b9410b2bf57825e"
+        }
+      ],
+      "tree": "51419c3e4ae4edef89933e345782d0b145ce281a",
+      "archiveURL": "https://codeload.github.com/apple/swift-algorithms/tar.gz/b14b7f4c528c942f121c8b860b9410b2bf57825e",
+      "archiveSHA256": "53c4737d21e6a6c9dfcbb996606d432139bd075468c8e37989a43f8867ea5fd2",
+      "archiveBytes": 234094,
+      "gitBlobsChecked": 88,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:41:57Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "transitive-package-declaration",
+      "sourcePath": "deps/main-swift/src/swift-algorithms",
+      "inventoryPath": "deps/main-swift/catalog/swift-algorithms.files.json",
+      "sourceFileCount": 88,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 88,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.1",
+          "dependencies": [
+            {
+              "kind": "remote",
+              "identity": "swift-numerics",
+              "location": "https://github.com/apple/swift-numerics",
+              "requirement": {
+                "from": "1.0.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.0.0\""
+                ]
+              }
+            }
+          ],
+          "targets": {
+            "Algorithms": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "SwiftAlgorithmsTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "Algorithms"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "Algorithms": [
+              "Algorithms"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "9ec33a9a1773df97c8f7d230f7fcb2af7d28a3125114e97b619a03224d8bbda4",
+          "platformDeclaration": []
+        }
+      ]
+    },
+    {
+      "identity": "swift-argument-parser",
+      "repository": "https://github.com/apple/swift-argument-parser",
+      "tag": "1.0.1",
+      "branchObserved": null,
+      "version": "1.0.1",
+      "revision": "d2930e8fcf9c33162b9fcc1d522bc975e2d4179b",
+      "archiveURL": "https://codeload.github.com/apple/swift-argument-parser/tar.gz/d2930e8fcf9c33162b9fcc1d522bc975e2d4179b",
+      "archiveSHA256": "52d8bb05c6bcaef03f6a9ccf4acd595efde1920b6111f052525850a8d0baefa3",
+      "archiveBytes": 144371,
+      "gitBlobsChecked": null,
+      "mismatches": [],
+      "gitlinks": [],
+      "method": "official tag/branch codeload tar PAX Git commit comment, then pinned-commit codeload archive; all regular-file SHA256 equal; no independent Git tree API due rate limit",
+      "cryptographicSignatureVerified": false,
+      "role": "transitive-package-declaration",
+      "sourcePath": "deps/main-swift/src/swift-argument-parser",
+      "inventoryPath": "deps/main-swift/catalog/swift-argument-parser.files.json",
+      "sourceFileCount": 135,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": null,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.2",
+          "dependencies": [],
+          "targets": {
+            "ArgumentParser": {
+              "kind": "target",
+              "localDependencies": [
+                "ArgumentParserToolInfo"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "ArgumentParserTestHelpers": {
+              "kind": "target",
+              "localDependencies": [
+                "ArgumentParser",
+                "ArgumentParserToolInfo"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "ArgumentParserToolInfo": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "roll": {
+              "kind": "target",
+              "localDependencies": [
+                "ArgumentParser"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "math": {
+              "kind": "target",
+              "localDependencies": [
+                "ArgumentParser"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "repeat": {
+              "kind": "target",
+              "localDependencies": [
+                "ArgumentParser"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "changelog-authors": {
+              "kind": "target",
+              "localDependencies": [
+                "ArgumentParser"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "ArgumentParserEndToEndTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "ArgumentParser",
+                "ArgumentParserTestHelpers"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "ArgumentParserUnitTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "ArgumentParser",
+                "ArgumentParserTestHelpers"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "ArgumentParserExampleTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "ArgumentParserTestHelpers"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "ArgumentParserPackageManagerTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "ArgumentParser",
+                "ArgumentParserTestHelpers"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "ArgumentParser": [
+              "ArgumentParser"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [
+            "conditional manifest; target platform/toolchain branches not evaluated",
+            "manifest mutates dependency/target/product arrays"
+          ],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "9e329eb7cefbe67ccfde43c08bd703eb9986858aafd2ac231edd3b69f62232f1",
+          "platformDeclaration": []
+        },
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.5",
+          "dependencies": [],
+          "targets": {
+            "ArgumentParser": {
+              "kind": "target",
+              "localDependencies": [
+                "ArgumentParserToolInfo"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "ArgumentParserTestHelpers": {
+              "kind": "target",
+              "localDependencies": [
+                "ArgumentParser",
+                "ArgumentParserToolInfo"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "ArgumentParserToolInfo": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "roll": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "ArgumentParser"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "math": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "ArgumentParser"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "repeat": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "ArgumentParser"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "changelog-authors": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "ArgumentParser"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "ArgumentParserEndToEndTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "ArgumentParser",
+                "ArgumentParserTestHelpers"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "ArgumentParserUnitTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "ArgumentParser",
+                "ArgumentParserTestHelpers"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "ArgumentParserPackageManagerTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "ArgumentParser",
+                "ArgumentParserTestHelpers"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "ArgumentParserExampleTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "ArgumentParserTestHelpers"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "ArgumentParser": [
+              "ArgumentParser"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package@swift-5.5.swift",
+          "sha256": "72c5f0d9276181c1da5dbdc1f919495e8bcc3f034c1b4384607ccfbff08c18d7",
+          "platformDeclaration": []
+        }
+      ]
+    },
+    {
+      "identity": "swift-atomics",
+      "repository": "https://github.com/apple/swift-atomics",
+      "tag": "1.2.0",
+      "version": "1.2.0",
+      "revision": "cd142fd2f64be2100422d658e7411e39489da985",
+      "tagObjectChain": [
+        {
+          "sha": "cd142fd2f64be2100422d658e7411e39489da985",
+          "type": "commit",
+          "url": "https://api.github.com/repos/apple/swift-atomics/git/commits/cd142fd2f64be2100422d658e7411e39489da985"
+        }
+      ],
+      "tree": "52ce49bc5b1c4e5c4fcef51b1af805df5659a02e",
+      "archiveURL": "https://codeload.github.com/apple/swift-atomics/tar.gz/cd142fd2f64be2100422d658e7411e39489da985",
+      "archiveSHA256": "363bd6c906ae75641387a20f568f804026825bf35d53712a96fb8a7a3ed64546",
+      "archiveBytes": 196803,
+      "gitBlobsChecked": 147,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:41:58Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "transitive-package-declaration",
+      "sourcePath": "deps/main-swift/src/swift-atomics",
+      "inventoryPath": "deps/main-swift/catalog/swift-atomics.files.json",
+      "sourceFileCount": 147,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 147,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.9",
+          "dependencies": [],
+          "targets": {
+            "_AtomicsShims": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "Atomics": {
+              "kind": "target",
+              "localDependencies": [
+                "_AtomicsShims"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "AtomicsTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "Atomics"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "Atomics": [
+              "Atomics"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "064addeb60a391ebdc333d2ba0caee796693c5afeb1bb803f96092024baa3ab2",
+          "platformDeclaration": []
+        },
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.7",
+          "dependencies": [],
+          "targets": {
+            "_AtomicsShims": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "Atomics": {
+              "kind": "target",
+              "localDependencies": [
+                "_AtomicsShims"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "AtomicsTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "Atomics"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "Atomics": [
+              "Atomics"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package@swift-5.7.swift",
+          "sha256": "48c2d77aa66cf79bf5f961896e15d486824703619f1b64a7680780df4abde4b4",
+          "platformDeclaration": []
+        },
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.7",
+          "dependencies": [],
+          "targets": {
+            "_AtomicsShims": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "Atomics": {
+              "kind": "target",
+              "localDependencies": [
+                "_AtomicsShims"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "AtomicsTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "Atomics"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "Atomics": [
+              "Atomics"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package@swift-5.8.swift",
+          "sha256": "48c2d77aa66cf79bf5f961896e15d486824703619f1b64a7680780df4abde4b4",
+          "platformDeclaration": []
+        }
+      ]
+    },
+    {
+      "identity": "swift-cmark",
+      "repository": "https://github.com/swiftlang/swift-cmark",
+      "tag": "0.9.0",
+      "version": "0.9.0",
+      "revision": "08ddb528923cc1a6527e02b7a1aee9e516ca749a",
+      "tagObjectChain": [
+        {
+          "sha": "08ddb528923cc1a6527e02b7a1aee9e516ca749a",
+          "type": "commit",
+          "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/commits/08ddb528923cc1a6527e02b7a1aee9e516ca749a"
+        }
+      ],
+      "tree": "15395b13f57670f7b99bf9c077f6294bc8b3ff74",
+      "archiveURL": "https://codeload.github.com/swiftlang/swift-cmark/tar.gz/08ddb528923cc1a6527e02b7a1aee9e516ca749a",
+      "archiveSHA256": "84bbb47d2c2ef9144786916bdce22b01dd5bd1d724ba0ec7b7b794e94616a73d",
+      "archiveBytes": 308587,
+      "gitBlobsChecked": 167,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:37:26Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "direct",
+      "sourcePath": "deps/main-swift/src/swift-cmark",
+      "inventoryPath": "deps/main-swift/catalog/swift-cmark.files.json",
+      "sourceFileCount": 167,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 167,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.3",
+          "dependencies": [],
+          "targets": {
+            "cmark-gfm": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "cmark-gfm-extensions": {
+              "kind": "target",
+              "localDependencies": [
+                "cmark-gfm"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "cmark-gfm-bin": {
+              "kind": "target",
+              "localDependencies": [
+                "cmark-gfm",
+                "cmark-gfm-extensions"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "api_test": {
+              "kind": "target",
+              "localDependencies": [
+                "cmark-gfm",
+                "cmark-gfm-extensions"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "cmark-gfm": [
+              "cmark-gfm"
+            ],
+            "cmark-gfm-extensions": [
+              "cmark-gfm-extensions"
+            ],
+            "cmark-gfm-bin": [
+              "cmark-gfm-bin"
+            ],
+            "api_test": [
+              "api_test"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [
+            "conditional manifest; target platform/toolchain branches not evaluated"
+          ],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "60c2250cbae9160395168d8eb3a11aa8b49177b8fd12d8f69bc0b71a83665ee4",
+          "platformDeclaration": [
+            ".windows"
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "swift-collections",
+      "repository": "https://github.com/apple/swift-collections",
+      "tag": "1.1.4",
+      "version": "1.1.4",
+      "revision": "671108c96644956dddcd89dd59c203dcdb36cec7",
+      "tagObjectChain": [
+        {
+          "sha": "671108c96644956dddcd89dd59c203dcdb36cec7",
+          "type": "commit",
+          "url": "https://api.github.com/repos/apple/swift-collections/git/commits/671108c96644956dddcd89dd59c203dcdb36cec7"
+        }
+      ],
+      "tree": "2d25648fc369386ad3e31161d87a28d17ff4d22e",
+      "archiveURL": "https://codeload.github.com/apple/swift-collections/tar.gz/671108c96644956dddcd89dd59c203dcdb36cec7",
+      "archiveSHA256": "e75dbe91b6b834fda13e980e71bd220fa46c9d90aa9053a19dd893c722d679b2",
+      "archiveBytes": 5630630,
+      "gitBlobsChecked": 592,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:42:02Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "transitive-package-declaration",
+      "sourcePath": "deps/main-swift/src/swift-collections",
+      "inventoryPath": "deps/main-swift/catalog/swift-collections.files.json",
+      "sourceFileCount": 592,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 592,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.7",
+          "dependencies": [],
+          "targets": {
+            "_CollectionsTestSupport": {
+              "kind": "target",
+              "localDependencies": [
+                "InternalCollectionsUtilities"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "CollectionsTestSupportTests": {
+              "kind": "target",
+              "localDependencies": [
+                "_CollectionsTestSupport"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "InternalCollectionsUtilities": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "BitCollections": {
+              "kind": "target",
+              "localDependencies": [
+                "InternalCollectionsUtilities"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "BitCollectionsTests": {
+              "kind": "target",
+              "localDependencies": [
+                "BitCollections",
+                "_CollectionsTestSupport",
+                "OrderedCollections"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "DequeModule": {
+              "kind": "target",
+              "localDependencies": [
+                "InternalCollectionsUtilities"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "DequeTests": {
+              "kind": "target",
+              "localDependencies": [
+                "DequeModule",
+                "_CollectionsTestSupport"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "HashTreeCollections": {
+              "kind": "target",
+              "localDependencies": [
+                "InternalCollectionsUtilities"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "HashTreeCollectionsTests": {
+              "kind": "target",
+              "localDependencies": [
+                "HashTreeCollections",
+                "_CollectionsTestSupport"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "HeapModule": {
+              "kind": "target",
+              "localDependencies": [
+                "InternalCollectionsUtilities"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "HeapTests": {
+              "kind": "target",
+              "localDependencies": [
+                "HeapModule",
+                "_CollectionsTestSupport"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "OrderedCollections": {
+              "kind": "target",
+              "localDependencies": [
+                "InternalCollectionsUtilities"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "OrderedCollectionsTests": {
+              "kind": "target",
+              "localDependencies": [
+                "OrderedCollections",
+                "_CollectionsTestSupport"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "_RopeModule": {
+              "kind": "target",
+              "localDependencies": [
+                "InternalCollectionsUtilities"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "RopeModuleTests": {
+              "kind": "target",
+              "localDependencies": [
+                "_RopeModule",
+                "_CollectionsTestSupport"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "Collections": {
+              "kind": "target",
+              "localDependencies": [
+                "BitCollections",
+                "DequeModule",
+                "HashTreeCollections",
+                "HeapModule",
+                "OrderedCollections",
+                "_RopeModule"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "Collections": [
+              "Collections"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [
+            "computed target name"
+          ],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "3058248053fb7a82944b107eb4140a396adbc4da84a288d32c1112ca1b8abf60",
+          "platformDeclaration": [
+            ".macOS, .iOS, .watchOS, .tvOS"
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "swift-docc-plugin",
+      "repository": "https://github.com/swiftlang/swift-docc-plugin",
+      "tag": "1.3.0",
+      "version": "1.3.0",
+      "revision": "26ac5758409154cc448d7ab82389c520fa8a8247",
+      "tagObjectChain": [
+        {
+          "sha": "26ac5758409154cc448d7ab82389c520fa8a8247",
+          "type": "commit",
+          "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/commits/26ac5758409154cc448d7ab82389c520fa8a8247"
+        }
+      ],
+      "tree": "62cb0fe722aa390986a372d13def4d04a6e64879",
+      "archiveURL": "https://codeload.github.com/swiftlang/swift-docc-plugin/tar.gz/26ac5758409154cc448d7ab82389c520fa8a8247",
+      "archiveSHA256": "a1e44d95f9110d4db9a8accca3fb6da89a00a0a132564169f14c05642ae5376e",
+      "archiveBytes": 1365048,
+      "gitBlobsChecked": 123,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:42:04Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "transitive-package-declaration",
+      "sourcePath": "deps/main-swift/src/docc",
+      "inventoryPath": "deps/main-swift/catalog/swift-docc-plugin.files.json",
+      "sourceFileCount": 123,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 123,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.6",
+          "dependencies": [
+            {
+              "kind": "remote",
+              "identity": "swift-docc-symbolkit",
+              "location": "https://github.com/apple/swift-docc-symbolkit",
+              "requirement": {
+                "from": "1.0.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.0.0\""
+                ]
+              }
+            }
+          ],
+          "targets": {
+            "Swift-DocC": {
+              "kind": "plugin",
+              "localDependencies": [
+                "snippet-extract"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "Swift-DocC Preview": {
+              "kind": "plugin",
+              "localDependencies": [
+                "snippet-extract"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "SwiftDocCPluginUtilities": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "SwiftDocCPluginUtilitiesTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "Snippets",
+                "SwiftDocCPluginUtilities",
+                "snippet-extract"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "SwiftDocCPlugin": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "Snippets": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "snippet-extract": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            }
+          },
+          "products": {},
+          "restrictions": [
+            {
+              "kind": "plugin",
+              "name": "Swift-DocC",
+              "url": null,
+              "path": null,
+              "declaredChecksum": null,
+              "downloaded": false,
+              "usableOnDeviceVerified": false,
+              "policy": "plugin-host-execution-and-generated-outputs-not-verified"
+            },
+            {
+              "kind": "plugin",
+              "name": "Swift-DocC Preview",
+              "url": null,
+              "path": null,
+              "declaredChecksum": null,
+              "downloaded": false,
+              "usableOnDeviceVerified": false,
+              "policy": "plugin-host-execution-and-generated-outputs-not-verified"
+            },
+            {
+              "kind": "plugin",
+              "name": "Swift-DocC",
+              "url": null,
+              "path": "Plugins/Swift-DocC Convert",
+              "declaredChecksum": null,
+              "downloaded": false,
+              "usableOnDeviceVerified": false,
+              "policy": "plugin-host-execution-and-generated-outputs-not-verified"
+            },
+            {
+              "kind": "plugin",
+              "name": "Swift-DocC Preview",
+              "url": null,
+              "path": null,
+              "declaredChecksum": null,
+              "downloaded": false,
+              "usableOnDeviceVerified": false,
+              "policy": "plugin-host-execution-and-generated-outputs-not-verified"
+            }
+          ],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "f67a02e922f8b584619ae920b7116c681220a7621b2c8ab8ab8bda872826ce87",
+          "platformDeclaration": [
+            "\n        .macOS(\"10.15.4\"),\n    "
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "swift-docc-symbolkit",
+      "repository": "https://github.com/swiftlang/swift-docc-symbolkit",
+      "tag": "1.0.0",
+      "branchObserved": null,
+      "version": "1.0.0",
+      "revision": "b45d1f2ed151d057b54504d653e0da5552844e34",
+      "archiveURL": "https://codeload.github.com/swiftlang/swift-docc-symbolkit/tar.gz/b45d1f2ed151d057b54504d653e0da5552844e34",
+      "archiveSHA256": "aed4c7f9f733f982d0bb963a678685640abc8bbdaecb2608c66b7e08f8841646",
+      "archiveBytes": 164897,
+      "gitBlobsChecked": null,
+      "mismatches": [],
+      "gitlinks": [],
+      "method": "official tag/branch codeload tar PAX Git commit comment, then pinned-commit codeload archive; all regular-file SHA256 equal; no independent Git tree API due rate limit",
+      "cryptographicSignatureVerified": false,
+      "role": "transitive-package-declaration",
+      "sourcePath": "deps/main-swift/src/swift-docc-symbolkit",
+      "inventoryPath": "deps/main-swift/catalog/swift-docc-symbolkit.files.json",
+      "sourceFileCount": 76,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": null,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.2",
+          "dependencies": [],
+          "targets": {
+            "SymbolKit": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "SymbolKitTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "SymbolKit"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "SymbolKit": [
+              "SymbolKit"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "479a41138b1d1e3a5b31b3c41bdc0564b012b23294ccd3cb403e125f3ce0b67f",
+          "platformDeclaration": []
+        },
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.5",
+          "dependencies": [
+            {
+              "kind": "remote",
+              "identity": "swift-argument-parser",
+              "location": "https://github.com/apple/swift-argument-parser",
+              "requirement": {},
+              "requirementTokens": {
+                "_1": [
+                  ".",
+                  "upToNextMinor",
+                  "(",
+                  "from",
+                  ":",
+                  "\"1.0.1\"",
+                  ")"
+                ]
+              }
+            }
+          ],
+          "targets": {
+            "SymbolKit": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "SymbolKitTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "SymbolKit"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "dump-unified-graph": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            }
+          },
+          "products": {
+            "SymbolKit": [
+              "SymbolKit"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [
+            "computed/range dependency requirement requires SwiftPM evaluation: https://github.com/apple/swift-argument-parser"
+          ],
+          "semanticClosureVerified": false,
+          "path": "Package@swift-5.5.swift",
+          "sha256": "b02f54fc94d3c4f1ef55438b4e5236b03f2824d7446bda5e173ade7fed9eca4d",
+          "platformDeclaration": []
+        }
+      ]
+    },
+    {
+      "identity": "swift-log",
+      "repository": "https://github.com/apple/swift-log",
+      "tag": "1.4.4",
+      "version": "1.4.4",
+      "revision": "6fe203dc33195667ce1759bf0182975e4653ba1c",
+      "tagObjectChain": [
+        {
+          "sha": "ac11c48aa8c409b7b2cf4669ed8e513cbff0b9e6",
+          "type": "tag",
+          "url": "https://api.github.com/repos/apple/swift-log/git/tags/ac11c48aa8c409b7b2cf4669ed8e513cbff0b9e6"
+        },
+        {
+          "sha": "6fe203dc33195667ce1759bf0182975e4653ba1c",
+          "type": "commit",
+          "url": "https://api.github.com/repos/apple/swift-log/git/commits/6fe203dc33195667ce1759bf0182975e4653ba1c"
+        }
+      ],
+      "tree": "bbb964a1682750f1dcf70476691677574c55b3ea",
+      "archiveURL": "https://codeload.github.com/apple/swift-log/tar.gz/6fe203dc33195667ce1759bf0182975e4653ba1c",
+      "archiveSHA256": "72464c460f252e6c8ad5a7d92cccbe28e1b8b8c392c9f2db5ea2f2ce9339211b",
+      "archiveBytes": 47439,
+      "gitBlobsChecked": 50,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:41:56Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "transitive-package-declaration",
+      "sourcePath": "deps/main-swift/src/swift-log",
+      "inventoryPath": "deps/main-swift/catalog/swift-log.files.json",
+      "sourceFileCount": 50,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 50,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.0",
+          "dependencies": [],
+          "targets": {
+            "Logging": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "LoggingTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "Logging"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "Logging": [
+              "Logging"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "1cf75bd9e26f49a5fff226afaa05ad00379c3a5cdfd29993812aa545fc48f8a8",
+          "platformDeclaration": []
+        },
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.6",
+          "dependencies": [],
+          "targets": {
+            "Logging": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "LoggingTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "Logging"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "Logging": [
+              "Logging"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package@swift-5.6.swift",
+          "sha256": "d92d59610b676192cc8d80743575b75ad06ab708febc5da5f453f43667b34baa",
+          "platformDeclaration": []
+        }
+      ]
+    },
+    {
+      "identity": "swift-nio",
+      "repository": "https://github.com/apple/swift-nio",
+      "tag": "2.78.0",
+      "version": "2.78.0",
+      "revision": "27c839f4700069928196cd0e9fa03b22f297078a",
+      "tagObjectChain": [
+        {
+          "sha": "27c839f4700069928196cd0e9fa03b22f297078a",
+          "type": "commit",
+          "url": "https://api.github.com/repos/apple/swift-nio/git/commits/27c839f4700069928196cd0e9fa03b22f297078a"
+        }
+      ],
+      "tree": "0eb0b5493ec8041335919fc6a3622db85511820c",
+      "archiveURL": "https://codeload.github.com/apple/swift-nio/tar.gz/27c839f4700069928196cd0e9fa03b22f297078a",
+      "archiveSHA256": "857163b0db16c012296cf1790fe6dc53f77f2e97e6d134c30e051f63e7da1a8b",
+      "archiveBytes": 1193140,
+      "gitBlobsChecked": 645,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:44:44Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "transitive-package-declaration",
+      "sourcePath": "deps/main-swift/src/n",
+      "inventoryPath": "deps/main-swift/catalog/swift-nio.files.json",
+      "sourceFileCount": 645,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 645,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.9",
+          "dependencies": [
+            {
+              "kind": "remote",
+              "identity": "swift-atomics",
+              "location": "https://github.com/apple/swift-atomics.git",
+              "requirement": {
+                "from": "1.1.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.1.0\""
+                ]
+              }
+            },
+            {
+              "kind": "remote",
+              "identity": "swift-collections",
+              "location": "https://github.com/apple/swift-collections.git",
+              "requirement": {
+                "from": "1.0.2"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.0.2\""
+                ]
+              }
+            },
+            {
+              "kind": "remote",
+              "identity": "swift-system",
+              "location": "https://github.com/apple/swift-system.git",
+              "requirement": {
+                "from": "1.4.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.4.0\""
+                ]
+              }
+            },
+            {
+              "kind": "local",
+              "path": "../swift-atomics"
+            },
+            {
+              "kind": "local",
+              "path": "../swift-collections"
+            },
+            {
+              "kind": "local",
+              "path": "../swift-system"
+            }
+          ],
+          "targets": {
+            "NIOCore": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "_NIODataStructures": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "_NIOBase64": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOEmbedded": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOPosix": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIO": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "_NIOConcurrency": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOFoundationCompat": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "CNIOAtomics": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "CNIOSHA1": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "CNIOLinux": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "CNIODarwin": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "CNIOWindows": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "CNIOWASI": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOConcurrencyHelpers": {
+              "kind": "target",
+              "localDependencies": [
+                "CNIOAtomics"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOHTTP1": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOWebSocket": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "CNIOLLHTTP": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOTLS": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOTestUtils": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "_NIOFileSystem": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOFileSystem": {
+              "kind": "target",
+              "localDependencies": [
+                "_NIOFileSystem"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "_NIOFileSystemFoundationCompat": {
+              "kind": "target",
+              "localDependencies": [
+                "_NIOFileSystem",
+                "NIOFoundationCompat"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOTCPEchoServer": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOTCPEchoClient": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOEchoServer": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore",
+                "NIOConcurrencyHelpers"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOEchoClient": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore",
+                "NIOConcurrencyHelpers"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOHTTP1Server": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore",
+                "NIOHTTP1",
+                "NIOConcurrencyHelpers"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOHTTP1Client": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore",
+                "NIOHTTP1",
+                "NIOConcurrencyHelpers"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOChatServer": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore",
+                "NIOConcurrencyHelpers"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOChatClient": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore",
+                "NIOConcurrencyHelpers"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOWebSocketServer": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore",
+                "NIOHTTP1",
+                "NIOWebSocket"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOWebSocketClient": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore",
+                "NIOHTTP1",
+                "NIOWebSocket"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOMulticastChat": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOUDPEchoServer": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOUDPEchoClient": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOAsyncAwaitDemo": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore",
+                "NIOHTTP1"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOPerformanceTester": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore",
+                "NIOEmbedded",
+                "NIOHTTP1",
+                "NIOFoundationCompat",
+                "NIOWebSocket"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOCrashTester": {
+              "kind": "executableTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore",
+                "NIOEmbedded",
+                "NIOHTTP1",
+                "NIOWebSocket",
+                "NIOFoundationCompat"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOCoreTests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOEmbeddedTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "NIOConcurrencyHelpers",
+                "NIOCore",
+                "NIOEmbedded"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOPosixTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "NIOPosix",
+                "NIOCore",
+                "NIOFoundationCompat",
+                "NIOTestUtils",
+                "NIOConcurrencyHelpers",
+                "NIOEmbedded",
+                "CNIOLinux",
+                "NIOTLS"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOConcurrencyHelpersTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "NIOConcurrencyHelpers",
+                "NIOCore"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIODataStructuresTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "_NIODataStructures"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOBase64Tests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "_NIOBase64"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOHTTP1Tests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "NIOCore",
+                "NIOEmbedded",
+                "NIOPosix",
+                "NIOHTTP1",
+                "NIOFoundationCompat",
+                "NIOTestUtils"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOTLSTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "NIOCore",
+                "NIOEmbedded",
+                "NIOTLS",
+                "NIOFoundationCompat",
+                "NIOTestUtils"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOWebSocketTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "NIOCore",
+                "NIOEmbedded",
+                "NIOWebSocket"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOTestUtilsTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "NIOTestUtils",
+                "NIOCore",
+                "NIOEmbedded",
+                "NIOPosix"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOFoundationCompatTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "NIOCore",
+                "NIOFoundationCompat"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "NIO"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOSingletonsTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "NIOCore",
+                "NIOPosix"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOFileSystemTests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOFileSystemIntegrationTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "NIOCore",
+                "NIOPosix",
+                "_NIOFileSystem",
+                "NIOFoundationCompat"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOFileSystemFoundationCompatTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "_NIOFileSystem",
+                "_NIOFileSystemFoundationCompat"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "NIOCore": [
+              "NIOCore"
+            ],
+            "NIO": [
+              "NIO"
+            ],
+            "NIOEmbedded": [
+              "NIOEmbedded"
+            ],
+            "NIOPosix": [
+              "NIOPosix"
+            ],
+            "_NIOConcurrency": [
+              "_NIOConcurrency"
+            ],
+            "NIOTLS": [
+              "NIOTLS"
+            ],
+            "NIOHTTP1": [
+              "NIOHTTP1"
+            ],
+            "NIOConcurrencyHelpers": [
+              "NIOConcurrencyHelpers"
+            ],
+            "NIOFoundationCompat": [
+              "NIOFoundationCompat"
+            ],
+            "NIOWebSocket": [
+              "NIOWebSocket"
+            ],
+            "NIOTestUtils": [
+              "NIOTestUtils"
+            ],
+            "_NIOFileSystem": [
+              "_NIOFileSystem",
+              "NIOFileSystem"
+            ],
+            "_NIOFileSystemFoundationCompat": [
+              "_NIOFileSystemFoundationCompat"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [
+            "conditional manifest; target platform/toolchain branches not evaluated"
+          ],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "0dd6fb41a0ae13287037daf52271c44126b182bf146d3ea3f979feca6995798f",
+          "platformDeclaration": []
+        }
+      ]
+    },
+    {
+      "identity": "swift-nio-extras",
+      "repository": "https://github.com/apple/swift-nio-extras",
+      "tag": "1.13.0",
+      "version": "1.13.0",
+      "revision": "5334d949febb396a4e2e5235e9fbcd9c3c014bb3",
+      "tagObjectChain": [
+        {
+          "sha": "5334d949febb396a4e2e5235e9fbcd9c3c014bb3",
+          "type": "commit",
+          "url": "https://api.github.com/repos/apple/swift-nio-extras/git/commits/5334d949febb396a4e2e5235e9fbcd9c3c014bb3"
+        }
+      ],
+      "tree": "982f6fb2f114ec4ad2cf2103ed64123717062024",
+      "archiveURL": "https://codeload.github.com/apple/swift-nio-extras/tar.gz/5334d949febb396a4e2e5235e9fbcd9c3c014bb3",
+      "archiveSHA256": "681a80230ed1462ee84b929b9fda96438ec6362772b0de96ba85f63cbff76a6a",
+      "archiveBytes": 98735,
+      "gitBlobsChecked": 126,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:41:51Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "transitive-package-declaration",
+      "sourcePath": "deps/main-swift/src/swift-nio-extras",
+      "inventoryPath": "deps/main-swift/catalog/swift-nio-extras.files.json",
+      "sourceFileCount": 126,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 126,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.6",
+          "dependencies": [
+            {
+              "kind": "remote",
+              "identity": "swift-nio",
+              "location": "https://github.com/apple/swift-nio.git",
+              "requirement": {
+                "from": "2.34.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"2.34.0\""
+                ]
+              }
+            },
+            {
+              "kind": "remote",
+              "identity": "swift-docc-plugin",
+              "location": "https://github.com/apple/swift-docc-plugin",
+              "requirement": {
+                "from": "1.0.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.0.0\""
+                ]
+              }
+            }
+          ],
+          "targets": {
+            "NIOExtras": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOHTTPCompression": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "HTTPServerWithQuiescingDemo": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOWritePCAPDemo": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOWritePartialPCAPDemo": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOExtrasPerformanceTester": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOSOCKS": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOSOCKSClient": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "CNIOExtrasZlib": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOExtrasTests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOHTTPCompressionTests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOSOCKSTests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            }
+          },
+          "products": {
+            "NIOExtras": [
+              "NIOExtras"
+            ],
+            "NIOSOCKS": [
+              "NIOSOCKS"
+            ],
+            "NIOHTTPCompression": [
+              "NIOHTTPCompression"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "df6af61fb5e5b99b2172a783c59274d9c5faf8c70724d56dc9e07695ad70ed03",
+          "platformDeclaration": []
+        },
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.4",
+          "dependencies": [
+            {
+              "kind": "remote",
+              "identity": "swift-nio",
+              "location": "https://github.com/apple/swift-nio.git",
+              "requirement": {
+                "from": "2.34.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"2.34.0\""
+                ]
+              }
+            }
+          ],
+          "targets": {
+            "NIOExtras": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOHTTPCompression": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "HTTPServerWithQuiescingDemo": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOWritePCAPDemo": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOWritePartialPCAPDemo": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOExtrasPerformanceTester": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOSOCKS": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOSOCKSClient": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "CNIOExtrasZlib": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOExtrasTests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOHTTPCompressionTests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOSOCKSTests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            }
+          },
+          "products": {
+            "NIOExtras": [
+              "NIOExtras"
+            ],
+            "NIOSOCKS": [
+              "NIOSOCKS"
+            ],
+            "NIOHTTPCompression": [
+              "NIOHTTPCompression"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package@swift-5.4.swift",
+          "sha256": "23ba5497b8e861737cc083547a164e1e6842bbd40c69d1948b0b24fa46d08d8d",
+          "platformDeclaration": []
+        },
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.5",
+          "dependencies": [
+            {
+              "kind": "remote",
+              "identity": "swift-nio",
+              "location": "https://github.com/apple/swift-nio.git",
+              "requirement": {
+                "from": "2.34.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"2.34.0\""
+                ]
+              }
+            }
+          ],
+          "targets": {
+            "NIOExtras": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOHTTPCompression": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "HTTPServerWithQuiescingDemo": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOWritePCAPDemo": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOWritePartialPCAPDemo": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOExtrasPerformanceTester": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOSOCKS": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOSOCKSClient": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "CNIOExtrasZlib": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOExtrasTests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOHTTPCompressionTests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOSOCKSTests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            }
+          },
+          "products": {
+            "NIOExtras": [
+              "NIOExtras"
+            ],
+            "NIOSOCKS": [
+              "NIOSOCKS"
+            ],
+            "NIOHTTPCompression": [
+              "NIOHTTPCompression"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package@swift-5.5.swift",
+          "sha256": "d113881421b24a1484661da2a11c9c6eb46a61489cd791cae69d91065fdae66b",
+          "platformDeclaration": []
+        }
+      ]
+    },
+    {
+      "identity": "swift-nio-http2",
+      "repository": "https://github.com/apple/swift-nio-http2",
+      "tag": "1.19.0",
+      "version": "1.19.0",
+      "revision": "39ed0e753596afadad920e302ae769b28f3a982b",
+      "tagObjectChain": [
+        {
+          "sha": "39ed0e753596afadad920e302ae769b28f3a982b",
+          "type": "commit",
+          "url": "https://api.github.com/repos/apple/swift-nio-http2/git/commits/39ed0e753596afadad920e302ae769b28f3a982b"
+        }
+      ],
+      "tree": "cf7c09ac1dc9c296277184eb1b0e9e28a07e8ca9",
+      "archiveURL": "https://codeload.github.com/apple/swift-nio-http2/tar.gz/39ed0e753596afadad920e302ae769b28f3a982b",
+      "archiveSHA256": "172fef3abc12b26424be970016864f49e219cefa8355e679bd904a2d81ae706a",
+      "archiveBytes": 6033261,
+      "gitBlobsChecked": 605,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:42:01Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "transitive-package-declaration",
+      "sourcePath": "deps/main-swift/src/swift-nio-http2",
+      "inventoryPath": "deps/main-swift/catalog/swift-nio-http2.files.json",
+      "sourceFileCount": 605,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 605,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.2",
+          "dependencies": [
+            {
+              "kind": "remote",
+              "identity": "swift-nio",
+              "location": "https://github.com/apple/swift-nio.git",
+              "requirement": {
+                "from": "2.32.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"2.32.0\""
+                ]
+              }
+            }
+          ],
+          "targets": {
+            "NIOHTTP2Server": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOHTTP2PerformanceTester": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOHTTP2": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOHPACK": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOHTTP2Tests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOHPACKTests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            }
+          },
+          "products": {
+            "NIOHTTP2": [
+              "NIOHTTP2"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "a9c81cb1823c0e1c6ee0d4c9fc0a2e1fcfe515e049828e9438df1c0544157eb9",
+          "platformDeclaration": []
+        }
+      ]
+    },
+    {
+      "identity": "swift-nio-ssl",
+      "repository": "https://github.com/apple/swift-nio-ssl",
+      "tag": "2.27.1",
+      "version": "2.27.1",
+      "revision": "a9fa5efd86e7ce2e5c1b6de113262e58035ca251",
+      "tagObjectChain": [
+        {
+          "sha": "a9fa5efd86e7ce2e5c1b6de113262e58035ca251",
+          "type": "commit",
+          "url": "https://api.github.com/repos/apple/swift-nio-ssl/git/commits/a9fa5efd86e7ce2e5c1b6de113262e58035ca251"
+        }
+      ],
+      "tree": "6968afce6200cd5158016275b139e5e056e58cbc",
+      "archiveURL": "https://codeload.github.com/apple/swift-nio-ssl/tar.gz/a9fa5efd86e7ce2e5c1b6de113262e58035ca251",
+      "archiveSHA256": "fa4d0e62f99925af6573b829e907ffcedcb76329532f6c226494353b602f587f",
+      "archiveBytes": 2624226,
+      "gitBlobsChecked": 700,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:41:55Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "transitive-package-declaration",
+      "sourcePath": "deps/main-swift/src/swift-nio-ssl",
+      "inventoryPath": "deps/main-swift/catalog/swift-nio-ssl.files.json",
+      "sourceFileCount": 700,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 700,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.8",
+          "dependencies": [
+            {
+              "kind": "remote",
+              "identity": "swift-nio",
+              "location": "https://github.com/apple/swift-nio.git",
+              "requirement": {
+                "from": "2.54.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"2.54.0\""
+                ]
+              }
+            },
+            {
+              "kind": "remote",
+              "identity": "swift-docc-plugin",
+              "location": "https://github.com/swiftlang/swift-docc-plugin.git",
+              "requirement": {
+                "from": "1.0.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.0.0\""
+                ]
+              }
+            },
+            {
+              "kind": "local",
+              "path": "../swift-nio"
+            }
+          ],
+          "targets": {
+            "CNIOBoringSSL": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "CNIOBoringSSLShims": {
+              "kind": "target",
+              "localDependencies": [
+                "CNIOBoringSSL"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "NIOSSL": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOTLSServer": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOSSLHTTP1Client": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOSSLPerformanceTester": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOSSLTests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            }
+          },
+          "products": {
+            "NIOSSL": [
+              "NIOSSL"
+            ],
+            "NIOTLSServer": [
+              "NIOTLSServer"
+            ],
+            "NIOSSLHTTP1Client": [
+              "NIOSSLHTTP1Client"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [
+            "conditional manifest; target platform/toolchain branches not evaluated"
+          ],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "8fb8e94f0c3e10e528e5fb463b735398decf0610ee9e993feac3e7ee5339a4ee",
+          "platformDeclaration": []
+        }
+      ]
+    },
+    {
+      "identity": "swift-nio-transport-services",
+      "repository": "https://github.com/apple/swift-nio-transport-services",
+      "tag": "1.19.0",
+      "version": "1.19.0",
+      "revision": "e7403c35ca6bb539a7ca353b91cc2d8ec0362d58",
+      "tagObjectChain": [
+        {
+          "sha": "e7403c35ca6bb539a7ca353b91cc2d8ec0362d58",
+          "type": "commit",
+          "url": "https://api.github.com/repos/apple/swift-nio-transport-services/git/commits/e7403c35ca6bb539a7ca353b91cc2d8ec0362d58"
+        }
+      ],
+      "tree": "f41291a31abba2a420d1d558791a3f0cad90b7fb",
+      "archiveURL": "https://codeload.github.com/apple/swift-nio-transport-services/tar.gz/e7403c35ca6bb539a7ca353b91cc2d8ec0362d58",
+      "archiveSHA256": "872f774e78c33e50c7445042c8704632d1aca11dd6ac72eaefdfcba659f1a319",
+      "archiveBytes": 72515,
+      "gitBlobsChecked": 59,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:41:53Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "transitive-package-declaration",
+      "sourcePath": "deps/main-swift/src/niots",
+      "inventoryPath": "deps/main-swift/catalog/swift-nio-transport-services.files.json",
+      "sourceFileCount": 59,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 59,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.6",
+          "dependencies": [
+            {
+              "kind": "remote",
+              "identity": "swift-nio",
+              "location": "https://github.com/apple/swift-nio.git",
+              "requirement": {
+                "from": "2.58.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"2.58.0\""
+                ]
+              }
+            },
+            {
+              "kind": "remote",
+              "identity": "swift-atomics",
+              "location": "https://github.com/apple/swift-atomics.git",
+              "requirement": {
+                "from": "1.0.2"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.0.2\""
+                ]
+              }
+            },
+            {
+              "kind": "remote",
+              "identity": "swift-docc-plugin",
+              "location": "https://github.com/apple/swift-docc-plugin",
+              "requirement": {
+                "from": "1.0.0"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.0.0\""
+                ]
+              }
+            }
+          ],
+          "targets": {
+            "NIOTransportServices": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOTSHTTPClient": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOTSHTTPServer": {
+              "kind": "executableTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "NIOTransportServicesTests": {
+              "kind": "testTarget",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            }
+          },
+          "products": {
+            "NIOTransportServices": [
+              "NIOTransportServices"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "c694467eb4f437fe84e4246b49bb2e1cfe2962bf84dbb40107476ba1178937df",
+          "platformDeclaration": []
+        }
+      ]
+    },
+    {
+      "identity": "swift-numerics",
+      "repository": "https://github.com/apple/swift-numerics",
+      "tag": "1.0.0",
+      "version": "1.0.0",
+      "revision": "1e5cbc4e2142677d6695036a748344c8edb83e5c",
+      "tagObjectChain": [
+        {
+          "sha": "1e5cbc4e2142677d6695036a748344c8edb83e5c",
+          "type": "commit",
+          "url": "https://api.github.com/repos/apple/swift-numerics/git/commits/1e5cbc4e2142677d6695036a748344c8edb83e5c"
+        }
+      ],
+      "tree": "4088e93fb52d4400a68a76772bf4c0c2362ae62e",
+      "archiveURL": "https://codeload.github.com/apple/swift-numerics/tar.gz/1e5cbc4e2142677d6695036a748344c8edb83e5c",
+      "archiveSHA256": "616f4c87a17ea0d928c819e9fe48e6e2f7750bee30e480028539f43189126c82",
+      "archiveBytes": 55896,
+      "gitBlobsChecked": 53,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:42:00Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "transitive-package-declaration",
+      "sourcePath": "deps/main-swift/src/swift-numerics",
+      "inventoryPath": "deps/main-swift/catalog/swift-numerics.files.json",
+      "sourceFileCount": 53,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 53,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.0",
+          "dependencies": [],
+          "targets": {
+            "ComplexModule": {
+              "kind": "target",
+              "localDependencies": [
+                "RealModule"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "Numerics": {
+              "kind": "target",
+              "localDependencies": [
+                "ComplexModule",
+                "RealModule"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "RealModule": {
+              "kind": "target",
+              "localDependencies": [
+                "_NumericsShims"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "_NumericsShims": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "_TestSupport": {
+              "kind": "target",
+              "localDependencies": [
+                "Numerics"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "ComplexTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "_TestSupport"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "RealTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "_TestSupport"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "ComplexLog": {
+              "kind": "target",
+              "localDependencies": [
+                "Numerics",
+                "_TestSupport"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "ComplexLog1p": {
+              "kind": "target",
+              "localDependencies": [
+                "Numerics",
+                "_TestSupport"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "ComplexModule": [
+              "ComplexModule"
+            ],
+            "Numerics": [
+              "Numerics"
+            ],
+            "RealModule": [
+              "RealModule"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "f123a719c55d4af5ef43dadcac9c390eaea009c0a2a8fe5ab1743fa5c12b1a70",
+          "platformDeclaration": []
+        }
+      ]
+    },
+    {
+      "identity": "swift-system",
+      "repository": "https://github.com/apple/swift-system",
+      "tag": "1.4.0",
+      "version": "1.4.0",
+      "revision": "c8a44d836fe7913603e246acab7c528c2e780168",
+      "tagObjectChain": [
+        {
+          "sha": "c8a44d836fe7913603e246acab7c528c2e780168",
+          "type": "commit",
+          "url": "https://api.github.com/repos/apple/swift-system/git/commits/c8a44d836fe7913603e246acab7c528c2e780168"
+        }
+      ],
+      "tree": "cfe49fe2fd14eaa36712237f638fd76d7c3a1a7d",
+      "archiveURL": "https://codeload.github.com/apple/swift-system/tar.gz/c8a44d836fe7913603e246acab7c528c2e780168",
+      "archiveSHA256": "a0d8778a04ce76b44513df41ecb3a54fd5f7fa978c51d45bcb4e436163a47e7c",
+      "archiveBytes": 98804,
+      "gitBlobsChecked": 76,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:42:00Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "transitive-package-declaration",
+      "sourcePath": "deps/main-swift/src/swift-system",
+      "inventoryPath": "deps/main-swift/catalog/swift-system.files.json",
+      "sourceFileCount": 76,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 76,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.9",
+          "dependencies": [],
+          "targets": {
+            "CSystem": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "SystemPackage": {
+              "kind": "target",
+              "localDependencies": [
+                "CSystem"
+              ],
+              "hasProductOrComputedDependencies": false
+            },
+            "SystemTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "SystemPackage"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "SystemPackage": [
+              "SystemPackage"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "4ce36e788e91113ccebfd4a11342ec8ec32c3c1ef37df3307a0ee7f84f748043",
+          "platformDeclaration": [
+            ".windows",
+            ".macOS, .macCatalyst, .iOS, .watchOS, .tvOS, .visionOS"
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "swiftanthropic",
+      "repository": "https://github.com/jamesrochabrun/SwiftAnthropic",
+      "tag": "v2.2.0",
+      "version": "2.2.0",
+      "revision": "4f9e21b94e491138003903ff6c14ab4f04b6ba6c",
+      "tagObjectChain": [
+        {
+          "sha": "4f9e21b94e491138003903ff6c14ab4f04b6ba6c",
+          "type": "commit",
+          "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/commits/4f9e21b94e491138003903ff6c14ab4f04b6ba6c"
+        }
+      ],
+      "tree": "ef0ce355c77a57bca3680456e207ca622993bee9",
+      "archiveURL": "https://codeload.github.com/jamesrochabrun/SwiftAnthropic/tar.gz/4f9e21b94e491138003903ff6c14ab4f04b6ba6c",
+      "archiveSHA256": "418a98c320cf4f2acaab66057292a03600ff967c88eca312e3f05ca2df000054",
+      "archiveBytes": 84336,
+      "gitBlobsChecked": 59,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:37:26Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "direct",
+      "sourcePath": "deps/main-swift/src/swiftanthropic",
+      "inventoryPath": "deps/main-swift/catalog/swiftanthropic.files.json",
+      "sourceFileCount": 59,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 59,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.9",
+          "dependencies": [
+            {
+              "kind": "remote",
+              "identity": "async-http-client",
+              "location": "https://github.com/swift-server/async-http-client.git",
+              "requirement": {
+                "from": "1.25.2"
+              },
+              "requirementTokens": {
+                "from": [
+                  "\"1.25.2\""
+                ]
+              }
+            }
+          ],
+          "targets": {
+            "SwiftAnthropic": {
+              "kind": "target",
+              "localDependencies": null,
+              "hasProductOrComputedDependencies": true
+            },
+            "SwiftAnthropicTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "SwiftAnthropic"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "SwiftAnthropic": [
+              "SwiftAnthropic"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "a6027e27d39c22b72ee64564da498d687da7eb7740a1f6a79c5e1eccb704b7a8",
+          "platformDeclaration": [
+            "\n         .iOS(.v15),\n         .macOS(.v12)\n    ",
+            ".linux"
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "swiftmath",
+      "repository": "https://github.com/mgriebling/SwiftMath",
+      "tag": "1.7.3",
+      "version": "1.7.3",
+      "revision": "fa8244ed032f4a1ade4cb0571bf87d2f1a9fd2d7",
+      "tagObjectChain": [
+        {
+          "sha": "fa8244ed032f4a1ade4cb0571bf87d2f1a9fd2d7",
+          "type": "commit",
+          "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/commits/fa8244ed032f4a1ade4cb0571bf87d2f1a9fd2d7"
+        }
+      ],
+      "tree": "587746b227bc83da886bb65018497282d1fc0616",
+      "archiveURL": "https://codeload.github.com/mgriebling/SwiftMath/tar.gz/fa8244ed032f4a1ade4cb0571bf87d2f1a9fd2d7",
+      "archiveSHA256": "1aba713edb07407d8b4b516d02cb495e266d82a781542c68cbbbd57e03c4b85f",
+      "archiveBytes": 5227117,
+      "gitBlobsChecked": 108,
+      "mismatches": [],
+      "gitlinks": [],
+      "acquiredAtUTC": "2026-12-06T03:37:28Z",
+      "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+      "cryptographicSignatureVerified": false,
+      "role": "direct",
+      "sourcePath": "deps/main-swift/src/swiftmath",
+      "inventoryPath": "deps/main-swift/catalog/swiftmath.files.json",
+      "sourceFileCount": 108,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": 108,
+      "manifests": [
+        {
+          "analysis": "static-literal-scan-not-SwiftPM-evaluation",
+          "swiftToolsVersion": "5.7",
+          "dependencies": [],
+          "targets": {
+            "SwiftMath": {
+              "kind": "target",
+              "localDependencies": [],
+              "hasProductOrComputedDependencies": false
+            },
+            "SwiftMathTests": {
+              "kind": "testTarget",
+              "localDependencies": [
+                "SwiftMath"
+              ],
+              "hasProductOrComputedDependencies": false
+            }
+          },
+          "products": {
+            "SwiftMath": [
+              "SwiftMath"
+            ]
+          },
+          "restrictions": [],
+          "limitations": [],
+          "semanticClosureVerified": false,
+          "path": "Package.swift",
+          "sha256": "9a4e509ee61c9782941e44ac27090ea42e745e4feae0ee34e83ce44071884c93",
+          "platformDeclaration": [
+            ".iOS(\"11.0\"), .macOS(\"12.0\")"
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "webrtc-audio-processing",
+      "repository": "https://github.com/helloooideeeeea/webrtc-audio-processing",
+      "tag": null,
+      "branchObserved": "master",
+      "version": null,
+      "revision": "f8efa8486ac0dd463fb84e4e99be2e072c28adb8",
+      "archiveURL": "https://codeload.github.com/helloooideeeeea/webrtc-audio-processing/tar.gz/f8efa8486ac0dd463fb84e4e99be2e072c28adb8",
+      "archiveSHA256": "1f85957cbd17347a5926fa9fc6f1e7a0849024c30f10e979103e315564b99355",
+      "archiveBytes": 871730,
+      "gitBlobsChecked": null,
+      "mismatches": [],
+      "gitlinks": [],
+      "method": "official tag/branch codeload tar PAX Git commit comment, then pinned-commit codeload archive; all regular-file SHA256 equal; no independent Git tree API due rate limit",
+      "cryptographicSignatureVerified": false,
+      "role": "native-support",
+      "sourcePath": "deps/main-swift/src/webrtc-audio-processing",
+      "inventoryPath": "deps/main-swift/catalog/webrtc-audio-processing.files.json",
+      "sourceFileCount": 730,
+      "excludedFileCount": 0,
+      "archiveGitBlobsVerified": null,
+      "manifests": []
+    }
+  ],
+  "manifestEdges": [
+    {
+      "source": "async-http-client",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-nio",
+      "location": "https://github.com/apple/swift-nio.git",
+      "requirement": {
+        "from": "2.78.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"2.78.0\""
+        ]
+      }
+    },
+    {
+      "source": "async-http-client",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-nio-ssl",
+      "location": "https://github.com/apple/swift-nio-ssl.git",
+      "requirement": {
+        "from": "2.27.1"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"2.27.1\""
+        ]
+      }
+    },
+    {
+      "source": "async-http-client",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-nio-http2",
+      "location": "https://github.com/apple/swift-nio-http2.git",
+      "requirement": {
+        "from": "1.19.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.19.0\""
+        ]
+      }
+    },
+    {
+      "source": "async-http-client",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-nio-extras",
+      "location": "https://github.com/apple/swift-nio-extras.git",
+      "requirement": {
+        "from": "1.13.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.13.0\""
+        ]
+      }
+    },
+    {
+      "source": "async-http-client",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-nio-transport-services",
+      "location": "https://github.com/apple/swift-nio-transport-services.git",
+      "requirement": {
+        "from": "1.19.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.19.0\""
+        ]
+      }
+    },
+    {
+      "source": "async-http-client",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-log",
+      "location": "https://github.com/apple/swift-log.git",
+      "requirement": {
+        "from": "1.4.4"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.4.4\""
+        ]
+      }
+    },
+    {
+      "source": "async-http-client",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-atomics",
+      "location": "https://github.com/apple/swift-atomics.git",
+      "requirement": {
+        "from": "1.0.2"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.0.2\""
+        ]
+      }
+    },
+    {
+      "source": "async-http-client",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-algorithms",
+      "location": "https://github.com/apple/swift-algorithms.git",
+      "requirement": {
+        "from": "1.0.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.0.0\""
+        ]
+      }
+    },
+    {
+      "source": "swift-algorithms",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-numerics",
+      "location": "https://github.com/apple/swift-numerics",
+      "requirement": {
+        "from": "1.0.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.0.0\""
+        ]
+      }
+    },
+    {
+      "source": "swift-docc-plugin",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-docc-symbolkit",
+      "location": "https://github.com/apple/swift-docc-symbolkit",
+      "requirement": {
+        "from": "1.0.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.0.0\""
+        ]
+      }
+    },
+    {
+      "source": "swift-docc-symbolkit",
+      "manifest": "Package@swift-5.5.swift",
+      "kind": "remote",
+      "identity": "swift-argument-parser",
+      "location": "https://github.com/apple/swift-argument-parser",
+      "requirement": {},
+      "requirementTokens": {
+        "_1": [
+          ".",
+          "upToNextMinor",
+          "(",
+          "from",
+          ":",
+          "\"1.0.1\"",
+          ")"
+        ]
+      }
+    },
+    {
+      "source": "swift-nio",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-atomics",
+      "location": "https://github.com/apple/swift-atomics.git",
+      "requirement": {
+        "from": "1.1.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.1.0\""
+        ]
+      }
+    },
+    {
+      "source": "swift-nio",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-collections",
+      "location": "https://github.com/apple/swift-collections.git",
+      "requirement": {
+        "from": "1.0.2"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.0.2\""
+        ]
+      }
+    },
+    {
+      "source": "swift-nio",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-system",
+      "location": "https://github.com/apple/swift-system.git",
+      "requirement": {
+        "from": "1.4.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.4.0\""
+        ]
+      }
+    },
+    {
+      "source": "swift-nio",
+      "manifest": "Package.swift",
+      "kind": "local",
+      "path": "../swift-atomics"
+    },
+    {
+      "source": "swift-nio",
+      "manifest": "Package.swift",
+      "kind": "local",
+      "path": "../swift-collections"
+    },
+    {
+      "source": "swift-nio",
+      "manifest": "Package.swift",
+      "kind": "local",
+      "path": "../swift-system"
+    },
+    {
+      "source": "swift-nio-extras",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-nio",
+      "location": "https://github.com/apple/swift-nio.git",
+      "requirement": {
+        "from": "2.34.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"2.34.0\""
+        ]
+      }
+    },
+    {
+      "source": "swift-nio-extras",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-docc-plugin",
+      "location": "https://github.com/apple/swift-docc-plugin",
+      "requirement": {
+        "from": "1.0.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.0.0\""
+        ]
+      }
+    },
+    {
+      "source": "swift-nio-extras",
+      "manifest": "Package@swift-5.4.swift",
+      "kind": "remote",
+      "identity": "swift-nio",
+      "location": "https://github.com/apple/swift-nio.git",
+      "requirement": {
+        "from": "2.34.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"2.34.0\""
+        ]
+      }
+    },
+    {
+      "source": "swift-nio-extras",
+      "manifest": "Package@swift-5.5.swift",
+      "kind": "remote",
+      "identity": "swift-nio",
+      "location": "https://github.com/apple/swift-nio.git",
+      "requirement": {
+        "from": "2.34.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"2.34.0\""
+        ]
+      }
+    },
+    {
+      "source": "swift-nio-http2",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-nio",
+      "location": "https://github.com/apple/swift-nio.git",
+      "requirement": {
+        "from": "2.32.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"2.32.0\""
+        ]
+      }
+    },
+    {
+      "source": "swift-nio-ssl",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-nio",
+      "location": "https://github.com/apple/swift-nio.git",
+      "requirement": {
+        "from": "2.54.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"2.54.0\""
+        ]
+      }
+    },
+    {
+      "source": "swift-nio-ssl",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-docc-plugin",
+      "location": "https://github.com/swiftlang/swift-docc-plugin.git",
+      "requirement": {
+        "from": "1.0.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.0.0\""
+        ]
+      }
+    },
+    {
+      "source": "swift-nio-ssl",
+      "manifest": "Package.swift",
+      "kind": "local",
+      "path": "../swift-nio"
+    },
+    {
+      "source": "swift-nio-transport-services",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-nio",
+      "location": "https://github.com/apple/swift-nio.git",
+      "requirement": {
+        "from": "2.58.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"2.58.0\""
+        ]
+      }
+    },
+    {
+      "source": "swift-nio-transport-services",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-atomics",
+      "location": "https://github.com/apple/swift-atomics.git",
+      "requirement": {
+        "from": "1.0.2"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.0.2\""
+        ]
+      }
+    },
+    {
+      "source": "swift-nio-transport-services",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "swift-docc-plugin",
+      "location": "https://github.com/apple/swift-docc-plugin",
+      "requirement": {
+        "from": "1.0.0"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.0.0\""
+        ]
+      }
+    },
+    {
+      "source": "swiftanthropic",
+      "manifest": "Package.swift",
+      "kind": "remote",
+      "identity": "async-http-client",
+      "location": "https://github.com/swift-server/async-http-client.git",
+      "requirement": {
+        "from": "1.25.2"
+      },
+      "requirementTokens": {
+        "from": [
+          "\"1.25.2\""
+        ]
+      }
+    }
+  ],
+  "counts": {
+    "packages": 23,
+    "swiftPMPins": 19,
+    "exportedFiles": 6233,
+    "excludedFiles": 0
+  },
+  "semanticResolutionVerified": false,
+  "sourceBuildReady": false,
+  "completeNativeClosure": false,
+  "swiftTypecheckPerformed": false,
+  "iosBuildPerformed": false,
+  "blockers": [
+    "VAD still declares binaryTarget; C++ sources found in official sibling repository, but no binary-to-source provenance proof",
+    "ONNX Runtime 1.20.0 source and its native dependency closure not acquired; official URLs attempted returned HTTP 404",
+    "WebRTC Meson Abseil patch not acquired; declared hash and URL retained in wrap",
+    "VAD C++ Xcode target requires iOS18.2 despite project-level15.6; needs reviewed device17.2 recipe for iOS16.1.1",
+    "SwiftMath fonts/binary metric plists and VAD ONNX models intentionally excluded; source-only export is not resource-complete",
+    "No SwiftPM semantic resolution or Swift5.9.2 compilation; computed/conditional/variant manifests retained for review",
+    "Candidate does not merge independent Apelin pins; URL aliases apple/swift-docc-plugin versus swiftlang must be handled explicitly"
+  ]
+}

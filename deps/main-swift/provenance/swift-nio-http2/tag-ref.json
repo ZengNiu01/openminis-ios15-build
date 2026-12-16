@@ -1,0 +1,10 @@
+{
+  "ref": "refs/tags/1.19.0",
+  "node_id": "MDM6UmVmMTIzNjUxNDA0OnJlZnMvdGFncy8xLjE5LjA=",
+  "url": "https://api.github.com/repos/apple/swift-nio-http2/git/refs/tags/1.19.0",
+  "object": {
+    "sha": "39ed0e753596afadad920e302ae769b28f3a982b",
+    "type": "commit",
+    "url": "https://api.github.com/repos/apple/swift-nio-http2/git/commits/39ed0e753596afadad920e302ae769b28f3a982b"
+  }
+}

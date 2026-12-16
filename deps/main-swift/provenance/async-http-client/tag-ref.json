@@ -1,0 +1,10 @@
+{
+  "ref": "refs/tags/1.25.2",
+  "node_id": "MDM6UmVmMTc4Mjg3NzI3OnJlZnMvdGFncy8xLjI1LjI=",
+  "url": "https://api.github.com/repos/swift-server/async-http-client/git/refs/tags/1.25.2",
+  "object": {
+    "sha": "333f51104b75d1a5b94cb3b99e4c58a3b442c9f7",
+    "type": "commit",
+    "url": "https://api.github.com/repos/swift-server/async-http-client/git/commits/333f51104b75d1a5b94cb3b99e4c58a3b442c9f7"
+  }
+}

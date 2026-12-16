@@ -1,0 +1,16 @@
+{
+  "identity": "abseil-cpp",
+  "repository": "https://github.com/abseil/abseil-cpp",
+  "tag": "20230125.1",
+  "branchObserved": null,
+  "version": "20230125.1",
+  "revision": "c8a2f92586fe9b4e1aff049108f5db8064924d8e",
+  "archiveURL": "https://codeload.github.com/abseil/abseil-cpp/tar.gz/c8a2f92586fe9b4e1aff049108f5db8064924d8e",
+  "archiveSHA256": "d18a8c81cd9e87df0c435cc0bfb29a29e05cf8c6401daeb4480f4a446e08c1f6",
+  "archiveBytes": 2120547,
+  "gitBlobsChecked": null,
+  "mismatches": [],
+  "gitlinks": [],
+  "method": "official tag/branch codeload tar PAX Git commit comment, then pinned-commit codeload archive; all regular-file SHA256 equal; no independent Git tree API due rate limit",
+  "cryptographicSignatureVerified": false
+}

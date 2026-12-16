@@ -1,0 +1,24 @@
+{
+  "identity": "swift-numerics",
+  "repository": "https://github.com/apple/swift-numerics",
+  "tag": "1.0.0",
+  "version": "1.0.0",
+  "revision": "1e5cbc4e2142677d6695036a748344c8edb83e5c",
+  "tagObjectChain": [
+    {
+      "sha": "1e5cbc4e2142677d6695036a748344c8edb83e5c",
+      "type": "commit",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/commits/1e5cbc4e2142677d6695036a748344c8edb83e5c"
+    }
+  ],
+  "tree": "4088e93fb52d4400a68a76772bf4c0c2362ae62e",
+  "archiveURL": "https://codeload.github.com/apple/swift-numerics/tar.gz/1e5cbc4e2142677d6695036a748344c8edb83e5c",
+  "archiveSHA256": "616f4c87a17ea0d928c819e9fe48e6e2f7750bee30e480028539f43189126c82",
+  "archiveBytes": 55896,
+  "gitBlobsChecked": 53,
+  "mismatches": [],
+  "gitlinks": [],
+  "acquiredAtUTC": "2026-12-06T03:42:00Z",
+  "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+  "cryptographicSignatureVerified": false
+}

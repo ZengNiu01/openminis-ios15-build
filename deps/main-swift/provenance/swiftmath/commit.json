@@ -1,0 +1,40 @@
+{
+  "sha": "fa8244ed032f4a1ade4cb0571bf87d2f1a9fd2d7",
+  "node_id": "C_kwDOIvFVENoAKGZhODI0NGVkMDMyZjRhMWFkZTRjYjA1NzFiZjg3ZDJmMWE5ZmQyZDc",
+  "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/commits/fa8244ed032f4a1ade4cb0571bf87d2f1a9fd2d7",
+  "html_url": "https://github.com/mgriebling/SwiftMath/commit/fa8244ed032f4a1ade4cb0571bf87d2f1a9fd2d7",
+  "author": {
+    "name": "mgriebling",
+    "email": "mgriebling@users.noreply.github.com",
+    "date": "2025-08-03T12:48:30Z"
+  },
+  "committer": {
+    "name": "GitHub",
+    "email": "noreply@github.com",
+    "date": "2025-08-03T12:48:30Z"
+  },
+  "tree": {
+    "sha": "587746b227bc83da886bb65018497282d1fc0616",
+    "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/trees/587746b227bc83da886bb65018497282d1fc0616"
+  },
+  "message": "Merge pull request #50 from raskavil/main\n\n49: mathColor was used instead of mathColorbox",
+  "parents": [
+    {
+      "sha": "bc7fcfcab8250545c752ff3d279cb6dd6a3c3317",
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/commits/bc7fcfcab8250545c752ff3d279cb6dd6a3c3317",
+      "html_url": "https://github.com/mgriebling/SwiftMath/commit/bc7fcfcab8250545c752ff3d279cb6dd6a3c3317"
+    },
+    {
+      "sha": "5011e4dd7999b55e62f687acbec7c910fc70959d",
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/commits/5011e4dd7999b55e62f687acbec7c910fc70959d",
+      "html_url": "https://github.com/mgriebling/SwiftMath/commit/5011e4dd7999b55e62f687acbec7c910fc70959d"
+    }
+  ],
+  "verification": {
+    "verified": true,
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJoj1qeCRC1aQ7uu5UhlAAAoxEQAFOCCDIMv776ukBAJGiEbJYK\n+yWAi2L2ah7qPz+ugGaRU+yzOSsT4LZZRnCRRnVyUXvaSNQFTJa1iuPFGJClle0C\n9EJijIqaBTD76qwNPFH8LdusvsSGnKPBeRdyj7ljixr9qARc3lgmsUjnQKDiSSNc\nB36zQCgP/N1Kz7KuYRVtJgmo8rHqQJjMMRp6l9XiZGNB/JExECy5LR5+KEykSfRB\ntlDTHrggCo97jIlqEVmOwhXnyvLSx8V14IAEI68yzuzEbGHV1upd8WMzhUWlEBOT\nIoqC5TitY/GobDqjTYUME9kEValLpVMBcEr1hotBJ/0bo4x/SDlWU2YrCeSpl98Q\nU+TVWrOC99yqrevWxlEkbveJS4R53FRPj//Ab1z/1JiXZ2dZKALI71P3MEbnlB6X\npxNK8qdPTzm6LluZsUwRcf1jAgd73oYsMSXUbgp0QjuxNGBYmKGnfFbagt9xK24H\nvJQr2oN5XpIcgZBWh0kQoWy2STaILWyT2jQtAlP+dmxX2wKzWlS+RH9jJYF7h9QS\nvcqL9CpAFQFhEHzWzwdckG7TQzsuPomT2OQkNu8qs9JeCkUiPTv4AP/44M6Gf7W5\nw1jP2yVCLxix3dHgWQqqaqGdFs6cgEZ+naET0TNQnC6t3198tq3ICCOYqEO3XrdI\nSwX3Q/EtwC+Olj7nP/FJ\n=8rTV\n-----END PGP SIGNATURE-----\n",
+    "payload": "tree 587746b227bc83da886bb65018497282d1fc0616\nparent bc7fcfcab8250545c752ff3d279cb6dd6a3c3317\nparent 5011e4dd7999b55e62f687acbec7c910fc70959d\nauthor mgriebling <mgriebling@users.noreply.github.com> 1754225310 -0400\ncommitter GitHub <noreply@github.com> 1754225310 -0400\n\nMerge pull request #50 from raskavil/main\n\n49: mathColor was used instead of mathColorbox",
+    "verified_at": "2025-08-03T12:48:30Z"
+  }
+}

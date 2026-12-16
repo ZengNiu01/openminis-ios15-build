@@ -1,0 +1,24 @@
+{
+  "identity": "swift-collections",
+  "repository": "https://github.com/apple/swift-collections",
+  "tag": "1.1.4",
+  "version": "1.1.4",
+  "revision": "671108c96644956dddcd89dd59c203dcdb36cec7",
+  "tagObjectChain": [
+    {
+      "sha": "671108c96644956dddcd89dd59c203dcdb36cec7",
+      "type": "commit",
+      "url": "https://api.github.com/repos/apple/swift-collections/git/commits/671108c96644956dddcd89dd59c203dcdb36cec7"
+    }
+  ],
+  "tree": "2d25648fc369386ad3e31161d87a28d17ff4d22e",
+  "archiveURL": "https://codeload.github.com/apple/swift-collections/tar.gz/671108c96644956dddcd89dd59c203dcdb36cec7",
+  "archiveSHA256": "e75dbe91b6b834fda13e980e71bd220fa46c9d90aa9053a19dd893c722d679b2",
+  "archiveBytes": 5630630,
+  "gitBlobsChecked": 592,
+  "mismatches": [],
+  "gitlinks": [],
+  "acquiredAtUTC": "2026-12-06T03:42:02Z",
+  "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+  "cryptographicSignatureVerified": false
+}

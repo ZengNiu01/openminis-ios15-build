@@ -1,0 +1,24 @@
+{
+  "identity": "swiftmath",
+  "repository": "https://github.com/mgriebling/SwiftMath",
+  "tag": "1.7.3",
+  "version": "1.7.3",
+  "revision": "fa8244ed032f4a1ade4cb0571bf87d2f1a9fd2d7",
+  "tagObjectChain": [
+    {
+      "sha": "fa8244ed032f4a1ade4cb0571bf87d2f1a9fd2d7",
+      "type": "commit",
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/commits/fa8244ed032f4a1ade4cb0571bf87d2f1a9fd2d7"
+    }
+  ],
+  "tree": "587746b227bc83da886bb65018497282d1fc0616",
+  "archiveURL": "https://codeload.github.com/mgriebling/SwiftMath/tar.gz/fa8244ed032f4a1ade4cb0571bf87d2f1a9fd2d7",
+  "archiveSHA256": "1aba713edb07407d8b4b516d02cb495e266d82a781542c68cbbbd57e03c4b85f",
+  "archiveBytes": 5227117,
+  "gitBlobsChecked": 108,
+  "mismatches": [],
+  "gitlinks": [],
+  "acquiredAtUTC": "2026-12-06T03:37:28Z",
+  "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+  "cryptographicSignatureVerified": false
+}

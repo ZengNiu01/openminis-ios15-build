@@ -1,0 +1,23 @@
+{
+  "identity": "realtimecutvadcxxlibrary",
+  "repository": "https://github.com/helloooideeeeea/RealTimeCutVADCXXLibrary",
+  "tag": "v1.0.2",
+  "version": "1.0.2",
+  "revision": "0e4217522995745712cb2684ea74bd69d80d65f1",
+  "tagObjectChain": [
+    {
+      "type": "commit",
+      "sha": "0e4217522995745712cb2684ea74bd69d80d65f1"
+    }
+  ],
+  "tree": "2328ba302fe362bccae8c22307d6eade192057fd",
+  "archiveURL": "https://codeload.github.com/helloooideeeeea/RealTimeCutVADCXXLibrary/tar.gz/0e4217522995745712cb2684ea74bd69d80d65f1",
+  "archiveSHA256": "ebeda2b52fe830729ffa7ddf8ced45b2197c8c0ddccfaec2275c730d4192db80",
+  "archiveBytes": 4242450,
+  "gitBlobsChecked": 31,
+  "mismatches": [],
+  "gitlinks": [],
+  "acquiredAtUTC": "2026-12-06T03:42:03Z",
+  "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+  "cryptographicSignatureVerified": false
+}

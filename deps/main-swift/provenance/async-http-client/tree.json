@@ -1,0 +1,1399 @@
+{
+  "sha": "a1c6b0b24f7b2da9dd527adb230e084650fa96bc",
+  "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/a1c6b0b24f7b2da9dd527adb230e084650fa96bc",
+  "tree": [
+    {
+      "path": ".dockerignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2fb33437e4184a39e92b9df86b5c976db8b4af06",
+      "size": 11,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/2fb33437e4184a39e92b9df86b5c976db8b4af06"
+    },
+    {
+      "path": ".editorconfig",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "08891d83f67181f147fc91135bf6c0016a2bea7e",
+      "size": 130,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/08891d83f67181f147fc91135bf6c0016a2bea7e"
+    },
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dfd73daa8a3f4f45385cd544b9d4b5d96c331d5f",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/dfd73daa8a3f4f45385cd544b9d4b5d96c331d5f"
+    },
+    {
+      "path": ".github/release.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e29eb84641301518c171ed2374bf1c36f8140e5d",
+      "size": 294,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/e29eb84641301518c171ed2374bf1c36f8140e5d"
+    },
+    {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6269a8e121d060cd9dc9f9f7d611a6d5b97dcbe3",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/6269a8e121d060cd9dc9f9f7d611a6d5b97dcbe3"
+    },
+    {
+      "path": ".github/workflows/main.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f63d89a3e72b90d3a804779ea719c52a33e92530",
+      "size": 870,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/f63d89a3e72b90d3a804779ea719c52a33e92530"
+    },
+    {
+      "path": ".github/workflows/pull_request.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a4fde62076e3c448318a1fa36c83e0dd6e6d1a4c",
+      "size": 1162,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/a4fde62076e3c448318a1fa36c83e0dd6e6d1a4c"
+    },
+    {
+      "path": ".github/workflows/pull_request_label.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8fd47c13feb592bd87b6eccdaeb383794d5d2110",
+      "size": 479,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/8fd47c13feb592bd87b6eccdaeb383794d5d2110"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c71941a4c3ed20f2140c26e94404327b559ff488",
+      "size": 82,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/c71941a4c3ed20f2140c26e94404327b559ff488"
+    },
+    {
+      "path": ".licenseignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "edceaab62816df78012a8eb3d10a087674b5646a",
+      "size": 525,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/edceaab62816df78012a8eb3d10a087674b5646a"
+    },
+    {
+      "path": ".mailmap",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b1b8e46a01637debc8bbb7a81ad14d9597d52ca4",
+      "size": 51,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/b1b8e46a01637debc8bbb7a81ad14d9597d52ca4"
+    },
+    {
+      "path": ".spi.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "795484b353b94914dfcd733cac8845979373933d",
+      "size": 78,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/795484b353b94914dfcd733cac8845979373933d"
+    },
+    {
+      "path": ".swift-format",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e8ae739104989fc85493cc72980741dcddc259a",
+      "size": 2380,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/7e8ae739104989fc85493cc72980741dcddc259a"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "76501d7d627101e572fcb0a1e14eccf450c16d26",
+      "size": 198,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/76501d7d627101e572fcb0a1e14eccf450c16d26"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dddcb3ba422b7760f9e4e943b0c218c9a9acfcc3",
+      "size": 2731,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/dddcb3ba422b7760f9e4e943b0c218c9a9acfcc3"
+    },
+    {
+      "path": "CONTRIBUTORS.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f0e7f8401fe2e30329f97956d766d0f0dcd67cbc",
+      "size": 1126,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/f0e7f8401fe2e30329f97956d766d0f0dcd67cbc"
+    },
+    {
+      "path": "Examples",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c247a2cf1af3307472c911fac12e0e96b71a53f2",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/c247a2cf1af3307472c911fac12e0e96b71a53f2"
+    },
+    {
+      "path": "Examples/GetHTML",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0b9a75f1cd7f70db38fa02d9e123b7222706998c",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/0b9a75f1cd7f70db38fa02d9e123b7222706998c"
+    },
+    {
+      "path": "Examples/GetHTML/GetHTML.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca3bacbeab40fdc33de5d402552fcb285a8f48cc",
+      "size": 1243,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/ca3bacbeab40fdc33de5d402552fcb285a8f48cc"
+    },
+    {
+      "path": "Examples/GetJSON",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dee2d019589bc57d3f58794b5ca0993ac2d61da1",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/dee2d019589bc57d3f58794b5ca0993ac2d61da1"
+    },
+    {
+      "path": "Examples/GetJSON/GetJSON.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1af7a514451ca8fdd690282b38684137d229b90e",
+      "size": 1740,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/1af7a514451ca8fdd690282b38684137d229b90e"
+    },
+    {
+      "path": "Examples/Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9986b17b5f087b9ab21c355d5dd969aaacfcacf5",
+      "size": 2297,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/9986b17b5f087b9ab21c355d5dd969aaacfcacf5"
+    },
+    {
+      "path": "Examples/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "849999f9965ed4483e54c83922b51a20b2fa82d0",
+      "size": 1548,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/849999f9965ed4483e54c83922b51a20b2fa82d0"
+    },
+    {
+      "path": "Examples/StreamingByteCounter",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "841fc128930ae47155be957b30e404a1db32df46",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/841fc128930ae47155be957b30e404a1db32df46"
+    },
+    {
+      "path": "Examples/StreamingByteCounter/StreamingByteCounter.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ecfb48776aaacf84e373aaab0270cec826d9f820",
+      "size": 2057,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/ecfb48776aaacf84e373aaab0270cec826d9f820"
+    },
+    {
+      "path": "LICENSE.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "size": 11358,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/d645695673349e3947e8e5ae42332d0ac3164cd7"
+    },
+    {
+      "path": "NOTICE.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "86a96917120fe1da5ebb20bf775a58d5b9a58e96",
+      "size": 2170,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/86a96917120fe1da5ebb20bf775a58d5b9a58e96"
+    },
+    {
+      "path": "Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8bec2bd559279e0a9462a05c14756db706f725a1",
+      "size": 4521,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/8bec2bd559279e0a9462a05c14756db706f725a1"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "871eb910b560cfc47db96e336c1bd47583a1bc25",
+      "size": 10557,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/871eb910b560cfc47db96e336c1bd47583a1bc25"
+    },
+    {
+      "path": "SECURITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3492df406d4b1b830913051fae11f478c7fb3e84",
+      "size": 1976,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/3492df406d4b1b830913051fae11f478c7fb3e84"
+    },
+    {
+      "path": "Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dc4c1ae112ae3fb69923c7e4fc22694788f76a69",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/dc4c1ae112ae3fb69923c7e4fc22694788f76a69"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3ccdf03469adf45d2d0d392968ddb06d07ef226d",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/3ccdf03469adf45d2d0d392968ddb06d07ef226d"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/AsyncAwait",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1943b0f4f3b9ee6f105ffd00c40ad581eaed7372",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/1943b0f4f3b9ee6f105ffd00c40ad581eaed7372"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/AsyncAwait/AnyAsyncSequence.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f6b32bd28b873118ca322f5cbb95c59557d8ab4",
+      "size": 1734,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/8f6b32bd28b873118ca322f5cbb95c59557d8ab4"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/AsyncAwait/AnyAsyncSequenceProucerDelete.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e35df7f21df483f5283b28050d575bfc7298de6",
+      "size": 1060,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/1e35df7f21df483f5283b28050d575bfc7298de6"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/AsyncAwait/AsyncLazySequence.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fe37dd5e74d0749640dcdc0c6c27395fddcac91d",
+      "size": 1804,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/fe37dd5e74d0749640dcdc0c6c27395fddcac91d"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/AsyncAwait/HTTPClient+execute.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c3a6030c3812ac9c50717beadb488dfaadda857",
+      "size": 9015,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/3c3a6030c3812ac9c50717beadb488dfaadda857"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/AsyncAwait/HTTPClient+shutdown.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "43020c3e5fdc24358ee3b0f45777fdedc007654d",
+      "size": 1132,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/43020c3e5fdc24358ee3b0f45777fdedc007654d"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/AsyncAwait/HTTPClientRequest+Prepared.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d4eeae03e418b51babca4e853d99114354750808",
+      "size": 4395,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/d4eeae03e418b51babca4e853d99114354750808"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/AsyncAwait/HTTPClientRequest+auth.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "106a8f76b4d1e3b6fe7a0f3b9ed30ac2e683656a",
+      "size": 985,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/106a8f76b4d1e3b6fe7a0f3b9ed30ac2e683656a"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/AsyncAwait/HTTPClientRequest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f07a2ed4109c3a3dac1c2506bc453381361405de",
+      "size": 17055,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/f07a2ed4109c3a3dac1c2506bc453381361405de"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/AsyncAwait/HTTPClientResponse.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "832eb7b413180941b148cba72e5f54e22803e772",
+      "size": 7645,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/832eb7b413180941b148cba72e5f54e22803e772"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/AsyncAwait/SingleIteratorPrecondition.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04034db2d48a1436cb3e601b05647f5034b1524b",
+      "size": 1751,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/04034db2d48a1436cb3e601b05647f5034b1524b"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/AsyncAwait/Transaction+StateMachine.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6cf0dbc07274ac965045c47af273e4ecdc575860",
+      "size": 24341,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/6cf0dbc07274ac965045c47af273e4ecdc575860"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/AsyncAwait/Transaction.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "408ebeeb6064d1b42357e768ce291ec91e070d27",
+      "size": 11669,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/408ebeeb6064d1b42357e768ce291ec91e070d27"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/Base64.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3162e7251a7455ae018660926441bb8765341bf9",
+      "size": 6799,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/3162e7251a7455ae018660926441bb8765341bf9"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/BasicAuth.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e69f82770b5e09420b3b81f70adb38edec9068a",
+      "size": 1487,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/3e69f82770b5e09420b3b81f70adb38edec9068a"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/BestEffortHashableTLSConfiguration.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aca0ce235ab04d75f936f1dc5a6e145f61ba1acb",
+      "size": 1057,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/aca0ce235ab04d75f936f1dc5a6e145f61ba1acb"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/Configuration+BrowserLike.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a0abdfada7063c717e6b017a3f9a06d7e34e6fe",
+      "size": 2054,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/5a0abdfada7063c717e6b017a3f9a06d7e34e6fe"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5b058c2e13312d43945cfbedac6ce07dd374462",
+      "size": 4263,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/b5b058c2e13312d43945cfbedac6ce07dd374462"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "55b401961224336ca363ae80df9fbd63d9b70709",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/55b401961224336ca363ae80df9fbd63d9b70709"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/ChannelHandler",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2f5c2e4fd5c1c46e27457a3b77ea7b26b695e252",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/2f5c2e4fd5c1c46e27457a3b77ea7b26b695e252"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/ChannelHandler/HTTP1ProxyConnectHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "db7b7b7ef1f22237bf8705a178920624c325e21b",
+      "size": 8143,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/db7b7b7ef1f22237bf8705a178920624c325e21b"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/ChannelHandler/SOCKSEventsHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a98f97d4da01be5130f7041ece2d81ec1c139a05",
+      "size": 3912,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/a98f97d4da01be5130f7041ece2d81ec1c139a05"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/ChannelHandler/TLSEventsHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bebd0bcc790af706c98b477316e1fd5f629b8167",
+      "size": 4127,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/bebd0bcc790af706c98b477316e1fd5f629b8167"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/HTTP1",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6f0c43bda69d35586ec509647e7919faa0bc66c7",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/6f0c43bda69d35586ec509647e7919faa0bc66c7"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/HTTP1/HTTP1ClientChannelHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8203f07afb244a25238afa4d179ab38b22160284",
+      "size": 27741,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/8203f07afb244a25238afa4d179ab38b22160284"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/HTTP1/HTTP1Connection.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e0496f2e3f7a2182f56b97dde5c86ee372925bc7",
+      "size": 4818,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/e0496f2e3f7a2182f56b97dde5c86ee372925bc7"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/HTTP1/HTTP1ConnectionStateMachine.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2cde1df3fe6b39adf853e981fa7fdca9d59a8dd5",
+      "size": 19708,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/2cde1df3fe6b39adf853e981fa7fdca9d59a8dd5"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/HTTP2",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1cb1f8ee1c5ff1ecd6ad483869ecbb0e7b608943",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/1cb1f8ee1c5ff1ecd6ad483869ecbb0e7b608943"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/HTTP2/HTTP2ClientRequestHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61350dfd753fc1fea06a691916f5b70ef1557a7a",
+      "size": 19951,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/61350dfd753fc1fea06a691916f5b70ef1557a7a"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/HTTP2/HTTP2Connection.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e4ae6e0106f115d4cc5bb1d9b5e2e339c1bc163",
+      "size": 12921,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/5e4ae6e0106f115d4cc5bb1d9b5e2e339c1bc163"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/HTTP2/HTTP2IdleHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64a151489dbdb3859cc722437b80b8cf9d3ee108",
+      "size": 11492,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/64a151489dbdb3859cc722437b80b8cf9d3ee108"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/HTTPConnectionEvent.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "29597673277440d2f5a61f6476803b0324313bc9",
+      "size": 570,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/29597673277440d2f5a61f6476803b0324313bc9"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/HTTPConnectionPool+Factory.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cb3ec0bf56d74b79d3f12608e61ec6fa11b7bfbc",
+      "size": 24940,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/cb3ec0bf56d74b79d3f12608e61ec6fa11b7bfbc"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/HTTPConnectionPool+Manager.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3fdf93752379a4fe070728a35c4478f6dd792f2e",
+      "size": 6579,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/3fdf93752379a4fe070728a35c4478f6dd792f2e"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/HTTPConnectionPool.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eebe4d02994dbd9188080b95688192b640560dd0",
+      "size": 28795,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/eebe4d02994dbd9188080b95688192b640560dd0"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/HTTPExecutableRequest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e8c07e50fea7d4a9d60c3d437f22998b3f2696ca",
+      "size": 14287,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/e8c07e50fea7d4a9d60c3d437f22998b3f2696ca"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/HTTPRequestStateMachine+Demand.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c5b893e04e8a7adb566f0318d32d3ef5a2d653b",
+      "size": 7650,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/5c5b893e04e8a7adb566f0318d32d3ef5a2d653b"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/HTTPRequestStateMachine.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e06389360492ac33f26f503a04cebc4c0faf9c51",
+      "size": 38412,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/e06389360492ac33f26f503a04cebc4c0faf9c51"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/RequestBodyLength.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "58ba694a7bb95e49a8831e50375fb7fab71f281c",
+      "size": 893,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/58ba694a7bb95e49a8831e50375fb7fab71f281c"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/RequestFramingMetadata.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "033060a99f0a68bd558a3a2c12222be4ceec557e",
+      "size": 690,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/033060a99f0a68bd558a3a2c12222be4ceec557e"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/RequestOptions.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "903f962e5f53944358c576a236ec2cd776da15c5",
+      "size": 1487,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/903f962e5f53944358c576a236ec2cd776da15c5"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/State Machine",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "482e829030490e863f75725871fad29cac6b6358",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/482e829030490e863f75725871fad29cac6b6358"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/State Machine/HTTPConnectionPool+Backoff.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "71d8f15f1ea8f262b1400d8e1d538a0c1c89f5be",
+      "size": 2663,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/71d8f15f1ea8f262b1400d8e1d538a0c1c89f5be"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/State Machine/HTTPConnectionPool+HTTP1Connections.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "15138a14131c6c7163508c7fd3e47699c538b7c3",
+      "size": 36954,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/15138a14131c6c7163508c7fd3e47699c538b7c3"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/State Machine/HTTPConnectionPool+HTTP1StateMachine.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09b1dc85ef48fb9f0b42b253a3cb321e009b8606",
+      "size": 30821,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/09b1dc85ef48fb9f0b42b253a3cb321e009b8606"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/State Machine/HTTPConnectionPool+HTTP2Connections.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dbb6b2d30022217ec64af49591d13ce5396d6221",
+      "size": 36352,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/dbb6b2d30022217ec64af49591d13ce5396d6221"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/State Machine/HTTPConnectionPool+HTTP2StateMachine.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2372cab4b82cf2cab002e1d235adac3b8912c0ba",
+      "size": 29441,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/2372cab4b82cf2cab002e1d235adac3b8912c0ba"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/State Machine/HTTPConnectionPool+RequestQueue.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "110533f53b13541d454c110106919c4ead257bc1",
+      "size": 7982,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/110533f53b13541d454c110106919c4ead257bc1"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionPool/State Machine/HTTPConnectionPool+StateMachine.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6dfd4223ede34de85cb7aff2d81d0939412a7f62",
+      "size": 17810,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/6dfd4223ede34de85cb7aff2d81d0939412a7f62"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/ConnectionTarget.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "207a6e1bbe634eab1f88c1a8d602c52573bf27c6",
+      "size": 2505,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/207a6e1bbe634eab1f88c1a8d602c52573bf27c6"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/DeconstructedURL.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "52042bce30209eec3f136ae7937e4cdfa96bc041",
+      "size": 3339,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/52042bce30209eec3f136ae7937e4cdfa96bc041"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/Docs.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c6c81d0ebcc0b81d88a15310cbc60d89da1be555",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/c6c81d0ebcc0b81d88a15310cbc60d89da1be555"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/Docs.docc/index.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "37033e043abf6f966c64c0194b9105219d0e2267",
+      "size": 10481,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/37033e043abf6f966c64c0194b9105219d0e2267"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/FileDownloadDelegate.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b21499843c431efc7170bc110cdf9c3feed1c527",
+      "size": 7908,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/b21499843c431efc7170bc110cdf9c3feed1c527"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/FoundationExtensions.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "452cb7b13c76afb7242bd8e2bb30efe368f0d80d",
+      "size": 2541,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/452cb7b13c76afb7242bd8e2bb30efe368f0d80d"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/HTTPClient+HTTPCookie.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea272a1372dff12adff51812bdbbe7a76968d5b5",
+      "size": 10305,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/ea272a1372dff12adff51812bdbbe7a76968d5b5"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/HTTPClient+Proxy.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e95c828ce7e6ca058dbf7fdadc24aaab64492961",
+      "size": 3147,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/e95c828ce7e6ca058dbf7fdadc24aaab64492961"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/HTTPClient+StructuredConcurrency.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f7d471f101bf7cad72df330108eeccda3b298cb1",
+      "size": 3023,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/f7d471f101bf7cad72df330108eeccda3b298cb1"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/HTTPClient.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f1655c7c5f55d8b5070cf19ec46d0b6b483822e7",
+      "size": 58874,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/f1655c7c5f55d8b5070cf19ec46d0b6b483822e7"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/HTTPHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38b930638dfca498209c5de5d14457998f19dda9",
+      "size": 41874,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/38b930638dfca498209c5de5d14457998f19dda9"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/LRUCache.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f8b58c36a3ea0035d6c8e2db6e2d4bcf5b87815c",
+      "size": 3098,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/f8b58c36a3ea0035d6c8e2db6e2d4bcf5b87815c"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/NIOTransportServices",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "23a4ba5e4e8afd2ba17d2ab56ca1f44397aa85eb",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/23a4ba5e4e8afd2ba17d2ab56ca1f44397aa85eb"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/NIOTransportServices/NWErrorHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "148b4a4c4349260b1d731ca4045c6cf82e9bafe7",
+      "size": 3224,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/148b4a4c4349260b1d731ca4045c6cf82e9bafe7"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/NIOTransportServices/NWWaitingHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d7c6055ec5072354d1c99d8af01cc6785fd2512e",
+      "size": 1524,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/d7c6055ec5072354d1c99d8af01cc6785fd2512e"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/NIOTransportServices/TLSConfiguration.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef505e3b7dd1723c0a6f737ab76dbf022d1707ce",
+      "size": 8753,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/ef505e3b7dd1723c0a6f737ab76dbf022d1707ce"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/RedirectState.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "95de2d508a6929c7bc1cca065b016d2f69cd3a14",
+      "size": 4792,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/95de2d508a6929c7bc1cca065b016d2f69cd3a14"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/RequestBag+StateMachine.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "37b2a42f0fdb8fe39cf77415eb0142bde8fa1074",
+      "size": 28599,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/37b2a42f0fdb8fe39cf77415eb0142bde8fa1074"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/RequestBag.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2720d9efdf1503e81d26db42d364037aebf0721",
+      "size": 17218,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/f2720d9efdf1503e81d26db42d364037aebf0721"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/RequestValidation.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f338e06a919f44477ab6d4ecde5fcfac9e124485",
+      "size": 7323,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/f338e06a919f44477ab6d4ecde5fcfac9e124485"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/SSLContextCache.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "599003e56f41e11fc9f01c09f46e5370be18334b",
+      "size": 2230,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/599003e56f41e11fc9f01c09f46e5370be18334b"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/Scheme.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "16065a3c12968c99c42ce2d752c0b3238a36a03a",
+      "size": 1729,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/16065a3c12968c99c42ce2d752c0b3238a36a03a"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/Singleton.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ddf1bc4070234f057cbb9076c4e91ae7383589a",
+      "size": 1335,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/0ddf1bc4070234f057cbb9076c4e91ae7383589a"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/StringConvertibleInstances.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61d4b067a812bf4e68dc31d3850ab5b275b91488",
+      "size": 661,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/61d4b067a812bf4e68dc31d3850ab5b275b91488"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/StructuredConcurrencyHelpers.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "25f1225e0f1ba0aff247ad5817c4dab1f5afa4ad",
+      "size": 3100,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/25f1225e0f1ba0aff247ad5817c4dab1f5afa4ad"
+    },
+    {
+      "path": "Sources/AsyncHTTPClient/Utils.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "abdd5bbc2415f8515808dfa374aec537f153dffa",
+      "size": 2748,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/abdd5bbc2415f8515808dfa374aec537f153dffa"
+    },
+    {
+      "path": "Sources/CAsyncHTTPClient",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "eed284ad722aa06f1858a5c52355dc86cbd25a8e",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/eed284ad722aa06f1858a5c52355dc86cbd25a8e"
+    },
+    {
+      "path": "Sources/CAsyncHTTPClient/CAsyncHTTPClient.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6342da89fbb74d86116dc699d166a4ceb37bc8b9",
+      "size": 1419,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/6342da89fbb74d86116dc699d166a4ceb37bc8b9"
+    },
+    {
+      "path": "Sources/CAsyncHTTPClient/include",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f3cc025a351de7c9c9af8da8c63272756ec6c972",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/f3cc025a351de7c9c9af8da8c63272756ec6c972"
+    },
+    {
+      "path": "Sources/CAsyncHTTPClient/include/CAsyncHTTPClient.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "00aa87bb69fd5b7d7a40846f20561a10c6ab4360",
+      "size": 948,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/00aa87bb69fd5b7d7a40846f20561a10c6ab4360"
+    },
+    {
+      "path": "Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "822d7cec2133ba0eff0b37aa5f445beac4fd01e0",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/822d7cec2133ba0eff0b37aa5f445beac4fd01e0"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "bd411027bd1c9ad40c23ff5a547ef54e39c76297",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/bd411027bd1c9ad40c23ff5a547ef54e39c76297"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/AsyncAwaitEndToEndTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c580164a0efd8608d7594e00a237f19cb2d608d5",
+      "size": 46135,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/c580164a0efd8608d7594e00a237f19cb2d608d5"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/AsyncTestHelpers.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cbab922a4920d9f85a2c674104ebc76254082fb4",
+      "size": 6179,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/cbab922a4920d9f85a2c674104ebc76254082fb4"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/ConnectionPoolSizeConfigValueIsRespectedTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "96279133425fef32b057910cb4175f0981ae5cc2",
+      "size": 2486,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/96279133425fef32b057910cb4175f0981ae5cc2"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/EmbeddedChannel+HTTPConvenience.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "397d143b03ebb02cb1a153a08bf8efb681ae04cc",
+      "size": 3825,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/397d143b03ebb02cb1a153a08bf8efb681ae04cc"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTP1ClientChannelHandlerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df1a2926a405a05080a8aa9be91a6cfbbe0c6122",
+      "size": 47730,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/df1a2926a405a05080a8aa9be91a6cfbbe0c6122"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTP1ConnectionStateMachineTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c6e9659f6fb7c609e5f7011110c992b93fe37b2",
+      "size": 25706,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/1c6e9659f6fb7c609e5f7011110c992b93fe37b2"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTP1ConnectionTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5f980bccbb07dacd1537b389944e758d8340453c",
+      "size": 37590,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/5f980bccbb07dacd1537b389944e758d8340453c"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTP1ProxyConnectHandlerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d75865da27b42cc227ea5537565ea63665c2a9dc",
+      "size": 9726,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/d75865da27b42cc227ea5537565ea63665c2a9dc"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTP2ClientRequestHandlerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1f5f1b4c01853afffeac6051712a0c350f5bba2d",
+      "size": 25588,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/1f5f1b4c01853afffeac6051712a0c350f5bba2d"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTP2ClientTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d6bc2de14d23bc1a50e82fb5b937c778d1ac64d9",
+      "size": 24666,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/d6bc2de14d23bc1a50e82fb5b937c778d1ac64d9"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTP2ConnectionTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a50f1ab54af46064f053dc63fa7688898995be7a",
+      "size": 23720,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/a50f1ab54af46064f053dc63fa7688898995be7a"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTP2IdleHandlerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2b56daa08c139b7e48c1b0176de01a25d5444e2",
+      "size": 16101,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/f2b56daa08c139b7e48c1b0176de01a25d5444e2"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPClient+SOCKSTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af32284b0d66c2f044ab0b7a1371b4e9410c92ae",
+      "size": 6360,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/af32284b0d66c2f044ab0b7a1371b4e9410c92ae"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPClient+StructuredConcurrencyTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7cc1f45408985466e1105a7e41cc97b09c026ff",
+      "size": 3354,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/a7cc1f45408985466e1105a7e41cc97b09c026ff"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPClientBase.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aaf072b2fe612dcb5c6336b66681bcb50d5d410e",
+      "size": 2960,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/aaf072b2fe612dcb5c6336b66681bcb50d5d410e"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPClientCookieTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fa9abb9d835ad13fd3c02934b62a714993632c59",
+      "size": 23993,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/fa9abb9d835ad13fd3c02934b62a714993632c59"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPClientInformationalResponsesTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c41a6adb6e38aefc81a5e6f7d5c9c422c1a6525",
+      "size": 4966,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/5c41a6adb6e38aefc81a5e6f7d5c9c422c1a6525"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPClientInternalTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b70699a06c7f43a7bdc5d1e5ec183b5608dbc22",
+      "size": 27042,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/5b70699a06c7f43a7bdc5d1e5ec183b5608dbc22"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPClientNIOTSTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4c2d24dc4d2ff7e236a0fb8ea0ceb70a7bcfc81e",
+      "size": 6516,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/4c2d24dc4d2ff7e236a0fb8ea0ceb70a7bcfc81e"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPClientRequestTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a2cc3b1088c777be84a66ddb7911011ac72f83ce",
+      "size": 30748,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/a2cc3b1088c777be84a66ddb7911011ac72f83ce"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPClientResponseTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7dcc4efe61aa40405c68ff140afc1dce7fbe31e0",
+      "size": 2000,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/7dcc4efe61aa40405c68ff140afc1dce7fbe31e0"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPClientTestUtils.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f08bc4f583c83c0e955bafd56e8ef2fdb57ecb4",
+      "size": 62140,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/4f08bc4f583c83c0e955bafd56e8ef2fdb57ecb4"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPClientTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "93c057e36621dc85e3994317dd525122c3da233d",
+      "size": 178893,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/93c057e36621dc85e3994317dd525122c3da233d"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPClientUncleanSSLConnectionShutdownTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b63eb7cba6c50e0fb1b4c70de734f1aeb8edc552",
+      "size": 13325,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/b63eb7cba6c50e0fb1b4c70de734f1aeb8edc552"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPConnectionPool+FactoryTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9dbd4cb16945251df6a3a153d86813d972a2fa1",
+      "size": 7599,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/d9dbd4cb16945251df6a3a153d86813d972a2fa1"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPConnectionPool+HTTP1ConnectionsTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "914990048fed101fd916d88ad55e7b9798ac4c46",
+      "size": 29668,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/914990048fed101fd916d88ad55e7b9798ac4c46"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPConnectionPool+HTTP1StateTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2be6cfa268365241b099218a2d8a2908e0122985",
+      "size": 40678,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/2be6cfa268365241b099218a2d8a2908e0122985"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPConnectionPool+HTTP2ConnectionsTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd56a91020c18bd793ebb4821db78b26d10f73eb",
+      "size": 33963,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/dd56a91020c18bd793ebb4821db78b26d10f73eb"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPConnectionPool+HTTP2StateMachineTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e64fd5e7150d364fb8bfbfbea8ef69868468bc69",
+      "size": 74297,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/e64fd5e7150d364fb8bfbfbea8ef69868468bc69"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPConnectionPool+ManagerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "724c00b1fc27ffdf7556c0af79c0424f7c871875",
+      "size": 5054,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/724c00b1fc27ffdf7556c0af79c0424f7c871875"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPConnectionPool+RequestQueueTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d792895d3e2e594f4493a71c37ed5e0f090beaa9",
+      "size": 5074,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/d792895d3e2e594f4493a71c37ed5e0f090beaa9"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPConnectionPool+StateTestUtils.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bd9752d5dc8bfb0750aad4c2256dfdb7ae7787f0",
+      "size": 6914,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/bd9752d5dc8bfb0750aad4c2256dfdb7ae7787f0"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPConnectionPoolTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a40703456768cd1b6f4f1d4d6876c35ebec78ba2",
+      "size": 25336,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/a40703456768cd1b6f4f1d4d6876c35ebec78ba2"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/HTTPRequestStateMachineTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8fe879745b72b035f88f4d4c2ea9f0b9cfd191b9",
+      "size": 52634,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/8fe879745b72b035f88f4d4c2ea9f0b9cfd191b9"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/IdleTimeoutNoReuseTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e9a0d46dca32a3635c77312e35e9663510b4a912",
+      "size": 1436,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/e9a0d46dca32a3635c77312e35e9663510b4a912"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/LRUCacheTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6173c34ebfbbbf4f13dfbf03952a85d02b462308",
+      "size": 2409,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/6173c34ebfbbbf4f13dfbf03952a85d02b462308"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/Mocks",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "263c3c8d2fd320388833abf516161328d0f160f6",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/263c3c8d2fd320388833abf516161328d0f160f6"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/Mocks/MockConnectionPool.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e49c67f191601caeb781cb1875592d4120391e9d",
+      "size": 26633,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/e49c67f191601caeb781cb1875592d4120391e9d"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/Mocks/MockHTTPExecutableRequest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "021c69731529d95098d51d38b793115d4a6414a0",
+      "size": 6493,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/021c69731529d95098d51d38b793115d4a6414a0"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/Mocks/MockRequestExecutor.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f85c75ce5572b172481ddc1fecc04a50f959fb67",
+      "size": 8858,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/f85c75ce5572b172481ddc1fecc04a50f959fb67"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/Mocks/MockRequestQueuer.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "44e8204441d16d82468b6e9e65c7e6d3c87652bb",
+      "size": 2798,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/44e8204441d16d82468b6e9e65c7e6d3c87652bb"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/NWWaitingHandlerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "033214ffe60fb66f9ea50584512fedbbcf7ac90e",
+      "size": 3638,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/033214ffe60fb66f9ea50584512fedbbcf7ac90e"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/NoBytesSentOverBodyLimitTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "026a45d4cf9c9487f35ffe569ae7c603b6e2b3ae",
+      "size": 3031,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/026a45d4cf9c9487f35ffe569ae7c603b6e2b3ae"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/RacePoolIdleConnectionsAndGetTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "35a09c421fbcf1112440f3542c6703ca35e52d06",
+      "size": 1458,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/35a09c421fbcf1112440f3542c6703ca35e52d06"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/RequestBagTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9aa59522416c7f92502fdc49836511e5d8f59a54",
+      "size": 46686,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/9aa59522416c7f92502fdc49836511e5d8f59a54"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/RequestValidationTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea5a6bd661338f23f1f18442b5cafcc774825ac3",
+      "size": 18846,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/ea5a6bd661338f23f1f18442b5cafcc774825ac3"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/Resources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "55e05f03329931cd9a30780fc78bf85fa893a63d",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/55e05f03329931cd9a30780fc78bf85fa893a63d"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/Resources/example.com.cert.pem",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f6314d47a6870d3927a779f5a49e4e27ee56abb9",
+      "size": 671,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/f6314d47a6870d3927a779f5a49e4e27ee56abb9"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/Resources/example.com.private-key.pem",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7cf27cc35e1a284ade1b0496d46b0b9474fa7be4",
+      "size": 305,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/7cf27cc35e1a284ade1b0496d46b0b9474fa7be4"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/Resources/self_signed_cert.pem",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "20b46f3556a45b60eb8c070df4c4e6f3cad17de9",
+      "size": 1671,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/20b46f3556a45b60eb8c070df4c4e6f3cad17de9"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/Resources/self_signed_key.pem",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8811c2d814654839dbfe62ace517f976b69b00fe",
+      "size": 3272,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/8811c2d814654839dbfe62ace517f976b69b00fe"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/ResponseDelayGetTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5fd1d67204bb2c506ada65e408d7935c0861fd1b",
+      "size": 1378,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/5fd1d67204bb2c506ada65e408d7935c0861fd1b"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/SOCKSEventsHandlerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1170aa44465c37488432f9cc300e05771c968e6e",
+      "size": 4212,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/1170aa44465c37488432f9cc300e05771c968e6e"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/SOCKSTestUtils.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ebff55a6dadda04dd844e38d32c52169b7eeae39",
+      "size": 6163,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/ebff55a6dadda04dd844e38d32c52169b7eeae39"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/SSLContextCacheTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c7588cc7d0617f225aa0d64d01d6b7452228cf91",
+      "size": 3364,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/c7588cc7d0617f225aa0d64d01d6b7452228cf91"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/StressGetHttpsTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "587e6c64c4584c99b2120626d629e7af277fb24b",
+      "size": 1933,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/587e6c64c4584c99b2120626d629e7af277fb24b"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/TLSEventsHandlerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "96cdf68f698992230d99b8d081b6a64ef6348e05",
+      "size": 3147,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/96cdf68f698992230d99b8d081b6a64ef6348e05"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/Transaction+StateMachineTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a631e9a933b1c2199904b7e2ce73b72a30ce13c3",
+      "size": 11863,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/a631e9a933b1c2199904b7e2ce73b72a30ce13c3"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/TransactionTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8609597b30501e87a155cab2a88e4e3cccbd9387",
+      "size": 26975,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/8609597b30501e87a155cab2a88e4e3cccbd9387"
+    },
+    {
+      "path": "Tests/AsyncHTTPClientTests/XCTest+AsyncAwait.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6cdcf4f8a0b838b4066b2ea7775f75f59a22586a",
+      "size": 3346,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/6cdcf4f8a0b838b4066b2ea7775f75f59a22586a"
+    },
+    {
+      "path": "dev",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "68c0d657a8a328c0ed3c5c34e6c6d2e84aea1c13",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/68c0d657a8a328c0ed3c5c34e6c6d2e84aea1c13"
+    },
+    {
+      "path": "dev/git.commit.template",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c52bfa1ad8878898dd946f0000dc2da7bd246ad4",
+      "size": 259,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/c52bfa1ad8878898dd946f0000dc2da7bd246ad4"
+    },
+    {
+      "path": "docs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "573f82de81ee09029ab159888670f95ae4f8aef4",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/573f82de81ee09029ab159888670f95ae4f8aef4"
+    },
+    {
+      "path": "docs/logging-design.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "02ef721fa8984c8209c0312f89a8b363730f8224",
+      "size": 7495,
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/blobs/02ef721fa8984c8209c0312f89a8b363730f8224"
+    }
+  ],
+  "truncated": false
+}

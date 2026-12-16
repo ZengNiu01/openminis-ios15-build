@@ -1,0 +1,16 @@
+{
+  "identity": "swift-argument-parser",
+  "repository": "https://github.com/apple/swift-argument-parser",
+  "tag": "1.0.1",
+  "branchObserved": null,
+  "version": "1.0.1",
+  "revision": "d2930e8fcf9c33162b9fcc1d522bc975e2d4179b",
+  "archiveURL": "https://codeload.github.com/apple/swift-argument-parser/tar.gz/d2930e8fcf9c33162b9fcc1d522bc975e2d4179b",
+  "archiveSHA256": "52d8bb05c6bcaef03f6a9ccf4acd595efde1920b6111f052525850a8d0baefa3",
+  "archiveBytes": 144371,
+  "gitBlobsChecked": null,
+  "mismatches": [],
+  "gitlinks": [],
+  "method": "official tag/branch codeload tar PAX Git commit comment, then pinned-commit codeload archive; all regular-file SHA256 equal; no independent Git tree API due rate limit",
+  "cryptographicSignatureVerified": false
+}

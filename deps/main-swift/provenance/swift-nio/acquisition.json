@@ -1,0 +1,24 @@
+{
+  "identity": "swift-nio",
+  "repository": "https://github.com/apple/swift-nio",
+  "tag": "2.78.0",
+  "version": "2.78.0",
+  "revision": "27c839f4700069928196cd0e9fa03b22f297078a",
+  "tagObjectChain": [
+    {
+      "sha": "27c839f4700069928196cd0e9fa03b22f297078a",
+      "type": "commit",
+      "url": "https://api.github.com/repos/apple/swift-nio/git/commits/27c839f4700069928196cd0e9fa03b22f297078a"
+    }
+  ],
+  "tree": "0eb0b5493ec8041335919fc6a3622db85511820c",
+  "archiveURL": "https://codeload.github.com/apple/swift-nio/tar.gz/27c839f4700069928196cd0e9fa03b22f297078a",
+  "archiveSHA256": "857163b0db16c012296cf1790fe6dc53f77f2e97e6d134c30e051f63e7da1a8b",
+  "archiveBytes": 1193140,
+  "gitBlobsChecked": 645,
+  "mismatches": [],
+  "gitlinks": [],
+  "acquiredAtUTC": "2026-12-06T03:44:44Z",
+  "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+  "cryptographicSignatureVerified": false
+}

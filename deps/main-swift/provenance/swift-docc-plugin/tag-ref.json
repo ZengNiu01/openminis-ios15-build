@@ -1,0 +1,10 @@
+{
+  "ref": "refs/tags/1.3.0",
+  "node_id": "REF_kwDOGYmeSq9yZWZzL3RhZ3MvMS4zLjA",
+  "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/refs/tags/1.3.0",
+  "object": {
+    "sha": "26ac5758409154cc448d7ab82389c520fa8a8247",
+    "type": "commit",
+    "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/commits/26ac5758409154cc448d7ab82389c520fa8a8247"
+  }
+}

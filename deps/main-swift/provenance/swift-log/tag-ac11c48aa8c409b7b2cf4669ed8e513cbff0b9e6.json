@@ -1,0 +1,24 @@
+{
+  "node_id": "TA_kwDOCiSz59oAKGFjMTFjNDhhYThjNDA5YjdiMmNmNDY2OWVkOGU1MTNjYmZmMGI5ZTY",
+  "sha": "ac11c48aa8c409b7b2cf4669ed8e513cbff0b9e6",
+  "url": "https://api.github.com/repos/apple/swift-log/git/tags/ac11c48aa8c409b7b2cf4669ed8e513cbff0b9e6",
+  "tagger": {
+    "name": "Konrad `ktoso` Malawski",
+    "email": "konrad_malawski@apple.com",
+    "date": "2022-08-15T07:41:03Z"
+  },
+  "object": {
+    "sha": "6fe203dc33195667ce1759bf0182975e4653ba1c",
+    "type": "commit",
+    "url": "https://api.github.com/repos/apple/swift-log/git/commits/6fe203dc33195667ce1759bf0182975e4653ba1c"
+  },
+  "tag": "1.4.4",
+  "message": "1.4.3\n-----BEGIN PGP SIGNATURE-----\n\niQIzBAABCAAdFiEEZaEcFhDN6sOePGTI0djOchnNp1UFAmL5+I8ACgkQ0djOchnN\np1UeXw//egKBspb0vZZ49/QDjdf+FAxyU4CwV6/QKA+KHW+6g9eXoGtHYXiOPpi+\ncZ8uyvXWXJ2VvZtdhpuTuE61ySIl0/yJLEWV1jRl9po0fkOcgL0ayJG4URSljYAp\n3wkJ4yNGovYdweVC+y3K/Vt41q/0H9wn0Vs67LOpB4ANT/+shpmSXoaEM4hvyFPx\n8rSWSYZikIw98EHpWByJAeRZDFZpNZCz/NhVLbPOK1W3AIS6MKuNrLYyYs/x/7Xo\naLshiLiWlSFdutDYHXrzQrKSuj9kscWeE8Lx3XXrsaRiqYT8v1evBzcgL0OjEU2L\nqL8WTj5rrRKG4K7MDIc/x8nk1vLPHsONM4E2Yx2Hj+Il58ypCIPuhkJ9xn/YGYye\nugckfaR6eEO3vCFGKl2EcvdJ7uObvd+z/+MpGdV/xLXzItZpwRkcPPfk6fu134/h\ngjoErN1cLjaR3U31a4MvhOq9XDKhR31Q5K3Df28z4UcSikRDuJJenHR4bfQovb4x\n2hWkUbgjQzcAQ/Ov+b7DSR3SaGPMzOZL4dN6XPzDRzSaiU1m/+iCGFkDUFq2lO9+\n+sBGRNLkFNi/1eiJ9Ox0YUjT+M3rWI3dCqsqst0Aycupn4G7qaCxXhL8H1daJPpe\n/L07TF+byKwcTIPTKgUdizdY3p1H+vqmx7qEUt1cUekjFufdcUI=\n=iMw0\n-----END PGP SIGNATURE-----\n",
+  "verification": {
+    "verified": true,
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\niQIzBAABCAAdFiEEZaEcFhDN6sOePGTI0djOchnNp1UFAmL5+I8ACgkQ0djOchnN\np1UeXw//egKBspb0vZZ49/QDjdf+FAxyU4CwV6/QKA+KHW+6g9eXoGtHYXiOPpi+\ncZ8uyvXWXJ2VvZtdhpuTuE61ySIl0/yJLEWV1jRl9po0fkOcgL0ayJG4URSljYAp\n3wkJ4yNGovYdweVC+y3K/Vt41q/0H9wn0Vs67LOpB4ANT/+shpmSXoaEM4hvyFPx\n8rSWSYZikIw98EHpWByJAeRZDFZpNZCz/NhVLbPOK1W3AIS6MKuNrLYyYs/x/7Xo\naLshiLiWlSFdutDYHXrzQrKSuj9kscWeE8Lx3XXrsaRiqYT8v1evBzcgL0OjEU2L\nqL8WTj5rrRKG4K7MDIc/x8nk1vLPHsONM4E2Yx2Hj+Il58ypCIPuhkJ9xn/YGYye\nugckfaR6eEO3vCFGKl2EcvdJ7uObvd+z/+MpGdV/xLXzItZpwRkcPPfk6fu134/h\ngjoErN1cLjaR3U31a4MvhOq9XDKhR31Q5K3Df28z4UcSikRDuJJenHR4bfQovb4x\n2hWkUbgjQzcAQ/Ov+b7DSR3SaGPMzOZL4dN6XPzDRzSaiU1m/+iCGFkDUFq2lO9+\n+sBGRNLkFNi/1eiJ9Ox0YUjT+M3rWI3dCqsqst0Aycupn4G7qaCxXhL8H1daJPpe\n/L07TF+byKwcTIPTKgUdizdY3p1H+vqmx7qEUt1cUekjFufdcUI=\n=iMw0\n-----END PGP SIGNATURE-----\n",
+    "payload": "object 6fe203dc33195667ce1759bf0182975e4653ba1c\ntype commit\ntag 1.4.4\ntagger Konrad `ktoso` Malawski <konrad_malawski@apple.com> 1660549263 +0900\n\n1.4.3\n",
+    "verified_at": "2024-11-05T16:01:28Z"
+  }
+}

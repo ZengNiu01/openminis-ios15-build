@@ -1,0 +1,1190 @@
+{
+  "sha": "5334d949febb396a4e2e5235e9fbcd9c3c014bb3",
+  "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/5334d949febb396a4e2e5235e9fbcd9c3c014bb3",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "238003063e33018acfe06781a2300d9c88dcb3b9",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/238003063e33018acfe06781a2300d9c88dcb3b9"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5d2787db32f4920cceff8c4672c63f39af222b72",
+      "size": 408,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/5d2787db32f4920cceff8c4672c63f39af222b72"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ab90c7b9a1b5dce88c606d98a41c90f1eb85805a",
+      "size": 287,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/ab90c7b9a1b5dce88c606d98a41c90f1eb85805a"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d445fac3e57db02dd5abf2261221b520717a1fe4",
+      "size": 92,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/d445fac3e57db02dd5abf2261221b520717a1fe4"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c08225fe5380f76a0d90332193e2d84f394b100f",
+      "size": 4345,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/c08225fe5380f76a0d90332193e2d84f394b100f"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea2005831121e90a3be3fc3b59bf27b5e5bc3665",
+      "size": 2785,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/ea2005831121e90a3be3fc3b59bf27b5e5bc3665"
+    },
+    {
+      "path": "CONTRIBUTORS.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "56f325312e4e07f4e8139f4cb43f004687afba1a",
+      "size": 677,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/56f325312e4e07f4e8139f4cb43f004687afba1a"
+    },
+    {
+      "path": "LICENSE.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "size": 11358,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/d645695673349e3947e8e5ae42332d0ac3164cd7"
+    },
+    {
+      "path": "NOTICE.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf22b8e7be9bc99f6391cab7653d0e48bd070d04",
+      "size": 1349,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/cf22b8e7be9bc99f6391cab7653d0e48bd070d04"
+    },
+    {
+      "path": "Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e97f6c3aa98d47c43f1694169e234431797c1b58",
+      "size": 4548,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/e97f6c3aa98d47c43f1694169e234431797c1b58"
+    },
+    {
+      "path": "Package@swift-5.4.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b7dd215f5609d7225beda8731538b9b3f24427a2",
+      "size": 4464,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/b7dd215f5609d7225beda8731538b9b3f24427a2"
+    },
+    {
+      "path": "Package@swift-5.5.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "57538037790dd9af770572d7e48ebc7810b84f42",
+      "size": 4464,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/57538037790dd9af770572d7e48ebc7810b84f42"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13a17b9b11bf2f4934ec74255951a541b5affad4",
+      "size": 3248,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/13a17b9b11bf2f4934ec74255951a541b5affad4"
+    },
+    {
+      "path": "SECURITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "45b8350e3f6ce89692ba91617e7aa079a1967487",
+      "size": 192,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/45b8350e3f6ce89692ba91617e7aa079a1967487"
+    },
+    {
+      "path": "Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3e3c03577e8e6cedeb006abd4ec243255d9dd3a3",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/3e3c03577e8e6cedeb006abd4ec243255d9dd3a3"
+    },
+    {
+      "path": "Sources/CNIOExtrasZlib",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "15d1528ab212f58325973b75b10f14887bcc347a",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/15d1528ab212f58325973b75b10f14887bcc347a"
+    },
+    {
+      "path": "Sources/CNIOExtrasZlib/empty.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "caf2924e2395b7308fd54d490aa0f65c666c2083",
+      "size": 497,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/caf2924e2395b7308fd54d490aa0f65c666c2083"
+    },
+    {
+      "path": "Sources/CNIOExtrasZlib/include",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7da7be5dbbe891b11069f9f6e13aca5225c92f5c",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/7da7be5dbbe891b11069f9f6e13aca5225c92f5c"
+    },
+    {
+      "path": "Sources/CNIOExtrasZlib/include/CNIOExtrasZlib.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0cffac0b17946811c5afe6e91fd4728b1f0cbdf7",
+      "size": 1229,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/0cffac0b17946811c5afe6e91fd4728b1f0cbdf7"
+    },
+    {
+      "path": "Sources/HTTPServerWithQuiescingDemo",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a6cdfa38cdd673941717c1dd8fac3acddb6b6588",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/a6cdfa38cdd673941717c1dd8fac3acddb6b6588"
+    },
+    {
+      "path": "Sources/HTTPServerWithQuiescingDemo/main.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04b641787f6e942c9432926d0e3f9f51ef8cea9f",
+      "size": 4510,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/04b641787f6e942c9432926d0e3f9f51ef8cea9f"
+    },
+    {
+      "path": "Sources/NIOExtras",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "192e73e638862015d3c0a2c7ee8adb31117b9f54",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/192e73e638862015d3c0a2c7ee8adb31117b9f54"
+    },
+    {
+      "path": "Sources/NIOExtras/DebugInboundEventsHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e25693cfbbb9d354885a77eb8bec761c2e60a25",
+      "size": 7754,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/5e25693cfbbb9d354885a77eb8bec761c2e60a25"
+    },
+    {
+      "path": "Sources/NIOExtras/DebugOutboundEventsHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6cff4581411edd57bfd9f0a3eb34438fcda3f20c",
+      "size": 8017,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/6cff4581411edd57bfd9f0a3eb34438fcda3f20c"
+    },
+    {
+      "path": "Sources/NIOExtras/Docs.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0ad9e78ed2ad98e2afb8c05eaf819a58b67834d2",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/0ad9e78ed2ad98e2afb8c05eaf819a58b67834d2"
+    },
+    {
+      "path": "Sources/NIOExtras/Docs.docc/index.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1790bb9957c45037d078478cf80703b9d13acd6e",
+      "size": 1626,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/1790bb9957c45037d078478cf80703b9d13acd6e"
+    },
+    {
+      "path": "Sources/NIOExtras/FixedLengthFrameDecoder.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "326dc77bb810f3a4e8a7c362caaa3ef491fdc88a",
+      "size": 3062,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/326dc77bb810f3a4e8a7c362caaa3ef491fdc88a"
+    },
+    {
+      "path": "Sources/NIOExtras/JSONRPCFraming+ContentLengthHeader.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9bf462d013dde929f8258ac5d74082b4eb25ae89",
+      "size": 11323,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/9bf462d013dde929f8258ac5d74082b4eb25ae89"
+    },
+    {
+      "path": "Sources/NIOExtras/JSONRPCFraming.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "37099dcb1d972eb9331758a56b0cd12674ac11bd",
+      "size": 606,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/37099dcb1d972eb9331758a56b0cd12674ac11bd"
+    },
+    {
+      "path": "Sources/NIOExtras/LengthFieldBasedFrameDecoder.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6875e86261608e7f9b6c4dee3c4c01f82281a56c",
+      "size": 10383,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/6875e86261608e7f9b6c4dee3c4c01f82281a56c"
+    },
+    {
+      "path": "Sources/NIOExtras/LengthFieldPrepender.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fdabf79fa5d39f427ce3ea00c7d39c6d6a974bf5",
+      "size": 6024,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/fdabf79fa5d39f427ce3ea00c7d39c6d6a974bf5"
+    },
+    {
+      "path": "Sources/NIOExtras/LineBasedFrameDecoder.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc1b53b20c3065dcdf0f77d22bc4f40687dd33c5",
+      "size": 3945,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/cc1b53b20c3065dcdf0f77d22bc4f40687dd33c5"
+    },
+    {
+      "path": "Sources/NIOExtras/NIOExtrasError.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9750f563e7ace2fc4594d93209ff9147158b7034",
+      "size": 1005,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/9750f563e7ace2fc4594d93209ff9147158b7034"
+    },
+    {
+      "path": "Sources/NIOExtras/NIOLengthFieldBitLength.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8bbff5b7f82dae5afceacc645ee3e873ebf71275",
+      "size": 2775,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/8bbff5b7f82dae5afceacc645ee3e873ebf71275"
+    },
+    {
+      "path": "Sources/NIOExtras/PCAPRingBuffer.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "93648108399ab34920e5ea17fef6b8bcd746fc9f",
+      "size": 4167,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/93648108399ab34920e5ea17fef6b8bcd746fc9f"
+    },
+    {
+      "path": "Sources/NIOExtras/QuiescingHelper.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea1ffec780b85ee93a1e6152de09f8c09d84b1cd",
+      "size": 10023,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/ea1ffec780b85ee93a1e6152de09f8c09d84b1cd"
+    },
+    {
+      "path": "Sources/NIOExtras/RequestResponseHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c91e1eb5240edab86f94783abf7c6c1210dc186",
+      "size": 4884,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/1c91e1eb5240edab86f94783abf7c6c1210dc186"
+    },
+    {
+      "path": "Sources/NIOExtras/WritePCAPHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70b6d8eb88718e209810b630062d02c74c75addd",
+      "size": 33706,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/70b6d8eb88718e209810b630062d02c74c75addd"
+    },
+    {
+      "path": "Sources/NIOExtrasPerformanceTester",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "75ea9f4e21779c199a99dd68f1d025eedf447985",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/75ea9f4e21779c199a99dd68f1d025eedf447985"
+    },
+    {
+      "path": "Sources/NIOExtrasPerformanceTester/Benchmark.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "20c12c397191a96cf77e8c3ab01dd0619696b31b",
+      "size": 820,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/20c12c397191a96cf77e8c3ab01dd0619696b31b"
+    },
+    {
+      "path": "Sources/NIOExtrasPerformanceTester/HTTP1PCAPPerformanceTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c4d24f6d5dae680bdbe0cb49c3f4441ad4b7ea28",
+      "size": 2077,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/c4d24f6d5dae680bdbe0cb49c3f4441ad4b7ea28"
+    },
+    {
+      "path": "Sources/NIOExtrasPerformanceTester/HTTP1PerformanceTestFramework.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "46d1e8c09dccaea11fc20235aea8c3b70fec0076",
+      "size": 8367,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/46d1e8c09dccaea11fc20235aea8c3b70fec0076"
+    },
+    {
+      "path": "Sources/NIOExtrasPerformanceTester/HTTP1RawPerformanceTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af5179c512b374cdbffd8a2acd6dc2365680bf5d",
+      "size": 877,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/af5179c512b374cdbffd8a2acd6dc2365680bf5d"
+    },
+    {
+      "path": "Sources/NIOExtrasPerformanceTester/HTTP1RollingPCAPPerformanceTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb5fceccc7e15f9517434eabdf555047a7684b67",
+      "size": 1324,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/fb5fceccc7e15f9517434eabdf555047a7684b67"
+    },
+    {
+      "path": "Sources/NIOExtrasPerformanceTester/Measurement.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "549c4813a22020432e883f2e336ac393ab40d12b",
+      "size": 1345,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/549c4813a22020432e883f2e336ac393ab40d12b"
+    },
+    {
+      "path": "Sources/NIOExtrasPerformanceTester/PCAPPerformanceTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19fc5ead8941f821b99578ddd16c0f9591c5ba60",
+      "size": 1889,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/19fc5ead8941f821b99578ddd16c0f9591c5ba60"
+    },
+    {
+      "path": "Sources/NIOExtrasPerformanceTester/RollingPCAPPerformanceTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0eaf6e6db4f050b2c4e67a748a6003d8635c20b8",
+      "size": 1573,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/0eaf6e6db4f050b2c4e67a748a6003d8635c20b8"
+    },
+    {
+      "path": "Sources/NIOExtrasPerformanceTester/main.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26c22a70066b9d3947eb37aec7b4cbaea991ac33",
+      "size": 1834,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/26c22a70066b9d3947eb37aec7b4cbaea991ac33"
+    },
+    {
+      "path": "Sources/NIOHTTPCompression",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "06531723a0265eb07fcdbd1960296b16373c94b1",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/06531723a0265eb07fcdbd1960296b16373c94b1"
+    },
+    {
+      "path": "Sources/NIOHTTPCompression/Docs.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "609f8ebb59cf25841d71bdcf07b1af3f51a42e8a",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/609f8ebb59cf25841d71bdcf07b1af3f51a42e8a"
+    },
+    {
+      "path": "Sources/NIOHTTPCompression/Docs.docc/index.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4006710773af22c0708e8178860f7347d59d771b",
+      "size": 800,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/4006710773af22c0708e8178860f7347d59d771b"
+    },
+    {
+      "path": "Sources/NIOHTTPCompression/HTTPCompression.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9218b3ec0fbcea718d10a4ff4005c3c04d6bd6ca",
+      "size": 6939,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/9218b3ec0fbcea718d10a4ff4005c3c04d6bd6ca"
+    },
+    {
+      "path": "Sources/NIOHTTPCompression/HTTPDecompression.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d8b8cad8091716e4d54f0c8fd90efc298c90267b",
+      "size": 5410,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/d8b8cad8091716e4d54f0c8fd90efc298c90267b"
+    },
+    {
+      "path": "Sources/NIOHTTPCompression/HTTPRequestCompressor.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "81ab9fe92002ba9d1c9ddc0e96a24fd6f757dcdf",
+      "size": 8856,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/81ab9fe92002ba9d1c9ddc0e96a24fd6f757dcdf"
+    },
+    {
+      "path": "Sources/NIOHTTPCompression/HTTPRequestDecompressor.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d3e52fa94159c4b3e7b59eab53f5ece3c4afc48a",
+      "size": 3645,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/d3e52fa94159c4b3e7b59eab53f5ece3c4afc48a"
+    },
+    {
+      "path": "Sources/NIOHTTPCompression/HTTPResponseCompressor.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eee4ec93dfa2f885623a4708f1a7781e6f8a0d62",
+      "size": 13389,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/eee4ec93dfa2f885623a4708f1a7781e6f8a0d62"
+    },
+    {
+      "path": "Sources/NIOHTTPCompression/HTTPResponseDecompressor.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e7442f363149a69939b8634c6ad86bf9703a778",
+      "size": 4437,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/1e7442f363149a69939b8634c6ad86bf9703a778"
+    },
+    {
+      "path": "Sources/NIOSOCKS",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "317adc67e3c6e1efb1e8deb05ab65081d71c8502",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/317adc67e3c6e1efb1e8deb05ab65081d71c8502"
+    },
+    {
+      "path": "Sources/NIOSOCKS/Channel Handlers",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5cc5d37c086667adf72f80f0b745e5bcc5022ed6",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/5cc5d37c086667adf72f80f0b745e5bcc5022ed6"
+    },
+    {
+      "path": "Sources/NIOSOCKS/Channel Handlers/SOCKSClientHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1890d9528e7b4ca8bd48a881c713dc4a61164283",
+      "size": 8554,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/1890d9528e7b4ca8bd48a881c713dc4a61164283"
+    },
+    {
+      "path": "Sources/NIOSOCKS/Channel Handlers/SOCKSServerHandshakeHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "619a294770ddb8d5796d1f704d20d7c397a1d9fc",
+      "size": 5075,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/619a294770ddb8d5796d1f704d20d7c397a1d9fc"
+    },
+    {
+      "path": "Sources/NIOSOCKS/Docs.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0d956e5fa08efa487b7ca4b1ec765593bad39142",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/0d956e5fa08efa487b7ca4b1ec765593bad39142"
+    },
+    {
+      "path": "Sources/NIOSOCKS/Docs.docc/index.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6b28057ed3a6a25788b3064c5ba62b994f9e02af",
+      "size": 732,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/6b28057ed3a6a25788b3064c5ba62b994f9e02af"
+    },
+    {
+      "path": "Sources/NIOSOCKS/Messages",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "29ae1df7333bfe3decad86354d4180009608e6d9",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/29ae1df7333bfe3decad86354d4180009608e6d9"
+    },
+    {
+      "path": "Sources/NIOSOCKS/Messages/AuthenticationMethod.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "116872320a314561b4b69e343154304d6f415683",
+      "size": 1258,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/116872320a314561b4b69e343154304d6f415683"
+    },
+    {
+      "path": "Sources/NIOSOCKS/Messages/ClientGreeting.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ddc3f8261891d4a2510fbfb842c9280be67b7ba",
+      "size": 2186,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/5ddc3f8261891d4a2510fbfb842c9280be67b7ba"
+    },
+    {
+      "path": "Sources/NIOSOCKS/Messages/Errors.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "169b317f5ade270da927226720f30b409e81a866",
+      "size": 2705,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/169b317f5ade270da927226720f30b409e81a866"
+    },
+    {
+      "path": "Sources/NIOSOCKS/Messages/Helpers.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8d544c65890a1bd1d85911555767683349ae458",
+      "size": 1772,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/b8d544c65890a1bd1d85911555767683349ae458"
+    },
+    {
+      "path": "Sources/NIOSOCKS/Messages/Messages.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cb1bbec45c59ea1920cabdb97bc38fdaf70d243b",
+      "size": 1949,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/cb1bbec45c59ea1920cabdb97bc38fdaf70d243b"
+    },
+    {
+      "path": "Sources/NIOSOCKS/Messages/SOCKSRequest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e5e7ade097af6b0b0bb41e3accf02400fcf097e1",
+      "size": 7609,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/e5e7ade097af6b0b0bb41e3accf02400fcf097e1"
+    },
+    {
+      "path": "Sources/NIOSOCKS/Messages/SOCKSResponse.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a29be85709ac883eaa04309550287bd9b09bf2d6",
+      "size": 3924,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/a29be85709ac883eaa04309550287bd9b09bf2d6"
+    },
+    {
+      "path": "Sources/NIOSOCKS/Messages/SelectedAuthenticationMethod.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "87fb4503d3068ecbb982cc4f31d7d72ab216391b",
+      "size": 1813,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/87fb4503d3068ecbb982cc4f31d7d72ab216391b"
+    },
+    {
+      "path": "Sources/NIOSOCKS/State",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ff50b4d47c4f1f0677c7e6d43292a26bea726260",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/ff50b4d47c4f1f0677c7e6d43292a26bea726260"
+    },
+    {
+      "path": "Sources/NIOSOCKS/State/ClientStateMachine.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c04685aea76b1242c10e7e1aeace231dfb400e4b",
+      "size": 5104,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/c04685aea76b1242c10e7e1aeace231dfb400e4b"
+    },
+    {
+      "path": "Sources/NIOSOCKS/State/ServerStateMachine.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69853bcba4a717ddec1a2012955ad04ba6a0efc6",
+      "size": 5767,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/69853bcba4a717ddec1a2012955ad04ba6a0efc6"
+    },
+    {
+      "path": "Sources/NIOSOCKSClient",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0243348173aa54528efe8836e4d63dde29c56758",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/0243348173aa54528efe8836e4d63dde29c56758"
+    },
+    {
+      "path": "Sources/NIOSOCKSClient/main.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d2d206c9276aa6cbda0a8e64bc175d61c180af21",
+      "size": 1425,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/d2d206c9276aa6cbda0a8e64bc175d61c180af21"
+    },
+    {
+      "path": "Sources/NIOWritePCAPDemo",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d4395364de17788767fdf4d5245975c66914e2e7",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/d4395364de17788767fdf4d5245975c66914e2e7"
+    },
+    {
+      "path": "Sources/NIOWritePCAPDemo/main.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "96a28aa45a5c779887039bf4c2932f6299979063",
+      "size": 3209,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/96a28aa45a5c779887039bf4c2932f6299979063"
+    },
+    {
+      "path": "Sources/NIOWritePartialPCAPDemo",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b56a1746f077cd6f3963ae2caff42abd22e35e1e",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/b56a1746f077cd6f3963ae2caff42abd22e35e1e"
+    },
+    {
+      "path": "Sources/NIOWritePartialPCAPDemo/main.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dfba165843dfa68e68535a257838c979f89b7f8f",
+      "size": 5832,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/dfba165843dfa68e68535a257838c979f89b7f8f"
+    },
+    {
+      "path": "Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6b8cb7024b18791db67722f30cb9a513a09a2da3",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/6b8cb7024b18791db67722f30cb9a513a09a2da3"
+    },
+    {
+      "path": "Tests/LinuxMain.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "17c6a7148c427c974454897225eaa5c55ebd4633",
+      "size": 2244,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/17c6a7148c427c974454897225eaa5c55ebd4633"
+    },
+    {
+      "path": "Tests/NIOExtrasTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5154851ce3d1ba679031a54f157b40e95115d52a",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/5154851ce3d1ba679031a54f157b40e95115d52a"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/DebugInboundEventsHandlerTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bc5127e379fd8679f430c6b559ddc0689e86a59a",
+      "size": 1379,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/bc5127e379fd8679f430c6b559ddc0689e86a59a"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/DebugInboundEventsHandlerTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e147351a83c0aa43d6506ddc41349ef0a2675e2",
+      "size": 4064,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/5e147351a83c0aa43d6506ddc41349ef0a2675e2"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/DebugOutboundEventsHandlerTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5646f67067c06ad012493fbf09d7982de3a7288d",
+      "size": 1280,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/5646f67067c06ad012493fbf09d7982de3a7288d"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/DebugOutboundEventsHandlerTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8076e28ec61bdbe152539958ff69dbf32abf2c54",
+      "size": 3454,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/8076e28ec61bdbe152539958ff69dbf32abf2c54"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/FixedLengthFrameDecoderTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e6b5d7a8955deed82482e26b8837c4738ba6245",
+      "size": 1305,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/5e6b5d7a8955deed82482e26b8837c4738ba6245"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/FixedLengthFrameDecoderTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0a4627ed9a7b9affb077195a713b3db2ae569347",
+      "size": 5696,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/0a4627ed9a7b9affb077195a713b3db2ae569347"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/JSONRPCFramingContentLengthHeaderDecoderTests+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "46dd09ff9d7653557b1a92dd9d13374650a5428e",
+      "size": 1767,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/46dd09ff9d7653557b1a92dd9d13374650a5428e"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/JSONRPCFramingContentLengthHeaderDecoderTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d390acd68bf4680064e9cdecc66e26d1d7d07281",
+      "size": 8049,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/d390acd68bf4680064e9cdecc66e26d1d7d07281"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/JSONRPCFramingContentLengthHeaderEncoderTests+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "52d84cd9cc5c069e1a60f1b73fb315e7f9c6dae2",
+      "size": 1051,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/52d84cd9cc5c069e1a60f1b73fb315e7f9c6dae2"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/JSONRPCFramingContentLengthHeaderEncoderTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d44913344b51d2fd75c93b99e0a02aa07ff49203",
+      "size": 2973,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/d44913344b51d2fd75c93b99e0a02aa07ff49203"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/LengthFieldBasedFrameDecoderTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f576f286bd90b1f25ac97d42bb0099489e8895ef",
+      "size": 3132,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/f576f286bd90b1f25ac97d42bb0099489e8895ef"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/LengthFieldBasedFrameDecoderTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "caf26f02b7f4ec092f2ef8578634cb2c48cbf7d7",
+      "size": 26886,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/caf26f02b7f4ec092f2ef8578634cb2c48cbf7d7"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/LengthFieldPrependerTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a168cbf87aa487908bfab6e831a4dd7173fb251e",
+      "size": 1948,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/a168cbf87aa487908bfab6e831a4dd7173fb251e"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/LengthFieldPrependerTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8820fb8049937d5987e3e628af6876dfe62b161d",
+      "size": 19103,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/8820fb8049937d5987e3e628af6876dfe62b161d"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/LineBasedFrameDecoderTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "565c4cdd26ca808c7b9d49b83ed74c35a68bcfdb",
+      "size": 1591,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/565c4cdd26ca808c7b9d49b83ed74c35a68bcfdb"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/LineBasedFrameDecoderTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "260ce86162a16a54188be2da4aa91fe102a20e5e",
+      "size": 9140,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/260ce86162a16a54188be2da4aa91fe102a20e5e"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/PCAPRingBufferTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ddd149c31bb8c82a8e73be234e07a46019bf77f5",
+      "size": 1422,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/ddd149c31bb8c82a8e73be234e07a46019bf77f5"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/PCAPRingBufferTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "403432536206b9ec9bdc61b04d2a127ce651940e",
+      "size": 9506,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/403432536206b9ec9bdc61b04d2a127ce651940e"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/QuiescingHelperTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a39540dafa051b1b053bd247e0c2f83c3a930aca",
+      "size": 1217,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/a39540dafa051b1b053bd247e0c2f83c3a930aca"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/QuiescingHelperTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fccec29595c302b1409fa9d5daaaee0b060ca1fd",
+      "size": 5917,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/fccec29595c302b1409fa9d5daaaee0b060ca1fd"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/RequestResponseHandlerTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "017aca7d4e9ffd6dc69dedde0bbaf7ab65694c61",
+      "size": 1372,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/017aca7d4e9ffd6dc69dedde0bbaf7ab65694c61"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/RequestResponseHandlerTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "caf0f43f64fa991ff06d11e7124d708c0bd5b077",
+      "size": 6644,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/caf0f43f64fa991ff06d11e7124d708c0bd5b077"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/WritePCAPHandlerTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3321682be9d217c2850ce0191b6887b29959e18d",
+      "size": 2330,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/3321682be9d217c2850ce0191b6887b29959e18d"
+    },
+    {
+      "path": "Tests/NIOExtrasTests/WritePCAPHandlerTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fafd04f7149b71b411521e86203a317f7e0153fc",
+      "size": 43777,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/fafd04f7149b71b411521e86203a317f7e0153fc"
+    },
+    {
+      "path": "Tests/NIOHTTPCompressionTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a9a9d87df6ec7a66d160696eb0907d43ff7e73d8",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/a9a9d87df6ec7a66d160696eb0907d43ff7e73d8"
+    },
+    {
+      "path": "Tests/NIOHTTPCompressionTests/HTTPRequestCompressorTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5eb12249f2e0f9865fc366106df9cf179492410",
+      "size": 1521,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/b5eb12249f2e0f9865fc366106df9cf179492410"
+    },
+    {
+      "path": "Tests/NIOHTTPCompressionTests/HTTPRequestCompressorTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c607d14631b6ab127e3977d619b9859ab6addbc3",
+      "size": 17346,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/c607d14631b6ab127e3977d619b9859ab6addbc3"
+    },
+    {
+      "path": "Tests/NIOHTTPCompressionTests/HTTPRequestDecompressorTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "12649957d37bc434698fd48246f511129d4ec530",
+      "size": 1175,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/12649957d37bc434698fd48246f511129d4ec530"
+    },
+    {
+      "path": "Tests/NIOHTTPCompressionTests/HTTPRequestDecompressorTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38d0701f026428b3de59e34afcdd16a17a109855",
+      "size": 7931,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/38d0701f026428b3de59e34afcdd16a17a109855"
+    },
+    {
+      "path": "Tests/NIOHTTPCompressionTests/HTTPResponseCompressorTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc1c37826f5661074be57243895caac7d00f7c29",
+      "size": 3608,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/cc1c37826f5661074be57243895caac7d00f7c29"
+    },
+    {
+      "path": "Tests/NIOHTTPCompressionTests/HTTPResponseCompressorTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ae74b55469d0e63e4c251fa006b35d50bcfcb212",
+      "size": 28562,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/ae74b55469d0e63e4c251fa006b35d50bcfcb212"
+    },
+    {
+      "path": "Tests/NIOHTTPCompressionTests/HTTPResponseDecompressorTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "30d6d45949cb8cf289d90ee3b6126ed77286c1b3",
+      "size": 2234,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/30d6d45949cb8cf289d90ee3b6126ed77286c1b3"
+    },
+    {
+      "path": "Tests/NIOHTTPCompressionTests/HTTPResponseDecompressorTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d9ccf79a311f939fc0a33575d5d077f432748f4",
+      "size": 14636,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/1d9ccf79a311f939fc0a33575d5d077f432748f4"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "33bfd48edd6769112c9273cdad6c4ad7abf8aadb",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/33bfd48edd6769112c9273cdad6c4ad7abf8aadb"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/ClientGreeting+Tests+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3b7a8d0f3c07a2c304386f8afe3e91b42c7a7d80",
+      "size": 974,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/3b7a8d0f3c07a2c304386f8afe3e91b42c7a7d80"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/ClientGreeting+Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ddd89aa8f58b87a59ebf3d28b9cd7b291425cf4e",
+      "size": 1445,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/ddd89aa8f58b87a59ebf3d28b9cd7b291425cf4e"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/ClientRequest+Tests+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aaaa0d1d704fc956e62aa5f89263526cd0144d5a",
+      "size": 1059,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/aaaa0d1d704fc956e62aa5f89263526cd0144d5a"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/ClientRequest+Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2980eaf520335af0a3ff318688312978496086a",
+      "size": 3216,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/f2980eaf520335af0a3ff318688312978496086a"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/ClientStateMachine+Tests+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ff5a142ad454346b95a1cdc8f47758895b1c3ce",
+      "size": 1002,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/3ff5a142ad454346b95a1cdc8f47758895b1c3ce"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/ClientStateMachine+Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d374479db2a686e6a92a11bd823265dc90e59291",
+      "size": 3609,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/d374479db2a686e6a92a11bd823265dc90e59291"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/Helpers+Tests+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cee05e2768bbd6171c4db62c5412caa359260c75",
+      "size": 1055,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/cee05e2768bbd6171c4db62c5412caa359260c75"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/Helpers+Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ad2eb18939b9340ef4e478b6fe88e96a1c5f100f",
+      "size": 1866,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/ad2eb18939b9340ef4e478b6fe88e96a1c5f100f"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/MethodSelection+Tests+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e32d3ff32decd461180021147ac36ee3faed393",
+      "size": 1005,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/9e32d3ff32decd461180021147ac36ee3faed393"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/MethodSelection+Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a3c7c2a469ab5fd2977bfc3e9f038015df60bb5",
+      "size": 1131,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/7a3c7c2a469ab5fd2977bfc3e9f038015df60bb5"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/SOCKSServerHandshakeHandler+Tests+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c6d3583dad75c39370338c2951d7fa75c96bae0",
+      "size": 1907,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/3c6d3583dad75c39370338c2951d7fa75c96bae0"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/SOCKSServerHandshakeHandler+Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04cf04619ee2153e2e8101104284339f5a1b7aad",
+      "size": 14167,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/04cf04619ee2153e2e8101104284339f5a1b7aad"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/ServerResponse+Tests+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "008b615cdc263598ac7208ab2b59a15c9c265344",
+      "size": 964,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/008b615cdc263598ac7208ab2b59a15c9c265344"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/ServerResponse+Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d35f83ce35a195ce708786bd7dd197732de80528",
+      "size": 1134,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/d35f83ce35a195ce708786bd7dd197732de80528"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/ServerStateMachine+Tests+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33c85c8078c162225475352a6442de1c57f552f1",
+      "size": 1084,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/33c85c8078c162225475352a6442de1c57f552f1"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/ServerStateMachine+Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9c40525d3668d12631efee2827cd7113bd2f27b",
+      "size": 3490,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/b9c40525d3668d12631efee2827cd7113bd2f27b"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/SocksClientHandler+Tests+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "50cab22b0afc5d88526f96b1ac5e4cfbfe27d6e5",
+      "size": 1666,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/50cab22b0afc5d88526f96b1ac5e4cfbfe27d6e5"
+    },
+    {
+      "path": "Tests/NIOSOCKSTests/SocksClientHandler+Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "53866a3453108dae176ac7e70adaa5b34a2c1310",
+      "size": 13633,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/53866a3453108dae176ac7e70adaa5b34a2c1310"
+    },
+    {
+      "path": "dev",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "68c0d657a8a328c0ed3c5c34e6c6d2e84aea1c13",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/68c0d657a8a328c0ed3c5c34e6c6d2e84aea1c13"
+    },
+    {
+      "path": "dev/git.commit.template",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c52bfa1ad8878898dd946f0000dc2da7bd246ad4",
+      "size": 259,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/c52bfa1ad8878898dd946f0000dc2da7bd246ad4"
+    },
+    {
+      "path": "docker",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c44e3fe217c46d9d64b90f60a5f80aa2f15bfa69",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/c44e3fe217c46d9d64b90f60a5f80aa2f15bfa69"
+    },
+    {
+      "path": "docker/Dockerfile",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e20b07bc5af74e1303560c43b126a3ec03fbd78",
+      "size": 1371,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/9e20b07bc5af74e1303560c43b126a3ec03fbd78"
+    },
+    {
+      "path": "docker/docker-compose.1804.54.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb9c80a8005572bd25f2e69826477ac190d7082a",
+      "size": 430,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/eb9c80a8005572bd25f2e69826477ac190d7082a"
+    },
+    {
+      "path": "docker/docker-compose.2004.55.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "db1e6a5e23c56bb16e235b8ce7fa886e2e592898",
+      "size": 259,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/db1e6a5e23c56bb16e235b8ce7fa886e2e592898"
+    },
+    {
+      "path": "docker/docker-compose.2004.56.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7264bad8e30593624755e42bce62296100baee02",
+      "size": 259,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/7264bad8e30593624755e42bce62296100baee02"
+    },
+    {
+      "path": "docker/docker-compose.2004.57.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "37a62ef91be066cf95bc99d18d29665ace464fc7",
+      "size": 254,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/37a62ef91be066cf95bc99d18d29665ace464fc7"
+    },
+    {
+      "path": "docker/docker-compose.2004.main.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e9fe8c62750928764e4546e0c283b378d8b8b37",
+      "size": 348,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/6e9fe8c62750928764e4546e0c283b378d8b8b37"
+    },
+    {
+      "path": "docker/docker-compose.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d33c549940bf257cacad0e35538daeb6ed8430d",
+      "size": 910,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/2d33c549940bf257cacad0e35538daeb6ed8430d"
+    },
+    {
+      "path": "scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "108deec705857c6e5080fb0acb3b26926f3e361e",
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/trees/108deec705857c6e5080fb0acb3b26926f3e361e"
+    },
+    {
+      "path": "scripts/check_no_api_breakages.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "ec3dc312077e9412b8f7abda3701adf189fab408",
+      "size": 3792,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/ec3dc312077e9412b8f7abda3701adf189fab408"
+    },
+    {
+      "path": "scripts/generate_docs.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "adff6ab01f727c14adcf5b99944833acece1a821",
+      "size": 4328,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/adff6ab01f727c14adcf5b99944833acece1a821"
+    },
+    {
+      "path": "scripts/generate_linux_tests.rb",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "b7ff919a7621359557fb0b5798c6bb5060c7b782",
+      "size": 5834,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/b7ff919a7621359557fb0b5798c6bb5060c7b782"
+    },
+    {
+      "path": "scripts/soundness.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "96136a6fa7ed64fa5bbdb550d66541ad3cc3ede4",
+      "size": 5169,
+      "url": "https://api.github.com/repos/apple/swift-nio-extras/git/blobs/96136a6fa7ed64fa5bbdb550d66541ad3cc3ede4"
+    }
+  ],
+  "truncated": false
+}

@@ -1,0 +1,10 @@
+{
+  "ref": "refs/tags/1.0.0",
+  "node_id": "MDM6UmVmMTQxMjA1NjU5OnJlZnMvdGFncy8xLjAuMA==",
+  "url": "https://api.github.com/repos/apple/swift-numerics/git/refs/tags/1.0.0",
+  "object": {
+    "sha": "1e5cbc4e2142677d6695036a748344c8edb83e5c",
+    "type": "commit",
+    "url": "https://api.github.com/repos/apple/swift-numerics/git/commits/1e5cbc4e2142677d6695036a748344c8edb83e5c"
+  }
+}

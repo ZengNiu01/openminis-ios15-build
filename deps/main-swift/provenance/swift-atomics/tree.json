@@ -1,0 +1,1407 @@
+{
+  "sha": "cd142fd2f64be2100422d658e7411e39489da985",
+  "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/cd142fd2f64be2100422d658e7411e39489da985",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "36776fcf705c5222502f3d025d89c03acaddb0a9",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/36776fcf705c5222502f3d025d89c03acaddb0a9"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3037a96469125881da6d4a4e0db30a38b97fa23e",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/3037a96469125881da6d4a4e0db30a38b97fa23e"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/BUG_REPORT.md",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "675ee4e900b49a1611c3f0c570a298f93bd0bfb7",
+      "size": 1364,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/675ee4e900b49a1611c3f0c570a298f93bd0bfb7"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/FEATURE_REQUEST.md",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "460254b37e6b0e02527e19c20e10ca2566aae74a",
+      "size": 445,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/460254b37e6b0e02527e19c20e10ca2566aae74a"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ef38e424d8daf560e806124633367bdf06ba867",
+      "size": 200,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/8ef38e424d8daf560e806124633367bdf06ba867"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ad4b92089ff018c2a76609fc4aa4531f1e34f2a",
+      "size": 963,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/7ad4b92089ff018c2a76609fc4aa4531f1e34f2a"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2ef4ef78c1804a51de3881bb73f889eb2d5aced5",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/2ef4ef78c1804a51de3881bb73f889eb2d5aced5"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE/NEW.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "79c92060dffc2c8e870801faf2488db47dd85095",
+      "size": 1667,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/79c92060dffc2c8e870801faf2488db47dd85095"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f40f19bf79961f16ba16450e3c336d1289ea974f",
+      "size": 90,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/f40f19bf79961f16ba16450e3c336d1289ea974f"
+    },
+    {
+      "path": ".spi.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c63271d4e926c3e41c448db9d0b3eeefc24e7fdd",
+      "size": 70,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/c63271d4e926c3e41c448db9d0b3eeefc24e7fdd"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f0a5a1c36c63dbdb8869386de9e4097b0fbf4f93",
+      "size": 1474,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/f0a5a1c36c63dbdb8869386de9e4097b0fbf4f93"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b0a6035582f1c83c23011c1190bb23846a824fe",
+      "size": 3329,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/2b0a6035582f1c83c23011c1190bb23846a824fe"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e36bf969f0cb9a57caf42b70ec3d73de116a7023",
+      "size": 468,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/e36bf969f0cb9a57caf42b70ec3d73de116a7023"
+    },
+    {
+      "path": "LICENSE.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61b0c78195f2d00acaf658000eeca6ad406a3a29",
+      "size": 11751,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/61b0c78195f2d00acaf658000eeca6ad406a3a29"
+    },
+    {
+      "path": "Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6d5035859ce4006e28e164ac770797eb40e9373a",
+      "size": 3295,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/6d5035859ce4006e28e164ac770797eb40e9373a"
+    },
+    {
+      "path": "Package@swift-5.7.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e2b822ed88edc3125bec0a27a36a43ac680f2a80",
+      "size": 3193,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/e2b822ed88edc3125bec0a27a36a43ac680f2a80"
+    },
+    {
+      "path": "Package@swift-5.8.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e2b822ed88edc3125bec0a27a36a43ac680f2a80",
+      "size": 3193,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/e2b822ed88edc3125bec0a27a36a43ac680f2a80"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5afb7f337b82d00cb93978216429fa38dc335e73",
+      "size": 18198,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/5afb7f337b82d00cb93978216429fa38dc335e73"
+    },
+    {
+      "path": "Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ab48558108a55883a2449c6b7aa2f08c10e39eb8",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/ab48558108a55883a2449c6b7aa2f08c10e39eb8"
+    },
+    {
+      "path": "Sources/Atomics",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3499a8bfcc3d4e66be7fadfb098009c7fc44c6ad",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/3499a8bfcc3d4e66be7fadfb098009c7fc44c6ad"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "54f6d8171ebc390c463a846c2cd01ffaa2dce030",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/54f6d8171ebc390c463a846c2cd01ffaa2dce030"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Atomics.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "59e63c661623ccda97b77c096b3f1eb428175489",
+      "size": 6642,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/59e63c661623ccda97b77c096b3f1eb428175489"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "47fce2549f5944b74f3dc6f1286548e0cf0d56dd",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/47fce2549f5944b74f3dc6f1286548e0cf0d56dd"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/AtomicInteger.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7f3100859ea3609dfc843a19f5a5cb52573c1959",
+      "size": 28,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/7f3100859ea3609dfc843a19f5a5cb52573c1959"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/AtomicIntegerStorage.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6dbe8814936b6928b17e191be2f82ebaa8224849",
+      "size": 337,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/6dbe8814936b6928b17e191be2f82ebaa8224849"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/AtomicLoadOrdering.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "71e1ad76d1157ceb23dbfadc25fc65b0a1966c3c",
+      "size": 126,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/71e1ad76d1157ceb23dbfadc25fc65b0a1966c3c"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/AtomicOptionalReferenceStorage.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "875037ad25612e5ca0a33cfa50f186941a1203e8",
+      "size": 484,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/875037ad25612e5ca0a33cfa50f186941a1203e8"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/AtomicOptionalWrappable.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6a1c484e01a0d5199bcbb254c910d52827fd036f",
+      "size": 49,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/6a1c484e01a0d5199bcbb254c910d52827fd036f"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/AtomicRawRepresentableStorage.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5cb8e686acdcb5156803209be1bee4d0a8537c19",
+      "size": 489,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/5cb8e686acdcb5156803209be1bee4d0a8537c19"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/AtomicReference.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "300993162dbf1d15258ba3eb87fdabbae39c0a3e",
+      "size": 476,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/300993162dbf1d15258ba3eb87fdabbae39c0a3e"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/AtomicReferenceStorage.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8383ffb6d2371d0f1b84724bb1343e573153ccb7",
+      "size": 42,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/8383ffb6d2371d0f1b84724bb1343e573153ccb7"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/AtomicStorage.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ac0dfe2aaa6ddcad7ea10a122b1486931c112592",
+      "size": 577,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/ac0dfe2aaa6ddcad7ea10a122b1486931c112592"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/AtomicStoreOrdering.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "82dae384e343deaf44dea46b891de8707c049f4d",
+      "size": 126,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/82dae384e343deaf44dea46b891de8707c049f4d"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/AtomicUpdateOrdering.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "133c63d3e417c64756ebf1c09a9e785faccf855d",
+      "size": 171,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/133c63d3e417c64756ebf1c09a9e785faccf855d"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/AtomicValue.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "454d5e523ba4aa28fa47ba82273835576ce6481b",
+      "size": 87,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/454d5e523ba4aa28fa47ba82273835576ce6481b"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/ManagedAtomic.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c847351fa4dac521145a731c5dad192215a4672e",
+      "size": 1238,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/c847351fa4dac521145a731c5dad192215a4672e"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/ManagedAtomicLazyReference.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "beeaf93714db6daf0f1104d78e3db8f6d355b6d4",
+      "size": 182,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/beeaf93714db6daf0f1104d78e3db8f6d355b6d4"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/UnsafeAtomic.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "705a62e17b2d704e3c9f8b7658fa58570a87ebe1",
+      "size": 1373,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/705a62e17b2d704e3c9f8b7658fa58570a87ebe1"
+    },
+    {
+      "path": "Sources/Atomics/Atomics.docc/Extensions/UnsafeAtomicLazyReference.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b1c1744ead41eec6f3b102fd6aacd1d8121dd29e",
+      "size": 274,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/b1c1744ead41eec6f3b102fd6aacd1d8121dd29e"
+    },
+    {
+      "path": "Sources/Atomics/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e7cde361781bbc542159916be04b5100ae19ec83",
+      "size": 1679,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/e7cde361781bbc542159916be04b5100ae19ec83"
+    },
+    {
+      "path": "Sources/Atomics/Conformances",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d174aff7ba4b29e0d1aaa86b48ee0e211b44c3fa",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/d174aff7ba4b29e0d1aaa86b48ee0e211b44c3fa"
+    },
+    {
+      "path": "Sources/Atomics/Conformances/AtomicBool.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "154ca6b7e3d88d9370d0d147d9e6f3afab1edc8d",
+      "size": 8187,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/154ca6b7e3d88d9370d0d147d9e6f3afab1edc8d"
+    },
+    {
+      "path": "Sources/Atomics/Conformances/IntegerConformances.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9c251a68b88db469a64b93f3856d6a3e69b7bd4f",
+      "size": 6924,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/9c251a68b88db469a64b93f3856d6a3e69b7bd4f"
+    },
+    {
+      "path": "Sources/Atomics/Conformances/OptionalRawRepresentable.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e2803f1caf9812ecfe72d7412a9aa6fefa0f194",
+      "size": 5113,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/4e2803f1caf9812ecfe72d7412a9aa6fefa0f194"
+    },
+    {
+      "path": "Sources/Atomics/Conformances/PointerConformances.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9a2823127f64c9f67e8a84985164d85aa2bd6e4f",
+      "size": 11256,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/9a2823127f64c9f67e8a84985164d85aa2bd6e4f"
+    },
+    {
+      "path": "Sources/Atomics/Conformances/RawRepresentable.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d5aff2cd00db7a1612fb2cfdd6d6125ccd222c41",
+      "size": 4698,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/d5aff2cd00db7a1612fb2cfdd6d6125ccd222c41"
+    },
+    {
+      "path": "Sources/Atomics/Conformances/autogenerated",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "93fc4b05c0285efe6d8e087f5160403feae5c5fe",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/93fc4b05c0285efe6d8e087f5160403feae5c5fe"
+    },
+    {
+      "path": "Sources/Atomics/Conformances/autogenerated/AtomicBool.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73b52e63e7fe77aabbd5b405f430a8d506efc922",
+      "size": 16589,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/73b52e63e7fe77aabbd5b405f430a8d506efc922"
+    },
+    {
+      "path": "Sources/Atomics/Conformances/autogenerated/IntegerConformances.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "15a485fdb0df28c65b0e229ea811339aaa3fd3a0",
+      "size": 72884,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/15a485fdb0df28c65b0e229ea811339aaa3fd3a0"
+    },
+    {
+      "path": "Sources/Atomics/Conformances/autogenerated/PointerConformances.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "415fa272acedd6599117ca183a2b15b6bdbfb064",
+      "size": 48126,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/415fa272acedd6599117ca183a2b15b6bdbfb064"
+    },
+    {
+      "path": "Sources/Atomics/Primitives",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "10e9c05147da09a5071e5ee53654be3ee766d5a8",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/10e9c05147da09a5071e5ee53654be3ee766d5a8"
+    },
+    {
+      "path": "Sources/Atomics/Primitives/Primitives.native.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bfa96573a666fd29d5b42e96470bb8f4aff3e1d0",
+      "size": 9872,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/bfa96573a666fd29d5b42e96470bb8f4aff3e1d0"
+    },
+    {
+      "path": "Sources/Atomics/Primitives/Primitives.shims.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cdd8b7abc440a7dbf75e2148db37ae41d309b440",
+      "size": 8664,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/cdd8b7abc440a7dbf75e2148db37ae41d309b440"
+    },
+    {
+      "path": "Sources/Atomics/Primitives/autogenerated",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "232a9dc2b567eb8bd105a8d313821baed1701538",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/232a9dc2b567eb8bd105a8d313821baed1701538"
+    },
+    {
+      "path": "Sources/Atomics/Primitives/autogenerated/Primitives.native.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "99b728cf02693350fb0a946efdebad01a2e46212",
+      "size": 100316,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/99b728cf02693350fb0a946efdebad01a2e46212"
+    },
+    {
+      "path": "Sources/Atomics/Primitives/autogenerated/Primitives.shims.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ced9b3b3826e5043514bd37cf1949a38e95a2635",
+      "size": 90245,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/ced9b3b3826e5043514bd37cf1949a38e95a2635"
+    },
+    {
+      "path": "Sources/Atomics/Protocols",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d8b54a41aacecc4e51f2c6001a64bc1c9b0ab3ee",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/d8b54a41aacecc4e51f2c6001a64bc1c9b0ab3ee"
+    },
+    {
+      "path": "Sources/Atomics/Protocols/AtomicInteger.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f50c664bf556185bc58d09ce7dd17088a0a77155",
+      "size": 5536,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/f50c664bf556185bc58d09ce7dd17088a0a77155"
+    },
+    {
+      "path": "Sources/Atomics/Protocols/AtomicOptionalWrappable.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "30f482aebcf2a8697fbe9d87c052aea98f48818c",
+      "size": 1198,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/30f482aebcf2a8697fbe9d87c052aea98f48818c"
+    },
+    {
+      "path": "Sources/Atomics/Protocols/AtomicReference.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce537af20bcb6a48b4159d333f02da390b1fe977",
+      "size": 20460,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/ce537af20bcb6a48b4159d333f02da390b1fe977"
+    },
+    {
+      "path": "Sources/Atomics/Protocols/AtomicStorage.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d546f3d7810cd4ad1313fce33de6328a99059cab",
+      "size": 12133,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/d546f3d7810cd4ad1313fce33de6328a99059cab"
+    },
+    {
+      "path": "Sources/Atomics/Protocols/AtomicValue.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "402de1935e69b8f7701a9406910fb0140b49dbdc",
+      "size": 824,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/402de1935e69b8f7701a9406910fb0140b49dbdc"
+    },
+    {
+      "path": "Sources/Atomics/Types",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ee20aff033b8abd5a0367de66562275e9116335d",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/ee20aff033b8abd5a0367de66562275e9116335d"
+    },
+    {
+      "path": "Sources/Atomics/Types/AtomicMemoryOrderings.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3107e9007d27e44c2bee60f7f867e9614aa8c9af",
+      "size": 11143,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/3107e9007d27e44c2bee60f7f867e9614aa8c9af"
+    },
+    {
+      "path": "Sources/Atomics/Types/DoubleWord.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5f51af7f832a4f62a7ab8a72ee8653053680c2e5",
+      "size": 3442,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/5f51af7f832a4f62a7ab8a72ee8653053680c2e5"
+    },
+    {
+      "path": "Sources/Atomics/Types/IntegerOperations.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2251659f2e1e051986ceea11c4d2ad6a2f20081f",
+      "size": 3928,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/2251659f2e1e051986ceea11c4d2ad6a2f20081f"
+    },
+    {
+      "path": "Sources/Atomics/Types/ManagedAtomic.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "649374d1b06da330b9d1490f5a7a4dcd3bb6ad85",
+      "size": 10029,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/649374d1b06da330b9d1490f5a7a4dcd3bb6ad85"
+    },
+    {
+      "path": "Sources/Atomics/Types/ManagedAtomicLazyReference.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "104920d6f01523a3f520eb7a89ec102dd78f646b",
+      "size": 3706,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/104920d6f01523a3f520eb7a89ec102dd78f646b"
+    },
+    {
+      "path": "Sources/Atomics/Types/UnsafeAtomic.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1486d151db1cf14e6371c98d83030039ce331d50",
+      "size": 11113,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/1486d151db1cf14e6371c98d83030039ce331d50"
+    },
+    {
+      "path": "Sources/Atomics/Types/UnsafeAtomicLazyReference.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c34bd0543ad901366a85be2276b283becc1aab2a",
+      "size": 6450,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/c34bd0543ad901366a85be2276b283becc1aab2a"
+    },
+    {
+      "path": "Sources/Atomics/Types/autogenerated",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d210140391efbe7b5d0e5b1dea1da4a0cf98a142",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/d210140391efbe7b5d0e5b1dea1da4a0cf98a142"
+    },
+    {
+      "path": "Sources/Atomics/Types/autogenerated/IntegerOperations.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "541f2eab80bfda8fff793a163581d9300e5f365a",
+      "size": 17502,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/541f2eab80bfda8fff793a163581d9300e5f365a"
+    },
+    {
+      "path": "Sources/Atomics/Unmanaged extensions.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2e07b3a996dae13ce04b7904fcb8dcc6ab49e00",
+      "size": 1300,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/f2e07b3a996dae13ce04b7904fcb8dcc6ab49e00"
+    },
+    {
+      "path": "Sources/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ab33240b4a11a7fcdd65205f6fa53b9567f1577",
+      "size": 326,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/3ab33240b4a11a7fcdd65205f6fa53b9567f1577"
+    },
+    {
+      "path": "Sources/_AtomicsShims",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4514bdcb70eb63e23ee9f9c4303bf3555e2c342c",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/4514bdcb70eb63e23ee9f9c4303bf3555e2c342c"
+    },
+    {
+      "path": "Sources/_AtomicsShims/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb28ed95e1e26e6d167b98daae44bb0e4b5465ae",
+      "size": 782,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/eb28ed95e1e26e6d167b98daae44bb0e4b5465ae"
+    },
+    {
+      "path": "Sources/_AtomicsShims/include",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9480bb5f6bcd11a0184594db94426b287e860fe6",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/9480bb5f6bcd11a0184594db94426b287e860fe6"
+    },
+    {
+      "path": "Sources/_AtomicsShims/include/_AtomicsShims.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9a859ee1ddbedafd59118ff6b2ef54bc2a4a179",
+      "size": 11860,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/d9a859ee1ddbedafd59118ff6b2ef54bc2a4a179"
+    },
+    {
+      "path": "Sources/_AtomicsShims/include/module.modulemap",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9155f5db9b2d20b4ac74f89143942999008c855d",
+      "size": 52,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/9155f5db9b2d20b4ac74f89143942999008c855d"
+    },
+    {
+      "path": "Sources/_AtomicsShims/src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "065062e4e2a3e595a0b76c0981ecaa0605cc9486",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/065062e4e2a3e595a0b76c0981ecaa0605cc9486"
+    },
+    {
+      "path": "Sources/_AtomicsShims/src/_AtomicsShims.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "466bda5142c5ece0e9ea21d6a426f399fb01a41e",
+      "size": 1341,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/466bda5142c5ece0e9ea21d6a426f399fb01a41e"
+    },
+    {
+      "path": "Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "bc5f6dc1a99a20cf1044ab042a5533cab635ef16",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/bc5f6dc1a99a20cf1044ab042a5533cab635ef16"
+    },
+    {
+      "path": "Tests/AtomicsTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "16c20bcfa90a573d8dcd7b84150c4debc0aaf416",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/16c20bcfa90a573d8dcd7b84150c4debc0aaf416"
+    },
+    {
+      "path": "Tests/AtomicsTests/AtomicLazyReference.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ae1bd4187c0b1b2bbb3ae9bc39bb450166c6f7b7",
+      "size": 2199,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/ae1bd4187c0b1b2bbb3ae9bc39bb450166c6f7b7"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "10d65e3b67328a04657de027021446d69d8b02b2",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/10d65e3b67328a04657de027021446d69d8b02b2"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicBoolTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19b8870a0811354743db7cc80bc1f5af5028e7fa",
+      "size": 711,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/19b8870a0811354743db7cc80bc1f5af5028e7fa"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicDoubleWordTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "807ab370fc9f57ce5243bcb31b0ec92bd71ba512",
+      "size": 823,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/807ab370fc9f57ce5243bcb31b0ec92bd71ba512"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicInt16Tests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e5b8d31bda99346824dbccf0a140e929f15ed1c6",
+      "size": 712,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/e5b8d31bda99346824dbccf0a140e929f15ed1c6"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicInt32Tests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bc0aad9e76e33e5efc2cf8d2ced913edf833fa22",
+      "size": 712,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/bc0aad9e76e33e5efc2cf8d2ced913edf833fa22"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicInt64Tests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a29aa82ec22637cc7928ac6326a9a75cf258a75c",
+      "size": 712,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/a29aa82ec22637cc7928ac6326a9a75cf258a75c"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicInt8Tests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bff5f7065f358f65fb88564c01087576a9a7080e",
+      "size": 712,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/bff5f7065f358f65fb88564c01087576a9a7080e"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicIntTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1959e0af82bda6d167a55393bd95b2062b11021f",
+      "size": 712,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/1959e0af82bda6d167a55393bd95b2062b11021f"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicMutablePointerTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a2a8782eb2c70cc2b2e0f6d7de101e8656aa25e",
+      "size": 802,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/7a2a8782eb2c70cc2b2e0f6d7de101e8656aa25e"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicMutableRawPointerTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "06bda94c3d771f5bd426c9cbc78490a6a4258ab7",
+      "size": 802,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/06bda94c3d771f5bd426c9cbc78490a6a4258ab7"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicOptionalMutablePointerTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c5fd5b8741cd0f86dc499e11cf7b6c7ea9e81202",
+      "size": 802,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/c5fd5b8741cd0f86dc499e11cf7b6c7ea9e81202"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicOptionalMutableRawPointerTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d56d13b6ad2252641dec06347dafc3a19a1dc40c",
+      "size": 802,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/d56d13b6ad2252641dec06347dafc3a19a1dc40c"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicOptionalPointerTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d66a1f201a23ca0ae4c18c1b1c54727e5e5718f8",
+      "size": 801,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/d66a1f201a23ca0ae4c18c1b1c54727e5e5718f8"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicOptionalRawPointerTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e0c8222c0cd24fe19d439c04736c387be7c14c75",
+      "size": 801,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/e0c8222c0cd24fe19d439c04736c387be7c14c75"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicOptionalRawRepresentableTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d0088a21091e21cb7a12b377858519449497280",
+      "size": 774,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/2d0088a21091e21cb7a12b377858519449497280"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicOptionalReferenceTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "552b95a10ab2591486caa03c64b7e6d5a3f9a3f3",
+      "size": 739,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/552b95a10ab2591486caa03c64b7e6d5a3f9a3f3"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicOptionalUnmanagedTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bcdda511deb0454b6b2ffd5562b45b7146afddd9",
+      "size": 761,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/bcdda511deb0454b6b2ffd5562b45b7146afddd9"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicPointerTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f6739c97cf28ea2d638a75f45f704a3b816adb98",
+      "size": 801,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/f6739c97cf28ea2d638a75f45f704a3b816adb98"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicRawPointerTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2aff4850e30cbc878082e447074a82921f7b90cc",
+      "size": 801,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/2aff4850e30cbc878082e447074a82921f7b90cc"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicRawRepresentableTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aafeab1d33d8bf9f9c32d212e9fbe1ebd71a02a1",
+      "size": 746,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/aafeab1d33d8bf9f9c32d212e9fbe1ebd71a02a1"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicReferenceTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c34290a02b2a97d78b7b3d8afc28e12c6d8e04a0",
+      "size": 739,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/c34290a02b2a97d78b7b3d8afc28e12c6d8e04a0"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicUInt16Tests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "10e8feef33b091c6295d5cd6a578dea34dc0cb1a",
+      "size": 712,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/10e8feef33b091c6295d5cd6a578dea34dc0cb1a"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicUInt32Tests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "66efb1ca11876c36201196fcf06af37a7689677b",
+      "size": 713,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/66efb1ca11876c36201196fcf06af37a7689677b"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicUInt64Tests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "89041da05241b0c2bbbd13be85387b34c96f6cb1",
+      "size": 712,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/89041da05241b0c2bbbd13be85387b34c96f6cb1"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicUInt8Tests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf02697e12ac34cf117ff9688c82fdf1ced118a1",
+      "size": 712,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/cf02697e12ac34cf117ff9688c82fdf1ced118a1"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicUIntTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c48ecbd62c6908e77d85a3a7de48eac7a4b78b8f",
+      "size": 712,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/c48ecbd62c6908e77d85a3a7de48eac7a4b78b8f"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicAtomicUnmanagedTests.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e103b79d3e0a89926f3027c3de59f5f7489a99b",
+      "size": 761,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/5e103b79d3e0a89926f3027c3de59f5f7489a99b"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicTestSupport.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8758220af736deb08f7b910da08d0082401dfad8",
+      "size": 1702,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/8758220af736deb08f7b910da08d0082401dfad8"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/BasicTests.gyb-template",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5bdb294f682f8669e8bbc83e8b85a1ceec0c05f1",
+      "size": 14366,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/5bdb294f682f8669e8bbc83e8b85a1ceec0c05f1"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fc2c624706d7d0a55627dfaa9070e647695c0c19",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/fc2c624706d7d0a55627dfaa9070e647695c0c19"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicBoolTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a553bb31caf548cfc1fe79dbfc60c4d3978e8334",
+      "size": 81799,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/a553bb31caf548cfc1fe79dbfc60c4d3978e8334"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicDoubleWordTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cce19475288eadbc7976e05e9559e0b2db29b029",
+      "size": 85407,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/cce19475288eadbc7976e05e9559e0b2db29b029"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicInt16Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1b0ebda4111b245d64cd90d60ba298ac87efeffa",
+      "size": 95499,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/1b0ebda4111b245d64cd90d60ba298ac87efeffa"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicInt32Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd444a28512bb84df239878d42ec16c09779d453",
+      "size": 95499,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/cd444a28512bb84df239878d42ec16c09779d453"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicInt64Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dda74f6e164e3bc86baf3648bd792a12e3c4474f",
+      "size": 95499,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/dda74f6e164e3bc86baf3648bd792a12e3c4474f"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicInt8Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b498858fa8d6b02618182570160c6ada5f487c6",
+      "size": 94998,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/8b498858fa8d6b02618182570160c6ada5f487c6"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicIntTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "39ab68e9c6899b3aeac3a416963324fc3aad3f02",
+      "size": 94497,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/39ab68e9c6899b3aeac3a416963324fc3aad3f02"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicMutablePointerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "45dd4ddc27dc222291e1fce5d1de86bfbd52b62a",
+      "size": 66456,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/45dd4ddc27dc222291e1fce5d1de86bfbd52b62a"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicMutableRawPointerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dbad2fc2221ec73cc0e7f3f49a767a44506df7fb",
+      "size": 66047,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/dbad2fc2221ec73cc0e7f3f49a767a44506df7fb"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicOptionalMutablePointerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ccb6e80cd32715140dd61df02f1fb468c182815",
+      "size": 65365,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/9ccb6e80cd32715140dd61df02f1fb468c182815"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicOptionalMutableRawPointerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "29dc3f2923fefbdb7c866625e226559425f2c964",
+      "size": 64956,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/29dc3f2923fefbdb7c866625e226559425f2c964"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicOptionalPointerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c406568f21a93754fb69991a7523672713426db",
+      "size": 64296,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/5c406568f21a93754fb69991a7523672713426db"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicOptionalRawPointerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f3c47ef803227b5dda6e8e421b20d25a112404de",
+      "size": 63887,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/f3c47ef803227b5dda6e8e421b20d25a112404de"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicOptionalRawRepresentableTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ad2995d007cb929316bd99fedd39f49d9722681",
+      "size": 66831,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/9ad2995d007cb929316bd99fedd39f49d9722681"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicOptionalReferenceTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ac83607266f1bae53c41a7103344cf00f63579e4",
+      "size": 62287,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/ac83607266f1bae53c41a7103344cf00f63579e4"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicOptionalUnmanagedTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2e697e8dbdde5b2c209959a760f8b9a0380733f3",
+      "size": 63490,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/2e697e8dbdde5b2c209959a760f8b9a0380733f3"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicPointerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8fcc1f214af1365573620d1d7251fbdac0826729",
+      "size": 64985,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/8fcc1f214af1365573620d1d7251fbdac0826729"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicRawPointerTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "87ca1dffe2601236e0f582533080a80797677a4a",
+      "size": 64576,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/87ca1dffe2601236e0f582533080a80797677a4a"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicRawRepresentableTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2677efa7f34dcd8c116e4907aa81807689cae2e3",
+      "size": 65323,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/2677efa7f34dcd8c116e4907aa81807689cae2e3"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicReferenceTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ce7900099666217adc8c0a626c9994598a58d3f",
+      "size": 62976,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/0ce7900099666217adc8c0a626c9994598a58d3f"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicUInt16Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0a048074d6ed881051e030103c4f6792400c02a8",
+      "size": 96000,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/0a048074d6ed881051e030103c4f6792400c02a8"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicUInt32Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd7bac371021117d1819ad3aa2cd92002e02526f",
+      "size": 96000,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/dd7bac371021117d1819ad3aa2cd92002e02526f"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicUInt64Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed88c36a8faaac67cd7de183656d073c4cc55ade",
+      "size": 96000,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/ed88c36a8faaac67cd7de183656d073c4cc55ade"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicUInt8Tests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af7bf01cb4917d9436fe922e1e6c24f9e9f52ee7",
+      "size": 95499,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/af7bf01cb4917d9436fe922e1e6c24f9e9f52ee7"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicUIntTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "58eaf9086dce7bd83a6e51dd99125f937d0954f4",
+      "size": 94998,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/58eaf9086dce7bd83a6e51dd99125f937d0954f4"
+    },
+    {
+      "path": "Tests/AtomicsTests/Basics/autogenerated/BasicAtomicUnmanagedTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb8e76da11817a336c667ab699c3e3dcd7e91e0c",
+      "size": 64179,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/eb8e76da11817a336c667ab699c3e3dcd7e91e0c"
+    },
+    {
+      "path": "Tests/AtomicsTests/DoubleWord.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e2a029d6d65dc04aee8e57b263664c6f3e10494",
+      "size": 3176,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/7e2a029d6d65dc04aee8e57b263664c6f3e10494"
+    },
+    {
+      "path": "Tests/AtomicsTests/LifetimeTracked.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2e02d6cefa9120a7727a2b18d76f4f9cb6e7def",
+      "size": 2350,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/c2e02d6cefa9120a7727a2b18d76f4f9cb6e7def"
+    },
+    {
+      "path": "Tests/AtomicsTests/LockFreeQueue.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "928ad4761279410db378dd2875aebd0b7a3f4df6",
+      "size": 6115,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/928ad4761279410db378dd2875aebd0b7a3f4df6"
+    },
+    {
+      "path": "Tests/AtomicsTests/LockFreeSingleConsumerStack.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ed7662e3fa7a1a91dcc18e83d075ea9099a875b",
+      "size": 4488,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/4ed7662e3fa7a1a91dcc18e83d075ea9099a875b"
+    },
+    {
+      "path": "Tests/AtomicsTests/StrongReferenceRace.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "583831b370402957cceb6daf2c5a04f261b402c2",
+      "size": 12368,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/583831b370402957cceb6daf2c5a04f261b402c2"
+    },
+    {
+      "path": "Tests/AtomicsTests/StrongReferenceShuffle.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "397df571f8bba153092b1481ecba02059b5b68c4",
+      "size": 9680,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/397df571f8bba153092b1481ecba02059b5b68c4"
+    },
+    {
+      "path": "Tests/AtomicsTests/StrongReferenceSubclass.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b6b90220fd3ee4f7a4df5aba0f260a9e05ef68bc",
+      "size": 2173,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/b6b90220fd3ee4f7a4df5aba0f260a9e05ef68bc"
+    },
+    {
+      "path": "Tests/AtomicsTests/main.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "58ab77a0138d968dd3bfc680b44c7f0af2c2b6b7",
+      "size": 2124,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/58ab77a0138d968dd3bfc680b44c7f0af2c2b6b7"
+    },
+    {
+      "path": "Tests/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ae6b4893022a17f01b8c2c749d231b461cf34d52",
+      "size": 3011,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/ae6b4893022a17f01b8c2c749d231b461cf34d52"
+    },
+    {
+      "path": "Tests/lit",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "68096626303d845f241b02bcc613d5229969063b",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/68096626303d845f241b02bcc613d5229969063b"
+    },
+    {
+      "path": "Tests/lit/AtomicsFolding.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3a5a4805334db59cfb4c910381977dbe1627c264",
+      "size": 25895,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/3a5a4805334db59cfb4c910381977dbe1627c264"
+    },
+    {
+      "path": "Tests/lit/UnsafeAtomicInitializers.swift.gyb",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2a3df4a0aaae2a86783a161939d298902bc9a8f6",
+      "size": 6356,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/2a3df4a0aaae2a86783a161939d298902bc9a8f6"
+    },
+    {
+      "path": "Tests/lit/autogenerated",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "880e1c9c8ffda87a352ffc0b7fde5e9c0c171dbe",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/880e1c9c8ffda87a352ffc0b7fde5e9c0c171dbe"
+    },
+    {
+      "path": "Tests/lit/autogenerated/AtomicsFolding.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef6ed878901017b08bc1d6bbe3bdf5df3a186226",
+      "size": 795931,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/ef6ed878901017b08bc1d6bbe3bdf5df3a186226"
+    },
+    {
+      "path": "Tests/lit/autogenerated/UnsafeAtomicInitializers.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aaa38b450f5bd2e0c61db5f213b3dda4b1130149",
+      "size": 18762,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/aaa38b450f5bd2e0c61db5f213b3dda4b1130149"
+    },
+    {
+      "path": "Utilities",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8c56e656bf552e8b63c4f688d78107c633cf3b87",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/8c56e656bf552e8b63c4f688d78107c633cf3b87"
+    },
+    {
+      "path": "Utilities/generate-sources.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a0011d1a90d41db922f14d72d218bbfb2d7e8039",
+      "size": 2115,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/a0011d1a90d41db922f14d72d218bbfb2d7e8039"
+    },
+    {
+      "path": "Utilities/gyb",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8206bd8a0c647180f9751375fc80d6d3df391117",
+      "size": 45,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/8206bd8a0c647180f9751375fc80d6d3df391117"
+    },
+    {
+      "path": "Utilities/gyb.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "e3af0b7d8f3adfa9146a647373bead4fb6b4da7a",
+      "size": 38012,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/e3af0b7d8f3adfa9146a647373bead4fb6b4da7a"
+    },
+    {
+      "path": "Utilities/gyb_utils.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "93a177f7e7c1173c7b915fd8834798677b7f8305",
+      "size": 5693,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/93a177f7e7c1173c7b915fd8834798677b7f8305"
+    },
+    {
+      "path": "Utilities/run-full-tests.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "1239850f331ab3eb13becb015fb1688a7c005996",
+      "size": 7269,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/1239850f331ab3eb13becb015fb1688a7c005996"
+    },
+    {
+      "path": "Xcode",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "376d1ac3fbeee7e7b56bf115365790dbb183b7fc",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/376d1ac3fbeee7e7b56bf115365790dbb183b7fc"
+    },
+    {
+      "path": "Xcode/Atomics.xcconfig",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7bb0aeee5ec0ab9147649d253bb9a230b5c46092",
+      "size": 1350,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/7bb0aeee5ec0ab9147649d253bb9a230b5c46092"
+    },
+    {
+      "path": "Xcode/Atomics.xcodeproj",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "938cc92dbe0558bfeb5db5a93942f6e47eea5358",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/938cc92dbe0558bfeb5db5a93942f6e47eea5358"
+    },
+    {
+      "path": "Xcode/Atomics.xcodeproj/project.pbxproj",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fdcb43f9e13faa587b3a73d302d0928c90d047b6",
+      "size": 57998,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/fdcb43f9e13faa587b3a73d302d0928c90d047b6"
+    },
+    {
+      "path": "Xcode/Atomics.xcodeproj/project.xcworkspace",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0094c9846cdbe0e73a44bebdf09a408adff74ba7",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/0094c9846cdbe0e73a44bebdf09a408adff74ba7"
+    },
+    {
+      "path": "Xcode/Atomics.xcodeproj/project.xcworkspace/contents.xcworkspacedata",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "919434a6254f0e9651f402737811be6634a03e9c",
+      "size": 135,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/919434a6254f0e9651f402737811be6634a03e9c"
+    },
+    {
+      "path": "Xcode/Atomics.xcodeproj/project.xcworkspace/xcshareddata",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c43cc9b8ba4e4ae5c6df5ed5e3f199668b7fead0",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/c43cc9b8ba4e4ae5c6df5ed5e3f199668b7fead0"
+    },
+    {
+      "path": "Xcode/Atomics.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "18d981003d68d0546c4804ac2ff47dd97c6e7921",
+      "size": 238,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/18d981003d68d0546c4804ac2ff47dd97c6e7921"
+    },
+    {
+      "path": "Xcode/Atomics.xcodeproj/xcshareddata",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "df273d3d6fc5a98a7bda4c7143720257038135be",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/df273d3d6fc5a98a7bda4c7143720257038135be"
+    },
+    {
+      "path": "Xcode/Atomics.xcodeproj/xcshareddata/xcschemes",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9878e468835d3eecbf66994dd44da0a108b3682d",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/9878e468835d3eecbf66994dd44da0a108b3682d"
+    },
+    {
+      "path": "Xcode/Atomics.xcodeproj/xcshareddata/xcschemes/Atomics.xcscheme",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "837fae736818895293683e0c852b4ee748fd2e3b",
+      "size": 3025,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/837fae736818895293683e0c852b4ee748fd2e3b"
+    },
+    {
+      "path": "Xcode/Atomics.xctestplan",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b13104cb23d64c5d234e02622d9019fcbf528bec",
+      "size": 615,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/b13104cb23d64c5d234e02622d9019fcbf528bec"
+    },
+    {
+      "path": "Xcode/AtomicsTests.xcconfig",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "934be2f2cf66b9683db37a294ba9047a18f7762c",
+      "size": 756,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/934be2f2cf66b9683db37a294ba9047a18f7762c"
+    },
+    {
+      "path": "Xcode/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4c74b7960c4ee9a232c63e0023f41ffb04188427",
+      "size": 621,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/4c74b7960c4ee9a232c63e0023f41ffb04188427"
+    },
+    {
+      "path": "Xcode/Shared.xcconfig",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "996852774d4b3a5e966b99fb796ce278de58bddc",
+      "size": 2971,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/996852774d4b3a5e966b99fb796ce278de58bddc"
+    },
+    {
+      "path": "cmake",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "33db5a0213a1f8c1064c527037e34ea9698f213f",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/33db5a0213a1f8c1064c527037e34ea9698f213f"
+    },
+    {
+      "path": "cmake/modules",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1db22ef36df47a783bce0c63b784efc21f5d0edd",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/trees/1db22ef36df47a783bce0c63b784efc21f5d0edd"
+    },
+    {
+      "path": "cmake/modules/SwiftSupport.cmake",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "252569137971676ed2048d8c98541f4303b5d5e0",
+      "size": 3626,
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/blobs/252569137971676ed2048d8c98541f4303b5d5e0"
+    }
+  ],
+  "truncated": false
+}

@@ -1,0 +1,773 @@
+{
+  "sha": "ef0ce355c77a57bca3680456e207ca622993bee9",
+  "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/ef0ce355c77a57bca3680456e207ca622993bee9",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fd21d182a48bfd34567b182e4e76841cd5dac424",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/fd21d182a48bfd34567b182e4e76841cd5dac424"
+    },
+    {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "13a3e46b0539a7ec49f6543d254bc1b340aea19b",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/13a3e46b0539a7ec49f6543d254bc1b340aea19b"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3d7398d06f4c050bd95bcd0c7a02e2c6d81ef22c",
+      "size": 729,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/3d7398d06f4c050bd95bcd0c7a02e2c6d81ef22c"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0023a5340637983755c8c19c18cc2c2bb1dbda1c",
+      "size": 159,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/0023a5340637983755c8c19c18cc2c2bb1dbda1c"
+    },
+    {
+      "path": ".swiftpm",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8eb0d827cff6bd648c12814d4cea32c7923bb944",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/8eb0d827cff6bd648c12814d4cea32c7923bb944"
+    },
+    {
+      "path": ".swiftpm/xcode",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ac2f9eab4c7364a1089639277f3b8d2bab132fbe",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/ac2f9eab4c7364a1089639277f3b8d2bab132fbe"
+    },
+    {
+      "path": ".swiftpm/xcode/package.xcworkspace",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "baf3d77f76706dbc82162dd6bc9a1365ac5be830",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/baf3d77f76706dbc82162dd6bc9a1365ac5be830"
+    },
+    {
+      "path": ".swiftpm/xcode/package.xcworkspace/xcshareddata",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c43cc9b8ba4e4ae5c6df5ed5e3f199668b7fead0",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/c43cc9b8ba4e4ae5c6df5ed5e3f199668b7fead0"
+    },
+    {
+      "path": ".swiftpm/xcode/package.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "18d981003d68d0546c4804ac2ff47dd97c6e7921",
+      "size": 238,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/18d981003d68d0546c4804ac2ff47dd97c6e7921"
+    },
+    {
+      "path": "Examples",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "710a378f3cc29dbc3fcf08d2617315f0df6bb636",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/710a378f3cc29dbc3fcf08d2617315f0df6bb636"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6edd31bfcad9ea24bf28f6126e3cf6600b959b46",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/6edd31bfcad9ea24bf28f6126e3cf6600b959b46"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample.xcodeproj",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b9efede1c38176f79e040a090836b3b6c6fdd076",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/b9efede1c38176f79e040a090836b3b6c6fdd076"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample.xcodeproj/project.pbxproj",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1630bf829d29d24c4e2b2878ede2b432da86316c",
+      "size": 30768,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/1630bf829d29d24c4e2b2878ede2b432da86316c"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample.xcodeproj/project.xcworkspace",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "aac99c59981c822e43ac9bd8841c944171013248",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/aac99c59981c822e43ac9bd8841c944171013248"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample.xcodeproj/project.xcworkspace/contents.xcworkspacedata",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "919434a6254f0e9651f402737811be6634a03e9c",
+      "size": 135,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/919434a6254f0e9651f402737811be6634a03e9c"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample.xcodeproj/project.xcworkspace/xcshareddata",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "60d6a3747fa65aee1f36a4fc99716724cb0fc92a",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/60d6a3747fa65aee1f36a4fc99716724cb0fc92a"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "18d981003d68d0546c4804ac2ff47dd97c6e7921",
+      "size": 238,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/18d981003d68d0546c4804ac2ff47dd97c6e7921"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample.xcodeproj/project.xcworkspace/xcshareddata/swiftpm",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4e8bedd97301b34bed8161922be719253a6ae15c",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/4e8bedd97301b34bed8161922be719253a6ae15c"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61b59b0d964e7c491adc5cb6e157aebcaa44caf0",
+      "size": 5417,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/61b59b0d964e7c491adc5cb6e157aebcaa44caf0"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4e9c274ec9bbc3847ef96c141746ef169fc1158f",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/4e9c274ec9bbc3847ef96c141746ef169fc1158f"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/AIProxyIntroView.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d354cc85b26747a6a474a94f6e6add3f87c03579",
+      "size": 2024,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/d354cc85b26747a6a474a94f6e6add3f87c03579"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/ApiKeyIntroView.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "65604b6b07d03b23e17f3f35674986955cc7bafc",
+      "size": 1725,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/65604b6b07d03b23e17f3f35674986955cc7bafc"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Assets.xcassets",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7bfabcfdc85104be0ffd62e233209b304e93ac4f",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/7bfabcfdc85104be0ffd62e233209b304e93ac4f"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Assets.xcassets/AccentColor.colorset",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "986bd324c26d854187559f27f8194c8afd1795ac",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/986bd324c26d854187559f27f8194c8afd1795ac"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Assets.xcassets/AccentColor.colorset/Contents.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb8789700816459c1e1480e0b34781d9fb78a1ca",
+      "size": 123,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/eb8789700816459c1e1480e0b34781d9fb78a1ca"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Assets.xcassets/AppIcon.appiconset",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ebfb032c57eb3dad8cf1d9c1e850285d62771d84",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/ebfb032c57eb3dad8cf1d9c1e850285d62771d84"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13613e3ee1a9348462a11a77a619faa808a346eb",
+      "size": 177,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/13613e3ee1a9348462a11a77a619faa808a346eb"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Assets.xcassets/Contents.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73c00596a7fca3f3d4bdd64053b69d86745f9e10",
+      "size": 63,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/73c00596a7fca3f3d4bdd64053b69d86745f9e10"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/FunctionCalling",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "68ee239deb46ef95f166ae965a4df4354785e328",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/68ee239deb46ef95f166ae965a4df4354785e328"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/FunctionCalling/MessageFunctionCallingDemoView.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "daf8e53deec3268cbfbb07ea62ed72798f32b254",
+      "size": 6598,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/daf8e53deec3268cbfbb07ea62ed72798f32b254"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/FunctionCalling/MessageFunctionCallingObservable.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef5bea51c52412ddc02a2d7a49c234cd133c1dd6",
+      "size": 3491,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/ef5bea51c52412ddc02a2d7a49c234cd133c1dd6"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Messages",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ab9e90745e43ff3744734f2b0a0ac0be5eecaba1",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/ab9e90745e43ff3744734f2b0a0ac0be5eecaba1"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Messages/MessageDemoObservable.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4595f0427a53561b3f8a97e9876c69be6d7ef4a2",
+      "size": 4648,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/4595f0427a53561b3f8a97e9876c69be6d7ef4a2"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Messages/MessageDemoView.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "894de3a2f98c0d6bf4d7207690bf74644a1a9c6d",
+      "size": 29155,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/894de3a2f98c0d6bf4d7207690bf74644a1a9c6d"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/OptionsListView.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2e820327083706635520eb7dfa15fc1ceb535a40",
+      "size": 1402,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/2e820327083706635520eb7dfa15fc1ceb535a40"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/PhotoPicker.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "209cd153339f9f5a34311b8162c6a0c54ec71917",
+      "size": 1733,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/209cd153339f9f5a34311b8162c6a0c54ec71917"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Preview Content",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7e0df99bd7a819d184beca3c06db266d033cc025",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/7e0df99bd7a819d184beca3c06db266d033cc025"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Preview Content/Preview Assets.xcassets",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "62cdbafc8b45291bf80fe22a2550934c91a39691",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/62cdbafc8b45291bf80fe22a2550934c91a39691"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Preview Content/Preview Assets.xcassets/Contents.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73c00596a7fca3f3d4bdd64053b69d86745f9e10",
+      "size": 63,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/73c00596a7fca3f3d4bdd64053b69d86745f9e10"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/ServiceSelectionView.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d23c78d04573966e9d1cfb31ccc1fdb18735cab",
+      "size": 1350,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/8d23c78d04573966e9d1cfb31ccc1fdb18735cab"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Skills",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "49c72a7cdceab9c5a17462bcf8c73a11f6bdb829",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/49c72a7cdceab9c5a17462bcf8c73a11f6bdb829"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Skills/SkillsDemoObservable.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d8f6b7f4c42f5969984c2dab35b1998aafec234a",
+      "size": 4412,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/d8f6b7f4c42f5969984c2dab35b1998aafec234a"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Skills/SkillsDemoView.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "40afb7030d9d9036baa430e699e28bef051f060e",
+      "size": 5880,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/40afb7030d9d9036baa430e699e28bef051f060e"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/SwiftAnthropicExampleApp.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "49130c615435d82ca5ce85499b7aa3e32a4add73",
+      "size": 276,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/49130c615435d82ca5ce85499b7aa3e32a4add73"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Thinking",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "027ca256aa805cbdddf54244e9ebb6e65a21ae0f",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/027ca256aa805cbdddf54244e9ebb6e65a21ae0f"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Thinking/ThinkingModeMessageDemoObservable.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1f3a43acff2e29fe3fd5a014557c4f795f39c1a1",
+      "size": 4338,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/1f3a43acff2e29fe3fd5a014557c4f795f39c1a1"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExample/Thinking/ThinkingModeMessageDemoView.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "57ba8ea83dbfbc6d06f9851bf254aa79119f78f1",
+      "size": 4682,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/57ba8ea83dbfbc6d06f9851bf254aa79119f78f1"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExampleTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1dffa21d880eb3b07305a0cd98638163b1b603ba",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/1dffa21d880eb3b07305a0cd98638163b1b603ba"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExampleTests/SwiftAnthropicExampleTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "169c58baa6fd41dddf7a729c3ec08ad59776bd5a",
+      "size": 1279,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/169c58baa6fd41dddf7a729c3ec08ad59776bd5a"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExampleUITests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ec7a572a3bab1d0291aadccea98b88ee88110a24",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/ec7a572a3bab1d0291aadccea98b88ee88110a24"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExampleUITests/SwiftAnthropicExampleUITests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea13fe7ea05b6d8c58cb617597668c48b48e1f2e",
+      "size": 1419,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/ea13fe7ea05b6d8c58cb617597668c48b48e1f2e"
+    },
+    {
+      "path": "Examples/SwiftAnthropicExample/SwiftAnthropicExampleUITests/SwiftAnthropicExampleUITestsLaunchTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "066dcb3b96949e1da27892149489d69b758973ec",
+      "size": 847,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/066dcb3b96949e1da27892149489d69b758973ec"
+    },
+    {
+      "path": "Package.resolved",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4fb8b0011a0542ae6ec4ff42db9122dd8c2e55fa",
+      "size": 5332,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/4fb8b0011a0542ae6ec4ff42db9122dd8c2e55fa"
+    },
+    {
+      "path": "Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e70ae108dd138df3f30f45c1de477186f04aa9d1",
+      "size": 1210,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/e70ae108dd138df3f30f45c1de477186f04aa9d1"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b85f1cffbb8d68c45c1895bf5735e82d7f671f5",
+      "size": 82002,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/5b85f1cffbb8d68c45c1895bf5735e82d7f671f5"
+    },
+    {
+      "path": "Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "431d806abcb3d0779d2902e0d5e9c375b8bc81f3",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/431d806abcb3d0779d2902e0d5e9c375b8bc81f3"
+    },
+    {
+      "path": "Sources/Anthropic",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0fe20467f5f0a82d7eb5147d83cb137641ed470c",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/0fe20467f5f0a82d7eb5147d83cb137641ed470c"
+    },
+    {
+      "path": "Sources/Anthropic/AIProxy",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "841dc24aa6f74ed169c3a4b7f49d833e48848bbf",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/841dc24aa6f74ed169c3a4b7f49d833e48848bbf"
+    },
+    {
+      "path": "Sources/Anthropic/AIProxy/AIProxyCertificatePinning.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "282236c70d78403b874174372f56a0d2f9db6c90",
+      "size": 7786,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/282236c70d78403b874174372f56a0d2f9db6c90"
+    },
+    {
+      "path": "Sources/Anthropic/AIProxy/AIProxyService.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d2262ab471ffbfc3ddea1caf8f5adeb4fdd34b17",
+      "size": 9514,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/d2262ab471ffbfc3ddea1caf8f5adeb4fdd34b17"
+    },
+    {
+      "path": "Sources/Anthropic/AIProxy/Endpoint+AIProxy.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e4d826a95de9d7af51c115502b538b24e6810479",
+      "size": 8536,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/e4d826a95de9d7af51c115502b538b24e6810479"
+    },
+    {
+      "path": "Sources/Anthropic/Private",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "76b15b7a8d3db8081e0a03d3dc0d66442ea04cb0",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/76b15b7a8d3db8081e0a03d3dc0d66442ea04cb0"
+    },
+    {
+      "path": "Sources/Anthropic/Private/Network",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b4a8689a8ca60b28268db74765bd36edf279b130",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/b4a8689a8ca60b28268db74765bd36edf279b130"
+    },
+    {
+      "path": "Sources/Anthropic/Private/Network/AnthropicAPI.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "60d4d460e191b3da8e9549b505abed0be095394d",
+      "size": 1003,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/60d4d460e191b3da8e9549b505abed0be095394d"
+    },
+    {
+      "path": "Sources/Anthropic/Private/Network/Endpoint.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "85484539674f059cbd944e177817326f2dbba5c7",
+      "size": 4052,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/85484539674f059cbd944e177817326f2dbba5c7"
+    },
+    {
+      "path": "Sources/Anthropic/Private/Networking",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9a1b245a0d20bac16e375c8fe8d368b36e7ce905",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/9a1b245a0d20bac16e375c8fe8d368b36e7ce905"
+    },
+    {
+      "path": "Sources/Anthropic/Private/Networking/AsyncHTTPClientAdapter.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "110183c4af635c9eacc949ee59588da229618f5e",
+      "size": 4393,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/110183c4af635c9eacc949ee59588da229618f5e"
+    },
+    {
+      "path": "Sources/Anthropic/Private/Networking/HTTPClient.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1507a43a571a1a3ef855fe0c37a8d45b93ace1cf",
+      "size": 3016,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/1507a43a571a1a3ef855fe0c37a8d45b93ace1cf"
+    },
+    {
+      "path": "Sources/Anthropic/Private/Networking/URLSessionHTTPClientAdapter.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b055929d968f69838e0a40e3f25b30bac5a260b",
+      "size": 3283,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/2b055929d968f69838e0a40e3f25b30bac5a260b"
+    },
+    {
+      "path": "Sources/Anthropic/Public",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b48ccc198a3509fb1d60d4770fe9e14e3531d4dd",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/b48ccc198a3509fb1d60d4770fe9e14e3531d4dd"
+    },
+    {
+      "path": "Sources/Anthropic/Public/Model.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "369edfe5de56b6f50471e2f5b285350e3a2deccf",
+      "size": 3071,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/369edfe5de56b6f50471e2f5b285350e3a2deccf"
+    },
+    {
+      "path": "Sources/Anthropic/Public/Parameters",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "30271dbdbd31a200984f00624e730bfe84134dae",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/30271dbdbd31a200984f00624e730bfe84134dae"
+    },
+    {
+      "path": "Sources/Anthropic/Public/Parameters/Message",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f3ce53bc8aafadaddc9bfbb2073995706bb9f1b5",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/f3ce53bc8aafadaddc9bfbb2073995706bb9f1b5"
+    },
+    {
+      "path": "Sources/Anthropic/Public/Parameters/Message/JSONSchema.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "233cbba6a15fec2969bf7825fffa06f77e29a533",
+      "size": 4701,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/233cbba6a15fec2969bf7825fffa06f77e29a533"
+    },
+    {
+      "path": "Sources/Anthropic/Public/Parameters/Message/MessageParameter+Web.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e2ee9b438ab55708f37d1f7b56309eec89f60441",
+      "size": 2781,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/e2ee9b438ab55708f37d1f7b56309eec89f60441"
+    },
+    {
+      "path": "Sources/Anthropic/Public/Parameters/Message/MessageParameter.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "775049d9b196f99cad01b708dd22ca2b45869cc6",
+      "size": 30673,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/775049d9b196f99cad01b708dd22ca2b45869cc6"
+    },
+    {
+      "path": "Sources/Anthropic/Public/Parameters/Message/MessageTokenCountParameter.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f487f2ca268e41c4fc4f6dad4932500863ab219",
+      "size": 1291,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/9f487f2ca268e41c4fc4f6dad4932500863ab219"
+    },
+    {
+      "path": "Sources/Anthropic/Public/Parameters/Skill",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "b06de1ae64e16752581e2fbd5cbb902431b73b01",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/b06de1ae64e16752581e2fbd5cbb902431b73b01"
+    },
+    {
+      "path": "Sources/Anthropic/Public/Parameters/Skill/SkillParameter.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2abd1e4e209b85da9ff734d96740101af951c454",
+      "size": 3499,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/2abd1e4e209b85da9ff734d96740101af951c454"
+    },
+    {
+      "path": "Sources/Anthropic/Public/Parameters/TextCompletion",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3a34534e61682c19a9d538e7697961cb446d6f27",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/3a34534e61682c19a9d538e7697961cb446d6f27"
+    },
+    {
+      "path": "Sources/Anthropic/Public/Parameters/TextCompletion/TextCompletionParameter.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4189caab6265b6e45a09d51d142becfc3c0c2710",
+      "size": 4164,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/4189caab6265b6e45a09d51d142becfc3c0c2710"
+    },
+    {
+      "path": "Sources/Anthropic/Public/ResponseModels",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3685d4b7db0caf9f0aa9fa2611a308d2ceb695e2",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/3685d4b7db0caf9f0aa9fa2611a308d2ceb695e2"
+    },
+    {
+      "path": "Sources/Anthropic/Public/ResponseModels/ErrorResponse.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e341b118d538c35aefee636cd359a72c37e2ab5",
+      "size": 1840,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/4e341b118d538c35aefee636cd359a72c37e2ab5"
+    },
+    {
+      "path": "Sources/Anthropic/Public/ResponseModels/Message",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "22eebfe42089df16341820e91e3100bbd57af940",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/22eebfe42089df16341820e91e3100bbd57af940"
+    },
+    {
+      "path": "Sources/Anthropic/Public/ResponseModels/Message/MessageInputTokens.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2bd6cadca9ffad4bf0a2b7bf3a8334d1cd8fe89b",
+      "size": 885,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/2bd6cadca9ffad4bf0a2b7bf3a8334d1cd8fe89b"
+    },
+    {
+      "path": "Sources/Anthropic/Public/ResponseModels/Message/MessageResponse+DynamicContent.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e1397dbe840c57dcc1c792dc26c29ef00f73fea",
+      "size": 1968,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/1e1397dbe840c57dcc1c792dc26c29ef00f73fea"
+    },
+    {
+      "path": "Sources/Anthropic/Public/ResponseModels/Message/MessageResponse.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "31cd5b637ad05e06bb03b8779ccf5504189595c7",
+      "size": 24204,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/31cd5b637ad05e06bb03b8779ccf5504189595c7"
+    },
+    {
+      "path": "Sources/Anthropic/Public/ResponseModels/Message/MessageStreamResponse.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "55ae4efe5cd9c3911831a3170c8f8664d04560d8",
+      "size": 5052,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/55ae4efe5cd9c3911831a3170c8f8664d04560d8"
+    },
+    {
+      "path": "Sources/Anthropic/Public/ResponseModels/Skill",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "699f6fe813a50aacc9192e742b862309ca66a756",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/699f6fe813a50aacc9192e742b862309ca66a756"
+    },
+    {
+      "path": "Sources/Anthropic/Public/ResponseModels/Skill/SkillResponse.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bef8d4f0291bf3f6a94d6110ac69ddc7abbebe7a",
+      "size": 3589,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/bef8d4f0291bf3f6a94d6110ac69ddc7abbebe7a"
+    },
+    {
+      "path": "Sources/Anthropic/Public/ResponseModels/TextCompletion",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d9a3c10087fe89dd3cf16581a308edf2c8b2140e",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/d9a3c10087fe89dd3cf16581a308edf2c8b2140e"
+    },
+    {
+      "path": "Sources/Anthropic/Public/ResponseModels/TextCompletion/TextCompletionResponse.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf87d83eec39217ed750389ada8352fd8ab13154",
+      "size": 965,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/bf87d83eec39217ed750389ada8352fd8ab13154"
+    },
+    {
+      "path": "Sources/Anthropic/Public/ResponseModels/TextCompletion/TextCompletionStreamResponse.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "86c920dcf9d1e5d9334918a9303e2325e0d2452b",
+      "size": 396,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/86c920dcf9d1e5d9334918a9303e2325e0d2452b"
+    },
+    {
+      "path": "Sources/Anthropic/Public/StreamHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70bb056cd2ee3b0090927aeb3f2e1e8344540fa1",
+      "size": 10013,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/70bb056cd2ee3b0090927aeb3f2e1e8344540fa1"
+    },
+    {
+      "path": "Sources/Anthropic/Service",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d36269688d2727341e73477b51c2c1d348fc16db",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/d36269688d2727341e73477b51c2c1d348fc16db"
+    },
+    {
+      "path": "Sources/Anthropic/Service/AnthropicService.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "34cfba37374feec9e2a2bf1a2c3e5349f1fb6257",
+      "size": 18380,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/34cfba37374feec9e2a2bf1a2c3e5349f1fb6257"
+    },
+    {
+      "path": "Sources/Anthropic/Service/AnthropicServiceFactory.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69eb4c0702babefee21f6d3aeb3dc24acdc55500",
+      "size": 3073,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/69eb4c0702babefee21f6d3aeb3dc24acdc55500"
+    },
+    {
+      "path": "Sources/Anthropic/Service/DefaultAnthropicService.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "46d7fbc3be797dc2202e4690f0fa22d17ba5e1bc",
+      "size": 8286,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/46d7fbc3be797dc2202e4690f0fa22d17ba5e1bc"
+    },
+    {
+      "path": "Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "95df564a8e367f8b18f1cea20418009a55af4846",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/95df564a8e367f8b18f1cea20418009a55af4846"
+    },
+    {
+      "path": "Tests/SwiftAnthropicTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f398334943ca777eafc3525f623d66c52968872a",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/f398334943ca777eafc3525f623d66c52968872a"
+    },
+    {
+      "path": "Tests/SwiftAnthropicTests/SwiftAnthropicTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb7e353a6211fc7a271607d893ae84fd4029e6c2",
+      "size": 521,
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/blobs/bb7e353a6211fc7a271607d893ae84fd4029e6c2"
+    }
+  ],
+  "truncated": false
+}

@@ -1,0 +1,477 @@
+{
+  "sha": "6fe203dc33195667ce1759bf0182975e4653ba1c",
+  "url": "https://api.github.com/repos/apple/swift-log/git/trees/6fe203dc33195667ce1759bf0182975e4653ba1c",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c71a2156016f5a5dc0474b6eca4e2a5c72c2f533",
+      "url": "https://api.github.com/repos/apple/swift-log/git/trees/c71a2156016f5a5dc0474b6eca4e2a5c72c2f533"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af70e8d531c487202f71c66522c8a7be9341eeb0",
+      "size": 394,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/af70e8d531c487202f71c66522c8a7be9341eeb0"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ab90c7b9a1b5dce88c606d98a41c90f1eb85805a",
+      "size": 287,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/ab90c7b9a1b5dce88c606d98a41c90f1eb85805a"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e5640f6cc3f0220e37eab80ced3e09a732cd4239",
+      "size": 99,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/e5640f6cc3f0220e37eab80ced3e09a732cd4239"
+    },
+    {
+      "path": ".mailmap",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fa4f73571e236e61b22293cb3f6ed758fd10600d",
+      "size": 377,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/fa4f73571e236e61b22293cb3f6ed758fd10600d"
+    },
+    {
+      "path": ".swiftformat",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ff93c0ca6f7c8856f5f3959855205f6b69db0b48",
+      "size": 247,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/ff93c0ca6f7c8856f5f3959855205f6b69db0b48"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "073169470aaca2b6f3441753337a46725a9fefa9",
+      "size": 3359,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/073169470aaca2b6f3441753337a46725a9fefa9"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a272da8be74da29fc0bd8a7aa64e4d7c48ffe4c",
+      "size": 3811,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/1a272da8be74da29fc0bd8a7aa64e4d7c48ffe4c"
+    },
+    {
+      "path": "CONTRIBUTORS.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6b0f69bd09af75a948b094a3f09a2f084f9a6aab",
+      "size": 1029,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/6b0f69bd09af75a948b094a3f09a2f084f9a6aab"
+    },
+    {
+      "path": "LICENSE.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "size": 11358,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/d645695673349e3947e8e5ae42332d0ac3164cd7"
+    },
+    {
+      "path": "NOTICE.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "94628197760a7977ca6b25ebd86a1098bfd314ec",
+      "size": 1596,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/94628197760a7977ca6b25ebd86a1098bfd314ec"
+    },
+    {
+      "path": "Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "efc6ef401d188634df2760d3182f612f8f9f6c40",
+      "size": 918,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/efc6ef401d188634df2760d3182f612f8f9f6c40"
+    },
+    {
+      "path": "Package@swift-5.6.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f8dccfbd4f1207e5616329e8961ee51eaaeac8e3",
+      "size": 918,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/f8dccfbd4f1207e5616329e8961ee51eaaeac8e3"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "048536475d47270f1111f5bc56d3c50af91c5e43",
+      "size": 14883,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/048536475d47270f1111f5bc56d3c50af91c5e43"
+    },
+    {
+      "path": "SECURITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc3fc8380496ccd1a77f124ccab31a6a7e07bfb9",
+      "size": 1946,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/cc3fc8380496ccd1a77f124ccab31a6a7e07bfb9"
+    },
+    {
+      "path": "Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e7ee69c46375e233d73ab5bea7bde8a7a9db35d4",
+      "url": "https://api.github.com/repos/apple/swift-log/git/trees/e7ee69c46375e233d73ab5bea7bde8a7a9db35d4"
+    },
+    {
+      "path": "Sources/Logging",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "013af8925e34480d0f49bb0d5b05ce76c799ccec",
+      "url": "https://api.github.com/repos/apple/swift-log/git/trees/013af8925e34480d0f49bb0d5b05ce76c799ccec"
+    },
+    {
+      "path": "Sources/Logging/Documentation.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e11c415579b6fa6d673cc82d10ec5bd5c5d3c4f9",
+      "url": "https://api.github.com/repos/apple/swift-log/git/trees/e11c415579b6fa6d673cc82d10ec5bd5c5d3c4f9"
+    },
+    {
+      "path": "Sources/Logging/Documentation.docc/Logger.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c9ceda42658f70dcddc759afbfd4878022107ed8",
+      "size": 144,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/c9ceda42658f70dcddc759afbfd4878022107ed8"
+    },
+    {
+      "path": "Sources/Logging/Locks.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f8ffbcd96bd8c1ae204626573fd09dcf8238c4e1",
+      "size": 9212,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/f8ffbcd96bd8c1ae204626573fd09dcf8238c4e1"
+    },
+    {
+      "path": "Sources/Logging/LogHandler.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "48fac76fd51cedec1537c0d2539385b5d992971b",
+      "size": 9155,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/48fac76fd51cedec1537c0d2539385b5d992971b"
+    },
+    {
+      "path": "Sources/Logging/Logging.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed36ed25a602b4c17e3c1e34be0d4671c6c5999e",
+      "size": 60964,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/ed36ed25a602b4c17e3c1e34be0d4671c6c5999e"
+    },
+    {
+      "path": "Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "51f79f579d13f2f381cdb41ea91e81c53b7dfc89",
+      "url": "https://api.github.com/repos/apple/swift-log/git/trees/51f79f579d13f2f381cdb41ea91e81c53b7dfc89"
+    },
+    {
+      "path": "Tests/LinuxMain.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3cfdbccc51cf768ef53498e7d0fd40a22e988354",
+      "size": 1027,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/3cfdbccc51cf768ef53498e7d0fd40a22e988354"
+    },
+    {
+      "path": "Tests/LoggingTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d4994e9208383a1bc462ecede756f2c250383469",
+      "url": "https://api.github.com/repos/apple/swift-log/git/trees/d4994e9208383a1bc462ecede756f2c250383469"
+    },
+    {
+      "path": "Tests/LoggingTests/CompatibilityTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "751890cf2f2799da24f2932f786eb1153c123915",
+      "size": 1002,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/751890cf2f2799da24f2932f786eb1153c123915"
+    },
+    {
+      "path": "Tests/LoggingTests/CompatibilityTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ede79ab40b37e86751da422e0735d8d1f0a1224",
+      "size": 3351,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/3ede79ab40b37e86751da422e0735d8d1f0a1224"
+    },
+    {
+      "path": "Tests/LoggingTests/GlobalLoggingTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e6b8c172dbbd4d52964e2a50f92c4860b8071ffc",
+      "size": 974,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/e6b8c172dbbd4d52964e2a50f92c4860b8071ffc"
+    },
+    {
+      "path": "Tests/LoggingTests/GlobalLoggingTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a1ffb8ea0e56fbfc055d70a728a753dc2ef0070c",
+      "size": 8392,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/a1ffb8ea0e56fbfc055d70a728a753dc2ef0070c"
+    },
+    {
+      "path": "Tests/LoggingTests/LocalLoggingTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c4b9f3fa7ce41914ca0751cc70aaea93812b49d",
+      "size": 941,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/1c4b9f3fa7ce41914ca0751cc70aaea93812b49d"
+    },
+    {
+      "path": "Tests/LoggingTests/LocalLoggingTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2f15e22e996986b1a0e3223b1d2703000febe0b0",
+      "size": 7662,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/2f15e22e996986b1a0e3223b1d2703000febe0b0"
+    },
+    {
+      "path": "Tests/LoggingTests/LoggingTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d83c0f9b83030b1cc7751f8ef43ee8bbff3bd20e",
+      "size": 3422,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/d83c0f9b83030b1cc7751f8ef43ee8bbff3bd20e"
+    },
+    {
+      "path": "Tests/LoggingTests/LoggingTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "441b6f94cb7346565d0398c129c76e561569dacb",
+      "size": 37335,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/441b6f94cb7346565d0398c129c76e561569dacb"
+    },
+    {
+      "path": "Tests/LoggingTests/MDCTest+XCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "467b6602549ead2fc6d425f53f12af9ad3f267b4",
+      "size": 886,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/467b6602549ead2fc6d425f53f12af9ad3f267b4"
+    },
+    {
+      "path": "Tests/LoggingTests/MDCTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c5cef474778a475839ed4a3c389231ebcb230130",
+      "size": 2037,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/c5cef474778a475839ed4a3c389231ebcb230130"
+    },
+    {
+      "path": "Tests/LoggingTests/SubDirectoryOfLoggingTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9c448a3cd3a6e7c2e1a9a2e6d5f448aec60b4223",
+      "url": "https://api.github.com/repos/apple/swift-log/git/trees/9c448a3cd3a6e7c2e1a9a2e6d5f448aec60b4223"
+    },
+    {
+      "path": "Tests/LoggingTests/SubDirectoryOfLoggingTests/EmitALogFromSubDirectory.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c8b91945a23e6c9939a4d81c2f54e7ad3aabbe56",
+      "size": 802,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/c8b91945a23e6c9939a4d81c2f54e7ad3aabbe56"
+    },
+    {
+      "path": "Tests/LoggingTests/TestLogger.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2e880ac9e91367c0efed91a88257d96081a4393d",
+      "size": 10865,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/2e880ac9e91367c0efed91a88257d96081a4393d"
+    },
+    {
+      "path": "Tests/LoggingTests/TestSendable.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e96e7b70f55ba14fde8623f60de5771f48f799e",
+      "size": 1657,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/9e96e7b70f55ba14fde8623f60de5771f48f799e"
+    },
+    {
+      "path": "dev",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "68c0d657a8a328c0ed3c5c34e6c6d2e84aea1c13",
+      "url": "https://api.github.com/repos/apple/swift-log/git/trees/68c0d657a8a328c0ed3c5c34e6c6d2e84aea1c13"
+    },
+    {
+      "path": "dev/git.commit.template",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c52bfa1ad8878898dd946f0000dc2da7bd246ad4",
+      "size": 259,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/c52bfa1ad8878898dd946f0000dc2da7bd246ad4"
+    },
+    {
+      "path": "docker",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "81c172f3ade41c3a7adf05bcd5eef4c674dd83e0",
+      "url": "https://api.github.com/repos/apple/swift-log/git/trees/81c172f3ade41c3a7adf05bcd5eef4c674dd83e0"
+    },
+    {
+      "path": "docker/Dockerfile",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "496cfea8bbb13b7a93becc725027873d82a1fcb6",
+      "size": 1317,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/496cfea8bbb13b7a93becc725027873d82a1fcb6"
+    },
+    {
+      "path": "docker/docker-compose.1804.50.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5028ce24ec658fd0b431ecd515c4208ab686455",
+      "size": 239,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/b5028ce24ec658fd0b431ecd515c4208ab686455"
+    },
+    {
+      "path": "docker/docker-compose.1804.51.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1fbe197bd73a43058289082b40b19fb9f4d627e",
+      "size": 300,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/d1fbe197bd73a43058289082b40b19fb9f4d627e"
+    },
+    {
+      "path": "docker/docker-compose.1804.52.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "43878652788831901cf4262e7cff3f5655b1e3df",
+      "size": 300,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/43878652788831901cf4262e7cff3f5655b1e3df"
+    },
+    {
+      "path": "docker/docker-compose.1804.53.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4395f381e2ccce2ade1eed9b94949decdd61cd1d",
+      "size": 300,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/4395f381e2ccce2ade1eed9b94949decdd61cd1d"
+    },
+    {
+      "path": "docker/docker-compose.2004.54.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2e910f07f9d5783c1e451eb0ac484a26cc0d1f96",
+      "size": 299,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/2e910f07f9d5783c1e451eb0ac484a26cc0d1f96"
+    },
+    {
+      "path": "docker/docker-compose.2004.55.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "15771f9fe95da429e247e597d21c16aa119601c9",
+      "size": 299,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/15771f9fe95da429e247e597d21c16aa119601c9"
+    },
+    {
+      "path": "docker/docker-compose.2004.56.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b025bb4d28c0767c37b4b08fbe8927965be8cc2",
+      "size": 349,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/9b025bb4d28c0767c37b4b08fbe8927965be8cc2"
+    },
+    {
+      "path": "docker/docker-compose.2004.57.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "94c5b5a029e5a86febb01415d43322fdf6e23435",
+      "size": 345,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/94c5b5a029e5a86febb01415d43322fdf6e23435"
+    },
+    {
+      "path": "docker/docker-compose.2004.main.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e73688eb068fefd14871b2697bd24d5ac6d60a6f",
+      "size": 348,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/e73688eb068fefd14871b2697bd24d5ac6d60a6f"
+    },
+    {
+      "path": "docker/docker-compose.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3d52128b165ec78a91cee0742a5752ec1070e54a",
+      "size": 837,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/3d52128b165ec78a91cee0742a5752ec1070e54a"
+    },
+    {
+      "path": "scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4650ceb8f6b6c285a17820e8c6ecce37c0dbd7f9",
+      "url": "https://api.github.com/repos/apple/swift-log/git/trees/4650ceb8f6b6c285a17820e8c6ecce37c0dbd7f9"
+    },
+    {
+      "path": "scripts/build_podspec.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "385265e1764540ecf61507d67bbfd3ff9212d096",
+      "size": 2552,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/385265e1764540ecf61507d67bbfd3ff9212d096"
+    },
+    {
+      "path": "scripts/check_no_api_breakages.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "7a200a9a0251f4099a412971a50e3e8c0a5f1e84",
+      "size": 3903,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/7a200a9a0251f4099a412971a50e3e8c0a5f1e84"
+    },
+    {
+      "path": "scripts/generate_contributors_list.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "ba8fdd2eea095e5cfe238dc8c1f77a2012d10bbb",
+      "size": 1384,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/ba8fdd2eea095e5cfe238dc8c1f77a2012d10bbb"
+    },
+    {
+      "path": "scripts/generate_docs.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "21996b8d84f7403714859f6495ec1ca51faa2b1a",
+      "size": 4004,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/21996b8d84f7403714859f6495ec1ca51faa2b1a"
+    },
+    {
+      "path": "scripts/generate_linux_tests.rb",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "eb8beb8e513d74d9180003cbd2f3b21d602f546e",
+      "size": 5958,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/eb8beb8e513d74d9180003cbd2f3b21d602f546e"
+    },
+    {
+      "path": "scripts/soundness.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "acde75e981d20d7e6d1f02b8f86c4e7e8b38a911",
+      "size": 5590,
+      "url": "https://api.github.com/repos/apple/swift-log/git/blobs/acde75e981d20d7e6d1f02b8f86c4e7e8b38a911"
+    }
+  ],
+  "truncated": false
+}

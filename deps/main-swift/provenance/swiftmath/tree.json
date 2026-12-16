@@ -1,0 +1,927 @@
+{
+  "sha": "587746b227bc83da886bb65018497282d1fc0616",
+  "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/trees/587746b227bc83da886bb65018497282d1fc0616",
+  "tree": [
+    {
+      "path": ".gitignore",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a1d46207a204cbe4e42b8607175b983a9961616d",
+      "size": 225,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/a1d46207a204cbe4e42b8607175b983a9961616d"
+    },
+    {
+      "path": "EXAMPLES.md",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "3dc9e02fe438ee4f1fc6043d495eb4f8660ba809",
+      "size": 5489,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/3dc9e02fe438ee4f1fc6043d495eb4f8660ba809"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "dddb1a7a2828a05448ec1deebdf88889d97dc81f",
+      "size": 1078,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/dddb1a7a2828a05448ec1deebdf88889d97dc81f"
+    },
+    {
+      "path": "Package.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "bae830174e8b03970233bff54598fa47186daecd",
+      "size": 1177,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/bae830174e8b03970233bff54598fa47186daecd"
+    },
+    {
+      "path": "README.md",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "2ae3ec96873de9a196418e85d5f924d6f6b6e631",
+      "size": 10210,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/2ae3ec96873de9a196418e85d5f924d6f6b6e631"
+    },
+    {
+      "path": "Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ca957fb21c15e6ab1642ab10f1472bb060237af0",
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/trees/ca957fb21c15e6ab1642ab10f1472bb060237af0"
+    },
+    {
+      "path": "Sources/SwiftMath",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d75639bd4d8482e8967ce5ceb420fe9c1e6a4666",
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/trees/d75639bd4d8482e8967ce5ceb420fe9c1e6a4666"
+    },
+    {
+      "path": "Sources/SwiftMath/MathBundle",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a38c6780e4b338803cfe240fb330cdb63222bd12",
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/trees/a38c6780e4b338803cfe240fb330cdb63222bd12"
+    },
+    {
+      "path": "Sources/SwiftMath/MathBundle/MTFontMathTableV2.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d15cb0936483b10945d699bf89eb3f80e05c0a06",
+      "size": 7204,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/d15cb0936483b10945d699bf89eb3f80e05c0a06"
+    },
+    {
+      "path": "Sources/SwiftMath/MathBundle/MTFontV2.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "14c09a063c1a8fd2871b0bed227c983c5cda8b06",
+      "size": 2259,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/14c09a063c1a8fd2871b0bed227c983c5cda8b06"
+    },
+    {
+      "path": "Sources/SwiftMath/MathBundle/MathFont.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "74e31a45d9f2fe3f7fea218926d5a0b40894806d",
+      "size": 8516,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/74e31a45d9f2fe3f7fea218926d5a0b40894806d"
+    },
+    {
+      "path": "Sources/SwiftMath/MathBundle/MathImage.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "89a06cb5ebd92cf4e68c64f9f124068a31905327",
+      "size": 4663,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/89a06cb5ebd92cf4e68c64f9f124068a31905327"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7393d76d43986e96a22346182608e9564da473db",
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/trees/7393d76d43986e96a22346182608e9564da473db"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTBezierPath.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "fb5e082a89a29fff733bdfaf180638116b979455",
+      "size": 690,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/fb5e082a89a29fff733bdfaf180638116b979455"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTColor.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "88f8a0d24a24cb3cd227a9e7435fa81ede056d27",
+      "size": 887,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/88f8a0d24a24cb3cd227a9e7435fa81ede056d27"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTConfig.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "19f339bf69fd68835b455b2d5ead74cac4cb3609",
+      "size": 1118,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/19f339bf69fd68835b455b2d5ead74cac4cb3609"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTFont.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "3dd30427d6d18e091a19c0143b135a7b690e87a1",
+      "size": 2763,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/3dd30427d6d18e091a19c0143b135a7b690e87a1"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTFontManager.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "71f42cc477b1127212c2972ee3005e875a660c70",
+      "size": 2959,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/71f42cc477b1127212c2972ee3005e875a660c70"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTFontMathTable.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "f56230d6e46d525eeea10a5dd0f48438444fea47",
+      "size": 17401,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/f56230d6e46d525eeea10a5dd0f48438444fea47"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTLabel.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8964a9027be65503ce38867c8f25fecfacc97565",
+      "size": 831,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/8964a9027be65503ce38867c8f25fecfacc97565"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTMathAtomFactory.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "5109fcab1f6c3f754d6859061a4e18c49ab15dc5",
+      "size": 43301,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/5109fcab1f6c3f754d6859061a4e18c49ab15dc5"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTMathImage.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "4d5769716722cacd01f20cd16561c70e9ff06133",
+      "size": 4317,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/4d5769716722cacd01f20cd16561c70e9ff06133"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTMathList.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8c999497769a79213e6fd3e4bb0459a8d71375a9",
+      "size": 35490,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/8c999497769a79213e6fd3e4bb0459a8d71375a9"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTMathListBuilder.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d71d522d329c16a347cab4487a4100e0c34ffd0c",
+      "size": 39549,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/d71d522d329c16a347cab4487a4100e0c34ffd0c"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTMathListDisplay.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "5ed7c161ea62839f1283fe86e288d8f2aeae40c3",
+      "size": 28610,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/5ed7c161ea62839f1283fe86e288d8f2aeae40c3"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTMathListIndex.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "34bd6bfbb069f7fe1f3eb6887c92e87679d2db9c",
+      "size": 7188,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/34bd6bfbb069f7fe1f3eb6887c92e87679d2db9c"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTMathUILabel.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "ea4324f62bd0bddb329185b7b399ae6ce6b245af",
+      "size": 10032,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/ea4324f62bd0bddb329185b7b399ae6ce6b245af"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTTypesetter.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "609767d8f8c8127725f3e68a4c3a81ba0f519bd4",
+      "size": 80197,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/609767d8f8c8127725f3e68a4c3a81ba0f519bd4"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/MTUnicode.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a1fc48d41ceb7fbc89181ca526b379cc95f2ea45",
+      "size": 4040,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/a1fc48d41ceb7fbc89181ca526b379cc95f2ea45"
+    },
+    {
+      "path": "Sources/SwiftMath/MathRender/RWLock.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ccca3976e0ca5be4e17705efe0a4530ce3587911",
+      "size": 1138,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/ccca3976e0ca5be4e17705efe0a4530ce3587911"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fbaa0ea6f4913bdce4616614328ab0ce4d4a2638",
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/trees/fbaa0ea6f4913bdce4616614328ab0ce4d4a2638"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/Asana-Math.otf",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "fb43a860105eb163d97f52932cdc5d8db5e3c43d",
+      "size": 433528,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/fb43a860105eb163d97f52932cdc5d8db5e3c43d"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/Asana-Math.plist",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "0fd7a3900aefbe840c92f8ba944a0854e396d84a",
+      "size": 99277,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/0fd7a3900aefbe840c92f8ba944a0854e396d84a"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/Euler-Math.otf",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d34c920c2ce614a87495d4a3dcf65b7863019f4e",
+      "size": 428792,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/d34c920c2ce614a87495d4a3dcf65b7863019f4e"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/Euler-Math.plist",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "7c173e8826124104c493b65b6d0abb7e264f9354",
+      "size": 50321,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/7c173e8826124104c493b65b6d0abb7e264f9354"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/FiraMath-Regular.otf",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "f1f9d40c2c82258858e603dba709ea24fb1a1bc2",
+      "size": 179840,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/f1f9d40c2c82258858e603dba709ea24fb1a1bc2"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/FiraMath-Regular.plist",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "3b85ee3991030bbafabb6c027ce2e0b2f85372c7",
+      "size": 74123,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/3b85ee3991030bbafabb6c027ce2e0b2f85372c7"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/GUST-FONT-LICENSE.txt",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "60b55002ee60701a43c2523112770b400a2f0c55",
+      "size": 1456,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/60b55002ee60701a43c2523112770b400a2f0c55"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/Garamond-Math.otf",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "9794e47f005713bb50b98fa00b8c2096c1f61bc8",
+      "size": 823988,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/9794e47f005713bb50b98fa00b8c2096c1f61bc8"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/Garamond-Math.plist",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d6c7449dec0d151119f07774bf7aa2d5bd5eb010",
+      "size": 192517,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/d6c7449dec0d151119f07774bf7aa2d5bd5eb010"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/KpMath-Light.otf",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "85dba5fec9fed291ad636a56540ed9981cf986cc",
+      "size": 451008,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/85dba5fec9fed291ad636a56540ed9981cf986cc"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/KpMath-Light.plist",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "0e6b4f4f048c1bc23470025f9f4d8ee0d434287b",
+      "size": 153377,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/0e6b4f4f048c1bc23470025f9f4d8ee0d434287b"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/KpMath-Sans.otf",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "39be8cd5a281d8633c09b508bd248e19cf4a17a2",
+      "size": 293084,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/39be8cd5a281d8633c09b508bd248e19cf4a17a2"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/KpMath-Sans.plist",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "eed7a5975f6a86d8577410abe5f6d4cb49cf81a3",
+      "size": 105024,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/eed7a5975f6a86d8577410abe5f6d4cb49cf81a3"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/LICENSE",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "80752fdabe1b0d99f592b1950d9c856ca5e17415",
+      "size": 1075,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/80752fdabe1b0d99f592b1950d9c856ca5e17415"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/LeteSansMath.otf",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "296bbb907fe296126b182b997ee4ec30721d93d1",
+      "size": 440268,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/296bbb907fe296126b182b997ee4ec30721d93d1"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/LeteSansMath.plist",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d3cd83dba1e6d8039dda9f6d8df950915225b796",
+      "size": 131044,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/d3cd83dba1e6d8039dda9f6d8df950915225b796"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/LibertinusMath-Regular.otf",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d3ba6f974acfbc581ed241a0f51617d32f4be87a",
+      "size": 588848,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/d3ba6f974acfbc581ed241a0f51617d32f4be87a"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/LibertinusMath-Regular.plist",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8978fc4a6f989ed711ca66291a91dba9b84ec587",
+      "size": 99401,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/8978fc4a6f989ed711ca66291a91dba9b84ec587"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/NotoSansMath-Regular.otf",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d795f0d8ace823033dcd2e20f5bfae86dabe9bb7",
+      "size": 498408,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/d795f0d8ace823033dcd2e20f5bfae86dabe9bb7"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/NotoSansMath-Regular.plist",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "c072fdc9e1d3ff3c49ec7496becc0bd108e0a848",
+      "size": 225479,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/c072fdc9e1d3ff3c49ec7496becc0bd108e0a848"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/OFL.txt",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "15435ef46463c272a7d0bfc8748ab2b1c6fcaf5a",
+      "size": 5104,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/15435ef46463c272a7d0bfc8748ab2b1c6fcaf5a"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/latinmodern-math.otf",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "0e4642e916c3e8206c8bf9c490c90eb3b20d9365",
+      "size": 733736,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/0e4642e916c3e8206c8bf9c490c90eb3b20d9365"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/latinmodern-math.plist",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "c9240d8b761679f602980af01c0e97594f5003c6",
+      "size": 65067,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/c9240d8b761679f602980af01c0e97594f5003c6"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/math_table_to_plist.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "1831cb1947550be7d24668c0186efcfc3ffa9b13",
+      "size": 7145,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/1831cb1947550be7d24668c0186efcfc3ffa9b13"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/texgyretermes-math.otf",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "4cef7cac52a7016cb0ddfe7c02f9f65a7b806638",
+      "size": 532404,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/4cef7cac52a7016cb0ddfe7c02f9f65a7b806638"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/texgyretermes-math.plist",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "41a46071d3d1782105f76102e503ddf2fa41a0f9",
+      "size": 58011,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/41a46071d3d1782105f76102e503ddf2fa41a0f9"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/xits-math.otf",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "ebc28f5c9bbbb3ed3938645c12a495e006f952e1",
+      "size": 538696,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/ebc28f5c9bbbb3ed3938645c12a495e006f952e1"
+    },
+    {
+      "path": "Sources/SwiftMath/mathFonts.bundle/xits-math.plist",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d7cd65bae72f0f62f860be930247aa22d2e3db8a",
+      "size": 152248,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/d7cd65bae72f0f62f860be930247aa22d2e3db8a"
+    },
+    {
+      "path": "Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "58f83961d64a0a92701921775fdbeebfb5d64c5f",
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/trees/58f83961d64a0a92701921775fdbeebfb5d64c5f"
+    },
+    {
+      "path": "Tests/SwiftMathTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dfb4c672fcfc79f889bf0e3025413d3e4cfea723",
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/trees/dfb4c672fcfc79f889bf0e3025413d3e4cfea723"
+    },
+    {
+      "path": "Tests/SwiftMathTests/ConcurrencyThreadsafeTests.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "220c19e5ca70190880ac41811780c8cb527d9f78",
+      "size": 1589,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/220c19e5ca70190880ac41811780c8cb527d9f78"
+    },
+    {
+      "path": "Tests/SwiftMathTests/MTFontMathTableV2Tests.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a6dcbf409a18c6a1699b2133c8124657e20cdc05",
+      "size": 3456,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/a6dcbf409a18c6a1699b2133c8124657e20cdc05"
+    },
+    {
+      "path": "Tests/SwiftMathTests/MTFontV2Tests.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "6cda61c2a0471cf251fef638f1ca56a2288b0605",
+      "size": 3716,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/6cda61c2a0471cf251fef638f1ca56a2288b0605"
+    },
+    {
+      "path": "Tests/SwiftMathTests/MTMathListBuilderTests.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "f1453cb203ec2f099e9e36a147df311635608f96",
+      "size": 58820,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/f1453cb203ec2f099e9e36a147df311635608f96"
+    },
+    {
+      "path": "Tests/SwiftMathTests/MTMathListTests.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "be69252b29768ceb56a29c0905df3fa581cb4ef2",
+      "size": 23954,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/be69252b29768ceb56a29c0905df3fa581cb4ef2"
+    },
+    {
+      "path": "Tests/SwiftMathTests/MTTypesetterTests.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d33a22df8f54afd56a7747626b04d235b03f2398",
+      "size": 73515,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/d33a22df8f54afd56a7747626b04d235b03f2398"
+    },
+    {
+      "path": "Tests/SwiftMathTests/MathFontTests.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "75fa2778d9fc3ee8b8c49c215276768f5649a2df",
+      "size": 6645,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/75fa2778d9fc3ee8b8c49c215276768f5649a2df"
+    },
+    {
+      "path": "Tests/SwiftMathTests/MathImageTests.swift",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "df77069d0a98729c82ea1f311a3bc58597a3afee",
+      "size": 10118,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/df77069d0a98729c82ea1f311a3bc58597a3afee"
+    },
+    {
+      "path": "img",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "19ca9eb0571d947f684eae29cba25a6d95302917",
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/trees/19ca9eb0571d947f684eae29cba25a6d95302917"
+    },
+    {
+      "path": "img/FontsPreview.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "74acd5ddd278f715f464176cefb08d1ffba45254",
+      "size": 203581,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/74acd5ddd278f715f464176cefb08d1ffba45254"
+    },
+    {
+      "path": "img/FontsPreviewLight.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "655c5a431b63bf2c4c6fb2fa3fcc84001896fc36",
+      "size": 158157,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/655c5a431b63bf2c4c6fb2fa3fcc84001896fc36"
+    },
+    {
+      "path": "img/amgm-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "6c9b78a60cf249768b61d5bdf38c772853604e21",
+      "size": 7402,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/6c9b78a60cf249768b61d5bdf38c772853604e21"
+    },
+    {
+      "path": "img/amgm-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a7273aeecc92c31a3f7a9beebcfec179a2edeeec",
+      "size": 9755,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/a7273aeecc92c31a3f7a9beebcfec179a2edeeec"
+    },
+    {
+      "path": "img/calculus-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "ce12c11004efb932e82bf20d57b3952513612e90",
+      "size": 8529,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/ce12c11004efb932e82bf20d57b3952513612e90"
+    },
+    {
+      "path": "img/calculus-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "cabbfffbe96ede47d0a927b238e85b62d91ddc93",
+      "size": 11383,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/cabbfffbe96ede47d0a927b238e85b62d91ddc93"
+    },
+    {
+      "path": "img/cases-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "c6c5f3b49c19a31f67ae0f07dfe0757e5bb7f20a",
+      "size": 6461,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/c6c5f3b49c19a31f67ae0f07dfe0757e5bb7f20a"
+    },
+    {
+      "path": "img/cases-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "4aab4e8f15755496de47f7ee27a722c754cf8b69",
+      "size": 9197,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/4aab4e8f15755496de47f7ee27a722c754cf8b69"
+    },
+    {
+      "path": "img/cauchyintegral-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "de428b4d840ab7ff0c547a983d94ab392257bdca",
+      "size": 10026,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/de428b4d840ab7ff0c547a983d94ab392257bdca"
+    },
+    {
+      "path": "img/cauchyintegral-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "04790e0042202fbe33a203fd889161efa413bbee",
+      "size": 13176,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/04790e0042202fbe33a203fd889161efa413bbee"
+    },
+    {
+      "path": "img/cauchyschwarz-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "b9adabf31daed0b366c48c5cd81be52249df9781",
+      "size": 11636,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/b9adabf31daed0b366c48c5cd81be52249df9781"
+    },
+    {
+      "path": "img/cauchyschwarz-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "b710b5f564f4456dd2b7b9a18002a7faf6408ad2",
+      "size": 15371,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/b710b5f564f4456dd2b7b9a18002a7faf6408ad2"
+    },
+    {
+      "path": "img/cross-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "2a1f1bf4922e88a115f238aa8a69addd1018e5a1",
+      "size": 10230,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/2a1f1bf4922e88a115f238aa8a69addd1018e5a1"
+    },
+    {
+      "path": "img/cross-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "0a6825b7ca5c3ceab74662c0b66ab7089f63dbed",
+      "size": 12971,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/0a6825b7ca5c3ceab74662c0b66ab7089f63dbed"
+    },
+    {
+      "path": "img/demorgan-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "7fd0bd88067daacb489abe8d5b8b040589b663fb",
+      "size": 5411,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/7fd0bd88067daacb489abe8d5b8b040589b663fb"
+    },
+    {
+      "path": "img/demorgan-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d7373b6879709e32de251b49f0e42a33890fc56e",
+      "size": 7742,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/d7373b6879709e32de251b49f0e42a33890fc56e"
+    },
+    {
+      "path": "img/gaussintegral-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "4b1672a0a85a12875857351f5fbf09cbd5a9e84e",
+      "size": 6024,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/4b1672a0a85a12875857351f5fbf09cbd5a9e84e"
+    },
+    {
+      "path": "img/gaussintegral-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "9e29ed752aa42dca13ad16f68f99e2b5408b1f02",
+      "size": 8507,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/9e29ed752aa42dca13ad16f68f99e2b5408b1f02"
+    },
+    {
+      "path": "img/limit-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "6193004824ed0a814399df08242b96c55026f712",
+      "size": 6380,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/6193004824ed0a814399df08242b96c55026f712"
+    },
+    {
+      "path": "img/limit-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "ca89ae85a7d938c29db1c1ad9acb7978d1122b86",
+      "size": 8968,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/ca89ae85a7d938c29db1c1ad9acb7978d1122b86"
+    },
+    {
+      "path": "img/log-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "e9bd2efde000883c84054ba846b43c3066b41efa",
+      "size": 7190,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/e9bd2efde000883c84054ba846b43c3066b41efa"
+    },
+    {
+      "path": "img/log-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "16d6f329a5fa6340841e569d0213e45546d9d3a2",
+      "size": 9860,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/16d6f329a5fa6340841e569d0213e45546d9d3a2"
+    },
+    {
+      "path": "img/long-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "ec418758205262879e6b54e6657acbc489182ee5",
+      "size": 23097,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/ec418758205262879e6b54e6657acbc489182ee5"
+    },
+    {
+      "path": "img/long-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "3b59f96ad57c45a199bf70c7169457415db78315",
+      "size": 27125,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/3b59f96ad57c45a199bf70c7169457415db78315"
+    },
+    {
+      "path": "img/lorentz-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a7803a24dc3a83d9bbe210656871248c7bfcbaa8",
+      "size": 8523,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/a7803a24dc3a83d9bbe210656871248c7bfcbaa8"
+    },
+    {
+      "path": "img/lorentz-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "7d07f450c853f2de0a6fa4d89c0ff53467a0119c",
+      "size": 11367,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/7d07f450c853f2de0a6fa4d89c0ff53467a0119c"
+    },
+    {
+      "path": "img/matrixmult-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a921c7d50767a6edd5a4bc6d6f9441f08851dfd2",
+      "size": 11525,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/a921c7d50767a6edd5a4bc6d6f9441f08851dfd2"
+    },
+    {
+      "path": "img/matrixmult-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "2f40e4c2f4d160222366c327fcd472dc335d6438",
+      "size": 14871,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/2f40e4c2f4d160222366c327fcd472dc335d6438"
+    },
+    {
+      "path": "img/maxwell-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "164d558276e25b1bf8dba17d5baee85aa73f443e",
+      "size": 17231,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/164d558276e25b1bf8dba17d5baee85aa73f443e"
+    },
+    {
+      "path": "img/maxwell-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "710fb4303b5b60d13384d2cda0c26060cb2ffa74",
+      "size": 19962,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/710fb4303b5b60d13384d2cda0c26060cb2ffa74"
+    },
+    {
+      "path": "img/quadratic-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8cde5a15309d5cdf03f83a9cd63769cf23f6de76",
+      "size": 6120,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/8cde5a15309d5cdf03f83a9cd63769cf23f6de76"
+    },
+    {
+      "path": "img/quadratic-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "1b5ee0a86e85d5328f1645760671c4be03246cbe",
+      "size": 8511,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/1b5ee0a86e85d5328f1645760671c4be03246cbe"
+    },
+    {
+      "path": "img/ramanujan-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a3a6beae4a719c0de64fc1caa6eb5533225ad55c",
+      "size": 11542,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/a3a6beae4a719c0de64fc1caa6eb5533225ad55c"
+    },
+    {
+      "path": "img/ramanujan-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "9b7ea036e9f040ee33cb925c3a9d81a91c568adf",
+      "size": 14115,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/9b7ea036e9f040ee33cb925c3a9d81a91c568adf"
+    },
+    {
+      "path": "img/schroedinger-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "602f022e4dbcbbc2aa24954db668b1e5d16e2da8",
+      "size": 11446,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/602f022e4dbcbbc2aa24954db668b1e5d16e2da8"
+    },
+    {
+      "path": "img/schroedinger-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "0ef3e62856409e1e97bc53a6bed4d4ab91f72c88",
+      "size": 14474,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/0ef3e62856409e1e97bc53a6bed4d4ab91f72c88"
+    },
+    {
+      "path": "img/square-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "f4e78e18e5ee6d45a67a966d1745d3fb90bb2031",
+      "size": 5091,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/f4e78e18e5ee6d45a67a966d1745d3fb90bb2031"
+    },
+    {
+      "path": "img/square-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "7cade838839ea6ca9cb7bedefcf0903c322ac986",
+      "size": 7543,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/7cade838839ea6ca9cb7bedefcf0903c322ac986"
+    },
+    {
+      "path": "img/st-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8aa8379a4514c45d13f7c5aff8698beebcee75dc",
+      "size": 6338,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/8aa8379a4514c45d13f7c5aff8698beebcee75dc"
+    },
+    {
+      "path": "img/st-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "5f7e3e955d335b3dceea6fb543b9fa4d9660a1fb",
+      "size": 8510,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/5f7e3e955d335b3dceea6fb543b9fa4d9660a1fb"
+    },
+    {
+      "path": "img/standard-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "0475f3337c88e38fe0aa4c9ff2098b95fb01cce3",
+      "size": 8098,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/0475f3337c88e38fe0aa4c9ff2098b95fb01cce3"
+    },
+    {
+      "path": "img/standard-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "be48266183c3d66d4253e6cca22225ebf59a7391",
+      "size": 10525,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/be48266183c3d66d4253e6cca22225ebf59a7391"
+    },
+    {
+      "path": "img/stirling-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "1f310403852bc885957a66c0c4add6313e41d4ce",
+      "size": 11308,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/1f310403852bc885957a66c0c4add6313e41d4ce"
+    },
+    {
+      "path": "img/stirling-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "c71e9b1b69181deb18279cee621c685fe041c224",
+      "size": 14085,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/c71e9b1b69181deb18279cee621c685fe041c224"
+    },
+    {
+      "path": "img/trig-dark.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "6e4f143fe898736a89b0685584486ca5a310097f",
+      "size": 7656,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/6e4f143fe898736a89b0685584486ca5a310097f"
+    },
+    {
+      "path": "img/trig-light.png",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d0c7587bfa4aeba101536f8807d5091dbe5d87c9",
+      "size": 10234,
+      "url": "https://api.github.com/repos/mgriebling/SwiftMath/git/blobs/d0c7587bfa4aeba101536f8807d5091dbe5d87c9"
+    }
+  ],
+  "truncated": false
+}

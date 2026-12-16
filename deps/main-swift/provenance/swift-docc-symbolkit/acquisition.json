@@ -1,0 +1,16 @@
+{
+  "identity": "swift-docc-symbolkit",
+  "repository": "https://github.com/swiftlang/swift-docc-symbolkit",
+  "tag": "1.0.0",
+  "branchObserved": null,
+  "version": "1.0.0",
+  "revision": "b45d1f2ed151d057b54504d653e0da5552844e34",
+  "archiveURL": "https://codeload.github.com/swiftlang/swift-docc-symbolkit/tar.gz/b45d1f2ed151d057b54504d653e0da5552844e34",
+  "archiveSHA256": "aed4c7f9f733f982d0bb963a678685640abc8bbdaecb2608c66b7e08f8841646",
+  "archiveBytes": 164897,
+  "gitBlobsChecked": null,
+  "mismatches": [],
+  "gitlinks": [],
+  "method": "official tag/branch codeload tar PAX Git commit comment, then pinned-commit codeload archive; all regular-file SHA256 equal; no independent Git tree API due rate limit",
+  "cryptographicSignatureVerified": false
+}

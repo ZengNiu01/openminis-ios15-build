@@ -1,0 +1,10 @@
+{
+  "ref": "refs/tags/1.19.0",
+  "node_id": "MDM6UmVmMTQxNDU4MDg1OnJlZnMvdGFncy8xLjE5LjA=",
+  "url": "https://api.github.com/repos/apple/swift-nio-transport-services/git/refs/tags/1.19.0",
+  "object": {
+    "sha": "e7403c35ca6bb539a7ca353b91cc2d8ec0362d58",
+    "type": "commit",
+    "url": "https://api.github.com/repos/apple/swift-nio-transport-services/git/commits/e7403c35ca6bb539a7ca353b91cc2d8ec0362d58"
+  }
+}

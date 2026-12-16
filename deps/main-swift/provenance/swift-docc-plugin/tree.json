@@ -1,0 +1,1439 @@
+{
+  "sha": "26ac5758409154cc448d7ab82389c520fa8a8247",
+  "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/26ac5758409154cc448d7ab82389c520fa8a8247",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c5bb0b1f6326754ced2c5a5cc85ee5b06b162f25",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/c5bb0b1f6326754ced2c5a5cc85ee5b06b162f25"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "47d172b2fdc2f6a6d336024fc167b1b305d2588e",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/47d172b2fdc2f6a6d336024fc167b1b305d2588e"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/BUG_REPORT.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6d26430c5ec3a304b3ed2c92a7e1afbc88ddc5d6",
+      "size": 1464,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/6d26430c5ec3a304b3ed2c92a7e1afbc88ddc5d6"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/FEATURE_REQUEST.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "517a9c9d5562ebd7d6508a78b0aa8036a193e464",
+      "size": 1102,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/517a9c9d5562ebd7d6508a78b0aa8036a193e464"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ee3d395d2dc91dc1337f6839d6cbe4c4bc97520",
+      "size": 1001,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/9ee3d395d2dc91dc1337f6839d6cbe4c4bc97520"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "689c7e24393c908f3c655434b028ecd158c5ff5d",
+      "size": 749,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/689c7e24393c908f3c655434b028ecd158c5ff5d"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd715cd8818d1220b7a62592e91b88b63e677ac5",
+      "size": 101,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/cd715cd8818d1220b7a62592e91b88b63e677ac5"
+    },
+    {
+      "path": ".spi.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2a7042123b567ddf4166b90c8604a8985e1d1c09",
+      "size": 78,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/2a7042123b567ddf4166b90c8604a8985e1d1c09"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "63f798f574fbbb01bbb2d1c13843619d4e2cba92",
+      "size": 452,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/63f798f574fbbb01bbb2d1c13843619d4e2cba92"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "80916098d602519acf2872c716d5f3e1fa277b91",
+      "size": 198,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/80916098d602519acf2872c716d5f3e1fa277b91"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a0fb7f7cb3f1453597c845eeab7fc0e0fda43bb",
+      "size": 8046,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/7a0fb7f7cb3f1453597c845eeab7fc0e0fda43bb"
+    },
+    {
+      "path": "Dockerfile",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "db56bf5f9698c6e9d1fcc3b2871767c43e9deaa6",
+      "size": 361,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/db56bf5f9698c6e9d1fcc3b2871767c43e9deaa6"
+    },
+    {
+      "path": "IntegrationTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "93ebe5c67004d8c27ce97872e77c54f4eda7175a",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/93ebe5c67004d8c27ce97872e77c54f4eda7175a"
+    },
+    {
+      "path": "IntegrationTests/Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0d7513abb711b4ab2f3b56e7b1d6ee4e1b242f46",
+      "size": 1343,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/0d7513abb711b4ab2f3b56e7b1d6ee4e1b242f46"
+    },
+    {
+      "path": "IntegrationTests/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2588a5aa05b25a260512cfacdee8f819b1989d9f",
+      "size": 229,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/2588a5aa05b25a260512cfacdee8f819b1989d9f"
+    },
+    {
+      "path": "IntegrationTests/Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5267570628435cb87e5abd0c027e762edeca29fb",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/5267570628435cb87e5abd0c027e762edeca29fb"
+    },
+    {
+      "path": "IntegrationTests/Tests/DocCArchiveIndexGenerationTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c81039e30ef2575528d5230f02be36bca9c525f4",
+      "size": 965,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/c81039e30ef2575528d5230f02be36bca9c525f4"
+    },
+    {
+      "path": "IntegrationTests/Tests/DocCConvertSynthesizedSymbolsTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "276d43aa1f0f35dca9582f8f0d5fae6678432bba",
+      "size": 2063,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/276d43aa1f0f35dca9582f8f0d5fae6678432bba"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0ae8d4a0efa9292e93c966a1c904e68e271a4d3a",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/0ae8d4a0efa9292e93c966a1c904e68e271a4d3a"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/LibraryTargetWithExtensionSymbols",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "98e47abe98824e620922aa9b2bec1f804bb85422",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/98e47abe98824e620922aa9b2bec1f804bb85422"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/LibraryTargetWithExtensionSymbols/Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a3efff116d69c41409c5039326c26badf59a5c70",
+      "size": 886,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/a3efff116d69c41409c5039326c26badf59a5c70"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/LibraryTargetWithExtensionSymbols/Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e4a424c77f859e56656fbb1dd711da2f8e41350f",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/e4a424c77f859e56656fbb1dd711da2f8e41350f"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/LibraryTargetWithExtensionSymbols/Sources/Library",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4cc0f8227ea34d622666dc469591740e6ab06a30",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/4cc0f8227ea34d622666dc469591740e6ab06a30"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/LibraryTargetWithExtensionSymbols/Sources/Library/Library.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "62ca5ca10cb5e83ab6446b28a62a08e62db530bb",
+      "size": 2211,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/62ca5ca10cb5e83ab6446b28a62a08e62db530bb"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/MixedTargets",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5f012954c47895abf64a3ddc7027a3667df2c9b7",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/5f012954c47895abf64a3ddc7027a3667df2c9b7"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/MixedTargets/Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9a60b7893d3c48ff44b24a9ae2136cc55212e3f8",
+      "size": 947,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/9a60b7893d3c48ff44b24a9ae2136cc55212e3f8"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/MixedTargets/Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8c99a418c649928706f77170e4ab89f986125bc7",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/8c99a418c649928706f77170e4ab89f986125bc7"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/MixedTargets/Sources/Executable",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "039e53c9dd1ff462de43f1b71a6ba910c6b82920",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/039e53c9dd1ff462de43f1b71a6ba910c6b82920"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/MixedTargets/Sources/Executable/Executable.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "41736971da00b4135387ea9f8a6d9829868f578e",
+      "size": 717,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/41736971da00b4135387ea9f8a6d9829868f578e"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/MixedTargets/Sources/Library",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9f3702e4141ed09ab32477f8aefa94144f72ba08",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/9f3702e4141ed09ab32477f8aefa94144f72ba08"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/MixedTargets/Sources/Library/Library.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "43cb1145f34ef867c15d0ee717bdd2c2c44721bd",
+      "size": 631,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/43cb1145f34ef867c15d0ee717bdd2c2c44721bd"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/MixedTargets/Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7c84d7637e10415410226989391f2bb5b8ec4c31",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/7c84d7637e10415410226989391f2bb5b8ec4c31"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/MixedTargets/Tests/Test",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "03dc1e8e1bd0de69a0c6de0698bdacaa86901dd1",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/03dc1e8e1bd0de69a0c6de0698bdacaa86901dd1"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/MixedTargets/Tests/Test/FooTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1fac852b7e0f7e5e6bbc2ac80577e15f3ce23129",
+      "size": 433,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/1fac852b7e0f7e5e6bbc2ac80577e15f3ce23129"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/PackageWithConformanceSymbols",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "65b66b5ac3387796b67f2b0831ba4431d89a53d3",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/65b66b5ac3387796b67f2b0831ba4431d89a53d3"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/PackageWithConformanceSymbols/Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4133236c6c70474462f9096ef97153a20cf29cce",
+      "size": 903,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/4133236c6c70474462f9096ef97153a20cf29cce"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/PackageWithConformanceSymbols/Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1db8787d6389f7df26f729ee545f331b60a1a5a0",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/1db8787d6389f7df26f729ee545f331b60a1a5a0"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/PackageWithConformanceSymbols/Sources/PackageWithConformanceSymbols",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "527a380849e4484bac9909f53bdf7cf13239c9b8",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/527a380849e4484bac9909f53bdf7cf13239c9b8"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/PackageWithConformanceSymbols/Sources/PackageWithConformanceSymbols/FooTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a71d4a464abfab512c8dceba171964fe72e491bb",
+      "size": 365,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/a71d4a464abfab512c8dceba171964fe72e491bb"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/PackageWithSnippets",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a5ff70694093b34a103093ae24844da646895f81",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/a5ff70694093b34a103093ae24844da646895f81"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/PackageWithSnippets/Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2afbe0232c6f00c1f707eea73b6670e12e3ecf8b",
+      "size": 951,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/2afbe0232c6f00c1f707eea73b6670e12e3ecf8b"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/PackageWithSnippets/Snippets",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e5c1ccdc2f05735c475eecc83d96d23ab3c858af",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/e5c1ccdc2f05735c475eecc83d96d23ab3c858af"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/PackageWithSnippets/Snippets/Subdir",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "aaa776adeca1934b8f42590afbf16c6c8de425bf",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/aaa776adeca1934b8f42590afbf16c6c8de425bf"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/PackageWithSnippets/Snippets/Subdir/SnippetInSubdir.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e6d082bd772b4deacd78862dcbff46690473d1a4",
+      "size": 386,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/e6d082bd772b4deacd78862dcbff46690473d1a4"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/PackageWithSnippets/Snippets/TestTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5454922db952ebed32b82923a72ee3d55af869b1",
+      "size": 463,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/5454922db952ebed32b82923a72ee3d55af869b1"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/PackageWithSnippets/Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "469926baf330368a4e7277d2e92c7dc99e904a8a",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/469926baf330368a4e7277d2e92c7dc99e904a8a"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/PackageWithSnippets/Sources/Library",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "42f74e158218359119a92e60b26356579c54cfb3",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/42f74e158218359119a92e60b26356579c54cfb3"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/PackageWithSnippets/Sources/Library/Library.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e8a10c71acc42d707d86ca57abd560be88aac6c7",
+      "size": 466,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/e8a10c71acc42d707d86ca57abd560be88aac6c7"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/SingleExecutableTarget",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "498bed7dfccdd309af757b4c41ab5cacf4df7ca0",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/498bed7dfccdd309af757b4c41ab5cacf4df7ca0"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/SingleExecutableTarget/Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "63b0f935f9f9a119780494d6d6411d880d7eaab9",
+      "size": 888,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/63b0f935f9f9a119780494d6d6411d880d7eaab9"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/SingleExecutableTarget/Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7cd12630d94eab7a930c28357c42431c9e46ca2f",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/7cd12630d94eab7a930c28357c42431c9e46ca2f"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/SingleExecutableTarget/Sources/Executable",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "039e53c9dd1ff462de43f1b71a6ba910c6b82920",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/039e53c9dd1ff462de43f1b71a6ba910c6b82920"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/SingleExecutableTarget/Sources/Executable/Executable.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "41736971da00b4135387ea9f8a6d9829868f578e",
+      "size": 717,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/41736971da00b4135387ea9f8a6d9829868f578e"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/SingleLibraryTarget",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4c50dc21c5fc09e849ba87d568f402a43db4ec4f",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/4c50dc21c5fc09e849ba87d568f402a43db4ec4f"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/SingleLibraryTarget/Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "24a864760318aa704eccdb6150b5af44914dfb3d",
+      "size": 872,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/24a864760318aa704eccdb6150b5af44914dfb3d"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/SingleLibraryTarget/Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7db42f5b8819c63d8392a2471c01b76f88c4216b",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/7db42f5b8819c63d8392a2471c01b76f88c4216b"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/SingleLibraryTarget/Sources/Library",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9f3702e4141ed09ab32477f8aefa94144f72ba08",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/9f3702e4141ed09ab32477f8aefa94144f72ba08"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/SingleLibraryTarget/Sources/Library/Library.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "43cb1145f34ef867c15d0ee717bdd2c2c44721bd",
+      "size": 631,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/43cb1145f34ef867c15d0ee717bdd2c2c44721bd"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/SingleTestTarget",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c585640998934b0a279efa5b8c15dd4faba5a07f",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/c585640998934b0a279efa5b8c15dd4faba5a07f"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/SingleTestTarget/Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e0f28b5c5485bbb6ee04622b99cc58f2c4053219",
+      "size": 870,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/e0f28b5c5485bbb6ee04622b99cc58f2c4053219"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/SingleTestTarget/Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e8c89421c6a2b00abe47f72c57f934dc979d7caf",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/e8c89421c6a2b00abe47f72c57f934dc979d7caf"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/SingleTestTarget/Tests/Test",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "33160f3a1b8469de229c261065a8881c65e7fe3e",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/33160f3a1b8469de229c261065a8881c65e7fe3e"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/SingleTestTarget/Tests/Test/FooTest.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f1c12c1f48a2aab3ffc2076d1eedecf5d0efa5ac",
+      "size": 469,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/f1c12c1f48a2aab3ffc2076d1eedecf5d0efa5ac"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/TargetWithDocCCatalog",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "539070979e4567f7fb05f3d5aeb73fb79f2deca0",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/539070979e4567f7fb05f3d5aeb73fb79f2deca0"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/TargetWithDocCCatalog/Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "696e9ecd5a78a59c827e4abd0f76034fd1ed754f",
+      "size": 889,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/696e9ecd5a78a59c827e4abd0f76034fd1ed754f"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/TargetWithDocCCatalog/Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "437c3bed7973d1ae92c86f3700aea299856493d3",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/437c3bed7973d1ae92c86f3700aea299856493d3"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/TargetWithDocCCatalog/Sources/LibraryWithDocCCatalog",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7dfe8c7b4289917a5241f2ac4c8b82d1224066a1",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/7dfe8c7b4289917a5241f2ac4c8b82d1224066a1"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/TargetWithDocCCatalog/Sources/LibraryWithDocCCatalog/Documentation.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d7e39eec1d820d9d1235a14fb85693a20b6552bb",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/d7e39eec1d820d9d1235a14fb85693a20b6552bb"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/TargetWithDocCCatalog/Sources/LibraryWithDocCCatalog/Documentation.docc/Article One.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1687235038af6665912d0a998bf8696c971117ff",
+      "size": 133,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/1687235038af6665912d0a998bf8696c971117ff"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/TargetWithDocCCatalog/Sources/LibraryWithDocCCatalog/Documentation.docc/Article Two.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf216e06eb3781551ecca74466ee925122e44ea8",
+      "size": 134,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/bf216e06eb3781551ecca74466ee925122e44ea8"
+    },
+    {
+      "path": "IntegrationTests/Tests/Fixtures/TargetWithDocCCatalog/Sources/LibraryWithDocCCatalog/Library.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "43cb1145f34ef867c15d0ee717bdd2c2c44721bd",
+      "size": 631,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/43cb1145f34ef867c15d0ee717bdd2c2c44721bd"
+    },
+    {
+      "path": "IntegrationTests/Tests/MixedTargetsTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e8a60e5d17d8a34ce4eee23166ed27f7d0be40a6",
+      "size": 2989,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/e8a60e5d17d8a34ce4eee23166ed27f7d0be40a6"
+    },
+    {
+      "path": "IntegrationTests/Tests/SingleExecutableTargetTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "49f7e506c7ea9c03e4214b549f002dc4ece8413a",
+      "size": 1292,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/49f7e506c7ea9c03e4214b549f002dc4ece8413a"
+    },
+    {
+      "path": "IntegrationTests/Tests/SingleLibraryTargetTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6515644a83ab52e262dbb49cfa375c9c8f126641",
+      "size": 2925,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/6515644a83ab52e262dbb49cfa375c9c8f126641"
+    },
+    {
+      "path": "IntegrationTests/Tests/SingleTestTargetTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1470eca90cc4e5da65908297a71196ced4b1bbd2",
+      "size": 768,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/1470eca90cc4e5da65908297a71196ced4b1bbd2"
+    },
+    {
+      "path": "IntegrationTests/Tests/SnippetDocumentationGenerationTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e537ad60aa908c02aac5a7dee0f27d36b7cefc9",
+      "size": 4606,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/3e537ad60aa908c02aac5a7dee0f27d36b7cefc9"
+    },
+    {
+      "path": "IntegrationTests/Tests/SwiftDocCPreviewTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5611b4d46c9fc0c262bfd0138e473f22c3f3b4d3",
+      "size": 4429,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/5611b4d46c9fc0c262bfd0138e473f22c3f3b4d3"
+    },
+    {
+      "path": "IntegrationTests/Tests/SwiftPMSandboxTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b92ed089e62e2b7f5964f5f42a57b7b7c2e8e192",
+      "size": 897,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/b92ed089e62e2b7f5964f5f42a57b7b7c2e8e192"
+    },
+    {
+      "path": "IntegrationTests/Tests/TargetWithDocCCatalogTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "65ef3c8f361786f2c0785957d1f47ef401a0be28",
+      "size": 1362,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/65ef3c8f361786f2c0785957d1f47ef401a0be28"
+    },
+    {
+      "path": "IntegrationTests/Tests/TargetWithSwiftExtensionsTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "78191834e461315b2cca6c2787f860b5f6028cf5",
+      "size": 4950,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/78191834e461315b2cca6c2787f860b5f6028cf5"
+    },
+    {
+      "path": "IntegrationTests/Tests/Utility",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6afc66c152f50e797263c0147f6ae7d8ece7823d",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/6afc66c152f50e797263c0147f6ae7d8ece7823d"
+    },
+    {
+      "path": "IntegrationTests/Tests/Utility/ConcurrencyRequiringTestCase.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b7541892a9d8a694d35e88a00f6bc60bb30d22a1",
+      "size": 3762,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/b7541892a9d8a694d35e88a00f6bc60bb30d22a1"
+    },
+    {
+      "path": "IntegrationTests/Tests/Utility/FileManager+copyDirectoryWithoutHiddenFiles.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "01598bab6d56ac8ea99bbdd035ba97d0f717a150",
+      "size": 1245,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/01598bab6d56ac8ea99bbdd035ba97d0f717a150"
+    },
+    {
+      "path": "IntegrationTests/Tests/Utility/URL+lastTwoPathComponents.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cbccdb0e45809792390f460ffce2b9dc0e3983e1",
+      "size": 479,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/cbccdb0e45809792390f460ffce2b9dc0e3983e1"
+    },
+    {
+      "path": "IntegrationTests/Tests/Utility/XCTest+filesInDataSubdirectory.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "847e6c902578171b6f595c66ddc861207ba5583e",
+      "size": 1302,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/847e6c902578171b6f595c66ddc861207ba5583e"
+    },
+    {
+      "path": "IntegrationTests/Tests/Utility/XCTestCase+availablePort.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b54a9b5b13bee2a9cf40dbce1b10d33002100ad4",
+      "size": 1410,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/b54a9b5b13bee2a9cf40dbce1b10d33002100ad4"
+    },
+    {
+      "path": "IntegrationTests/Tests/Utility/XCTestCase+setupTemporaryDirectoryForFixture.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf6e6f7d14f791108f92cc85b2949696b6c4a902",
+      "size": 3413,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/bf6e6f7d14f791108f92cc85b2949696b6c4a902"
+    },
+    {
+      "path": "IntegrationTests/Tests/Utility/XCTestCase+swiftPackage.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eec0accea4d9683300b32661e2c39843deb606f8",
+      "size": 8592,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/eec0accea4d9683300b32661e2c39843deb606f8"
+    },
+    {
+      "path": "IntegrationTests/Tests/Utility/XCTestCase+waitForTimeInterval.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a5487e94340b245315fb5ded202e4d5d5a606e05",
+      "size": 944,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/a5487e94340b245315fb5ded202e4d5d5a606e05"
+    },
+    {
+      "path": "LICENSE.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aacf32d6dd161a75290dde940764b2e8b77a0ecb",
+      "size": 11756,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/aacf32d6dd161a75290dde940764b2e8b77a0ecb"
+    },
+    {
+      "path": "Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0bbb5b4d297ed5c64a13e140f39addcb5e0b3bbd",
+      "size": 2649,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/0bbb5b4d297ed5c64a13e140f39addcb5e0b3bbd"
+    },
+    {
+      "path": "Plugins",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1ce543ca4098f19f0283698656b52d1abff2bdc6",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/1ce543ca4098f19f0283698656b52d1abff2bdc6"
+    },
+    {
+      "path": "Plugins/SharedPackagePluginExtensions",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "aaf90f906c1d7f537dfa513f423eca3f42a4ecbf",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/aaf90f906c1d7f537dfa513f423eca3f42a4ecbf"
+    },
+    {
+      "path": "Plugins/SharedPackagePluginExtensions/ArgumentExtractor+extractSpecifiedTargets.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df450fd01f6ab6a59f9e879ee02933e2c9a53559",
+      "size": 4298,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/df450fd01f6ab6a59f9e879ee02933e2c9a53559"
+    },
+    {
+      "path": "Plugins/SharedPackagePluginExtensions/PackageExtensions.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ae709dd6e6d424af26715871f7c07992f691ade0",
+      "size": 5365,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/ae709dd6e6d424af26715871f7c07992f691ade0"
+    },
+    {
+      "path": "Plugins/SharedPackagePluginExtensions/PackageManager+getSymbolGraphsForDocC.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4578457bc195d7873306d7fd7ee1af2c8193b568",
+      "size": 7069,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/4578457bc195d7873306d7fd7ee1af2c8193b568"
+    },
+    {
+      "path": "Plugins/SharedPackagePluginExtensions/PluginContext+doccExecutableURL.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f86be9501daf25fe60f3d1e690e3db17dc0820a4",
+      "size": 1120,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/f86be9501daf25fe60f3d1e690e3db17dc0820a4"
+    },
+    {
+      "path": "Plugins/SharedPackagePluginExtensions/SnippetExtractor+generateSnippetsForTarget.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a028c918438cbbd8406cfd34a3093f4be137fac0",
+      "size": 875,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/a028c918438cbbd8406cfd34a3093f4be137fac0"
+    },
+    {
+      "path": "Plugins/SharedPackagePluginExtensions/SourceModuleTarget+doccCatalogPath.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ab301c45a6607b09e13bb3e8811dfb41620930ba",
+      "size": 637,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/ab301c45a6607b09e13bb3e8811dfb41620930ba"
+    },
+    {
+      "path": "Plugins/SharedPackagePluginExtensions/Target+defaultSymbolGraphOptions.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c72e74b4f218b4c2a94ecc6d2eb895aa7ef984bd",
+      "size": 2051,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/c72e74b4f218b4c2a94ecc6d2eb895aa7ef984bd"
+    },
+    {
+      "path": "Plugins/SharedPackagePluginExtensions/Target+doccArchiveOutputPath.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f8c7b475a401acf6fc26a41737a9278ee619d062",
+      "size": 535,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/f8c7b475a401acf6fc26a41737a9278ee619d062"
+    },
+    {
+      "path": "Plugins/Swift-DocC Convert",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2e3517016e9e2a318aedea55508818ebf5485c9e",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/2e3517016e9e2a318aedea55508818ebf5485c9e"
+    },
+    {
+      "path": "Plugins/Swift-DocC Convert/SwiftDocCConvert.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb91b7139466ab6f11c3ac3fa3766c144cad52ad",
+      "size": 6752,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/bb91b7139466ab6f11c3ac3fa3766c144cad52ad"
+    },
+    {
+      "path": "Plugins/Swift-DocC Convert/Symbolic Links",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d050f1df7da67e4991bcc095e10681abde4f9f37",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/d050f1df7da67e4991bcc095e10681abde4f9f37"
+    },
+    {
+      "path": "Plugins/Swift-DocC Convert/Symbolic Links/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf221859089c72cd02d40327ef6ee41d1a003592",
+      "size": 297,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/bf221859089c72cd02d40327ef6ee41d1a003592"
+    },
+    {
+      "path": "Plugins/Swift-DocC Convert/Symbolic Links/SharedPackagePluginExtensions",
+      "mode": "120000",
+      "type": "blob",
+      "sha": "f3d6fe458a0a1ed27e8e1826212673cdb0c19a78",
+      "size": 35,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/f3d6fe458a0a1ed27e8e1826212673cdb0c19a78"
+    },
+    {
+      "path": "Plugins/Swift-DocC Convert/Symbolic Links/SwiftDocCPluginUtilities",
+      "mode": "120000",
+      "type": "blob",
+      "sha": "cbca16e2853eecfdc6dd006191f8c6d4bca1eb15",
+      "size": 41,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/cbca16e2853eecfdc6dd006191f8c6d4bca1eb15"
+    },
+    {
+      "path": "Plugins/Swift-DocC Preview",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "66fbd9331842a6b2e23a8aeefd3e7c115f73d5ce",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/66fbd9331842a6b2e23a8aeefd3e7c115f73d5ce"
+    },
+    {
+      "path": "Plugins/Swift-DocC Preview/SwiftDocCPreview.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9bb82e6a72b833840caffcecfe5a0df5b81c5a61",
+      "size": 7675,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/9bb82e6a72b833840caffcecfe5a0df5b81c5a61"
+    },
+    {
+      "path": "Plugins/Swift-DocC Preview/Symbolic Links",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d721da8f54f2987a490f9cf637b135abf1fa5089",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/d721da8f54f2987a490f9cf637b135abf1fa5089"
+    },
+    {
+      "path": "Plugins/Swift-DocC Preview/Symbolic Links/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e53e094cffd6948eb5d88b003d920dda854e9d77",
+      "size": 297,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/e53e094cffd6948eb5d88b003d920dda854e9d77"
+    },
+    {
+      "path": "Plugins/Swift-DocC Preview/Symbolic Links/SharedPackagePluginExtensions",
+      "mode": "120000",
+      "type": "blob",
+      "sha": "f3d6fe458a0a1ed27e8e1826212673cdb0c19a78",
+      "size": 35,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/f3d6fe458a0a1ed27e8e1826212673cdb0c19a78"
+    },
+    {
+      "path": "Plugins/Swift-DocC Preview/Symbolic Links/SwiftDocCPluginUtilities",
+      "mode": "120000",
+      "type": "blob",
+      "sha": "cbca16e2853eecfdc6dd006191f8c6d4bca1eb15",
+      "size": 41,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/cbca16e2853eecfdc6dd006191f8c6d4bca1eb15"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "12dd4c07d2c683fcfd6ecbe0e9418267443f650a",
+      "size": 4237,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/12dd4c07d2c683fcfd6ecbe0e9418267443f650a"
+    },
+    {
+      "path": "Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d4cb62317f5fb6a3c4dffd8c4b47342314adeb23",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/d4cb62317f5fb6a3c4dffd8c4b47342314adeb23"
+    },
+    {
+      "path": "Sources/Snippets",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "464b399dfd6c786dd4fba4192d3cb0e1dc6263cd",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/464b399dfd6c786dd4fba4192d3cb0e1dc6263cd"
+    },
+    {
+      "path": "Sources/Snippets/Model",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "40dc301dfed4aa2052888efb689d607facfc7a52",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/40dc301dfed4aa2052888efb689d607facfc7a52"
+    },
+    {
+      "path": "Sources/Snippets/Model/Snippet.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd5481f075f197a8ce4e3fd7c53aa33488abbec5",
+      "size": 1990,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/cd5481f075f197a8ce4e3fd7c53aa33488abbec5"
+    },
+    {
+      "path": "Sources/Snippets/Parsing",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "964cd23fd90bde573b688b2c18feeeb3b2de3b11",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/964cd23fd90bde573b688b2c18feeeb3b2de3b11"
+    },
+    {
+      "path": "Sources/Snippets/Parsing/SnippetParser.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "97a84d7774436d831484dafa8df8acd269466f55",
+      "size": 8294,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/97a84d7774436d831484dafa8df8acd269466f55"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginDocumentation",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e43177226c7800b0c5272ea597f9da5c07aa8517",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/e43177226c7800b0c5272ea597f9da5c07aa8517"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginDocumentation/EmptyFile.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4c62c3eae879a4092224397653dcd3cb20f542ae",
+      "size": 622,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/4c62c3eae879a4092224397653dcd3cb20f542ae"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginDocumentation/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e53c202bd447e9933afc1a220c2f52949ac0e618",
+      "size": 589,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/e53c202bd447e9933afc1a220c2f52949ac0e618"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginDocumentation/SwiftDocCPlugin.docc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "20bc35cea2c589b861e1235aa048e7e5a6e3d865",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/20bc35cea2c589b861e1235aa048e7e5a6e3d865"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginDocumentation/SwiftDocCPlugin.docc/Generating Documentation for Extended Types.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f190e49dbe2d4f425944752a9d04c61a3609f1e0",
+      "size": 2869,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/f190e49dbe2d4f425944752a9d04c61a3609f1e0"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginDocumentation/SwiftDocCPlugin.docc/Generating Documentation for Hosting Online.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0761c3c6561df70f2f90d39ee63a3aa581971cdb",
+      "size": 2610,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/0761c3c6561df70f2f90d39ee63a3aa581971cdb"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginDocumentation/SwiftDocCPlugin.docc/Generating Documentation for a Specific Target.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e22d6b2a93f4c2e3d23823269af386d00e0051a2",
+      "size": 814,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/e22d6b2a93f4c2e3d23823269af386d00e0051a2"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginDocumentation/SwiftDocCPlugin.docc/Info.plist",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8fc77cc5e97c4c4a3ff7e81708fea455416aad52",
+      "size": 667,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/8fc77cc5e97c4c4a3ff7e81708fea455416aad52"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginDocumentation/SwiftDocCPlugin.docc/Previewing Documentation.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "65ec8213849b78122d66532090789bb78c9f0cc7",
+      "size": 1536,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/65ec8213849b78122d66532090789bb78c9f0cc7"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginDocumentation/SwiftDocCPlugin.docc/Publishing to GitHub Pages.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1b82496b4316131dbc50361e9795727ba9dc156a",
+      "size": 5579,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/1b82496b4316131dbc50361e9795727ba9dc156a"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginDocumentation/SwiftDocCPlugin.docc/Resources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2e56d57e0296b1faedff0c7419b5ac32e1c0f25e",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/2e56d57e0296b1faedff0c7419b5ac32e1c0f25e"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginDocumentation/SwiftDocCPlugin.docc/Resources/extended-type-example.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "790affe0866c76f5cc78fe37375a2da910407f24",
+      "size": 728125,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/790affe0866c76f5cc78fe37375a2da910407f24"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginDocumentation/SwiftDocCPlugin.docc/Resources/extended-type-example~dark.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b94b35318e48a49ec6638293752a2d4af360ac8d",
+      "size": 771741,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/b94b35318e48a49ec6638293752a2d4af360ac8d"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginDocumentation/SwiftDocCPlugin.docc/SwiftDocCPlugin.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "689a2d3a6ce3aa0657dd9fdd96dc84eeb0912d68",
+      "size": 1623,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/689a2d3a6ce3aa0657dd9fdd96dc84eeb0912d68"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dd1dfd117481c3be4079812d44913f9d017483ea",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/dd1dfd117481c3be4079812d44913f9d017483ea"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/Arguments+outputPath.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b04ea72be6a5cc37216a15687a9a5a40d4c1415c",
+      "size": 1140,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/b04ea72be6a5cc37216a15687a9a5a40d4c1415c"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/Arguments.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "517370b0d5588d12600a1bd90d34691ce5b8d45b",
+      "size": 407,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/517370b0d5588d12600a1bd90d34691ce5b8d45b"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/CommandLineOptions",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8a979a2533e4871dc7a5f4d6ed788965225628e3",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/8a979a2533e4871dc7a5f4d6ed788965225628e3"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/CommandLineOptions/CommandLineOption.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d85a2613c66e7331bfa6ef5475eff7d76c4da4b",
+      "size": 2494,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/2d85a2613c66e7331bfa6ef5475eff7d76c4da4b"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/CommandLineOptions/RequiredCommandLineOption.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5ccdf41b38cee28e04d897c8ca8af34571d92a3",
+      "size": 1326,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/b5ccdf41b38cee28e04d897c8ca8af34571d92a3"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/DispatchTimeInterval+descriptionInSeconds.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "24d490fb3fcc2b94810b7cd438d00189b39c12da",
+      "size": 1970,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/24d490fb3fcc2b94810b7cd438d00189b39c12da"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/DocumentationTargetKind.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4097d2507a1daa643a5c6d07746f465ff67d059f",
+      "size": 1617,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/4097d2507a1daa643a5c6d07746f465ff67d059f"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/FoundationExtensions",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "55a5081fb70a61f2a327dedcb7954996d46bb36c",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/55a5081fb70a61f2a327dedcb7954996d46bb36c"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/FoundationExtensions/String+singleQuoted.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f7051c336da36482f8f5a5f53009388fa56449b2",
+      "size": 437,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/f7051c336da36482f8f5a5f53009388fa56449b2"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/HelpInformation.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4cfdc48e4d2722633b6631729353f6b5e20e1aa4",
+      "size": 6128,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/4cfdc48e4d2722633b6631729353f6b5e20e1aa4"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/ParsedArguments.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e28d78d7ebb3f4fe3838ae448874b754f34f99c1",
+      "size": 9511,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/e28d78d7ebb3f4fe3838ae448874b754f34f99c1"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/PluginAction.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f9f77fb165376997ceb701718e9678121ff9711",
+      "size": 600,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/9f9f77fb165376997ceb701718e9678121ff9711"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/PluginFlags",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8430b116c8c8172839ecfa1523c07eaa49e7cc24",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/8430b116c8c8172839ecfa1523c07eaa49e7cc24"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/PluginFlags/ArgumentsTransforming.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "47eaf0f691e855600119e3d4e08eb3eac00cdbf5",
+      "size": 516,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/47eaf0f691e855600119e3d4e08eb3eac00cdbf5"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/PluginFlags/DisableIndexFlag.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b1a66af55caaea0f292054b1cace926f173c58f3",
+      "size": 1127,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/b1a66af55caaea0f292054b1cace926f173c58f3"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/PluginFlags/ExtendedTypesFlag.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9cb475ea3908a9d49974f29635fa06ff064a1227",
+      "size": 1495,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/9cb475ea3908a9d49974f29635fa06ff064a1227"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/PluginFlags/PluginFlag+Equatable.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d880af50dd1b4afeab927ec09ac19afe25676ef8",
+      "size": 574,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/d880af50dd1b4afeab927ec09ac19afe25676ef8"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/PluginFlags/PluginFlag.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "494f01ad3787cd4dcc4c7c67b6dd9998885fa83a",
+      "size": 5115,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/494f01ad3787cd4dcc4c7c67b6dd9998885fa83a"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/PluginFlags/SkipSynthesizedSymbolsFlag.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5701510545c32f83d7c6a5caf1ec2d0a3157c3d4",
+      "size": 959,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/5701510545c32f83d7c6a5caf1ec2d0a3157c3d4"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/Snippets",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f1778b05064dd39e212db9497eeb3822024dc7a0",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/f1778b05064dd39e212db9497eeb3822024dc7a0"
+    },
+    {
+      "path": "Sources/SwiftDocCPluginUtilities/Snippets/SnippetExtractor.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb54962e8d72507bb308a8663365df1e5d7db6e8",
+      "size": 5934,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/fb54962e8d72507bb308a8663365df1e5d7db6e8"
+    },
+    {
+      "path": "Sources/snippet-extract",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dba0bdefda6a88377e200db6812acb0a4d7bf032",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/dba0bdefda6a88377e200db6812acb0a4d7bf032"
+    },
+    {
+      "path": "Sources/snippet-extract/SnippetBuildCommand.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ea2b00e4fe0665ab716dad8ffa165f4c4f21ca7",
+      "size": 6686,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/5ea2b00e4fe0665ab716dad8ffa165f4c4f21ca7"
+    },
+    {
+      "path": "Sources/snippet-extract/Utility",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6cf01df290a0639d7122b1372a2aa00b8be00e34",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/6cf01df290a0639d7122b1372a2aa00b8be00e34"
+    },
+    {
+      "path": "Sources/snippet-extract/Utility/SymbolGraph+Snippet.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e122d795bfd84630b2ee8d7615835c4851c71942",
+      "size": 2726,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/e122d795bfd84630b2ee8d7615835c4851c71942"
+    },
+    {
+      "path": "Sources/snippet-extract/Utility/URL+Status.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "883db2420a5d1a4fa1d7b62e8c9359135fd58f56",
+      "size": 749,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/883db2420a5d1a4fa1d7b62e8c9359135fd58f56"
+    },
+    {
+      "path": "Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "67726a14dd296ffbe73cb5edbfead51ad2bbdba7",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/67726a14dd296ffbe73cb5edbfead51ad2bbdba7"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7a7400d0468510e641d5c14011942560a93a03e0",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/7a7400d0468510e641d5c14011942560a93a03e0"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/ArgumentsOutputPathTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f3f3bac1cc88e97cf0b2c37d4c2a190eb8a78aa6",
+      "size": 1916,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/f3f3bac1cc88e97cf0b2c37d4c2a190eb8a78aa6"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/CommandLineOptions",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9d8cfcc652343a7269ce3a4a7b1403246ec8d1cd",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/9d8cfcc652343a7269ce3a4a7b1403246ec8d1cd"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/CommandLineOptions/RequiredCommandLineOptionTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb8b10f4bd483ca41f0b439c49ab47d78f77eb4a",
+      "size": 1812,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/eb8b10f4bd483ca41f0b439c49ab47d78f77eb4a"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/DispatchTimeIntervalExtensionTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "55148f86c63748d779226a9f01d50a17454b2286",
+      "size": 1755,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/55148f86c63748d779226a9f01d50a17454b2286"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/HelpInformationTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b88071cc5c68d3c744d1b868413670090ad8cf2",
+      "size": 13050,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/5b88071cc5c68d3c744d1b868413670090ad8cf2"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/ParsedArgumentsTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cace8c31bdcf954c175bd3742757cad0a254c7c7",
+      "size": 17803,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/cace8c31bdcf954c175bd3742757cad0a254c7c7"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/PluginFlags",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "9768bdc4b970b192507d32037493b9e879736b78",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/9768bdc4b970b192507d32037493b9e879736b78"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/PluginFlags/DisableIndexFlagTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6663f59466daadeaa8600f266c11bbd0355ca0d6",
+      "size": 1967,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/6663f59466daadeaa8600f266c11bbd0355ca0d6"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/PluginFlags/ExtendedTypesFlagTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "87a5092b5786b2af84a381330aa8b26a582dfc7b",
+      "size": 2337,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/87a5092b5786b2af84a381330aa8b26a582dfc7b"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/PluginFlags/PluginFlagTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "150e8f8ec4ca3480fb3d906f89004dc9cf5a7fd9",
+      "size": 3206,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/150e8f8ec4ca3480fb3d906f89004dc9cf5a7fd9"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/PluginFlags/SkipSynthesizedSymbolsFlagTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "36f4c1dcb4b56f814abae36134e23d4814abc824",
+      "size": 718,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/36f4c1dcb4b56f814abae36134e23d4814abc824"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/SnippetParseTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f633681edec5bc63fb3e56af359404f546386671",
+      "size": 16295,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/f633681edec5bc63fb3e56af359404f546386671"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/Snippets",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f725f1b081c0b1182b68079660b4a55c68fc6ce6",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/f725f1b081c0b1182b68079660b4a55c68fc6ce6"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/Snippets/SnippetExtractTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d353d9961140f61aa79d667ede6b2f38c9cdd7e1",
+      "size": 12762,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/d353d9961140f61aa79d667ede6b2f38c9cdd7e1"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/Snippets/SnippetSymbolTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1fe9877c69a1174c1cf33e7f2b2f2f7115a475eb",
+      "size": 1781,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/1fe9877c69a1174c1cf33e7f2b2f2f7115a475eb"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/Test Fixtures",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "687279edbe9012133049be4609d60ef9bac46277",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/687279edbe9012133049be4609d60ef9bac46277"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/Test Fixtures/DocCConvertHelpFixture.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e5d195acff3089ac7f3f46ac7e0b5389cd36d9fa",
+      "size": 3565,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/e5d195acff3089ac7f3f46ac7e0b5389cd36d9fa"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/Test Fixtures/DocCPreviewHelpFixture.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7d5a35930f1695165b30f52808557d0154c19d9b",
+      "size": 3681,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/7d5a35930f1695165b30f52808557d0154c19d9b"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/Utilities",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "efd19280571f82422dd7fb880c66960bccbeb20e",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/efd19280571f82422dd7fb880c66960bccbeb20e"
+    },
+    {
+      "path": "Tests/SwiftDocCPluginUtilitiesTests/Utilities/XCTest+testResourceAsString.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e21922ec01254a20c8815473fb048954bfd04a8",
+      "size": 774,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/8e21922ec01254a20c8815473fb048954bfd04a8"
+    },
+    {
+      "path": "bin",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d8c66f023909d40486eaa8bd8900d801c4e37d3c",
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/trees/d8c66f023909d40486eaa8bd8900d801c4e37d3c"
+    },
+    {
+      "path": "bin/check-source",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "5205f28bcb633e2bd9c97ba9b5ed7ce38e94dc3b",
+      "size": 4125,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/5205f28bcb633e2bd9c97ba9b5ed7ce38e94dc3b"
+    },
+    {
+      "path": "bin/test",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "3a050247018e601998bce2d14be869912b672644",
+      "size": 2892,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/3a050247018e601998bce2d14be869912b672644"
+    },
+    {
+      "path": "bin/update-gh-pages-documentation-site",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8f433046ddc6b381da009daeada001a14cfc50fc",
+      "size": 2398,
+      "url": "https://api.github.com/repos/swiftlang/swift-docc-plugin/git/blobs/8f433046ddc6b381da009daeada001a14cfc50fc"
+    }
+  ],
+  "truncated": false
+}

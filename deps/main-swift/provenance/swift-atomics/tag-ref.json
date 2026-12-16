@@ -1,0 +1,10 @@
+{
+  "ref": "refs/tags/1.2.0",
+  "node_id": "MDM6UmVmMzAwNDUwNzgwOnJlZnMvdGFncy8xLjIuMA==",
+  "url": "https://api.github.com/repos/apple/swift-atomics/git/refs/tags/1.2.0",
+  "object": {
+    "sha": "cd142fd2f64be2100422d658e7411e39489da985",
+    "type": "commit",
+    "url": "https://api.github.com/repos/apple/swift-atomics/git/commits/cd142fd2f64be2100422d658e7411e39489da985"
+  }
+}

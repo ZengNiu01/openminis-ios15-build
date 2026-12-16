@@ -1,0 +1,29 @@
+{
+  "identity": "swift-log",
+  "repository": "https://github.com/apple/swift-log",
+  "tag": "1.4.4",
+  "version": "1.4.4",
+  "revision": "6fe203dc33195667ce1759bf0182975e4653ba1c",
+  "tagObjectChain": [
+    {
+      "sha": "ac11c48aa8c409b7b2cf4669ed8e513cbff0b9e6",
+      "type": "tag",
+      "url": "https://api.github.com/repos/apple/swift-log/git/tags/ac11c48aa8c409b7b2cf4669ed8e513cbff0b9e6"
+    },
+    {
+      "sha": "6fe203dc33195667ce1759bf0182975e4653ba1c",
+      "type": "commit",
+      "url": "https://api.github.com/repos/apple/swift-log/git/commits/6fe203dc33195667ce1759bf0182975e4653ba1c"
+    }
+  ],
+  "tree": "bbb964a1682750f1dcf70476691677574c55b3ea",
+  "archiveURL": "https://codeload.github.com/apple/swift-log/tar.gz/6fe203dc33195667ce1759bf0182975e4653ba1c",
+  "archiveSHA256": "72464c460f252e6c8ad5a7d92cccbe28e1b8b8c392c9f2db5ea2f2ce9339211b",
+  "archiveBytes": 47439,
+  "gitBlobsChecked": 50,
+  "mismatches": [],
+  "gitlinks": [],
+  "acquiredAtUTC": "2026-12-06T03:41:56Z",
+  "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+  "cryptographicSignatureVerified": false
+}

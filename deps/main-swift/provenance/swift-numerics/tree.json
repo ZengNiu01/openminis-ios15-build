@@ -1,0 +1,536 @@
+{
+  "sha": "1e5cbc4e2142677d6695036a748344c8edb83e5c",
+  "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/1e5cbc4e2142677d6695036a748344c8edb83e5c",
+  "tree": [
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "85dfaf7bc56d2696270a5571edeabc59bfb0a2d5",
+      "size": 82,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/85dfaf7bc56d2696270a5571edeabc59bfb0a2d5"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e0e8058cf36876e1f67e486942ab2ca83042e7c2",
+      "size": 990,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/e0e8058cf36876e1f67e486942ab2ca83042e7c2"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ed4dbd196b9725b9e0275e03f1a4f00f00dfa04",
+      "size": 468,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/4ed4dbd196b9725b9e0275e03f1a4f00f00dfa04"
+    },
+    {
+      "path": "LICENSE.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61b0c78195f2d00acaf658000eeca6ad406a3a29",
+      "size": 11751,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/61b0c78195f2d00acaf658000eeca6ad406a3a29"
+    },
+    {
+      "path": "Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "565d5d60636bc363d2fa5e4a55ff2b1051f6c3fb",
+      "size": 1593,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/565d5d60636bc363d2fa5e4a55ff2b1051f6c3fb"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "da89a663401994af813d753025ce76849afdbc51",
+      "size": 6863,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/da89a663401994af813d753025ce76849afdbc51"
+    },
+    {
+      "path": "Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f3850bfa36f98ca5038025f0168e7c21fcc03962",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/f3850bfa36f98ca5038025f0168e7c21fcc03962"
+    },
+    {
+      "path": "Sources/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c7cbf9d7732d97e2047d3bbc9fe407d3b31630a3",
+      "size": 451,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/c7cbf9d7732d97e2047d3bbc9fe407d3b31630a3"
+    },
+    {
+      "path": "Sources/ComplexModule",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "34c1bf7f1737b21258c7ec8dd4c355a97d2cf3b4",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/34c1bf7f1737b21258c7ec8dd4c355a97d2cf3b4"
+    },
+    {
+      "path": "Sources/ComplexModule/Arithmetic.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c72dbe78fdc6b133465fb6646e1be021da29cd99",
+      "size": 7039,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/c72dbe78fdc6b133465fb6646e1be021da29cd99"
+    },
+    {
+      "path": "Sources/ComplexModule/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "91e3a1784d3514b70eecdcb6124758f633e662fe",
+      "size": 660,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/91e3a1784d3514b70eecdcb6124758f633e662fe"
+    },
+    {
+      "path": "Sources/ComplexModule/Complex.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8aeabc83f3357982fc291014ca125be8a995d611",
+      "size": 16191,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/8aeabc83f3357982fc291014ca125be8a995d611"
+    },
+    {
+      "path": "Sources/ComplexModule/Differentiable.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6775b79d4107fb9580fd6d516422fc4309ab58ac",
+      "size": 2640,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/6775b79d4107fb9580fd6d516422fc4309ab58ac"
+    },
+    {
+      "path": "Sources/ComplexModule/ElementaryFunctions.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "de81f3212ed39d990823a1ec75ae3dee77110c24",
+      "size": 20471,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/de81f3212ed39d990823a1ec75ae3dee77110c24"
+    },
+    {
+      "path": "Sources/ComplexModule/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd758d3f729316f923edc2f0481bafe413e7c171",
+      "size": 5628,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/dd758d3f729316f923edc2f0481bafe413e7c171"
+    },
+    {
+      "path": "Sources/Numerics",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a921ab2c07ca126bdaf334d7d15397d44f78cafb",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/a921ab2c07ca126bdaf334d7d15397d44f78cafb"
+    },
+    {
+      "path": "Sources/Numerics/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a4a219a9e42f7a55fc58693de16f353d5e9aa29f",
+      "size": 956,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/a4a219a9e42f7a55fc58693de16f353d5e9aa29f"
+    },
+    {
+      "path": "Sources/Numerics/Numerics.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "360ba9a3a5e7f7b69a9aee4535793a973a3b784e",
+      "size": 576,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/360ba9a3a5e7f7b69a9aee4535793a973a3b784e"
+    },
+    {
+      "path": "Sources/Numerics/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9de275962f4095a2131af08babbfbd32a096b29",
+      "size": 159,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/d9de275962f4095a2131af08babbfbd32a096b29"
+    },
+    {
+      "path": "Sources/RealModule",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5ce3610fcdcc2e171c4db28eabfba672e80f6909",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/5ce3610fcdcc2e171c4db28eabfba672e80f6909"
+    },
+    {
+      "path": "Sources/RealModule/AlgebraicField.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ccdcfbcb3e7c0f5009090af3b891509593e93160",
+      "size": 4372,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/ccdcfbcb3e7c0f5009090af3b891509593e93160"
+    },
+    {
+      "path": "Sources/RealModule/ApproximateEquality.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61d07364d7b5a5d571eb8d26368bb50ce5c078a8",
+      "size": 10107,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/61d07364d7b5a5d571eb8d26368bb50ce5c078a8"
+    },
+    {
+      "path": "Sources/RealModule/AugmentedArithmetic.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "046eeb7a6f2b01a9bdb5d4ecb72616db10719884",
+      "size": 4263,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/046eeb7a6f2b01a9bdb5d4ecb72616db10719884"
+    },
+    {
+      "path": "Sources/RealModule/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c074dcf27930253cc49c667aea61dcaf47d28255",
+      "size": 786,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/c074dcf27930253cc49c667aea61dcaf47d28255"
+    },
+    {
+      "path": "Sources/RealModule/Double+Real.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e060f3fcd7d7abdf1a02ce550cbac8c7915b32b",
+      "size": 6417,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/3e060f3fcd7d7abdf1a02ce550cbac8c7915b32b"
+    },
+    {
+      "path": "Sources/RealModule/ElementaryFunctions.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b56ee1ba33191ef058bf9435596cbe53b6b46f5b",
+      "size": 8995,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/b56ee1ba33191ef058bf9435596cbe53b6b46f5b"
+    },
+    {
+      "path": "Sources/RealModule/Float+Real.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4147e8b849b816746b278d7f12b3353a372fe75b",
+      "size": 5056,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/4147e8b849b816746b278d7f12b3353a372fe75b"
+    },
+    {
+      "path": "Sources/RealModule/Float16+Real.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c83f4947893c73f972d304f6d1e20368e9e74c80",
+      "size": 8652,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/c83f4947893c73f972d304f6d1e20368e9e74c80"
+    },
+    {
+      "path": "Sources/RealModule/Float80+Real.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ae7e9227100faf77c5d78d9fdca29a5000c8edd",
+      "size": 4020,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/9ae7e9227100faf77c5d78d9fdca29a5000c8edd"
+    },
+    {
+      "path": "Sources/RealModule/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a77d6fec6f0312d265a267d2445c9475b8532e3d",
+      "size": 3951,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/a77d6fec6f0312d265a267d2445c9475b8532e3d"
+    },
+    {
+      "path": "Sources/RealModule/Real.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7f61f28cdca00f83086b1e5903b15dc8ea78b252",
+      "size": 5852,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/7f61f28cdca00f83086b1e5903b15dc8ea78b252"
+    },
+    {
+      "path": "Sources/RealModule/RealFunctions.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4701f1d23824224c8536030a0b40343854962123",
+      "size": 3045,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/4701f1d23824224c8536030a0b40343854962123"
+    },
+    {
+      "path": "Sources/_NumericsShims",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "722acad2d94d5b4ccd36996506c8740be4b461e6",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/722acad2d94d5b4ccd36996506c8740be4b461e6"
+    },
+    {
+      "path": "Sources/_NumericsShims/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "92ed523847f5a296e3d067ed05c32ca566815d02",
+      "size": 448,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/92ed523847f5a296e3d067ed05c32ca566815d02"
+    },
+    {
+      "path": "Sources/_NumericsShims/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "90a0a21fdc48953de55373a7400aa06081efab60",
+      "size": 445,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/90a0a21fdc48953de55373a7400aa06081efab60"
+    },
+    {
+      "path": "Sources/_NumericsShims/_NumericsShims.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ac212f325103cb325268116481aaf4686447b7e",
+      "size": 791,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/8ac212f325103cb325268116481aaf4686447b7e"
+    },
+    {
+      "path": "Sources/_NumericsShims/include",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ed209599784cb3f2e8def15601560c402f9def98",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/ed209599784cb3f2e8def15601560c402f9def98"
+    },
+    {
+      "path": "Sources/_NumericsShims/include/_NumericsShims.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e25eab6fb9d9d5e76573b8b57fca21f15ac3292",
+      "size": 8906,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/7e25eab6fb9d9d5e76573b8b57fca21f15ac3292"
+    },
+    {
+      "path": "Sources/_NumericsShims/include/module.modulemap",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "077fb436f60bd9f428d5c7b18ede6addcd3726a1",
+      "size": 54,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/077fb436f60bd9f428d5c7b18ede6addcd3726a1"
+    },
+    {
+      "path": "Sources/_TestSupport",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7054892ae0ed285de18be44aaa73a7f3f84dfe31",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/7054892ae0ed285de18be44aaa73a7f3f84dfe31"
+    },
+    {
+      "path": "Sources/_TestSupport/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "83b233f558b83b839d96beee82f8dbbd0233c75f",
+      "size": 627,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/83b233f558b83b839d96beee82f8dbbd0233c75f"
+    },
+    {
+      "path": "Sources/_TestSupport/Error.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "93d446c874a304788fbfe7805db9e05fd17cfcf6",
+      "size": 1218,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/93d446c874a304788fbfe7805db9e05fd17cfcf6"
+    },
+    {
+      "path": "Sources/_TestSupport/Interval.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6eb9ddb81cd5a658552d35b5aa91147eae5265a6",
+      "size": 1467,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/6eb9ddb81cd5a658552d35b5aa91147eae5265a6"
+    },
+    {
+      "path": "Sources/_TestSupport/RealTestSupport.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ccabeaebd112081c1f6cec31605a777858ee61b1",
+      "size": 1192,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/ccabeaebd112081c1f6cec31605a777858ee61b1"
+    },
+    {
+      "path": "Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7a5c91b63a2c27a58962b5b4cbb1a0703bb6d671",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/7a5c91b63a2c27a58962b5b4cbb1a0703bb6d671"
+    },
+    {
+      "path": "Tests/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b879f0e45dfccceea310196982dc62201a869989",
+      "size": 656,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/b879f0e45dfccceea310196982dc62201a869989"
+    },
+    {
+      "path": "Tests/ComplexTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f938b0e7286dd37679f398aabec4295e0ad77b20",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/f938b0e7286dd37679f398aabec4295e0ad77b20"
+    },
+    {
+      "path": "Tests/ComplexTests/ApproximateEqualityTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "753757da71004014a30cc67449653f0e9ca27a37",
+      "size": 2805,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/753757da71004014a30cc67449653f0e9ca27a37"
+    },
+    {
+      "path": "Tests/ComplexTests/ArithmeticTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a2ad64b3fd0e3b4e675ba39d4a34aa3f25cf3db2",
+      "size": 8602,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/a2ad64b3fd0e3b4e675ba39d4a34aa3f25cf3db2"
+    },
+    {
+      "path": "Tests/ComplexTests/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "43d83aba2e6b752421994760895cbac7b314dc5e",
+      "size": 749,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/43d83aba2e6b752421994760895cbac7b314dc5e"
+    },
+    {
+      "path": "Tests/ComplexTests/DifferentiableTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "363730982d582ad34bb5c8746aad55287348c00e",
+      "size": 2422,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/363730982d582ad34bb5c8746aad55287348c00e"
+    },
+    {
+      "path": "Tests/ComplexTests/ElementaryFunctionTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf3f15b39b5048bed37c6ae4180459aa60a2237b",
+      "size": 22059,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/bf3f15b39b5048bed37c6ae4180459aa60a2237b"
+    },
+    {
+      "path": "Tests/ComplexTests/PropertyTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca3714844f058ce73a56076bd323438a0d643a0f",
+      "size": 4720,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/ca3714844f058ce73a56076bd323438a0d643a0f"
+    },
+    {
+      "path": "Tests/Executable",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "28ffbc664c61cd7b3ecfafdc80e94e6b4bff6eb9",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/28ffbc664c61cd7b3ecfafdc80e94e6b4bff6eb9"
+    },
+    {
+      "path": "Tests/Executable/ComplexLog",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f24f4bc171de8034f79135ad67a7f1172430c888",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/f24f4bc171de8034f79135ad67a7f1172430c888"
+    },
+    {
+      "path": "Tests/Executable/ComplexLog/main.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d70a5c31dddde7548789a0ca28ae9a766b36760a",
+      "size": 3758,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/d70a5c31dddde7548789a0ca28ae9a766b36760a"
+    },
+    {
+      "path": "Tests/Executable/ComplexLog1p",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "41d0f138f316c8e9e35262b4ed468b8e8844ad25",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/41d0f138f316c8e9e35262b4ed468b8e8844ad25"
+    },
+    {
+      "path": "Tests/Executable/ComplexLog1p/main.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a06e14e7d3b9e03b60d65936f958b054f8e5917f",
+      "size": 3867,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/a06e14e7d3b9e03b60d65936f958b054f8e5917f"
+    },
+    {
+      "path": "Tests/LinuxMain.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "17f431270a10372886c5e804632ad36180cdd911",
+      "size": 527,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/17f431270a10372886c5e804632ad36180cdd911"
+    },
+    {
+      "path": "Tests/RealTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ae606818b4d0c974e49beff86a36aa9df4b84b78",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/ae606818b4d0c974e49beff86a36aa9df4b84b78"
+    },
+    {
+      "path": "Tests/RealTests/ApproximateEqualityTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf126cb81b09726d470c2e9b7aea513144e836e4",
+      "size": 5957,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/bf126cb81b09726d470c2e9b7aea513144e836e4"
+    },
+    {
+      "path": "Tests/RealTests/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e7ea4ff97ac2125428c5b6bb8dcbad3580dd1665",
+      "size": 571,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/e7ea4ff97ac2125428c5b6bb8dcbad3580dd1665"
+    },
+    {
+      "path": "Tests/RealTests/ElementaryFunctionChecks.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7dfd7cafa7fe5974c3e703de94fa8a834a11f57f",
+      "size": 6303,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/7dfd7cafa7fe5974c3e703de94fa8a834a11f57f"
+    },
+    {
+      "path": "Tests/RealTests/IntegerExponentTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d4a3a7d6828c1e3eabd19e3db727dfa7cce8c55",
+      "size": 9268,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/2d4a3a7d6828c1e3eabd19e3db727dfa7cce8c55"
+    },
+    {
+      "path": "Tests/WindowsMain.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c0e60027f91ab53007b357469e44ef033e6e9e8a",
+      "size": 3044,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/c0e60027f91ab53007b357469e44ef033e6e9e8a"
+    },
+    {
+      "path": "cmake",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8afa38417f951eb9e85d618b8bca01cfacc21782",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/8afa38417f951eb9e85d618b8bca01cfacc21782"
+    },
+    {
+      "path": "cmake/modules",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "980e7c59ea37098017cf39dc8ee3d13ae3e9eeb4",
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/trees/980e7c59ea37098017cf39dc8ee3d13ae3e9eeb4"
+    },
+    {
+      "path": "cmake/modules/SwiftSupport.cmake",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ec268ed64b0b3f3a5c53938b5fa1a04d3e77f017",
+      "size": 3568,
+      "url": "https://api.github.com/repos/apple/swift-numerics/git/blobs/ec268ed64b0b3f3a5c53938b5fa1a04d3e77f017"
+    }
+  ],
+  "truncated": false
+}

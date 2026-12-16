@@ -1,0 +1,24 @@
+{
+  "identity": "async-http-client",
+  "repository": "https://github.com/swift-server/async-http-client",
+  "tag": "1.25.2",
+  "version": "1.25.2",
+  "revision": "333f51104b75d1a5b94cb3b99e4c58a3b442c9f7",
+  "tagObjectChain": [
+    {
+      "sha": "333f51104b75d1a5b94cb3b99e4c58a3b442c9f7",
+      "type": "commit",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/commits/333f51104b75d1a5b94cb3b99e4c58a3b442c9f7"
+    }
+  ],
+  "tree": "a1c6b0b24f7b2da9dd527adb230e084650fa96bc",
+  "archiveURL": "https://codeload.github.com/swift-server/async-http-client/tar.gz/333f51104b75d1a5b94cb3b99e4c58a3b442c9f7",
+  "archiveSHA256": "24d2d274d2292f2166eb19d5f11d723371ef86883f2cc53916de53ec5984d90b",
+  "archiveBytes": 293099,
+  "gitBlobsChecked": 153,
+  "mismatches": [],
+  "gitlinks": [],
+  "acquiredAtUTC": "2026-12-06T03:38:32Z",
+  "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+  "cryptographicSignatureVerified": false
+}

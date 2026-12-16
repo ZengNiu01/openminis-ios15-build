@@ -1,0 +1,10 @@
+{
+  "ref": "refs/tags/v2.2.0",
+  "node_id": "REF_kwDOLK9bwrByZWZzL3RhZ3MvdjIuMi4w",
+  "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/refs/tags/v2.2.0",
+  "object": {
+    "sha": "4f9e21b94e491138003903ff6c14ab4f04b6ba6c",
+    "type": "commit",
+    "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/commits/4f9e21b94e491138003903ff6c14ab4f04b6ba6c"
+  }
+}

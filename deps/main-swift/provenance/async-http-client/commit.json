@@ -1,0 +1,35 @@
+{
+  "sha": "333f51104b75d1a5b94cb3b99e4c58a3b442c9f7",
+  "node_id": "C_kwDOCqB0b9oAKDMzM2Y1MTEwNGI3NWQxYTViOTRjYjNiOTllNGM1OGEzYjQ0MmM5Zjc",
+  "url": "https://api.github.com/repos/swift-server/async-http-client/git/commits/333f51104b75d1a5b94cb3b99e4c58a3b442c9f7",
+  "html_url": "https://github.com/swift-server/async-http-client/commit/333f51104b75d1a5b94cb3b99e4c58a3b442c9f7",
+  "author": {
+    "name": "Cory Benfield",
+    "email": "lukasa@apple.com",
+    "date": "2025-02-17T17:17:16Z"
+  },
+  "committer": {
+    "name": "GitHub",
+    "email": "noreply@github.com",
+    "date": "2025-02-17T17:17:16Z"
+  },
+  "tree": {
+    "sha": "a1c6b0b24f7b2da9dd527adb230e084650fa96bc",
+    "url": "https://api.github.com/repos/swift-server/async-http-client/git/trees/a1c6b0b24f7b2da9dd527adb230e084650fa96bc"
+  },
+  "message": "Work around Foundation revert (#813)\n\nMotivation\r\n\r\nFoundation has reverted several of the changes of behaviour in the URL\r\ntype, leaving 6.0 and 6.1 with a different behaviour on non-Apple\r\nplatforms than all other versions.\r\n\r\nWe should tolerate that.\r\n\r\nModifications\r\n\r\nUpdate the tests to understand the difference.\r\n\r\nResult\r\n\r\nTests pass",
+  "parents": [
+    {
+      "sha": "3b4942f5b334e8ed7c277bc068d3d8ab6bc94ab5",
+      "url": "https://api.github.com/repos/swift-server/async-http-client/git/commits/3b4942f5b334e8ed7c277bc068d3d8ab6bc94ab5",
+      "html_url": "https://github.com/swift-server/async-http-client/commit/3b4942f5b334e8ed7c277bc068d3d8ab6bc94ab5"
+    }
+  ],
+  "verification": {
+    "verified": true,
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJns28cCRC1aQ7uu5UhlAAAggIQAGsXL+9qsoWeZgadscN0uctb\nzr8FtiaJ/ESxt+QUk63dkC0YChw1Ic+N3bpIoRW2Ikbg/ayPaFz0zCOaXLQybBSl\na5vrY+0A2NrdqEWwdL0ymt5iT6PdFjj1NGMksLdjLBO3cE2qMVFZeMxPPsm41hh4\nQyeDvz86fkX8WMJOHepMSuhM/1fFrDqSdmUPh1pIpvHJtrO7KXJ+rzhc2QJa7aGg\nVLk/1Ya0a3huXuBwrStLH8SruAbNBrjoukdLGg/FuttcC8RmKMhlF9ODO0A8t8cX\ns0XFTvvVxCVVaspbu+1dAdwXlUPsIsTVrBmaDfGawQTy2F6yXTi6uXih2ACMSEQt\nbnJ5AZHeVq017A4GteIAl8Wl8UsMqTuL7l9BZXhefNM1Kp8cXxPKxKSbTdw5ndRi\ntCfXF89lAMHYNQL2+09KQ6bcZXz1ppF7mjUZes6hGo5P8eR0UTcUaCLk3ALrpzcy\nY+sdK7q1n+3iUZoiRJuHG6tZQoW836LzJsoKWzMoCv7g0aVLDefCnuAvMBvr4c3/\nh0UWExA5krB6BusCdO+AvcZ2v33f1zopgYUZvYOWLgrU4e8QZR2xtX1wAUmQNJAp\nrVhN800J4yPvcIu+OR+5Tg+bXRLL0y2B2T1g7bx5a59A0e9rY6ScXhfEMgVDxxUh\nK+U5HjrNgEKQ3XnMoelI\n=q63k\n-----END PGP SIGNATURE-----\n",
+    "payload": "tree a1c6b0b24f7b2da9dd527adb230e084650fa96bc\nparent 3b4942f5b334e8ed7c277bc068d3d8ab6bc94ab5\nauthor Cory Benfield <lukasa@apple.com> 1739812636 +0000\ncommitter GitHub <noreply@github.com> 1739812636 +0000\n\nWork around Foundation revert (#813)\n\nMotivation\r\n\r\nFoundation has reverted several of the changes of behaviour in the URL\r\ntype, leaving 6.0 and 6.1 with a different behaviour on non-Apple\r\nplatforms than all other versions.\r\n\r\nWe should tolerate that.\r\n\r\nModifications\r\n\r\nUpdate the tests to understand the difference.\r\n\r\nResult\r\n\r\nTests pass",
+    "verified_at": "2025-02-17T17:17:27Z"
+  }
+}

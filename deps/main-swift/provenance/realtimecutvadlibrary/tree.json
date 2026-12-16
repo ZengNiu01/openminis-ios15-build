@@ -1,0 +1,283 @@
+{
+  "sha": "b6aed7e1221b0e93114ef8dfe68d04bc56f4ead1",
+  "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/trees/b6aed7e1221b0e93114ef8dfe68d04bc56f4ead1",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "306f97199fee9c94881ddb88f8bc18f04fb0bb62",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/trees/306f97199fee9c94881ddb88f8bc18f04fb0bb62"
+    },
+    {
+      "path": ".github/FUNDING.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1691e167d58941d0f8c8198185545d8d4135dc3b",
+      "size": 73,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/1691e167d58941d0f8c8198185545d8d4135dc3b"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "79469e1d61940d198e1de93b9a65ebfbbbca9c74",
+      "size": 446,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/79469e1d61940d198e1de93b9a65ebfbbbca9c74"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fea68cebe4264228e03148123e02317b5858d98a",
+      "size": 1073,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/fea68cebe4264228e03148123e02317b5858d98a"
+    },
+    {
+      "path": "Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a65c38f12f8361e4e64a55daa451a4bb9d65cac4",
+      "size": 1055,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/a65c38f12f8361e4e64a55daa451a4bb9d65cac4"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b8f6e0da9eb701eef231e11885d12720382cc3d",
+      "size": 9916,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/8b8f6e0da9eb701eef231e11885d12720382cc3d"
+    },
+    {
+      "path": "RealTimeCutVADLibrary.podspec",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "25159b8945b46413e5febf46d97caa7b60de714c",
+      "size": 1454,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/25159b8945b46413e5febf46d97caa7b60de714c"
+    },
+    {
+      "path": "RealTimeCutVADLibrary.xcodeproj",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "20e5ad4c779c0551bf7cf5a78341f8d7d3fd8fdc",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/trees/20e5ad4c779c0551bf7cf5a78341f8d7d3fd8fdc"
+    },
+    {
+      "path": "RealTimeCutVADLibrary.xcodeproj/project.pbxproj",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ef54d263e3af33fba60983b232d9e6b37251590",
+      "size": 27528,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/6ef54d263e3af33fba60983b232d9e6b37251590"
+    },
+    {
+      "path": "RealTimeCutVADLibrary.xctestplan",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "615e53433c7eff0cbc6c507eb2b2acd6068807e2",
+      "size": 471,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/615e53433c7eff0cbc6c507eb2b2acd6068807e2"
+    },
+    {
+      "path": "RealTimeCutVADLibrary",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f4f299c614ee0c47cd79f7dc3545265f15762444",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/trees/f4f299c614ee0c47cd79f7dc3545265f15762444"
+    },
+    {
+      "path": "RealTimeCutVADLibrary/Frameworks",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a168491f6331b2101e5d94c1535d8e5db59cad41",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/trees/a168491f6331b2101e5d94c1535d8e5db59cad41"
+    },
+    {
+      "path": "RealTimeCutVADLibrary/Frameworks/README.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1ec22e13b26d8e68505f51099b6c6ddb466860f3",
+      "size": 489,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/1ec22e13b26d8e68505f51099b6c6ddb466860f3"
+    },
+    {
+      "path": "RealTimeCutVADLibrary/src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d72d522929a23d645ea84bce14e7f85296c7469a",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/trees/d72d522929a23d645ea84bce14e7f85296c7469a"
+    },
+    {
+      "path": "RealTimeCutVADLibrary/src/Resources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4bbc2004147ba90dd6fef45a34cb78fb4c524add",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/trees/4bbc2004147ba90dd6fef45a34cb78fb4c524add"
+    },
+    {
+      "path": "RealTimeCutVADLibrary/src/Resources/silero_vad.onnx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e6db48d6e2a0797a2ec173c008384f7710189344",
+      "size": 1807522,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/e6db48d6e2a0797a2ec173c008384f7710189344"
+    },
+    {
+      "path": "RealTimeCutVADLibrary/src/Resources/silero_vad_v5.onnx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b3e3a900c0d70e67b5e2b90a33ad856ee7947930",
+      "size": 2327524,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/b3e3a900c0d70e67b5e2b90a33ad856ee7947930"
+    },
+    {
+      "path": "RealTimeCutVADLibrary/src/VADWrapper.m",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "99bd8ba2f1cc846b1c18238e4daaa1bf133d99c5",
+      "size": 3835,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/99bd8ba2f1cc846b1c18238e4daaa1bf133d99c5"
+    },
+    {
+      "path": "RealTimeCutVADLibrary/src/include",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5d07c09ff2ea3040665dafebdebb8682d33f862e",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/trees/5d07c09ff2ea3040665dafebdebb8682d33f862e"
+    },
+    {
+      "path": "RealTimeCutVADLibrary/src/include/VADWrapper.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cfac50c004aafbe8e8ab2e2d1747b6f92bbd9529",
+      "size": 3881,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/cfac50c004aafbe8e8ab2e2d1747b6f92bbd9529"
+    },
+    {
+      "path": "RealTimeCutVADLibrary/src/include/module.modulemap",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "54db27c0e4388b1f0f811a4ba92ee5473453c2cf",
+      "size": 72,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/54db27c0e4388b1f0f811a4ba92ee5473453c2cf"
+    },
+    {
+      "path": "RealTimeCutVADLibraryTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "026049bd6e4bc6a9fe496a00bc4df7fc40666c4a",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/trees/026049bd6e4bc6a9fe496a00bc4df7fc40666c4a"
+    },
+    {
+      "path": "RealTimeCutVADLibraryTests/16khz_32bitfloat.pcm",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ba814eb75ac90bae3723fabc312975bee43bb3c",
+      "size": 1141760,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/8ba814eb75ac90bae3723fabc312975bee43bb3c"
+    },
+    {
+      "path": "RealTimeCutVADLibraryTests/RealTimeCutVADLibraryTests.m",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "80eec5d3c050e6e6dde19dd4e85afc1b49d766a9",
+      "size": 3848,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/80eec5d3c050e6e6dde19dd4e85afc1b49d766a9"
+    },
+    {
+      "path": "TestRealTimeCutVADLibraryApp",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "87340e2f5111fa2759ee2b3f8e2dc251003b021a",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/trees/87340e2f5111fa2759ee2b3f8e2dc251003b021a"
+    },
+    {
+      "path": "TestRealTimeCutVADLibraryApp/Podfile",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b1b4075e4c23312d1199f727204fca924f52ee5",
+      "size": 360,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/7b1b4075e4c23312d1199f727204fca924f52ee5"
+    },
+    {
+      "path": "TestRealTimeCutVADLibraryApp/TestRealTimeCutVADLibraryApp.xcodeproj",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "446e8c419654d87c4d5f249d9ef9fd1baa386d38",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/trees/446e8c419654d87c4d5f249d9ef9fd1baa386d38"
+    },
+    {
+      "path": "TestRealTimeCutVADLibraryApp/TestRealTimeCutVADLibraryApp.xcodeproj/project.pbxproj",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "35bf7b345907338081a5638f8a83fa9a479b3cc1",
+      "size": 14047,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/35bf7b345907338081a5638f8a83fa9a479b3cc1"
+    },
+    {
+      "path": "TestRealTimeCutVADLibraryApp/TestRealTimeCutVADLibraryApp",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "71ed38ab848c4001dd392bab61b022d5f829dc26",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/trees/71ed38ab848c4001dd392bab61b022d5f829dc26"
+    },
+    {
+      "path": "TestRealTimeCutVADLibraryApp/TestRealTimeCutVADLibraryApp/AppDelegate.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "63d4759984871dbeccbdad92a35e4bcf6a74ad73",
+      "size": 1372,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/63d4759984871dbeccbdad92a35e4bcf6a74ad73"
+    },
+    {
+      "path": "TestRealTimeCutVADLibraryApp/TestRealTimeCutVADLibraryApp/Base.lproj",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "383a95b67774dd108cc7f4ef7bcf564f60db47ed",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/trees/383a95b67774dd108cc7f4ef7bcf564f60db47ed"
+    },
+    {
+      "path": "TestRealTimeCutVADLibraryApp/TestRealTimeCutVADLibraryApp/Base.lproj/LaunchScreen.storyboard",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "865e9329f3767a7c1dd66294b8025bf81dee7d2c",
+      "size": 1665,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/865e9329f3767a7c1dd66294b8025bf81dee7d2c"
+    },
+    {
+      "path": "TestRealTimeCutVADLibraryApp/TestRealTimeCutVADLibraryApp/Base.lproj/Main.storyboard",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9fe77b0d7318dcefe49e8e31f65c2438273232a6",
+      "size": 9354,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/9fe77b0d7318dcefe49e8e31f65c2438273232a6"
+    },
+    {
+      "path": "TestRealTimeCutVADLibraryApp/TestRealTimeCutVADLibraryApp/Info.plist",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "72a28e5e4693e7ab2c9da968dc8a10b57e54c096",
+      "size": 779,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/72a28e5e4693e7ab2c9da968dc8a10b57e54c096"
+    },
+    {
+      "path": "TestRealTimeCutVADLibraryApp/TestRealTimeCutVADLibraryApp/SceneDelegate.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "60336cefb3c56e6339aacde79d3dea3e1b9c3df1",
+      "size": 2315,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/60336cefb3c56e6339aacde79d3dea3e1b9c3df1"
+    },
+    {
+      "path": "TestRealTimeCutVADLibraryApp/TestRealTimeCutVADLibraryApp/ViewController.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fde2030c776ed63f85b718d8ac5ce03ffaa74040",
+      "size": 9168,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/blobs/fde2030c776ed63f85b718d8ac5ce03ffaa74040"
+    }
+  ],
+  "truncated": false
+}

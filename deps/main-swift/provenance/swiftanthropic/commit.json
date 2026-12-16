@@ -1,0 +1,40 @@
+{
+  "sha": "4f9e21b94e491138003903ff6c14ab4f04b6ba6c",
+  "node_id": "C_kwDOLK9bwtoAKDRmOWUyMWI5NGU0OTExMzgwMDM5MDNmZjZjMTRhYjRmMDRiNmJhNmM",
+  "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/commits/4f9e21b94e491138003903ff6c14ab4f04b6ba6c",
+  "html_url": "https://github.com/jamesrochabrun/SwiftAnthropic/commit/4f9e21b94e491138003903ff6c14ab4f04b6ba6c",
+  "author": {
+    "name": "James Rochabrun",
+    "email": "james@deemelo.com",
+    "date": "2025-10-26T05:34:21Z"
+  },
+  "committer": {
+    "name": "GitHub",
+    "email": "noreply@github.com",
+    "date": "2025-10-26T05:34:21Z"
+  },
+  "tree": {
+    "sha": "ef0ce355c77a57bca3680456e207ca622993bee9",
+    "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/trees/ef0ce355c77a57bca3680456e207ca622993bee9"
+  },
+  "message": "Merge pull request #53 from jamesrochabrun/jorch-skills\n\nAdd comprehensive Skills API support",
+  "parents": [
+    {
+      "sha": "6a87348bf105a0b81ffd681ce8cbc69658cd98db",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/commits/6a87348bf105a0b81ffd681ce8cbc69658cd98db",
+      "html_url": "https://github.com/jamesrochabrun/SwiftAnthropic/commit/6a87348bf105a0b81ffd681ce8cbc69658cd98db"
+    },
+    {
+      "sha": "08db2e30c7bf831c84a8594ce18346a47fcfa70c",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/commits/08db2e30c7bf831c84a8594ce18346a47fcfa70c",
+      "html_url": "https://github.com/jamesrochabrun/SwiftAnthropic/commit/08db2e30c7bf831c84a8594ce18346a47fcfa70c"
+    }
+  ],
+  "verification": {
+    "verified": true,
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJo/bLdCRC1aQ7uu5UhlAAASn0QACGtJ37EgzvImg22HiY3/qKv\nKVbR2uKKEbupfjNTBY61cioWbaJMGcm5lWO3pz/5ENRa0riVMnskdzCrtb+hVsS4\nlF3tRtH7F2SJ0JX9sDHm2pxyhAQCsAkyw+cHZYJskAiDrjQwkGz+nndoXJSe7W7l\nGRFSN9UFsfsZkXGbxQO7F2F8os1lPoKQ/9g9WjP9JHWROZBZO6FaytCoN6O1Zr9Y\nbPX/ikE+wWp690wwsQL86SDjg+Mo1puf3O6RYHFa4xtkqq92I8wx4zSGfuKCSg7E\n1iyPdM0ZqHUXwkTEC0IwtELm08hiXBedowrBADDMxc7tqVk4rvG6DIqaK2JoxFVs\nS9nKuXSCtW9WnSPSWW/98V2HSxMJNUqLEYrnM9cvBUBDj6cRXfh34aJF7XvzDoFi\nguyPFOrWVe3lP9DEuAMwaI7jIaddAJtqvjAPiGYvT2O11RGCWJXDpoJGjdxwLhtS\nSe+yEc0+oo9eC4QagRyaSmw3lWym256oDGhtMgkYEkgAqyVjriviYZ2KOHcO4puU\nRuIYUn8YUJ8tDEYdd7gGOM7GQCdozg/h/nebNqqG3eFoNbk++xo+e5NyZaD5LOAR\n6XaeL0cwDM225oCcFh+uBl6XsoDAIRzeodgzfhZ8fHcxaBL+B/NRS3KUi/8XjFvF\nMjUO8iz+6P9iwmYrWCrK\n=XU2G\n-----END PGP SIGNATURE-----\n",
+    "payload": "tree ef0ce355c77a57bca3680456e207ca622993bee9\nparent 6a87348bf105a0b81ffd681ce8cbc69658cd98db\nparent 08db2e30c7bf831c84a8594ce18346a47fcfa70c\nauthor James Rochabrun <james@deemelo.com> 1761456861 -0700\ncommitter GitHub <noreply@github.com> 1761456861 -0700\n\nMerge pull request #53 from jamesrochabrun/jorch-skills\n\nAdd comprehensive Skills API support",
+    "verified_at": "2025-10-26T05:34:21Z"
+  }
+}

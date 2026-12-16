@@ -1,0 +1,23 @@
+{
+  "identity": "realtimecutvadlibraryforxcframework",
+  "repository": "https://github.com/helloooideeeeea/RealTimeCutVADLibraryForXCFramework",
+  "tag": "v1.0.3",
+  "version": "1.0.3",
+  "revision": "9607ad9bc7eecca60d3af6b1be139ee5b5174c9c",
+  "tagObjectChain": [
+    {
+      "type": "commit",
+      "sha": "9607ad9bc7eecca60d3af6b1be139ee5b5174c9c"
+    }
+  ],
+  "tree": "d45de6a8c98b39b34ac0e7cc1b362974ac6f134e",
+  "archiveURL": "https://codeload.github.com/helloooideeeeea/RealTimeCutVADLibraryForXCFramework/tar.gz/9607ad9bc7eecca60d3af6b1be139ee5b5174c9c",
+  "archiveSHA256": "0409d7cc76d77531622a2e02a800425b616dae9fc584cc0e34212e93ba79a9e9",
+  "archiveBytes": 2037,
+  "gitBlobsChecked": 2,
+  "mismatches": [],
+  "gitlinks": [],
+  "acquiredAtUTC": "2026-12-06T03:42:03Z",
+  "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+  "cryptographicSignatureVerified": false
+}

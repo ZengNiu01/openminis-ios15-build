@@ -1,0 +1,40 @@
+{
+  "sha": "08ddb528923cc1a6527e02b7a1aee9e516ca749a",
+  "node_id": "C_kwDOAtrvvdoAKDA4ZGRiNTI4OTIzY2MxYTY1MjdlMDJiN2ExYWVlOWU1MTZjYTc0OWE",
+  "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/commits/08ddb528923cc1a6527e02b7a1aee9e516ca749a",
+  "html_url": "https://github.com/swiftlang/swift-cmark/commit/08ddb528923cc1a6527e02b7a1aee9e516ca749a",
+  "author": {
+    "name": "QuietMisdreavus",
+    "email": "QuietMisdreavus@users.noreply.github.com",
+    "date": "2026-09-17T20:38:09Z"
+  },
+  "committer": {
+    "name": "GitHub",
+    "email": "noreply@github.com",
+    "date": "2026-09-17T20:38:09Z"
+  },
+  "tree": {
+    "sha": "15395b13f57670f7b99bf9c077f6294bc8b3ff74",
+    "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/15395b13f57670f7b99bf9c077f6294bc8b3ff74"
+  },
+  "message": "Merge pull request #98 from speednoisemovement/cp_utf8\n\n🍒 6.4: Replace UTF-8 chars with hex escape sequence",
+  "parents": [
+    {
+      "sha": "924936d0427cb25a61169739a7660230bffa6ea6",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/commits/924936d0427cb25a61169739a7660230bffa6ea6",
+      "html_url": "https://github.com/swiftlang/swift-cmark/commit/924936d0427cb25a61169739a7660230bffa6ea6"
+    },
+    {
+      "sha": "5698f9ff2cd2b4c0cf7d37e43440831d507a1aaa",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/commits/5698f9ff2cd2b4c0cf7d37e43440831d507a1aaa",
+      "html_url": "https://github.com/swiftlang/swift-cmark/commit/5698f9ff2cd2b4c0cf7d37e43440831d507a1aaa"
+    }
+  ],
+  "verification": {
+    "verified": true,
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJqrE+xCRC1aQ7uu5UhlAAAxpoQAIvrXOWB+FSuKEB0lVwgwhjE\nNt2fXj/ukPoDKaDKTPquequTAOC2VJ9MCdzKXHn950/SRPpHakRbwOZu/7LP+4Yd\nwkQteifwXqPTu/HsSm7DiggChmSMRI48MPuiu0UMx4KWfOE6TqzUidankePZ+Pai\nTUl4uvAHFNT0kAXvhfVx1aGAIBjb39e3H3pMD7PhHErqi32G5rfke9/0V3udi9yz\n3QrQlW3M+COho366sK4sDbuBwVITr0rW583A43OLTJQcBAsfJPJRPBqeF1BeZmkk\n0eZNx2g5GLMLWgTemNQ5OJ/a6aYDaThar/KEtxxm+D/FUtjMfWkRCF695p4HU56P\nMXA5TI20jG2WRjg/dLfYOrxVMvoyf+isRRqp8f0FqbTLQox65k0eP31UgbBs4kwD\nEJsCpZhMmwIiZCfautcZSkVq8YHG5kHAa3AKIjzWeduRG7XRiDRaF6zpJdYcy0sZ\nSf6sLWcHEr8remqdbZruBD4DKoTJwpbcy+VuIW9rrOuYTeziTRpOgLLMZ+t+4MH7\nNkdcMLNMc+fUH1SpavfMPLwBM7SsmRgFGPAnk7UW4VzCu5z3BBRZoaMtVnat3sQq\nd9VdDwKMfmhFQhU64Q5h3L+8v3JrqvX6yOtWf1MBY9/W6KhzfkIMaYAqVz0yplzf\nHn/U2dEEHpAYjZVwZzhA\n=jCuC\n-----END PGP SIGNATURE-----\n",
+    "payload": "tree 15395b13f57670f7b99bf9c077f6294bc8b3ff74\nparent 924936d0427cb25a61169739a7660230bffa6ea6\nparent 5698f9ff2cd2b4c0cf7d37e43440831d507a1aaa\nauthor QuietMisdreavus <QuietMisdreavus@users.noreply.github.com> 1789677489 -0600\ncommitter GitHub <noreply@github.com> 1789677489 -0600\n\nMerge pull request #98 from speednoisemovement/cp_utf8\n\n🍒 6.4: Replace UTF-8 chars with hex escape sequence",
+    "verified_at": "2026-09-17T20:38:09Z"
+  }
+}

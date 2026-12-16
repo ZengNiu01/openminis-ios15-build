@@ -1,0 +1,318 @@
+{
+  "sha": "0e4217522995745712cb2684ea74bd69d80d65f1",
+  "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/trees/0e4217522995745712cb2684ea74bd69d80d65f1",
+  "tree": [
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f8574c132b721f58a762b17b30d9005848eb1a92",
+      "size": 499,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/f8574c132b721f58a762b17b30d9005848eb1a92"
+    },
+    {
+      "path": ".vscode",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a208e316701243a4117901f1de1dec259d775a47",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/trees/a208e316701243a4117901f1de1dec259d775a47"
+    },
+    {
+      "path": ".vscode/launch.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "31a3f53f0daf4ea617f720d8a4a783e5cef917c8",
+      "size": 863,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/31a3f53f0daf4ea617f720d8a4a783e5cef917c8"
+    },
+    {
+      "path": ".vscode/settings.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "48a5a34427d9b51540d91168b0602c92d6a076c1",
+      "size": 184,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/48a5a34427d9b51540d91168b0602c92d6a076c1"
+    },
+    {
+      "path": ".vscode/tasks.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1879474ab8bb1f323e7b046a2fe91ba97a7b02f3",
+      "size": 339,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/1879474ab8bb1f323e7b046a2fe91ba97a7b02f3"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "441c30a7f3e4b6ce8f4d87912a4ee955af9315e7",
+      "size": 4939,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/441c30a7f3e4b6ce8f4d87912a4ee955af9315e7"
+    },
+    {
+      "path": "CmakeProject",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7ab373ded6aea0d600b8f7c02274b8d542cd16a3",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/trees/7ab373ded6aea0d600b8f7c02274b8d542cd16a3"
+    },
+    {
+      "path": "CmakeProject/main",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "bb1ff2d41f13c35e80e0af186753fe384013248e",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/trees/bb1ff2d41f13c35e80e0af186753fe384013248e"
+    },
+    {
+      "path": "CmakeProject/main/vad_file.cpp",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0516eaecfc86a295aae9230dc8fe01db4d84067f",
+      "size": 3781,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/0516eaecfc86a295aae9230dc8fe01db4d84067f"
+    },
+    {
+      "path": "CmakeProject/models",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4bbc2004147ba90dd6fef45a34cb78fb4c524add",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/trees/4bbc2004147ba90dd6fef45a34cb78fb4c524add"
+    },
+    {
+      "path": "CmakeProject/models/silero_vad.onnx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e6db48d6e2a0797a2ec173c008384f7710189344",
+      "size": 1807522,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/e6db48d6e2a0797a2ec173c008384f7710189344"
+    },
+    {
+      "path": "CmakeProject/models/silero_vad_v5.onnx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b3e3a900c0d70e67b5e2b90a33ad856ee7947930",
+      "size": 2327524,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/b3e3a900c0d70e67b5e2b90a33ad856ee7947930"
+    },
+    {
+      "path": "CmakeProject/test_data",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "02cae732df7e924d6f5ad85077baf3c7748084fa",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/trees/02cae732df7e924d6f5ad85077baf3c7748084fa"
+    },
+    {
+      "path": "CmakeProject/test_data/16khz_32bitfloat.wav",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f6699d5c36339538d79b30fbad8a3c77427cfa5d",
+      "size": 1141818,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/f6699d5c36339538d79b30fbad8a3c77427cfa5d"
+    },
+    {
+      "path": "Frameworks",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6750722159b01ec8d37aa71a1d879e4ad5d4a548",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/trees/6750722159b01ec8d37aa71a1d879e4ad5d4a548"
+    },
+    {
+      "path": "Frameworks/README.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9398dee31fa41485c0cf346d0996858c777f7d6",
+      "size": 348,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/b9398dee31fa41485c0cf346d0996858c777f7d6"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ddd9d98cfa48c92a7fec9756f78f1268efe5056",
+      "size": 8845,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/6ddd9d98cfa48c92a7fec9756f78f1268efe5056"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary.xcodeproj",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "31893bc8cc8f727977523211954dd2f6e5440da9",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/trees/31893bc8cc8f727977523211954dd2f6e5440da9"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary.xcodeproj/project.pbxproj",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "da75db8e931c5ddaca8689086c3a38ffb7f89b6b",
+      "size": 16885,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/da75db8e931c5ddaca8689086c3a38ffb7f89b6b"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4be84d45787a574574931daae8f07b1a1039b6f9",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/trees/4be84d45787a574574931daae8f07b1a1039b6f9"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/RealTimeCutVADCXXLibrary.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "28fe8dad3f9ecd4300e4fb91fdc0368782011f71",
+      "size": 610,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/28fe8dad3f9ecd4300e4fb91fdc0368782011f71"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/algorithm.cpp",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb6b2d07a7a0368bd0e9a78155bf7d95a33f37b8",
+      "size": 3625,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/fb6b2d07a7a0368bd0e9a78155bf7d95a33f37b8"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/algorithm.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "47a060ad929e7f1d83ee5ef93260c2099a89521e",
+      "size": 573,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/47a060ad929e7f1d83ee5ef93260c2099a89521e"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/c_wrapper.cpp",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a806a4bcaf97279a037f23ec8dc400b6134d3fd2",
+      "size": 1690,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/a806a4bcaf97279a037f23ec8dc400b6134d3fd2"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/c_wrapper.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "95304d0796cf0aeefe2ed134bcda9b6731ae64af",
+      "size": 1324,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/95304d0796cf0aeefe2ed134bcda9b6731ae64af"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/misc.cpp",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d73876e18ee9ff27a748de1822dcb0fcfdf27d0e",
+      "size": 479,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/d73876e18ee9ff27a748de1822dcb0fcfdf27d0e"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/misc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b80b30fea6820ff044fd6f093e8e79ddc7c11623",
+      "size": 228,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/b80b30fea6820ff044fd6f093e8e79ddc7c11623"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/process.cpp",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b0b330c9c62531b64072f21a6e5f8ac00a8f6e8",
+      "size": 2828,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/8b0b330c9c62531b64072f21a6e5f8ac00a8f6e8"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/process.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea92fd2699ea6aef1de47e6b258f13e364a61431",
+      "size": 919,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/ea92fd2699ea6aef1de47e6b258f13e364a61431"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/realtime_cut_vad.cpp",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "824d21e7b1e87e64b53efc22305529d9b0ad7022",
+      "size": 5191,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/824d21e7b1e87e64b53efc22305529d9b0ad7022"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/realtime_cut_vad.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f23747cd178ea0e3a4d6812fc7edfe9ec13844a3",
+      "size": 2176,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/f23747cd178ea0e3a4d6812fc7edfe9ec13844a3"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/silero.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "165c16e50c8dd2d4f447fe68d675204695937eb7",
+      "size": 1966,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/165c16e50c8dd2d4f447fe68d675204695937eb7"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/sileroV4.cpp",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "28224930d8fb1b606dccc2601df7b132063a52cd",
+      "size": 3441,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/28224930d8fb1b606dccc2601df7b132063a52cd"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/sileroV5.cpp",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e1cc49ad811a22bb07bc901ff6c138adeae08c2",
+      "size": 3795,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/1e1cc49ad811a22bb07bc901ff6c138adeae08c2"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/tool.cpp",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2838e908599e611e5ac69f8c465b72f91049267",
+      "size": 2799,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/c2838e908599e611e5ac69f8c465b72f91049267"
+    },
+    {
+      "path": "RealTimeCutVADCXXLibrary/tool.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a3e9f4ef24d9a2cdfbcd51922840d03f8869b4cb",
+      "size": 264,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/a3e9f4ef24d9a2cdfbcd51922840d03f8869b4cb"
+    },
+    {
+      "path": "build_android_so.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8ccd83e888f04b41ecd639dd94b3160ef25b5be0",
+      "size": 1056,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/8ccd83e888f04b41ecd639dd94b3160ef25b5be0"
+    },
+    {
+      "path": "build_xcframework.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "31d8a40accebfda6aa9bd6d6df9a41c1c9230530",
+      "size": 1720,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/31d8a40accebfda6aa9bd6d6df9a41c1c9230530"
+    },
+    {
+      "path": "jniLibs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0403d3df904980d159361c8e659ccc638aa95c79",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/trees/0403d3df904980d159361c8e659ccc638aa95c79"
+    },
+    {
+      "path": "jniLibs/README.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a9977132adcea41cf9ae7fe5619600792e1d6a5e",
+      "size": 189,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADCXXLibrary/git/blobs/a9977132adcea41cf9ae7fe5619600792e1d6a5e"
+    }
+  ],
+  "truncated": false
+}

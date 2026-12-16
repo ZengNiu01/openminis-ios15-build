@@ -1,0 +1,29 @@
+{
+  "identity": "realtimecutvadlibrary",
+  "repository": "https://github.com/helloooideeeeea/RealTimeCutVADLibrary",
+  "tag": "1.0.14",
+  "version": "1.0.14",
+  "revision": "b059608836a055dc0ce74ca2d0eeb19fc54cb7d4",
+  "tagObjectChain": [
+    {
+      "sha": "57a70f9559f7b19b62f43f0257f47e86d9ae417c",
+      "type": "tag",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/tags/57a70f9559f7b19b62f43f0257f47e86d9ae417c"
+    },
+    {
+      "sha": "b059608836a055dc0ce74ca2d0eeb19fc54cb7d4",
+      "type": "commit",
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibrary/git/commits/b059608836a055dc0ce74ca2d0eeb19fc54cb7d4"
+    }
+  ],
+  "tree": "b6aed7e1221b0e93114ef8dfe68d04bc56f4ead1",
+  "archiveURL": "https://codeload.github.com/helloooideeeeea/RealTimeCutVADLibrary/tar.gz/b059608836a055dc0ce74ca2d0eeb19fc54cb7d4",
+  "archiveSHA256": "271d62c6af01fc32e0877ebc20e06958bdfc07db174d9ec8318fc3f40a67dfda",
+  "archiveBytes": 4248061,
+  "gitBlobsChecked": 24,
+  "mismatches": [],
+  "gitlinks": [],
+  "acquiredAtUTC": "2026-12-06T03:38:33Z",
+  "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+  "cryptographicSignatureVerified": false
+}

@@ -1,0 +1,24 @@
+{
+  "identity": "swift-nio-http2",
+  "repository": "https://github.com/apple/swift-nio-http2",
+  "tag": "1.19.0",
+  "version": "1.19.0",
+  "revision": "39ed0e753596afadad920e302ae769b28f3a982b",
+  "tagObjectChain": [
+    {
+      "sha": "39ed0e753596afadad920e302ae769b28f3a982b",
+      "type": "commit",
+      "url": "https://api.github.com/repos/apple/swift-nio-http2/git/commits/39ed0e753596afadad920e302ae769b28f3a982b"
+    }
+  ],
+  "tree": "cf7c09ac1dc9c296277184eb1b0e9e28a07e8ca9",
+  "archiveURL": "https://codeload.github.com/apple/swift-nio-http2/tar.gz/39ed0e753596afadad920e302ae769b28f3a982b",
+  "archiveSHA256": "172fef3abc12b26424be970016864f49e219cefa8355e679bd904a2d81ae706a",
+  "archiveBytes": 6033261,
+  "gitBlobsChecked": 605,
+  "mismatches": [],
+  "gitlinks": [],
+  "acquiredAtUTC": "2026-12-06T03:42:01Z",
+  "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+  "cryptographicSignatureVerified": false
+}

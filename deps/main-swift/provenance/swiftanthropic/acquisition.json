@@ -1,0 +1,24 @@
+{
+  "identity": "swiftanthropic",
+  "repository": "https://github.com/jamesrochabrun/SwiftAnthropic",
+  "tag": "v2.2.0",
+  "version": "2.2.0",
+  "revision": "4f9e21b94e491138003903ff6c14ab4f04b6ba6c",
+  "tagObjectChain": [
+    {
+      "sha": "4f9e21b94e491138003903ff6c14ab4f04b6ba6c",
+      "type": "commit",
+      "url": "https://api.github.com/repos/jamesrochabrun/SwiftAnthropic/git/commits/4f9e21b94e491138003903ff6c14ab4f04b6ba6c"
+    }
+  ],
+  "tree": "ef0ce355c77a57bca3680456e207ca622993bee9",
+  "archiveURL": "https://codeload.github.com/jamesrochabrun/SwiftAnthropic/tar.gz/4f9e21b94e491138003903ff6c14ab4f04b6ba6c",
+  "archiveSHA256": "418a98c320cf4f2acaab66057292a03600ff967c88eca312e3f05ca2df000054",
+  "archiveBytes": 84336,
+  "gitBlobsChecked": 59,
+  "mismatches": [],
+  "gitlinks": [],
+  "acquiredAtUTC": "2026-12-06T03:37:26Z",
+  "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+  "cryptographicSignatureVerified": false
+}

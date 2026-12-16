@@ -1,0 +1,10 @@
+{
+  "ref": "refs/tags/0.9.0",
+  "node_id": "MDM6UmVmNDc5MDI2NTM6cmVmcy90YWdzLzAuOS4w",
+  "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/refs/tags/0.9.0",
+  "object": {
+    "sha": "08ddb528923cc1a6527e02b7a1aee9e516ca749a",
+    "type": "commit",
+    "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/commits/08ddb528923cc1a6527e02b7a1aee9e516ca749a"
+  }
+}

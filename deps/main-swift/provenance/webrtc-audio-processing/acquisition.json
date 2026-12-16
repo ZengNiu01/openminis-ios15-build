@@ -1,0 +1,16 @@
+{
+  "identity": "webrtc-audio-processing",
+  "repository": "https://github.com/helloooideeeeea/webrtc-audio-processing",
+  "tag": null,
+  "branchObserved": "master",
+  "version": null,
+  "revision": "f8efa8486ac0dd463fb84e4e99be2e072c28adb8",
+  "archiveURL": "https://codeload.github.com/helloooideeeeea/webrtc-audio-processing/tar.gz/f8efa8486ac0dd463fb84e4e99be2e072c28adb8",
+  "archiveSHA256": "1f85957cbd17347a5926fa9fc6f1e7a0849024c30f10e979103e315564b99355",
+  "archiveBytes": 871730,
+  "gitBlobsChecked": null,
+  "mismatches": [],
+  "gitlinks": [],
+  "method": "official tag/branch codeload tar PAX Git commit comment, then pinned-commit codeload archive; all regular-file SHA256 equal; no independent Git tree API due rate limit",
+  "cryptographicSignatureVerified": false
+}

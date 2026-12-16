@@ -1,0 +1,24 @@
+{
+  "identity": "swift-nio-transport-services",
+  "repository": "https://github.com/apple/swift-nio-transport-services",
+  "tag": "1.19.0",
+  "version": "1.19.0",
+  "revision": "e7403c35ca6bb539a7ca353b91cc2d8ec0362d58",
+  "tagObjectChain": [
+    {
+      "sha": "e7403c35ca6bb539a7ca353b91cc2d8ec0362d58",
+      "type": "commit",
+      "url": "https://api.github.com/repos/apple/swift-nio-transport-services/git/commits/e7403c35ca6bb539a7ca353b91cc2d8ec0362d58"
+    }
+  ],
+  "tree": "f41291a31abba2a420d1d558791a3f0cad90b7fb",
+  "archiveURL": "https://codeload.github.com/apple/swift-nio-transport-services/tar.gz/e7403c35ca6bb539a7ca353b91cc2d8ec0362d58",
+  "archiveSHA256": "872f774e78c33e50c7445042c8704632d1aca11dd6ac72eaefdfcba659f1a319",
+  "archiveBytes": 72515,
+  "gitBlobsChecked": 59,
+  "mismatches": [],
+  "gitlinks": [],
+  "acquiredAtUTC": "2026-12-06T03:41:53Z",
+  "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+  "cryptographicSignatureVerified": false
+}

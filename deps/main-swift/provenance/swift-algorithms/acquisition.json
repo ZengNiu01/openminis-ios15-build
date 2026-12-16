@@ -1,0 +1,24 @@
+{
+  "identity": "swift-algorithms",
+  "repository": "https://github.com/apple/swift-algorithms",
+  "tag": "1.0.0",
+  "version": "1.0.0",
+  "revision": "b14b7f4c528c942f121c8b860b9410b2bf57825e",
+  "tagObjectChain": [
+    {
+      "sha": "b14b7f4c528c942f121c8b860b9410b2bf57825e",
+      "type": "commit",
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/commits/b14b7f4c528c942f121c8b860b9410b2bf57825e"
+    }
+  ],
+  "tree": "51419c3e4ae4edef89933e345782d0b145ce281a",
+  "archiveURL": "https://codeload.github.com/apple/swift-algorithms/tar.gz/b14b7f4c528c942f121c8b860b9410b2bf57825e",
+  "archiveSHA256": "53c4737d21e6a6c9dfcbb996606d432139bd075468c8e37989a43f8867ea5fd2",
+  "archiveBytes": 234094,
+  "gitBlobsChecked": 88,
+  "mismatches": [],
+  "gitlinks": [],
+  "acquiredAtUTC": "2026-12-06T03:41:57Z",
+  "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+  "cryptographicSignatureVerified": false
+}

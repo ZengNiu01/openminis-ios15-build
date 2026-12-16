@@ -1,0 +1,8 @@
+{
+  "ref": "refs/tags/v1.0.2",
+  "object": {
+    "type": "commit",
+    "sha": "0e4217522995745712cb2684ea74bd69d80d65f1"
+  },
+  "evidence": "official tags API peeled commit; not raw tag object"
+}

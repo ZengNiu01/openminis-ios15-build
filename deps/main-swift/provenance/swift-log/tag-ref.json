@@ -1,0 +1,10 @@
+{
+  "ref": "refs/tags/1.4.4",
+  "node_id": "MDM6UmVmMTcwMTc3NTExOnJlZnMvdGFncy8xLjQuNA==",
+  "url": "https://api.github.com/repos/apple/swift-log/git/refs/tags/1.4.4",
+  "object": {
+    "sha": "ac11c48aa8c409b7b2cf4669ed8e513cbff0b9e6",
+    "type": "tag",
+    "url": "https://api.github.com/repos/apple/swift-log/git/tags/ac11c48aa8c409b7b2cf4669ed8e513cbff0b9e6"
+  }
+}

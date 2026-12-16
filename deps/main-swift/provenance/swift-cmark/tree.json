@@ -1,0 +1,1476 @@
+{
+  "sha": "15395b13f57670f7b99bf9c077f6294bc8b3ff74",
+  "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/15395b13f57670f7b99bf9c077f6294bc8b3ff74",
+  "tree": [
+    {
+      "path": ".editorconfig",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "12032e647502de7a91f241f75fcd7666be375875",
+      "size": 257,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/12032e647502de7a91f241f75fcd7666be375875"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f751f49ac4f5ed4481b09853cc8363b05ea10bae",
+      "size": 407,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/f751f49ac4f5ed4481b09853cc8363b05ea10bae"
+    },
+    {
+      "path": ".travis.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8818c37afc8532f18f7c5239f253ae43c7f3bdc",
+      "size": 777,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/b8818c37afc8532f18f7c5239f253ae43c7f3bdc"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "e40ca1633c820e26bbabea6836d2ddfe873dc037",
+      "size": 4187,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/e40ca1633c820e26bbabea6836d2ddfe873dc037"
+    },
+    {
+      "path": "COPYING",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "db88a81b3ec3513cda9a4822565fbc06d958b74a",
+      "size": 7567,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/db88a81b3ec3513cda9a4822565fbc06d958b74a"
+    },
+    {
+      "path": "Makefile",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ca75ee119ed0b40b247df920b4f5ac26784f55f",
+      "size": 7180,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/3ca75ee119ed0b40b247df920b4f5ac26784f55f"
+    },
+    {
+      "path": "Makefile.nmake",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "80ba4f16ddc98cb668c308ae341bd2cfff441a0d",
+      "size": 901,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/80ba4f16ddc98cb668c308ae341bd2cfff441a0d"
+    },
+    {
+      "path": "Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6cdf00ff5a798d94f72e10a2f8e9495edea57a60",
+      "size": 2221,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/6cdf00ff5a798d94f72e10a2f8e9495edea57a60"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "374b1058647f7aa058357578618f7264bc904d89",
+      "size": 7616,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/374b1058647f7aa058357578618f7264bc904d89"
+    },
+    {
+      "path": "api_test",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7f5100dc1c2f1de3a0d58226b6320122ff8bae00",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/7f5100dc1c2f1de3a0d58226b6320122ff8bae00"
+    },
+    {
+      "path": "api_test/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "10e7ca02c7fa669deae124ecdfae1fe4617e1cce",
+      "size": 556,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/10e7ca02c7fa669deae124ecdfae1fe4617e1cce"
+    },
+    {
+      "path": "api_test/cplusplus.cpp",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e06a4e766b453a8279b5b0a2e1fd518530d70906",
+      "size": 355,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/e06a4e766b453a8279b5b0a2e1fd518530d70906"
+    },
+    {
+      "path": "api_test/cplusplus.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1f3dd152135480478a4ad399190f7d52ed043616",
+      "size": 218,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/1f3dd152135480478a4ad399190f7d52ed043616"
+    },
+    {
+      "path": "api_test/harness.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a00ae9eff9096545ce50d82a6bcbbaf225ce220d",
+      "size": 2880,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/a00ae9eff9096545ce50d82a6bcbbaf225ce220d"
+    },
+    {
+      "path": "api_test/harness.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "53b9889906f75c2e8533390ba7622e0ec94bb741",
+      "size": 727,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/53b9889906f75c2e8533390ba7622e0ec94bb741"
+    },
+    {
+      "path": "api_test/main.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "54a98d73adc566c6ee15055cfde4d6830adbb5bf",
+      "size": 68267,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/54a98d73adc566c6ee15055cfde4d6830adbb5bf"
+    },
+    {
+      "path": "appveyor.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f88e5cc401e91249a8fcb1c2534280ab2b6389e8",
+      "size": 370,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/f88e5cc401e91249a8fcb1c2534280ab2b6389e8"
+    },
+    {
+      "path": "bench",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "31d063c61dec846fdb374ac1fa40f6ed42b9c4b6",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/31d063c61dec846fdb374ac1fa40f6ed42b9c4b6"
+    },
+    {
+      "path": "bench/samples",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2cef164721a95d22c3274503ad9b2f4b001fa457",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/2cef164721a95d22c3274503ad9b2f4b001fa457"
+    },
+    {
+      "path": "bench/samples/block-bq-flat.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33e382afc338c2b97da6fb15de08651dadc212ff",
+      "size": 246,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/33e382afc338c2b97da6fb15de08651dadc212ff"
+    },
+    {
+      "path": "bench/samples/block-bq-nested.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ddcffa400937cc68a64840a3e68e09ce9351ea8",
+      "size": 355,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/7ddcffa400937cc68a64840a3e68e09ce9351ea8"
+    },
+    {
+      "path": "bench/samples/block-code.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b1554f42720cc134a8e3410b664cf16d11e6ff1",
+      "size": 73,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/2b1554f42720cc134a8e3410b664cf16d11e6ff1"
+    },
+    {
+      "path": "bench/samples/block-fences.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5fe8b3c3408fa24469f8998b11780d8b3ed1b0e1",
+      "size": 72,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/5fe8b3c3408fa24469f8998b11780d8b3ed1b0e1"
+    },
+    {
+      "path": "bench/samples/block-heading.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fd985587976994bd48e817af41021909bd39f19f",
+      "size": 123,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/fd985587976994bd48e817af41021909bd39f19f"
+    },
+    {
+      "path": "bench/samples/block-hr.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e1bad6f4dd0ffec279a062aa9076176ab29c87ce",
+      "size": 74,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/e1bad6f4dd0ffec279a062aa9076176ab29c87ce"
+    },
+    {
+      "path": "bench/samples/block-html.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ff7f8fa6a0d638109f700304421b18b69975e5f5",
+      "size": 283,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/ff7f8fa6a0d638109f700304421b18b69975e5f5"
+    },
+    {
+      "path": "bench/samples/block-lheading.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e5c0d99d4fc34514e9e2f4de8f22202e93e080c3",
+      "size": 113,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/e5c0d99d4fc34514e9e2f4de8f22202e93e080c3"
+    },
+    {
+      "path": "bench/samples/block-list-flat.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "14149dbf33b4688181034701c46cdf25af5f22af",
+      "size": 525,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/14149dbf33b4688181034701c46cdf25af5f22af"
+    },
+    {
+      "path": "bench/samples/block-list-nested.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d30aed3b8859812a6317c81fe4bfbd985978ecaa",
+      "size": 391,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/d30aed3b8859812a6317c81fe4bfbd985978ecaa"
+    },
+    {
+      "path": "bench/samples/block-ref-flat.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c83dccb6f15c4d7f53c7c75ab4a0e7122742c745",
+      "size": 474,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/c83dccb6f15c4d7f53c7c75ab4a0e7122742c745"
+    },
+    {
+      "path": "bench/samples/block-ref-nested.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e10a8c213ae76bcf17219f38ae98541357dcffa",
+      "size": 257,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/1e10a8c213ae76bcf17219f38ae98541357dcffa"
+    },
+    {
+      "path": "bench/samples/inline-autolink.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f71482d6beda9eb2c3594c5ec63463ea6a67510",
+      "size": 557,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/0f71482d6beda9eb2c3594c5ec63463ea6a67510"
+    },
+    {
+      "path": "bench/samples/inline-backticks.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a6ec6e1fb0637390626347685cf06892b3c19372",
+      "size": 64,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/a6ec6e1fb0637390626347685cf06892b3c19372"
+    },
+    {
+      "path": "bench/samples/inline-em-flat.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b7668a54ee953c9496e420fbf489b798e9f671f2",
+      "size": 155,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/b7668a54ee953c9496e420fbf489b798e9f671f2"
+    },
+    {
+      "path": "bench/samples/inline-em-nested.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6bb0a0d3bdca7bec6516155dec7e4b067caceb44",
+      "size": 158,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/6bb0a0d3bdca7bec6516155dec7e4b067caceb44"
+    },
+    {
+      "path": "bench/samples/inline-em-worst.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b6d21da9842a16a0dc84464ed8a65f1cc1f486b6",
+      "size": 173,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/b6d21da9842a16a0dc84464ed8a65f1cc1f486b6"
+    },
+    {
+      "path": "bench/samples/inline-entity.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "da095edbf29dbff0e4c4e6e8d2d7738c56cdf62a",
+      "size": 328,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/da095edbf29dbff0e4c4e6e8d2d7738c56cdf62a"
+    },
+    {
+      "path": "bench/samples/inline-escape.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e1bb396bef697f0ffcb09709d108aca46f7b95e",
+      "size": 185,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/4e1bb396bef697f0ffcb09709d108aca46f7b95e"
+    },
+    {
+      "path": "bench/samples/inline-html.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f6e63419e8a4e73433ac51255847664b00fac440",
+      "size": 516,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/f6e63419e8a4e73433ac51255847664b00fac440"
+    },
+    {
+      "path": "bench/samples/inline-links-flat.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5117db8794dd277f55ba83cb3fca32b75b9f19fd",
+      "size": 730,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/5117db8794dd277f55ba83cb3fca32b75b9f19fd"
+    },
+    {
+      "path": "bench/samples/inline-links-nested.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e7dc8579e839e8e6015437d55abccec1ec4aafc",
+      "size": 313,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/4e7dc8579e839e8e6015437d55abccec1ec4aafc"
+    },
+    {
+      "path": "bench/samples/inline-newlines.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "068a807d91761121cbd7f597c5c0e7686f8f0ac3",
+      "size": 140,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/068a807d91761121cbd7f597c5c0e7686f8f0ac3"
+    },
+    {
+      "path": "bench/samples/lorem1.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eccb898b66437228fb05a6238d347f536c4c0d2a",
+      "size": 3789,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/eccb898b66437228fb05a6238d347f536c4c0d2a"
+    },
+    {
+      "path": "bench/samples/rawtabs.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dc989ea75e12803a4e76e55206acd8131e7aa38d",
+      "size": 295,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/dc989ea75e12803a4e76e55206acd8131e7aa38d"
+    },
+    {
+      "path": "bench/statistics.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "25a26d4aa713bfe8551667d4dc86a57aff2b66ea",
+      "size": 17859,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/25a26d4aa713bfe8551667d4dc86a57aff2b66ea"
+    },
+    {
+      "path": "bench/stats.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c244b419f66624bd2d2d2d3cb028d1f65edabc22",
+      "size": 491,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/c244b419f66624bd2d2d2d3cb028d1f65edabc22"
+    },
+    {
+      "path": "benchmarks.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ec96f6efe4118963c0f064630bc4bc771263b739",
+      "size": 1270,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/ec96f6efe4118963c0f064630bc4bc771263b739"
+    },
+    {
+      "path": "bin",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3d3ee7ea432d9324acf7b0765c9894e528204e54",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/3d3ee7ea432d9324acf7b0765c9894e528204e54"
+    },
+    {
+      "path": "bin/main.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "46c54bb33ed0e7251b5af97a3f5ccaf000fe96d4",
+      "size": 10401,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/46c54bb33ed0e7251b5af97a3f5ccaf000fe96d4"
+    },
+    {
+      "path": "changelog.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "94e8a19fde303bcfba6b896f3cd23f34bffd29b0",
+      "size": 62293,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/94e8a19fde303bcfba6b896f3cd23f34bffd29b0"
+    },
+    {
+      "path": "cmake",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3b89f7e5c54528506b9a035883e7cf65f76c8313",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/3b89f7e5c54528506b9a035883e7cf65f76c8313"
+    },
+    {
+      "path": "cmake/modules",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "97530617191f7984c14151271c4b94cdc0e69748",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/97530617191f7984c14151271c4b94cdc0e69748"
+    },
+    {
+      "path": "cmake/modules/CheckFileOffsetBits.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d948fecf2b4e9982753be79d504ed78a9b424ad6",
+      "size": 295,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/d948fecf2b4e9982753be79d504ed78a9b424ad6"
+    },
+    {
+      "path": "cmake/modules/CheckFileOffsetBits.cmake",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8a74b9e11f9d083d8d2ea662e9187bf6547116a5",
+      "size": 1978,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/8a74b9e11f9d083d8d2ea662e9187bf6547116a5"
+    },
+    {
+      "path": "cmake/modules/FindAsan.cmake",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "064b5b6b39363b2f13662b0048b2b43d40e89c87",
+      "size": 3226,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/064b5b6b39363b2f13662b0048b2b43d40e89c87"
+    },
+    {
+      "path": "cmark-gfm-config.cmake.in",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d60713ff2b15bbfe20a45ba62c71c0882356a50c",
+      "size": 159,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/d60713ff2b15bbfe20a45ba62c71c0882356a50c"
+    },
+    {
+      "path": "data",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8baa978e6a8d5c655c1d050f1ae43904b89a9461",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/8baa978e6a8d5c655c1d050f1ae43904b89a9461"
+    },
+    {
+      "path": "data/CaseFolding.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "372ee68bd814c030abfbcd5fe865a449a60538f7",
+      "size": 78161,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/372ee68bd814c030abfbcd5fe865a449a60538f7"
+    },
+    {
+      "path": "extensions",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "207cdc5166a72f6371fadb09ba57e6974fff30a3",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/207cdc5166a72f6371fadb09ba57e6974fff30a3"
+    },
+    {
+      "path": "extensions/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2ca1e4221b1520b0844ed48b7c56b729ffa59441",
+      "size": 1235,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/2ca1e4221b1520b0844ed48b7c56b729ffa59441"
+    },
+    {
+      "path": "extensions/autolink.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bba666b9da36a497976fc8c996aebc10a3694d4e",
+      "size": 15215,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/bba666b9da36a497976fc8c996aebc10a3694d4e"
+    },
+    {
+      "path": "extensions/autolink.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e179379dd9266a806648e15ffb116a5582f2678",
+      "size": 164,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/4e179379dd9266a806648e15ffb116a5582f2678"
+    },
+    {
+      "path": "extensions/core-extensions.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "34425511a94719b87e878ce0308f4e9d7fc7713e",
+      "size": 1001,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/34425511a94719b87e878ce0308f4e9d7fc7713e"
+    },
+    {
+      "path": "extensions/ext_scanners.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0d3ba28814e9f5b6bf35cc18fc36baf9ca8ae897",
+      "size": 20246,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/0d3ba28814e9f5b6bf35cc18fc36baf9ca8ae897"
+    },
+    {
+      "path": "extensions/ext_scanners.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6dd4a725d3d9953da39aa03dad3aa5b7dbdbbed7",
+      "size": 900,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/6dd4a725d3d9953da39aa03dad3aa5b7dbdbbed7"
+    },
+    {
+      "path": "extensions/ext_scanners.re",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9144e5b4821d93968be6f110f7222a57d8370ba6",
+      "size": 2219,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/9144e5b4821d93968be6f110f7222a57d8370ba6"
+    },
+    {
+      "path": "extensions/include",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "33fa12362b003698a4387427362682aca408628e",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/33fa12362b003698a4387427362682aca408628e"
+    },
+    {
+      "path": "extensions/include/cmark-gfm-core-extensions.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "54fd09ea6bd6a0d09a0c4f9d64a3b18868d2b5cc",
+      "size": 2691,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/54fd09ea6bd6a0d09a0c4f9d64a3b18868d2b5cc"
+    },
+    {
+      "path": "extensions/include/module.modulemap",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7bb1bd79ac1c83f1e29af8c85e1d3270ba8f9ef6",
+      "size": 73,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/7bb1bd79ac1c83f1e29af8c85e1d3270ba8f9ef6"
+    },
+    {
+      "path": "extensions/strikethrough.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "436e515f014a61d5bb227ff5faf817701fd41477",
+      "size": 5877,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/436e515f014a61d5bb227ff5faf817701fd41477"
+    },
+    {
+      "path": "extensions/strikethrough.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a52a2b4ac867ab9a7393a2c767ace79b3dd15fc6",
+      "size": 228,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/a52a2b4ac867ab9a7393a2c767ace79b3dd15fc6"
+    },
+    {
+      "path": "extensions/table.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c84f863e7a19197cda38fa7ee22328e0c2c3d066",
+      "size": 38662,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/c84f863e7a19197cda38fa7ee22328e0c2c3d066"
+    },
+    {
+      "path": "extensions/table.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f6a0634f02629c0223c4ddd7a3a037baa08b40a7",
+      "size": 247,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/f6a0634f02629c0223c4ddd7a3a037baa08b40a7"
+    },
+    {
+      "path": "extensions/tagfilter.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "262352e0c4c2537d3b43913c4394a269f42ba976",
+      "size": 1250,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/262352e0c4c2537d3b43913c4394a269f42ba976"
+    },
+    {
+      "path": "extensions/tagfilter.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9a5f388d4e20dbc2c7180beb80b2f179afb896ff",
+      "size": 167,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/9a5f388d4e20dbc2c7180beb80b2f179afb896ff"
+    },
+    {
+      "path": "extensions/tasklist.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d6d9fe66464378d7c03c593c67f5518e330727cb",
+      "size": 5526,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/d6d9fe66464378d7c03c593c67f5518e330727cb"
+    },
+    {
+      "path": "extensions/tasklist.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26e9d96d25b7a51ea2faba2383312fde3a1ebac9",
+      "size": 144,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/26e9d96d25b7a51ea2faba2383312fde3a1ebac9"
+    },
+    {
+      "path": "fuzz",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dcaacd5c2693ae85759c452c23bc59d69b81efe1",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/dcaacd5c2693ae85759c452c23bc59d69b81efe1"
+    },
+    {
+      "path": "fuzz/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e4e7b51850f899e24bb5403c96eb1cba6e9078dd",
+      "size": 329,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/e4e7b51850f899e24bb5403c96eb1cba6e9078dd"
+    },
+    {
+      "path": "fuzz/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f77da2af3a12062f224303617d91078d02450c4b",
+      "size": 391,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/f77da2af3a12062f224303617d91078d02450c4b"
+    },
+    {
+      "path": "fuzz/fuzz_quadratic.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "523c0f444ac09f95296028812a3acef16e1efe17",
+      "size": 3284,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/523c0f444ac09f95296028812a3acef16e1efe17"
+    },
+    {
+      "path": "fuzz/fuzz_quadratic_brackets.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c1646464774ea9f0c4e4fcb916ea00546af421c",
+      "size": 3807,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/5c1646464774ea9f0c4e4fcb916ea00546af421c"
+    },
+    {
+      "path": "fuzz/fuzzloop.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "ff4a01b07296e60c3ab9b0af56e5987180af6b5a",
+      "size": 734,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/ff4a01b07296e60c3ab9b0af56e5987180af6b5a"
+    },
+    {
+      "path": "man",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "912f71c2f79d7fcf81086975b526cf25e31fa3cc",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/912f71c2f79d7fcf81086975b526cf25e31fa3cc"
+    },
+    {
+      "path": "man/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e47c635832ac25881b2904ae1ff4e3e3379359cb",
+      "size": 150,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/e47c635832ac25881b2904ae1ff4e3e3379359cb"
+    },
+    {
+      "path": "man/make_man_page.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d95620252c5d6bc3827fa07735146e45ac1ca18c",
+      "size": 4708,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/d95620252c5d6bc3827fa07735146e45ac1ca18c"
+    },
+    {
+      "path": "man/man1",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fe8ad1b39a4f3ae9b17966e82a05631b783a3855",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/fe8ad1b39a4f3ae9b17966e82a05631b783a3855"
+    },
+    {
+      "path": "man/man1/cmark-gfm.1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4fca627324a66de5d166d97b33b1ed4b828228ce",
+      "size": 2599,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/4fca627324a66de5d166d97b33b1ed4b828228ce"
+    },
+    {
+      "path": "man/man3",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "879832f16fe0288b8a715f7be69ef7c66cfc29d3",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/879832f16fe0288b8a715f7be69ef7c66cfc29d3"
+    },
+    {
+      "path": "man/man3/cmark-gfm.3",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69af42e63c72eb1a006b46dc6f3752a158bb50d6",
+      "size": 24479,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/69af42e63c72eb1a006b46dc6f3752a158bb50d6"
+    },
+    {
+      "path": "nmake.bat",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd4045326c251423aa7867be02f09d66ddba58b1",
+      "size": 41,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/cd4045326c251423aa7867be02f09d66ddba58b1"
+    },
+    {
+      "path": "src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "786c7692d07d5f6b8450743b88a28935f2a94fe5",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/786c7692d07d5f6b8450743b88a28935f2a94fe5"
+    },
+    {
+      "path": "src/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "deee8dcbb41a5f80a0efcf0b07123612bb4fb8bc",
+      "size": 2593,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/deee8dcbb41a5f80a0efcf0b07123612bb4fb8bc"
+    },
+    {
+      "path": "src/arena.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "86bf5b749ba0b9c345338024d36b76a41ad72439",
+      "size": 2580,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/86bf5b749ba0b9c345338024d36b76a41ad72439"
+    },
+    {
+      "path": "src/blocks.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1efd8fd0166ed923e6284188eaaa53c6a1263073",
+      "size": 52990,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/1efd8fd0166ed923e6284188eaaa53c6a1263073"
+    },
+    {
+      "path": "src/buffer.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5adfa30548b8d205db12f6686b5517c958a0719e",
+      "size": 6516,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/5adfa30548b8d205db12f6686b5517c958a0719e"
+    },
+    {
+      "path": "src/case_fold_switch.inc",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "28e223e14dcd0dba2070f5d0cbb2dc6dd6dc4bd1",
+      "size": 86103,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/28e223e14dcd0dba2070f5d0cbb2dc6dd6dc4bd1"
+    },
+    {
+      "path": "src/cmark.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2619f4299d37b4a7a067f0ba7c333ca627aa1e9",
+      "size": 1316,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/f2619f4299d37b4a7a067f0ba7c333ca627aa1e9"
+    },
+    {
+      "path": "src/cmark_ctype.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c0c4d5b037b7750c3441aee13fa59d8fda28483e",
+      "size": 1745,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/c0c4d5b037b7750c3441aee13fa59d8fda28483e"
+    },
+    {
+      "path": "src/commonmark.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dee18b4d9b19e083220a749b38cb55d62e74ef50",
+      "size": 14590,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/dee18b4d9b19e083220a749b38cb55d62e74ef50"
+    },
+    {
+      "path": "src/config.h.in",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ad2c4b6c897da5eb8b4625a4fd704ebcf62ce967",
+      "size": 155,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/ad2c4b6c897da5eb8b4625a4fd704ebcf62ce967"
+    },
+    {
+      "path": "src/entities.inc",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7c36e26da0b5318049feda1a595335a7d2a795e",
+      "size": 102718,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/a7c36e26da0b5318049feda1a595335a7d2a795e"
+    },
+    {
+      "path": "src/footnotes.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2b745f797682f2957a362a7d9b872aab23d92f0",
+      "size": 1784,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/c2b745f797682f2957a362a7d9b872aab23d92f0"
+    },
+    {
+      "path": "src/houdini_href_e.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bff3c612f240ea217c5a6cd45b6011b914bea020",
+      "size": 3204,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/bff3c612f240ea217c5a6cd45b6011b914bea020"
+    },
+    {
+      "path": "src/houdini_html_e.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bda1efcd2b2a60fc4ebd1ccf722835363c4dd306",
+      "size": 2287,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/bda1efcd2b2a60fc4ebd1ccf722835363c4dd306"
+    },
+    {
+      "path": "src/houdini_html_u.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0657493ced01879707904860e07ff0b6ef2508a9",
+      "size": 3800,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/0657493ced01879707904860e07ff0b6ef2508a9"
+    },
+    {
+      "path": "src/html.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e6da746744deb878d53b35c2913f02c211b0c85a",
+      "size": 16038,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/e6da746744deb878d53b35c2913f02c211b0c85a"
+    },
+    {
+      "path": "src/include",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1dba0eb9efb87a28a243d71f8d6ebbfd91b43f00",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/1dba0eb9efb87a28a243d71f8d6ebbfd91b43f00"
+    },
+    {
+      "path": "src/include/buffer.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3926b65496e3aecd2c1ad5682101fecf9fb3e935",
+      "size": 2758,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/3926b65496e3aecd2c1ad5682101fecf9fb3e935"
+    },
+    {
+      "path": "src/include/chunk.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bc93a8753addae65b09faf4bd6b832c061bf93d7",
+      "size": 3219,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/bc93a8753addae65b09faf4bd6b832c061bf93d7"
+    },
+    {
+      "path": "src/include/cmark-gfm-extension_api.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d12c50a2bdb4c98c75d7ce8c386204ee58a6fa89",
+      "size": 27240,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/d12c50a2bdb4c98c75d7ce8c386204ee58a6fa89"
+    },
+    {
+      "path": "src/include/cmark-gfm.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce2c3b113471fd0e596d40fe1ffeeeff540d9073",
+      "size": 28954,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/ce2c3b113471fd0e596d40fe1ffeeeff540d9073"
+    },
+    {
+      "path": "src/include/cmark-gfm_config.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4a17341f3cbb8423caf1b8c427ffd5d7160351c9",
+      "size": 577,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/4a17341f3cbb8423caf1b8c427ffd5d7160351c9"
+    },
+    {
+      "path": "src/include/cmark-gfm_version.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf4dfee03aa44ac9bbafcad11eac4d3a43593fd4",
+      "size": 181,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/cf4dfee03aa44ac9bbafcad11eac4d3a43593fd4"
+    },
+    {
+      "path": "src/include/cmark_ctype.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26418702f7131e3c36bdcd9d3d2b0e83589d7141",
+      "size": 513,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/26418702f7131e3c36bdcd9d3d2b0e83589d7141"
+    },
+    {
+      "path": "src/include/export.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61ea28cdb09571d835615af0e5a801159ac4dedd",
+      "size": 1157,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/61ea28cdb09571d835615af0e5a801159ac4dedd"
+    },
+    {
+      "path": "src/include/footnotes.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64e2901e353bddcad21bcc83553d915fec7fb624",
+      "size": 450,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/64e2901e353bddcad21bcc83553d915fec7fb624"
+    },
+    {
+      "path": "src/include/houdini.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e55b77fd80e9a6a86c004250c0fcacdd75707417",
+      "size": 1379,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/e55b77fd80e9a6a86c004250c0fcacdd75707417"
+    },
+    {
+      "path": "src/include/html.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fea9c67bf34113d2415b481815b9eb9a88eec4b9",
+      "size": 710,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/fea9c67bf34113d2415b481815b9eb9a88eec4b9"
+    },
+    {
+      "path": "src/include/inlines.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "84090e89d7a261a880fcd8155ffea30159d17a6f",
+      "size": 1264,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/84090e89d7a261a880fcd8155ffea30159d17a6f"
+    },
+    {
+      "path": "src/include/iterator.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "39040a4cc8f1011d8174379fab1fe7b5af657958",
+      "size": 348,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/39040a4cc8f1011d8174379fab1fe7b5af657958"
+    },
+    {
+      "path": "src/include/map.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc9b1f30c36cbd6b9142458905f3d34ac5c8aef2",
+      "size": 850,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/cc9b1f30c36cbd6b9142458905f3d34ac5c8aef2"
+    },
+    {
+      "path": "src/include/module.modulemap",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8d9e8e80dfddeb6422a69fb922a5a2c96d184d8",
+      "size": 568,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/b8d9e8e80dfddeb6422a69fb922a5a2c96d184d8"
+    },
+    {
+      "path": "src/include/mutex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "31933af68aaa8baab6825e7b28dbedac9375b2ac",
+      "size": 1974,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/31933af68aaa8baab6825e7b28dbedac9375b2ac"
+    },
+    {
+      "path": "src/include/node.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "292a724f57b18df3f7166ab4d89201135c12165e",
+      "size": 4101,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/292a724f57b18df3f7166ab4d89201135c12165e"
+    },
+    {
+      "path": "src/include/parser.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e524bf73e1f9081393d8b0f0ecb110a6734d06a7",
+      "size": 2093,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/e524bf73e1f9081393d8b0f0ecb110a6734d06a7"
+    },
+    {
+      "path": "src/include/plugin.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "75ef0b6c94ddeadd769545484920996038c894da",
+      "size": 511,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/75ef0b6c94ddeadd769545484920996038c894da"
+    },
+    {
+      "path": "src/include/references.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "03d985f82df499f5365720886e3f68f5026217a2",
+      "size": 696,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/03d985f82df499f5365720886e3f68f5026217a2"
+    },
+    {
+      "path": "src/include/registry.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a1ad6dd75594974c0bc1eca7e5703264be17f66",
+      "size": 394,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/1a1ad6dd75594974c0bc1eca7e5703264be17f66"
+    },
+    {
+      "path": "src/include/render.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b15e78b2d2ff2f9788456cc30d4739ddca34af9",
+      "size": 1695,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/9b15e78b2d2ff2f9788456cc30d4739ddca34af9"
+    },
+    {
+      "path": "src/include/scanners.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e6a10aebdad3cbc23d7aa54fb10b1e2d51572dd",
+      "size": 3504,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/7e6a10aebdad3cbc23d7aa54fb10b1e2d51572dd"
+    },
+    {
+      "path": "src/include/syntax_extension.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ccb6ce3575c71382ff221a6ed9393d75098d063",
+      "size": 1419,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/4ccb6ce3575c71382ff221a6ed9393d75098d063"
+    },
+    {
+      "path": "src/include/utf8.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04ec1611b8663bf2c3f7b787d992b86a3bb34dc4",
+      "size": 727,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/04ec1611b8663bf2c3f7b787d992b86a3bb34dc4"
+    },
+    {
+      "path": "src/inlines.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5fee895d650a1f86782a03a338d0cb48b1f87379",
+      "size": 62977,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/5fee895d650a1f86782a03a338d0cb48b1f87379"
+    },
+    {
+      "path": "src/iterator.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d8c0eade550388357eb77aae915e86d7f4a3bb24",
+      "size": 4486,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/d8c0eade550388357eb77aae915e86d7f4a3bb24"
+    },
+    {
+      "path": "src/latex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b4df8d0d40fb02d9873a9873871639fece7e05ef",
+      "size": 11088,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/b4df8d0d40fb02d9873a9873871639fece7e05ef"
+    },
+    {
+      "path": "src/libcmark-gfm.pc.in",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "46fff31a23bb643a8fec3abab7260319b05651c1",
+      "size": 372,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/46fff31a23bb643a8fec3abab7260319b05651c1"
+    },
+    {
+      "path": "src/linked_list.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8c26dc55753fd5ccf870aa522288e57b4a28791f",
+      "size": 769,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/8c26dc55753fd5ccf870aa522288e57b4a28791f"
+    },
+    {
+      "path": "src/man.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b92cdb3196314c882c307bb3769ac85339125df3",
+      "size": 6305,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/b92cdb3196314c882c307bb3769ac85339125df3"
+    },
+    {
+      "path": "src/map.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f60f8fc608bcbccf2f1401659c71a09290e46e5c",
+      "size": 3077,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/f60f8fc608bcbccf2f1401659c71a09290e46e5c"
+    },
+    {
+      "path": "src/node.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "967b1b9003027a48635a8006638a7fb34e3f732e",
+      "size": 24914,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/967b1b9003027a48635a8006638a7fb34e3f732e"
+    },
+    {
+      "path": "src/plaintext.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f464ac33397d7b739352ba5b123381732f5bd7c0",
+      "size": 5989,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/f464ac33397d7b739352ba5b123381732f5bd7c0"
+    },
+    {
+      "path": "src/plugin.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3992fe197071cbbe9de0b9e7c02e91efe79694eb",
+      "size": 1008,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/3992fe197071cbbe9de0b9e7c02e91efe79694eb"
+    },
+    {
+      "path": "src/references.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6dec0637a5cf5df775fdbc6c6fd3dfefec263731",
+      "size": 2139,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/6dec0637a5cf5df775fdbc6c6fd3dfefec263731"
+    },
+    {
+      "path": "src/registry.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "91f79530acf82db92cecd73dff6ce951d7b2788a",
+      "size": 2016,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/91f79530acf82db92cecd73dff6ce951d7b2788a"
+    },
+    {
+      "path": "src/render.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cdcb17e280ae584578e9acb2c9393dce6a1ae076",
+      "size": 7260,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/cdcb17e280ae584578e9acb2c9393dce6a1ae076"
+    },
+    {
+      "path": "src/scanners.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19720601de2141909a3ed7815e2642fcbb82f7ab",
+      "size": 288995,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/19720601de2141909a3ed7815e2642fcbb82f7ab"
+    },
+    {
+      "path": "src/scanners.re",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ac4b9cf4ca023e0b24522fd2d5d3b04cb26d6d9b",
+      "size": 9975,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/ac4b9cf4ca023e0b24522fd2d5d3b04cb26d6d9b"
+    },
+    {
+      "path": "src/syntax_extension.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "361c99333752da32d11f4518118a772a86467d1e",
+      "size": 5843,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/361c99333752da32d11f4518118a772a86467d1e"
+    },
+    {
+      "path": "src/utf8.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c29bbf770b4d87f3833fbd73c47ad916f3564075",
+      "size": 10121,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/c29bbf770b4d87f3833fbd73c47ad916f3564075"
+    },
+    {
+      "path": "src/xml.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b3ed49b33d5c0bb597b4d5ee4fcced431dcb1fcb",
+      "size": 5879,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/b3ed49b33d5c0bb597b4d5ee4fcced431dcb1fcb"
+    },
+    {
+      "path": "suppressions",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d03ae85320df94a966cc138bac10fa7eca93ede0",
+      "size": 116,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/d03ae85320df94a966cc138bac10fa7eca93ede0"
+    },
+    {
+      "path": "test",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dbb7a9c00958b5efef58996e5f182684c8c8eace",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/dbb7a9c00958b5efef58996e5f182684c8c8eace"
+    },
+    {
+      "path": "test/CMakeLists.txt",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "2fbbd4d717a8e21ada3ab770566b99f743fa3187",
+      "size": 5924,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/2fbbd4d717a8e21ada3ab770566b99f743fa3187"
+    },
+    {
+      "path": "test/afl_test_cases",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2502687a602a563319dc13e8508762a5966f3cc8",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/2502687a602a563319dc13e8508762a5966f3cc8"
+    },
+    {
+      "path": "test/afl_test_cases/test.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4156a2aef1819896e28273afe864e5e6eac1f49d",
+      "size": 382,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/4156a2aef1819896e28273afe864e5e6eac1f49d"
+    },
+    {
+      "path": "test/cmark-fuzz.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0a6dc3da9ac77722cb2712f45c65211231e5175d",
+      "size": 1828,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/0a6dc3da9ac77722cb2712f45c65211231e5175d"
+    },
+    {
+      "path": "test/cmark.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b0eb20dbe2af6cacfac0aa46856a373d0e03ba08",
+      "size": 4167,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/b0eb20dbe2af6cacfac0aa46856a373d0e03ba08"
+    },
+    {
+      "path": "test/entity_tests.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3abb3b8c02d29cb0ebf67c88405ada16788f5b66",
+      "size": 1800,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/3abb3b8c02d29cb0ebf67c88405ada16788f5b66"
+    },
+    {
+      "path": "test/extensions-full-info-string.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aeb4f445dafd0f28101dc1220033c885eb1662bb",
+      "size": 1527,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/aeb4f445dafd0f28101dc1220033c885eb1662bb"
+    },
+    {
+      "path": "test/extensions-table-prefer-style-attributes.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0379def1b95987530b4d7b8a0f99f0e6275a043b",
+      "size": 741,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/0379def1b95987530b4d7b8a0f99f0e6275a043b"
+    },
+    {
+      "path": "test/extensions.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19c06d5fa3f38f66d8cade579136bb37870362af",
+      "size": 21274,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/19c06d5fa3f38f66d8cade579136bb37870362af"
+    },
+    {
+      "path": "test/fuzzing_dictionary",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "448c448f104f379316f8ccfa76e888943208b7ab",
+      "size": 1267,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/448c448f104f379316f8ccfa76e888943208b7ab"
+    },
+    {
+      "path": "test/normalize.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b7fd9b2455dae9b97f3ca993c1ae39e5b246b6bd",
+      "size": 6508,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/b7fd9b2455dae9b97f3ca993c1ae39e5b246b6bd"
+    },
+    {
+      "path": "test/pathological_tests.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "37ff14712ec07ffb4797434d16c8b28ac30e4587",
+      "size": 5908,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/37ff14712ec07ffb4797434d16c8b28ac30e4587"
+    },
+    {
+      "path": "test/regression.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ec493d3dab616df4d594246ee5e381b8ef6236f",
+      "size": 10806,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/0ec493d3dab616df4d594246ee5e381b8ef6236f"
+    },
+    {
+      "path": "test/roundtrip_tests.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4fe817fd67a10f02071538e259b9c62a4f2c1735",
+      "size": 2199,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/4fe817fd67a10f02071538e259b9c62a4f2c1735"
+    },
+    {
+      "path": "test/run-cmark-fuzz",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "75100b8b16b5226e2ccda9d8f6683731b0e7dd8b",
+      "size": 165,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/75100b8b16b5226e2ccda9d8f6683731b0e7dd8b"
+    },
+    {
+      "path": "test/smart_punct.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fd55e6227b9fcfe8a6dd4fb93fc9196d71996470",
+      "size": 4175,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/fd55e6227b9fcfe8a6dd4fb93fc9196d71996470"
+    },
+    {
+      "path": "test/spec.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d42f3369ec269414f5285e1270fcf1fc488b1c07",
+      "size": 216680,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/d42f3369ec269414f5285e1270fcf1fc488b1c07"
+    },
+    {
+      "path": "test/spec_tests.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "194c51043b2c64077862c5fe9235f17adde66a18",
+      "size": 6427,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/194c51043b2c64077862c5fe9235f17adde66a18"
+    },
+    {
+      "path": "toolchain-mingw32.cmake",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c1c6971d9f286fd50a8b70636916cac4de9e4b86",
+      "size": 664,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/c1c6971d9f286fd50a8b70636916cac4de9e4b86"
+    },
+    {
+      "path": "tools",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "48bc6d2a7ec02c3ec8af74c8f4e5bf67ced01473",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/48bc6d2a7ec02c3ec8af74c8f4e5bf67ced01473"
+    },
+    {
+      "path": "tools/Dockerfile",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "99248e354491c8293749209d115b16406d9ca9ef",
+      "size": 820,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/99248e354491c8293749209d115b16406d9ca9ef"
+    },
+    {
+      "path": "tools/appveyor-build.bat",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73d555b52b037830de7e9138dab0b4846f1def3b",
+      "size": 253,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/73d555b52b037830de7e9138dab0b4846f1def3b"
+    },
+    {
+      "path": "tools/make_entities_inc.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b8ee4113e4bfb0875fc1209be0e8d9d7e55e01e",
+      "size": 957,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/7b8ee4113e4bfb0875fc1209be0e8d9d7e55e01e"
+    },
+    {
+      "path": "tools/mkcasefold.pl",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "740ce77a60362e656b7a17dc8ba78be4d7af142f",
+      "size": 525,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/740ce77a60362e656b7a17dc8ba78be4d7af142f"
+    },
+    {
+      "path": "tools/xml2md.xsl",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0122e5f7128683d1374a3b7ab6bcdca2609a7f7a",
+      "size": 10028,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/0122e5f7128683d1374a3b7ab6bcdca2609a7f7a"
+    },
+    {
+      "path": "tools/xml2md_gfm.xsl",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d564b5c134f50bf042e3135a3c66c3911b01a115",
+      "size": 1910,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/d564b5c134f50bf042e3135a3c66c3911b01a115"
+    },
+    {
+      "path": "why-cmark-and-not-x.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3fdb4e57a901c40788fbd53e83f32929bf0c9c09",
+      "size": 1590,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/3fdb4e57a901c40788fbd53e83f32929bf0c9c09"
+    },
+    {
+      "path": "wrappers",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "256ca831a19fd31a32f383ddf5b3bcb75f72fdd7",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/trees/256ca831a19fd31a32f383ddf5b3bcb75f72fdd7"
+    },
+    {
+      "path": "wrappers/wrapper.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0a9b8b5be30b0979e6e0171171be4d62d41a6636",
+      "size": 102,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/0a9b8b5be30b0979e6e0171171be4d62d41a6636"
+    },
+    {
+      "path": "wrappers/wrapper.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "98e7f2b4697f3282187b061ed4b3324522f033b6",
+      "size": 913,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/98e7f2b4697f3282187b061ed4b3324522f033b6"
+    },
+    {
+      "path": "wrappers/wrapper.rb",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "2359366f347b3e7ef5b20f97d329883de345f466",
+      "size": 316,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/2359366f347b3e7ef5b20f97d329883de345f466"
+    },
+    {
+      "path": "wrappers/wrapper.rkt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1ecce17f32ea10b480c26727fb1139add1a91143",
+      "size": 8625,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/1ecce17f32ea10b480c26727fb1139add1a91143"
+    },
+    {
+      "path": "wrappers/wrapper_ext.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "f08cc20767e1777101c00617281008538d4cc715",
+      "size": 3310,
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/blobs/f08cc20767e1777101c00617281008538d4cc715"
+    }
+  ],
+  "truncated": false
+}

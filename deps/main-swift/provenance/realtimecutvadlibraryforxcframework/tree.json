@@ -1,0 +1,23 @@
+{
+  "sha": "9607ad9bc7eecca60d3af6b1be139ee5b5174c9c",
+  "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibraryForXCFramework/git/trees/9607ad9bc7eecca60d3af6b1be139ee5b5174c9c",
+  "tree": [
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "131af4d7007efb0bc917ff2d9de11d3ef7ae7806",
+      "size": 1072,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibraryForXCFramework/git/blobs/131af4d7007efb0bc917ff2d9de11d3ef7ae7806"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5fd0bc0751f4e0802907ac994410ab9a1a757751",
+      "size": 3972,
+      "url": "https://api.github.com/repos/helloooideeeeea/RealTimeCutVADLibraryForXCFramework/git/blobs/5fd0bc0751f4e0802907ac994410ab9a1a757751"
+    }
+  ],
+  "truncated": false
+}

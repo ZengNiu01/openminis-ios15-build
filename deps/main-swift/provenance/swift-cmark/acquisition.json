@@ -1,0 +1,24 @@
+{
+  "identity": "swift-cmark",
+  "repository": "https://github.com/swiftlang/swift-cmark",
+  "tag": "0.9.0",
+  "version": "0.9.0",
+  "revision": "08ddb528923cc1a6527e02b7a1aee9e516ca749a",
+  "tagObjectChain": [
+    {
+      "sha": "08ddb528923cc1a6527e02b7a1aee9e516ca749a",
+      "type": "commit",
+      "url": "https://api.github.com/repos/swiftlang/swift-cmark/git/commits/08ddb528923cc1a6527e02b7a1aee9e516ca749a"
+    }
+  ],
+  "tree": "15395b13f57670f7b99bf9c077f6294bc8b3ff74",
+  "archiveURL": "https://codeload.github.com/swiftlang/swift-cmark/tar.gz/08ddb528923cc1a6527e02b7a1aee9e516ca749a",
+  "archiveSHA256": "84bbb47d2c2ef9144786916bdce22b01dd5bd1d724ba0ec7b7b794e94616a73d",
+  "archiveBytes": 308587,
+  "gitBlobsChecked": 167,
+  "mismatches": [],
+  "gitlinks": [],
+  "acquiredAtUTC": "2026-12-06T03:37:26Z",
+  "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+  "cryptographicSignatureVerified": false
+}

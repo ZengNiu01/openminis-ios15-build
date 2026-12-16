@@ -1,0 +1,24 @@
+{
+  "identity": "swift-atomics",
+  "repository": "https://github.com/apple/swift-atomics",
+  "tag": "1.2.0",
+  "version": "1.2.0",
+  "revision": "cd142fd2f64be2100422d658e7411e39489da985",
+  "tagObjectChain": [
+    {
+      "sha": "cd142fd2f64be2100422d658e7411e39489da985",
+      "type": "commit",
+      "url": "https://api.github.com/repos/apple/swift-atomics/git/commits/cd142fd2f64be2100422d658e7411e39489da985"
+    }
+  ],
+  "tree": "52ce49bc5b1c4e5c4fcef51b1af805df5659a02e",
+  "archiveURL": "https://codeload.github.com/apple/swift-atomics/tar.gz/cd142fd2f64be2100422d658e7411e39489da985",
+  "archiveSHA256": "363bd6c906ae75641387a20f568f804026825bf35d53712a96fb8a7a3ed64546",
+  "archiveBytes": 196803,
+  "gitBlobsChecked": 147,
+  "mismatches": [],
+  "gitlinks": [],
+  "acquiredAtUTC": "2026-12-06T03:41:58Z",
+  "method": "official HTTPS Git ref -> peeled commit -> tree; every archive blob checked against official Git tree; no fetched code executed",
+  "cryptographicSignatureVerified": false
+}

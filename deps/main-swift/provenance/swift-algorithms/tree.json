@@ -1,0 +1,781 @@
+{
+  "sha": "b14b7f4c528c942f121c8b860b9410b2bf57825e",
+  "url": "https://api.github.com/repos/apple/swift-algorithms/git/trees/b14b7f4c528c942f121c8b860b9410b2bf57825e",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "24e674daea225ef7a9d688b41593afa576f64a61",
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/trees/24e674daea225ef7a9d688b41593afa576f64a61"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f0caebf139037c99713e888f541d6d360d1e3e15",
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/trees/f0caebf139037c99713e888f541d6d360d1e3e15"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/BUG_REPORT.md",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "9e895583756546930d9b580e04c1533e4c376b5e",
+      "size": 1225,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/9e895583756546930d9b580e04c1533e4c376b5e"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/FEATURE_REQUEST.md",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8fbe390b345e3508d5c94c2716e9aed0d1d447a2",
+      "size": 505,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/8fbe390b345e3508d5c94c2716e9aed0d1d447a2"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0292a17a6e591c0499b97bdc699ec7c219247351",
+      "size": 200,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/0292a17a6e591c0499b97bdc699ec7c219247351"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2b39e7650af1c35a8b83b7921c287d17df41910",
+      "size": 892,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/c2b39e7650af1c35a8b83b7921c287d17df41910"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7bbd67d3766e0c0e0e323ea9fc27e49f4320cabc",
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/trees/7bbd67d3766e0c0e0e323ea9fc27e49f4320cabc"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE/NEW.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c947b63cd9a9f5e7155a6ca10d0af49e3fe872bf",
+      "size": 1342,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/c947b63cd9a9f5e7155a6ca10d0af49e3fe872bf"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d34581a6a9a78a54c58616bcb0d808a12de05dd8",
+      "size": 80,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/d34581a6a9a78a54c58616bcb0d808a12de05dd8"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b070cf5aa755a29c1be819c00ece16fc4c90ee30",
+      "size": 14940,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/b070cf5aa755a29c1be819c00ece16fc4c90ee30"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b0a6035582f1c83c23011c1190bb23846a824fe",
+      "size": 3329,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/2b0a6035582f1c83c23011c1190bb23846a824fe"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e36bf969f0cb9a57caf42b70ec3d73de116a7023",
+      "size": 468,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/e36bf969f0cb9a57caf42b70ec3d73de116a7023"
+    },
+    {
+      "path": "Guides",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "be084672cdb9615979f448f8a24822c26e283787",
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/trees/be084672cdb9615979f448f8a24822c26e283787"
+    },
+    {
+      "path": "Guides/AdjacentPairs.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "32a6652dee6e26f75e6243797628e7bab5f31a90",
+      "size": 1959,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/32a6652dee6e26f75e6243797628e7bab5f31a90"
+    },
+    {
+      "path": "Guides/Chain.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce5671cfd38cc576b5676bba8834fb51426b98d7",
+      "size": 1923,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/ce5671cfd38cc576b5676bba8834fb51426b98d7"
+    },
+    {
+      "path": "Guides/Chunked.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4b230c08fabed58c24f56b49af4c3a9520d4d16f",
+      "size": 4782,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/4b230c08fabed58c24f56b49af4c3a9520d4d16f"
+    },
+    {
+      "path": "Guides/Combinations.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2428ae9c3f41f5748c842a0434429e50c8a3c33b",
+      "size": 3301,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/2428ae9c3f41f5748c842a0434429e50c8a3c33b"
+    },
+    {
+      "path": "Guides/Compacted.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0398a3f62b072c215ada10b280597ddff4aa99d0",
+      "size": 1674,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/0398a3f62b072c215ada10b280597ddff4aa99d0"
+    },
+    {
+      "path": "Guides/Cycle.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4c9bbf2b28ef3784d75275882a2a8a35de318093",
+      "size": 2080,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/4c9bbf2b28ef3784d75275882a2a8a35de318093"
+    },
+    {
+      "path": "Guides/FirstNonNil.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26ed376d70612c55365e1ddcc5cffac65dfdee57",
+      "size": 2366,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/26ed376d70612c55365e1ddcc5cffac65dfdee57"
+    },
+    {
+      "path": "Guides/Indexed.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09d647c0bf572cf7dc43cd46b6a03163943e5987",
+      "size": 960,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/09d647c0bf572cf7dc43cd46b6a03163943e5987"
+    },
+    {
+      "path": "Guides/Intersperse.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "00c2b2832a6850cffa3aa653abea1942bf6c6eea",
+      "size": 1800,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/00c2b2832a6850cffa3aa653abea1942bf6c6eea"
+    },
+    {
+      "path": "Guides/Joined.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b33126fea3ab0db26daf7ea6fea0ac90926cd59",
+      "size": 3609,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/9b33126fea3ab0db26daf7ea6fea0ac90926cd59"
+    },
+    {
+      "path": "Guides/MinMax.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9cb5a74d365eab4c277e54d7f106be970ea69942",
+      "size": 3824,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/9cb5a74d365eab4c277e54d7f106be970ea69942"
+    },
+    {
+      "path": "Guides/Partition.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "393700ddc196a7d0380cf4a28dff46555af3c55c",
+      "size": 3747,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/393700ddc196a7d0380cf4a28dff46555af3c55c"
+    },
+    {
+      "path": "Guides/Permutations.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6080a0ce657c28f14967f20161627b6fd568d9b5",
+      "size": 4442,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/6080a0ce657c28f14967f20161627b6fd568d9b5"
+    },
+    {
+      "path": "Guides/Product.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "62711077c726ad0f652cb43fe20ac9c9fd69b025",
+      "size": 2525,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/62711077c726ad0f652cb43fe20ac9c9fd69b025"
+    },
+    {
+      "path": "Guides/RandomSampling.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "753e02315057c943a6ffd2d2e98a2129420430dc",
+      "size": 5873,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/753e02315057c943a6ffd2d2e98a2129420430dc"
+    },
+    {
+      "path": "Guides/Reductions.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "126ed6e61b5b4be38a0892477d2f83afacde729e",
+      "size": 5303,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/126ed6e61b5b4be38a0892477d2f83afacde729e"
+    },
+    {
+      "path": "Guides/Resources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a7680a4d71361b4b07af5789fbd2289847762811",
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/trees/a7680a4d71361b4b07af5789fbd2289847762811"
+    },
+    {
+      "path": "Guides/Resources/SortedPrefix",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c6f54479ce11468cc3ee2434b614cd8057e821d7",
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/trees/c6f54479ce11468cc3ee2434b614cd8057e821d7"
+    },
+    {
+      "path": "Guides/Resources/SortedPrefix/FewElements.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "677663ca2fb68b457c656e8145963420926d186e",
+      "size": 65815,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/677663ca2fb68b457c656e8145963420926d186e"
+    },
+    {
+      "path": "Guides/Resources/SortedPrefix/ManyElements.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "97f98cd58b16344f5b0bfa955ded4c4ba184fd77",
+      "size": 70637,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/97f98cd58b16344f5b0bfa955ded4c4ba184fd77"
+    },
+    {
+      "path": "Guides/Rotate.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c567f2ce9db8505cb634adb9d547609b348322a9",
+      "size": 2374,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/c567f2ce9db8505cb634adb9d547609b348322a9"
+    },
+    {
+      "path": "Guides/Split.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "db973061b1ba59d76fcbc81a8e0a7b67bba457f4",
+      "size": 2807,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/db973061b1ba59d76fcbc81a8e0a7b67bba457f4"
+    },
+    {
+      "path": "Guides/Stride.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7eb9e7fc8c851788c0a3c9e99529f33fb9a1a494",
+      "size": 2394,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/7eb9e7fc8c851788c0a3c9e99529f33fb9a1a494"
+    },
+    {
+      "path": "Guides/Suffix.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f772f3c7b9e19ba61f7bea771bb641478e435dcc",
+      "size": 1480,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/f772f3c7b9e19ba61f7bea771bb641478e435dcc"
+    },
+    {
+      "path": "Guides/Trim.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4eef4e5a1102ff23a2a4ee56dbd8b65d4c0701e5",
+      "size": 5950,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/4eef4e5a1102ff23a2a4ee56dbd8b65d4c0701e5"
+    },
+    {
+      "path": "Guides/Unique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "67e43776f4507967f8b8ae16a76da5f66a2d8eb3",
+      "size": 1971,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/67e43776f4507967f8b8ae16a76da5f66a2d8eb3"
+    },
+    {
+      "path": "Guides/Windows.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13e52cc5e5a61b595684cf48785eba0a5a7467de",
+      "size": 1915,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/13e52cc5e5a61b595684cf48785eba0a5a7467de"
+    },
+    {
+      "path": "LICENSE.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61b0c78195f2d00acaf658000eeca6ad406a3a29",
+      "size": 11751,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/61b0c78195f2d00acaf658000eeca6ad406a3a29"
+    },
+    {
+      "path": "Package.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5993f0ab777a3e4aa3541d9b1f3f79dd3f33ef6f",
+      "size": 1059,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/5993f0ab777a3e4aa3541d9b1f3f79dd3f33ef6f"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce07182d34ffb35e2ad92e77e5b1252b55110a3e",
+      "size": 7176,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/ce07182d34ffb35e2ad92e77e5b1252b55110a3e"
+    },
+    {
+      "path": "Sources",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ea4c97af17aa1b2e3eae3c650d0b62ba9b7d960a",
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/trees/ea4c97af17aa1b2e3eae3c650d0b62ba9b7d960a"
+    },
+    {
+      "path": "Sources/Algorithms",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6f4d29bbea3d45669afd7ebf943ef0621677d04d",
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/trees/6f4d29bbea3d45669afd7ebf943ef0621677d04d"
+    },
+    {
+      "path": "Sources/Algorithms/AdjacentPairs.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c1fd713d631e1e6e0d725379c9579d3d781f4e3",
+      "size": 8538,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/1c1fd713d631e1e6e0d725379c9579d3d781f4e3"
+    },
+    {
+      "path": "Sources/Algorithms/Chain.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "572050ec894423afcdadc369e760d3bbcbe045fb",
+      "size": 9681,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/572050ec894423afcdadc369e760d3bbcbe045fb"
+    },
+    {
+      "path": "Sources/Algorithms/Chunked.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "850ec25ff65ba12c7a27d95ba6e78bfcc3ed4a59",
+      "size": 18103,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/850ec25ff65ba12c7a27d95ba6e78bfcc3ed4a59"
+    },
+    {
+      "path": "Sources/Algorithms/Combinations.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2f26e9c723c26289d1b07b3f62e7efb229a2392d",
+      "size": 10208,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/2f26e9c723c26289d1b07b3f62e7efb229a2392d"
+    },
+    {
+      "path": "Sources/Algorithms/Compacted.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e7ba489128ca95c81ae06bb82d2b38bcb0044c1",
+      "size": 4937,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/1e7ba489128ca95c81ae06bb82d2b38bcb0044c1"
+    },
+    {
+      "path": "Sources/Algorithms/Cycle.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "23d141646b00e4b51f647340287fdefe5ec15be9",
+      "size": 6323,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/23d141646b00e4b51f647340287fdefe5ec15be9"
+    },
+    {
+      "path": "Sources/Algorithms/EitherSequence.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d28c4a10b8b90ffb60c270d1bebb94c29450f807",
+      "size": 5272,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/d28c4a10b8b90ffb60c270d1bebb94c29450f807"
+    },
+    {
+      "path": "Sources/Algorithms/FirstNonNil.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f9719f380f81e738b4b8369c91812fa3bb47dae1",
+      "size": 1636,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/f9719f380f81e738b4b8369c91812fa3bb47dae1"
+    },
+    {
+      "path": "Sources/Algorithms/FlattenCollection.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "23b8a87f6da104dce2f6b21fbf49da4b0075675d",
+      "size": 9196,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/23b8a87f6da104dce2f6b21fbf49da4b0075675d"
+    },
+    {
+      "path": "Sources/Algorithms/Indexed.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea5598a851596b03a35576410f6c6702d3f860c6",
+      "size": 3210,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/ea5598a851596b03a35576410f6c6702d3f860c6"
+    },
+    {
+      "path": "Sources/Algorithms/Intersperse.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "706c4ea23b58e3d098683a616a91ec6ffe13a499",
+      "size": 21517,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/706c4ea23b58e3d098683a616a91ec6ffe13a499"
+    },
+    {
+      "path": "Sources/Algorithms/Joined.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13f2f69b9f7ad0ed740ac4b8df6e7a2058adaae9",
+      "size": 14949,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/13f2f69b9f7ad0ed740ac4b8df6e7a2058adaae9"
+    },
+    {
+      "path": "Sources/Algorithms/MinMax.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1ca66cb96b23d1ebb8896fbe1b835215f1c6c1f8",
+      "size": 18422,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/1ca66cb96b23d1ebb8896fbe1b835215f1c6c1f8"
+    },
+    {
+      "path": "Sources/Algorithms/Partition.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "48f1b1ef1520726567540f76015f33c56f068887",
+      "size": 7146,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/48f1b1ef1520726567540f76015f33c56f068887"
+    },
+    {
+      "path": "Sources/Algorithms/Permutations.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b985cbd41bf0e6cd7d719ce76c6cc1073526018",
+      "size": 20001,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/5b985cbd41bf0e6cd7d719ce76c6cc1073526018"
+    },
+    {
+      "path": "Sources/Algorithms/Product.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d5611e99de8a8fe9dbd9a2a4f7fb3f7ef71436a7",
+      "size": 15837,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/d5611e99de8a8fe9dbd9a2a4f7fb3f7ef71436a7"
+    },
+    {
+      "path": "Sources/Algorithms/RandomSample.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "933269d077e88b1282cf5c785705f7e3633a865d",
+      "size": 8321,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/933269d077e88b1282cf5c785705f7e3633a865d"
+    },
+    {
+      "path": "Sources/Algorithms/Reductions.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d45ca0e040f2fae100726d06f280e4b6f146b88e",
+      "size": 18338,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/d45ca0e040f2fae100726d06f280e4b6f146b88e"
+    },
+    {
+      "path": "Sources/Algorithms/Rotate.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4d0fa0c0b6a1a486c44f13b37808808a6be7e6c6",
+      "size": 10577,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/4d0fa0c0b6a1a486c44f13b37808808a6be7e6c6"
+    },
+    {
+      "path": "Sources/Algorithms/Split.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a1e941a11ef8c94aeda36a0ec9118b32f1965899",
+      "size": 25521,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/a1e941a11ef8c94aeda36a0ec9118b32f1965899"
+    },
+    {
+      "path": "Sources/Algorithms/Stride.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf91612b51e9ec2dec841c5d5c7ac5113f83b25f",
+      "size": 7887,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/bf91612b51e9ec2dec841c5d5c7ac5113f83b25f"
+    },
+    {
+      "path": "Sources/Algorithms/Suffix.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c091b82de2ae2d23a7fe27058a57a45f7c012be4",
+      "size": 3231,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/c091b82de2ae2d23a7fe27058a57a45f7c012be4"
+    },
+    {
+      "path": "Sources/Algorithms/Trim.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "832216bab3be5c3699129794a5b9d77fdeea6ad2",
+      "size": 8596,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/832216bab3be5c3699129794a5b9d77fdeea6ad2"
+    },
+    {
+      "path": "Sources/Algorithms/Unique.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "074f8d05b468c665419d077906c7d3a8ddf5fd54",
+      "size": 4713,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/074f8d05b468c665419d077906c7d3a8ddf5fd54"
+    },
+    {
+      "path": "Sources/Algorithms/Windows.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bee7b8642600db8c528bd242d10eeaf586ff4ead",
+      "size": 11706,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/bee7b8642600db8c528bd242d10eeaf586ff4ead"
+    },
+    {
+      "path": "Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fce09dc75b2612bea58fd4c488b2c951b2ccbfd4",
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/trees/fce09dc75b2612bea58fd4c488b2c951b2ccbfd4"
+    },
+    {
+      "path": "Tests/LinuxMain.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "917e331043eeb0f5477f187ed3ac236028846928",
+      "size": 634,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/917e331043eeb0f5477f187ed3ac236028846928"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ee8e2e9a18b9e38db92320a18aa0d474937cbc3d",
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/trees/ee8e2e9a18b9e38db92320a18aa0d474937cbc3d"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/AdjacentPairsTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f07fe52a4048eac5e68640e2dfc20727f099b97a",
+      "size": 2580,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/f07fe52a4048eac5e68640e2dfc20727f099b97a"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/ChainTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6183cf32ced39458919d4501cf9a58cbed0de61b",
+      "size": 2264,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/6183cf32ced39458919d4501cf9a58cbed0de61b"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/ChunkedTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "811f787b712b16b1c9c618ca33171c633971e9de",
+      "size": 6600,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/811f787b712b16b1c9c618ca33171c633971e9de"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/CombinationsTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4239b7e0efccfcc62d841ff932b561663f3eec92",
+      "size": 4740,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/4239b7e0efccfcc62d841ff932b561663f3eec92"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/CompactedTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a23d01504984e72c4c061e97cf99e0d1a3e78df8",
+      "size": 1344,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/a23d01504984e72c4c061e97cf99e0d1a3e78df8"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/CycleTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6badaff8fbd92c737f39448a97a4aa0a5eaa2714",
+      "size": 2537,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/6badaff8fbd92c737f39448a97a4aa0a5eaa2714"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/FirstNonNilTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bc07a39c81d928326299b26a068d252fd5a9fe22",
+      "size": 837,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/bc07a39c81d928326299b26a068d252fd5a9fe22"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/IndexedTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c1939d8030c0d9d1497784e636f8f9161e19cacc",
+      "size": 1086,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/c1939d8030c0d9d1497784e636f8f9161e19cacc"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/IntersperseTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "49c13762daeac70887c8de9cab51943320ea1687",
+      "size": 3428,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/49c13762daeac70887c8de9cab51943320ea1687"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/JoinedTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "690659e53f0adc053a3a5febc898aaa5cfa96146",
+      "size": 4823,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/690659e53f0adc053a3a5febc898aaa5cfa96146"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/MinMaxTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ff99e05c6c37a69ba5bf040ee003e59e6b98159",
+      "size": 9251,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/6ff99e05c6c37a69ba5bf040ee003e59e6b98159"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/PartitionTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cbc0a088301a2ca6603dd997e94f41b16af87a5e",
+      "size": 4764,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/cbc0a088301a2ca6603dd997e94f41b16af87a5e"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/PermutationsTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "939378bc828a31f15be7d19dd087ac63377ac8c6",
+      "size": 5786,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/939378bc828a31f15be7d19dd087ac63377ac8c6"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/ProductTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b04932ef0be8d0029f610d6ea03c0d31b350c165",
+      "size": 1937,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/b04932ef0be8d0029f610d6ea03c0d31b350c165"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/RandomSampleTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cde4d266940c2dd8a02c3d35c70ace3aec38f891",
+      "size": 4355,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/cde4d266940c2dd8a02c3d35c70ace3aec38f891"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/ReductionsTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "76322d303ce6daf7299aaee3ec756cb148bad23e",
+      "size": 3820,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/76322d303ce6daf7299aaee3ec756cb148bad23e"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/RotateTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d369bbebb3d6fe01dfa18fd6f5fce82d3bfde89",
+      "size": 3455,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/8d369bbebb3d6fe01dfa18fd6f5fce82d3bfde89"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/SplitTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f0adad5e095d6f90f7da4264ae4a8ae2a04b1193",
+      "size": 32073,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/f0adad5e095d6f90f7da4264ae4a8ae2a04b1193"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/StrideTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cdeeafa930258b78062bd4dc042ba4501e1ace59",
+      "size": 5049,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/cdeeafa930258b78062bd4dc042ba4501e1ace59"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/SuffixTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "03ead3531f272934b19d26a959018449093ea421",
+      "size": 1986,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/03ead3531f272934b19d26a959018449093ea421"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/TestUtilities.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "68870bba2eaa4cbbebb8d92955af5e8c28b6958d",
+      "size": 17308,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/68870bba2eaa4cbbebb8d92955af5e8c28b6958d"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/TrimTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "46d38ce9838019a6fe7926bf9d393603a62e2f8b",
+      "size": 3462,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/46d38ce9838019a6fe7926bf9d393603a62e2f8b"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/UniquePermutationsTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "39b785e396e6a1d214209b5d192089fc120526f0",
+      "size": 3805,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/39b785e396e6a1d214209b5d192089fc120526f0"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/UniqueTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "96372af60c16f441c36492cca85c2b186cc5ba53",
+      "size": 1783,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/96372af60c16f441c36492cca85c2b186cc5ba53"
+    },
+    {
+      "path": "Tests/SwiftAlgorithmsTests/WindowsTests.swift",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "92db185bf8c91de99f3656475b7cb522c9536050",
+      "size": 3654,
+      "url": "https://api.github.com/repos/apple/swift-algorithms/git/blobs/92db185bf8c91de99f3656475b7cb522c9536050"
+    }
+  ],
+  "truncated": false
+}
