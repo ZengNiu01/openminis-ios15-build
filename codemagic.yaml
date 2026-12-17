@@ -13,6 +13,9 @@ workflows:
         CLOUD_MINIMUM_IOS: "15.0"
         CLOUD_PACKAGE_VERSION: "1.15.17"
     scripts:
+      - name: Install build tools
+        script: |
+          brew install ripgrep ninja llvm lld libarchive pkg-config meson go dpkg ldid zstd
       - name: Show toolchain
         script: |
           xcodebuild -version
