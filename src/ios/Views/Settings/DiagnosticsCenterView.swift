@@ -419,12 +419,12 @@ struct NativeEngineDiagnosticsView: View {
                 if let hello = model.hello {
                     MinisLabeledContent("hello", value: hello.ok ? "成功" : "失败")
                     Text(hello.text).font(.system(size: 11, design: .monospaced))
-                        .foregroundStyle(hello.ok ? .secondary : .red)
+                        .foregroundStyle(hello.ok ? Color.secondary : Color.red)
                 }
                 if let toolchain = model.toolchain {
                     MinisLabeledContent("toolchainStatus", value: toolchain.ok ? "成功" : "失败")
                     Text(toolchain.text).font(.system(size: 11, design: .monospaced))
-                        .foregroundStyle(toolchain.ok ? .secondary : .red)
+                        .foregroundStyle(toolchain.ok ? Color.secondary : Color.red)
                 }
             }
             Section {
@@ -498,7 +498,7 @@ final class SelfCheckRunner: ObservableObject {
         var permission: String?
     }
 
-    @Published private(set) var items: [Item] = Self.makeItems()
+    @Published private(set) var items: [Item] = SelfCheckRunner.makeItems()
     @Published private(set) var isRunning = false
     @Published private(set) var isPaused = false
     @Published private(set) var elapsed: Double = 0
