@@ -100,7 +100,15 @@ if [[ ! -f "$ENGINE_LOCK" ]]; then
     xcodebuild -resolvePackageDependencies -project "$WORK/DevKit/Apelin/Apelin.xcodeproj" -scheme MinisDevKitEngine -clonedSourcePackagesDirPath "$WORKROOT/engine-packages" 2>&1 | tee "$OUT/logs/engine-resolve-initial.log"
 fi
 xcodebuild -resolvePackageDependencies -project "$WORK/DevKit/Apelin/Apelin.xcodeproj" -scheme MinisDevKitEngine -clonedSourcePackagesDirPath "$WORKROOT/engine-packages" -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates 2>&1 | tee "$OUT/logs/engine-resolve.log"
+set +e
 xcodebuild -project "$WORK/src/ios/Minis.xcodeproj" -scheme Minis -derivedDataPath "$DERIVED_APP" -clonedSourcePackagesDirPath "$WORKROOT/app-packages" -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -resultBundlePath "$OUT/evidence/Minis.xcresult" "${COMMON[@]}" build 2>&1 | tee "$OUT/logs/app-build.log"
+APP_BUILD_STATUS=${PIPESTATUS[0]}
+set -e
+if [[ $APP_BUILD_STATUS -ne 0 ]]; then
+    echo "=== app build errors (last 40) ==="
+    grep -n 'error:' "$OUT/logs/app-build.log" | tail -40 || echo "(no error: lines in app-build.log)"
+    exit "$APP_BUILD_STATUS"
+fi
 # Rebuild the VAD device slice from pinned source for iOS 15.0, or reuse the
 # audited result when the pinned inputs and compiler have not changed.
 VAD_STAMP=$(python3 - <<'PY'
