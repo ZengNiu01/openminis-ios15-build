@@ -562,6 +562,11 @@ import SwiftUI
         case .reconnecting: return .orange
         case .failed: return .red
         case .idle: return .secondary
+        case .building: return .blue
+        case .installing: return .purple
+        case .respringing: return .red
+        case .compacting: return .cyan
+        case .transferring: return .indigo
         }
     }
     private func changeText(_ snapshot: ChatRunStatusSnapshot) -> String {

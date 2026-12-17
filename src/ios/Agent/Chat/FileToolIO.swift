@@ -228,6 +228,12 @@ enum FileToolIO {
         return "\(ns.localizedDescription) (\(ns.domain) \(ns.code))"
     }
 
+    /// A stale provider download error should not block content that is already
+    /// materialized and readable on this device.
+    private static func isLocallyReadable(_ url: URL) -> Bool {
+        FileManager.default.isReadableFile(atPath: url.path)
+    }
+
     /// Run `body` under a coordinated read of `url` when it is cloud-backed,
     /// or directly otherwise.
     private static func coordinatedRead<T>(_ url: URL, cancellation: Cancellation, _ body: (URL) throws -> T) throws -> T {
