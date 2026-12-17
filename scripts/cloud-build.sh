@@ -234,7 +234,10 @@ python3 scripts/cloud-package.py --app-products "$DERIVED_APP/Build/Products/Rel
 # The entitlement switcher ships as its own small package. It stays out of
 # cloud-package.py because that packager validates the main app's exact
 # structure, and it must keep working when the Minis app itself will not launch.
-bash scripts/build-minisent.sh 2>&1 | tee "$OUT/logs/minisent-build.log"
+# A failure here must not cost the main DEB: it is an add-on, so it is logged
+# and skipped rather than aborting the publish.
+bash scripts/build-minisent.sh 2>&1 | tee "$OUT/logs/minisent-build.log" \
+    || echo 'warning: minisent package failed; the main DEB is still published' >&2
 python3 - "$WORK" "$OUT" <<'PY'
 from pathlib import Path
 import hashlib,json,shutil,sys

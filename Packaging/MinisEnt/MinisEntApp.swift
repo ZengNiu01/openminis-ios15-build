@@ -48,22 +48,48 @@ final class EntModel: ObservableObject {
         guard FileManager.default.isExecutableFile(atPath: toolPath) else {
             return ToolResult(ok: false, text: "找不到 \(toolPath)。\n请确认已安装 minis-ent.deb。")
         }
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: toolPath)
-        process.arguments = args
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardError = pipe
-        do {
-            try process.run()
-        } catch {
-            return ToolResult(ok: false, text: "无法启动工具：\(error.localizedDescription)")
+        // `Process` (NSTask) does not exist in the iOS SDK, so the helper is
+        // started with posix_spawn and its output read through a pipe. The
+        // helper is setuid root; exec keeps that bit, which is why the app
+        // itself never needs to run as root.
+        var fds: [Int32] = [0, 0]
+        guard pipe(&fds) == 0 else {
+            return ToolResult(ok: false, text: "无法创建输出管道")
         }
-        process.waitUntilExit()
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        var actions: posix_spawn_file_actions_t?
+        posix_spawn_file_actions_init(&actions)
+        posix_spawn_file_actions_adddup2(&actions, fds[1], STDOUT_FILENO)
+        posix_spawn_file_actions_adddup2(&actions, fds[1], STDERR_FILENO)
+        posix_spawn_file_actions_addclose(&actions, fds[0])
+        posix_spawn_file_actions_addclose(&actions, fds[1])
+
+        let argv: [UnsafeMutablePointer<CChar>?] = ([toolPath] + args).map { strdup($0) } + [nil]
+        var pid: pid_t = 0
+        let spawnResult = argv.withUnsafeBufferPointer { buffer in
+            posix_spawn(&pid, toolPath, &actions, nil,
+                        UnsafeMutablePointer(mutating: buffer.baseAddress), environ)
+        }
+        for pointer in argv where pointer != nil { free(pointer) }
+        posix_spawn_file_actions_destroy(&actions)
+        close(fds[1])
+        guard spawnResult == 0 else {
+            close(fds[0])
+            return ToolResult(ok: false, text: "无法启动工具（errno \(spawnResult)）。请确认 minis-ent.deb 已正确安装。")
+        }
+
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 8192)
+        while true {
+            let count = read(fds[0], &buffer, buffer.count)
+            if count <= 0 { break }
+            data.append(buffer, count: count)
+        }
+        close(fds[0])
+        var status: Int32 = 0
+        waitpid(pid, &status, 0)
+        let exitCode = (status & 0x7f) == 0 ? (status >> 8) & 0xff : status
         let text = String(data: data, encoding: .utf8) ?? ""
-        return ToolResult(ok: process.terminationStatus == 0,
-                          text: text.isEmpty ? "(无输出)" : text)
+        return ToolResult(ok: exitCode == 0, text: text.isEmpty ? "(无输出)" : text)
     }
 }
 
