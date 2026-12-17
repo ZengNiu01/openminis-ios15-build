@@ -4,8 +4,12 @@
 <dict>
 	<key>application-identifier</key>
 	<string>com.zengniu.minis.app</string>
-	<key>aps-environment</key>
-	<string>development</string>
+	<!-- [T-notify-no-aps] 本地通知不需要 aps-environment，而 deb 里的 app 只有
+	     ldid 签名、没有 embedded.mobileprovision。声明了这个键却没有描述文件时，
+	     usernotificationsd 会认为签名声明无效，直接拒绝整个通知注册：请求后状态
+	     一直停在 notDetermined，“设置 → 通知”里连本应用的条目都不出现。
+	     删除它不影响 devkitd（守护进程权益里本就没有这一项），也不影响本地横幅、
+	     应用内提示与 daemon 代发。 -->
 	<key>com.apple.CommCenter.fine-grained</key>
 	<array>
 		<string>spi</string>
