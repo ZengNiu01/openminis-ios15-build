@@ -4,6 +4,14 @@ import SwiftUI
 @MainActor struct DevelopmentCenterView: View {
     @ObservedObject private var model = DevelopmentCenterModel.shared
     @ObservedObject private var tasks = DevelopmentTaskStore.shared
+    @State private var expanded = false
+    @State private var showClearConfirm = false
+    /// Collapsed by default past this many records, so a long history never
+    /// pushes the rest of the centre off the screen.
+    private static let collapsedCount = 5
+    private var visibleTasks: [DevelopmentSavedTask] {
+        expanded ? tasks.tasks : Array(tasks.tasks.prefix(Self.collapsedCount))
+    }
     var body: some View {
         List {
             Section("原生引擎") {
@@ -20,11 +28,34 @@ import SwiftUI
                 NavigationLink("屏幕与界面调试") { DevelopmentScreenView() }
                 NavigationLink("导入项目归档") { DevelopmentProjectTransferView() }
             }
-            Section("任务历史") {
-                ForEach(tasks.tasks) { task in NavigationLink(task.title) { DevelopmentTaskView(task: task) } }
+            Section {
+                ForEach(visibleTasks) { task in NavigationLink(task.title) { DevelopmentTaskView(task: task) } }
+                if tasks.tasks.count > Self.collapsedCount {
+                    Button(expanded ? "收起" : "展开全部 \(tasks.tasks.count) 条") { expanded.toggle() }
+                }
+                if !tasks.tasks.isEmpty {
+                    Button(role: .destructive) { showClearConfirm = true } label: {
+                        Label("清空任务历史", systemImage: "trash")
+                    }
+                }
+            } header: {
+                HStack {
+                    Text("任务历史")
+                    Spacer(minLength: 8)
+                    if !tasks.tasks.isEmpty {
+                        Text("\(tasks.tasks.count) / \(DevelopmentTaskStore.limit)")
+                            .font(.caption).foregroundColor(.secondary)
+                    }
+                }
             }
             Section("高级诊断") { NavigationLink("原始协议控制台") { DevelopmentManualConsoleView() } }
         }
         .navigationTitle("开发中心")
+        .confirmationDialog("清空任务历史？", isPresented: $showClearConfirm, titleVisibility: .visible) {
+            Button("清空", role: .destructive) { tasks.clear() }
+            Button("取消", role: .cancel) { }
+        } message: {
+            Text("只删除这里的任务记录，不会取消或影响已经完成、正在运行的原生任务。")
+        }
     }
 }

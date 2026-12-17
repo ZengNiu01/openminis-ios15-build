@@ -12,15 +12,27 @@ struct DevelopmentSavedTask: Codable, Identifiable {
 }
 @MainActor final class DevelopmentTaskStore: ObservableObject {
     static let shared = DevelopmentTaskStore()
+    /// Saved records are only pointers into the daemon (id, title, project,
+    /// time) — a few hundred bytes each — so the cap is about keeping the list
+    /// scannable, not about storage. The oldest is dropped past this point.
+    static let limit = 100
+    static let storageKey = "developmentKit.tasks"
     @Published private(set) var tasks: [DevelopmentSavedTask] = []
     private init() {
-        if let bytes = UserDefaults.standard.data(forKey: "developmentKit.tasks"), let saved = try? JSONCoding.decode([DevelopmentSavedTask].self, from: bytes) { tasks = saved }
+        if let bytes = UserDefaults.standard.data(forKey: Self.storageKey), let saved = try? JSONCoding.decode([DevelopmentSavedTask].self, from: bytes) { tasks = saved }
     }
     @discardableResult func add(_ handle: TaskHandle, title: String, projectID: String? = nil) -> DevelopmentSavedTask {
         let task = DevelopmentSavedTask(handle: handle, title: title, projectID: projectID, created: Date())
-        tasks.removeAll { $0.id == task.id }; tasks.insert(task, at: 0); tasks = Array(tasks.prefix(100))
-        if let bytes = try? JSONCoding.encode(tasks) { UserDefaults.standard.set(bytes, forKey: "developmentKit.tasks") }
+        tasks.removeAll { $0.id == task.id }; tasks.insert(task, at: 0); tasks = Array(tasks.prefix(Self.limit))
+        if let bytes = try? JSONCoding.encode(tasks) { UserDefaults.standard.set(bytes, forKey: Self.storageKey) }
         return task
+    }
+
+    /// Drops every saved record. The tasks themselves belong to the daemon, so
+    /// this only clears what the centre can reopen — nothing is cancelled.
+    func clear() {
+        tasks.removeAll()
+        UserDefaults.standard.removeObject(forKey: Self.storageKey)
     }
 }
 
