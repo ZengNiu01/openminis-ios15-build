@@ -4,6 +4,7 @@ import Foundation
 struct ChatRunStatusSnapshot: Equatable {
     enum State: String, Equatable {
         case working, waitingForConfirmation, reconnecting, failed, idle
+        case building, installing, respringing, compacting, transferring
     }
     struct CodeChanges: Equatable {
         let addedLines: Int
