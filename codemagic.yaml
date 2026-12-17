@@ -20,6 +20,12 @@ workflows:
         script: |
           xcodebuild -version
           xcrun swiftc --version
+      - name: Provision Metal toolchain
+        script: |
+          if ! xcrun --sdk iphoneos metal --version; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          xcrun --sdk iphoneos metal --version
       - name: Build Minis and package the DEB
         script: |
           bash scripts/cloud-build.sh
