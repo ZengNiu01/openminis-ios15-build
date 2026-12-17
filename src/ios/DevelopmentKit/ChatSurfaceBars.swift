@@ -75,7 +75,12 @@ struct ChatNativeActivityBar: View {
     @ObservedObject var vm: AIChatViewModel
     @ObservedObject private var center = SessionAttentionCenter.shared
     @ObservedObject private var health = SessionConnectionHealth.shared
-    @State private var lastActive: [String: Date] = [:]
+    /// Rings that finished and stay on screen until the next message is sent.
+    /// A time-based fade made a completed build vanish mid-read; tying it to the
+    /// next send keeps the result visible exactly as long as the user is still
+    /// on this turn's result. One set covers both: a ring is drawn as finished
+    /// whenever it is listed here but no longer active.
+    @State private var seenActive: Set<String> = []
 
     private struct Activity {
         let id: String
@@ -97,12 +102,13 @@ struct ChatNativeActivityBar: View {
     }
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { timeline in
-            let now = timeline.date
+        TimelineView(.periodic(from: .now, by: 1)) { _ in
             let live = activities
-            let visible = live.filter { activity in
-                activity.active || (lastActive[activity.id].map { now.timeIntervalSince($0) < 30 } ?? false)
-            }
+            // Keep a ring listed once it has been seen running, so the row
+            // survives the transition that ends it. Filtering on `active` alone
+            // removed the row before the change handler could observe the flip,
+            // and the finished state never appeared.
+            let visible = live.filter { $0.active || seenActive.contains($0.id) }
             if !visible.isEmpty {
                 HStack(spacing: 14) {
                     ForEach(visible, id: \.id) { activity in
@@ -135,20 +141,25 @@ struct ChatNativeActivityBar: View {
                 .background(Capsule().fill(ChatColors.background.opacity(ChatSurfacePreferences.wallpaperSurfaceOpacity)))
                 .overlay(Capsule().strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.6))
                 .accessibilityElement(children: .combine)
-                .onChange(of: timeline.date) { date in
-                    // Refresh every second, not only when `active` flips: a
-                    // build running longer than the grace period kept its
-                    // timestamp at the start, so the finished ring vanished
-                    // instantly instead of staying up for the 30 s grace.
-                    for activity in live where activity.active {
-                        lastActive[activity.id] = date
-                    }
-                }
                 .onAppear {
                     for activity in live where activity.active {
-                        lastActive[activity.id] = now
+                        seenActive.insert(activity.id)
                     }
                 }
+                .onChange(of: live.map { "\($0.id)=\($0.active)" }) { _ in
+                    for activity in live where activity.active {
+                        seenActive.insert(activity.id)
+                    }
+                }
+            }
+        }
+        // Outside the conditional: the bar may be hidden when the next message
+        // is sent, and a modifier on the hidden branch would never fire.
+        .onChange(of: vm.isProcessing) { processing in
+            if processing {
+                // A new turn starts: drop the finished rings so the row shows
+                // only what this turn is actually doing.
+                seenActive.removeAll()
             }
         }
     }
