@@ -92,6 +92,13 @@ fi
 # Resolve separately and keep the genuine resolver-produced lockfiles as build
 # evidence. Do not call a manually authored candidate lock a resolved lock.
 xcodebuild -resolvePackageDependencies -project "$WORK/src/ios/Minis.xcodeproj" -scheme Minis -clonedSourcePackagesDirPath "$WORKROOT/app-packages" -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates 2>&1 | tee "$OUT/logs/app-resolve.log"
+# Same self-heal for the engine project: the prepared work tree may not carry
+# its Package.resolved, and the strict flag would refuse to start.
+ENGINE_LOCK="$WORK/DevKit/Apelin/Apelin.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+if [[ ! -f "$ENGINE_LOCK" ]]; then
+    echo "No engine Package.resolved in the prepared source; producing one with the resolver."
+    xcodebuild -resolvePackageDependencies -project "$WORK/DevKit/Apelin/Apelin.xcodeproj" -scheme MinisDevKitEngine -clonedSourcePackagesDirPath "$WORKROOT/engine-packages" 2>&1 | tee "$OUT/logs/engine-resolve-initial.log"
+fi
 xcodebuild -resolvePackageDependencies -project "$WORK/DevKit/Apelin/Apelin.xcodeproj" -scheme MinisDevKitEngine -clonedSourcePackagesDirPath "$WORKROOT/engine-packages" -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates 2>&1 | tee "$OUT/logs/engine-resolve.log"
 xcodebuild -project "$WORK/src/ios/Minis.xcodeproj" -scheme Minis -derivedDataPath "$DERIVED_APP" -clonedSourcePackagesDirPath "$WORKROOT/app-packages" -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -resultBundlePath "$OUT/evidence/Minis.xcresult" "${COMMON[@]}" build 2>&1 | tee "$OUT/logs/app-build.log"
 # Rebuild the VAD device slice from pinned source for iOS 15.0, or reuse the
