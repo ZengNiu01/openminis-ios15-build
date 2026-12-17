@@ -636,17 +636,11 @@ private struct ChatRunPanelGlass: ViewModifier {
 
             Section {
                 HStack(spacing: 8) {
+                    presetChip("默认", selected: storedValue == 0) { reset() }
                     ForEach(ChatSurfacePreferences.contextProgressPresets, id: \.self) { preset in
-                        Button { apply(preset) } label: {
-                            Text(ChatRunControlPanel.limitText(preset))
-                                .font(.caption.weight(.semibold))
-                                .padding(.horizontal, 10).padding(.vertical, 6)
-                                .frame(maxWidth: .infinity)
-                                .background(storedValue == preset ? Color.yellow.opacity(0.22) : Color.primary.opacity(0.06),
-                                            in: Capsule())
+                        presetChip(ChatRunControlPanel.limitText(preset), selected: storedValue == preset) {
+                            apply(preset)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityValue(storedValue == preset ? "当前已选中" : "未选中")
                     }
                 }
                 .padding(.vertical, 2)
@@ -692,17 +686,23 @@ private struct ChatRunPanelGlass: ViewModifier {
         let floor = ChatSurfacePreferences.contextProgressMinimum
         let ceiling = nativeLimit > 0 ? max(floor, nativeLimit) : Int.max
         let clamped = min(max(tokens, floor), ceiling)
+        // A value at or above the model's own window cannot bind: return to the
+        // default rather than storing a number that would never take effect.
+        if nativeLimit > 0 && clamped >= nativeLimit {
+            ChatSurfacePreferences.setContextProgressLimit(nil)
+            revision += 1
+            vm.publishContextUsage()
+            text = ""
+            message = "该模型原生上限为 \(ChatRunControlPanel.limitText(nativeLimit))，设置值高于它无法生效，已归还默认（跟随模型原生上限）。"
+            return
+        }
         ChatSurfacePreferences.setContextProgressLimit(clamped)
         revision += 1
         vm.publishContextUsage()
         text = ""
-        if nativeLimit > 0 && clamped >= nativeLimit {
-            message = "已保存 \(ChatRunControlPanel.limitText(clamped))，等于模型原生上限 \(ChatRunControlPanel.limitText(nativeLimit))，进度条与压缩按模型上限计算。"
-        } else if clamped != tokens {
-            message = "已按范围调整：最低 5 万、最高模型原生上限，实际设为 \(ChatRunControlPanel.limitText(clamped))。"
-        } else {
-            message = "已设为 \(ChatRunControlPanel.limitText(clamped))，进度条已按新上限重算。"
-        }
+        message = clamped != tokens
+            ? "已按范围调整：最低 5 万，实际设为 \(ChatRunControlPanel.limitText(clamped))，进度条已按新上限重算。"
+            : "已设为 \(ChatRunControlPanel.limitText(clamped))，进度条已按新上限重算。"
     }
 
     private func reset() {
@@ -711,5 +711,20 @@ private struct ChatRunPanelGlass: ViewModifier {
         vm.publishContextUsage()
         text = ""
         message = "已恢复跟随模型原生上限。"
+    }
+
+    private func presetChip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 10).padding(.vertical, 6)
+                .frame(maxWidth: .infinity)
+                .background(selected ? Color.yellow.opacity(0.22) : Color.primary.opacity(0.06),
+                            in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(selected ? "当前已选中" : "未选中")
     }
 }
