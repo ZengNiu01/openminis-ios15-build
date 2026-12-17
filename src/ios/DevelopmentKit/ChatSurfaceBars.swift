@@ -30,11 +30,15 @@ struct ChatContextProgressBar: View {
         TimelineView(.periodic(from: .now, by: 2)) { _ in
             if let usage = vm.contextUsage, usage.windowTokens > 0 {
                 let fraction = min(1, max(0, usage.fraction))
+                // Same predicate the lightning panel uses, so a yellow label here
+                // always matches a yellow value there.
+                let customCapActive = ChatSurfacePreferences
+                    .effectiveContextProgressLimit(native: vm.currentModelContextWindow ?? 0).isUserCap
                 Button { showControlPanel = true } label: {
                     HStack(spacing: 8) {
                         Text("上下文")
                             .font(.system(size: 10, weight: .medium))
-                            .foregroundStyle(ChatColors.secondaryText)
+                            .foregroundStyle(customCapActive ? Color.yellow : ChatColors.secondaryText)
                         GeometryReader { geometry in
                             ZStack(alignment: .leading) {
                                 Capsule().fill(Color.primary.opacity(0.10))

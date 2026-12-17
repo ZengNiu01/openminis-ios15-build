@@ -322,15 +322,11 @@ extension AIChatViewModel {
         let native = model.contextWindowTokens
         // The context progress bar's cap is a real execution cap, not only a
         // display scale: the same number feeds ContextPolicy, so compaction
-        // begins as the bar approaches its top.
-        let progressCap = ChatSurfacePreferences.contextProgressLimit
-        if progressCap > 0 {
-            if native > 0 {
-                let cap = min(progressCap, native)
-                if cap < native { return (cap, true) }
-            } else {
-                return (progressCap, true)
-            }
+        // begins as the bar approaches its top. A value at or above the model's
+        // native window binds nothing, so it must not be reported as a cap.
+        let effectiveProgressCap = ChatSurfacePreferences.effectiveContextProgressLimit(native: native)
+        if effectiveProgressCap.isUserCap {
+            return (effectiveProgressCap.limit, true)
         }
         guard let override = activeGroupContextLimit(), override > 0, override < Int.max else {
             return (native, false)

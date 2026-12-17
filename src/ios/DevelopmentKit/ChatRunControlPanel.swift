@@ -11,8 +11,6 @@ import SwiftUI
     @ObservedObject private var slots = SessionConcurrencyManager.shared
     @Environment(\.dismiss) private var dismiss
     @State private var controlMessage: String?
-    @State private var contextLimitText = ""
-    @AppStorage(ChatSurfacePreferences.contextProgressLimitKey) private var contextLimitRaw = 0
     @AppStorage("agent.permissionMode") private var permissionModeRaw = ""
 
     init(vm: AIChatViewModel) { self.vm = vm }
@@ -199,7 +197,7 @@ import SwiftUI
             valueRow("已验证代码变更", changeText(snapshot))
             detail("缺少可靠 Token、上下文分母、计时或代码差异时显示“暂无数据”。")
             Divider().opacity(0.45)
-            contextProgressLimitControls
+            contextProgressLimitEntry
         }
     }
 
@@ -207,15 +205,58 @@ import SwiftUI
 
     private var nativeContextLimit: Int { vm.currentModelContextWindow ?? 0 }
 
-    private func limitText(_ tokens: Int) -> String {
-        tokens >= 10_000 ? String(format: "%.0f 万", Double(tokens) / 10_000) : "\(tokens)"
+    /// The single row that replaces the inline preset grid: its title carries
+    /// the limit that is actually in effect, so the number is readable without
+    /// opening anything, and the full controls live one tap deeper.
+    private var contextProgressLimitEntry: some View {
+        let effective = ChatSurfacePreferences.effectiveContextProgressLimit(native: nativeContextLimit)
+        // iOS 15 target: the trailing-closure NavigationLink(destination:) form is
+        // iOS 16+; keep the explicit destination initialiser.
+        return NavigationLink(destination: ContextLimitSettingsView(vm: vm)) {
+            HStack(spacing: 12) {
+                Image(systemName: "gauge.with.dots.needle.33percent")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(width: 24)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("上下文上限").font(.subheadline.weight(.semibold))
+                    Text(effective.isUserCap
+                         ? "自定义上限，达到前自动压缩"
+                         : "跟随模型原生上限")
+                        .font(.caption).foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Text(Self.limitText(effective.limit > 0 ? effective.limit : 0))
+                    .font(.headline.weight(.bold)).monospacedDigit()
+                    // Yellow marks the value that is actually in force: a plain
+                    // secondary label made a saved cap look like placeholder text.
+                    .foregroundColor(effective.isUserCap ? Color.yellow : Color.secondary)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(
+                        (effective.isUserCap ? Color.yellow : Color.primary).opacity(0.16),
+                        in: Capsule())
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold)).foregroundColor(.secondary)
+            }
+            .padding(.vertical, 4)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("上下文上限")
+        .accessibilityValue(effective.isUserCap
+            ? "已设为 " + Self.limitText(effective.limit)
+            : "跟随模型原生上限 " + Self.limitText(nativeContextLimit))
+    }
+
+    /// "12 万" style, shared by the row and the settings page.
+    static func limitText(_ tokens: Int) -> String {
+        tokens <= 0 ? "跟随模型"
+            : (tokens >= 10_000 ? String(format: "%.0f 万", Double(tokens) / 10_000) : "\(tokens)")
     }
 
     /// Accepts plain tokens ("150000"), a 万 suffix ("15万", "12.5万") and an
-    /// m suffix ("1.5m"). Decimals are allowed; the result is clamped to the
-    /// floor and to the model's native window — a cap above the model cannot
-    /// raise its ceiling.
-    private func parseLimit(_ raw: String) -> Int? {
+    /// m suffix ("1.5m"). Decimals are allowed.
+    static func parseLimit(_ raw: String) -> Int? {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !text.isEmpty else { return nil }
         var multiplier = 1.0
@@ -232,60 +273,6 @@ import SwiftUI
         }
         guard let value = Double(number.replacingOccurrences(of: ",", with: "")) else { return nil }
         return Int((value * multiplier).rounded())
-    }
-
-    private var contextProgressLimitControls: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            heading("上下文进度条上限", icon: "gauge.with.dots.needle.33percent")
-            detail(contextLimitRaw > 0
-                   ? "当前上限：\(limitText(max(ChatSurfacePreferences.contextProgressMinimum, contextLimitRaw)))"
-                   : "当前：跟随模型原生上限\(nativeContextLimit > 0 ? "（\(limitText(nativeContextLimit))）" : "")")
-            HStack(spacing: 8) {
-                ForEach(ChatSurfacePreferences.contextProgressPresets, id: \.self) { preset in
-                    Button {
-                        applyContextLimit(preset)
-                    } label: {
-                        Text(limitText(preset))
-                            .font(.caption.weight(.semibold))
-                            .padding(.horizontal, 10).padding(.vertical, 6)
-                            .background(contextLimitRaw == preset ? Color.accentColor.opacity(0.18) : Color.primary.opacity(0.06),
-                                        in: Capsule())
-                    }.buttonStyle(.plain)
-                }
-            }
-            HStack(spacing: 8) {
-                TextField("自定义，如 120000 或 12.5万", text: $contextLimitText)
-                    .textFieldStyle(.roundedBorder)
-                    .keyboardType(.decimalPad)
-                Button("应用") {
-                    guard let value = parseLimit(contextLimitText) else {
-                        controlMessage = "请输入有效数字，例如 150000 或 12.5万。"
-                        return
-                    }
-                    applyContextLimit(value)
-                }.buttonStyle(.borderedProminent)
-            }
-            Button {
-                ChatSurfacePreferences.setContextProgressLimit(nil)
-                contextLimitText = ""
-                controlMessage = "已恢复跟随模型原生上限。"
-            } label: {
-                Label("恢复模型默认", systemImage: "arrow.counterclockwise")
-            }.buttonStyle(.bordered)
-            detail("最低 5 万 Token，最高为当前模型原生上下文上限。达到上限前会自动压缩整理，压缩期间可以继续输入，压缩完成后自动继续当前会话。")
-            if let controlMessage { detail(controlMessage).foregroundColor(.orange) }
-        }
-    }
-
-    private func applyContextLimit(_ tokens: Int) {
-        let floor = ChatSurfacePreferences.contextProgressMinimum
-        let ceiling = nativeContextLimit > 0 ? max(floor, nativeContextLimit) : Int.max
-        let clamped = min(max(tokens, floor), ceiling)
-        ChatSurfacePreferences.setContextProgressLimit(clamped)
-        contextLimitText = ""
-        controlMessage = clamped == tokens
-            ? "上限已设为 \(limitText(clamped))。"
-            : "输入已按范围调整：最低 5 万、最高模型原生上限，实际设为 \(limitText(clamped))。"
     }
 
     private var executionCard: some View {
@@ -586,5 +573,143 @@ private struct ChatRunPanelGlass: ViewModifier {
                     .strokeBorder(Color.primary.opacity(0.07), lineWidth: 0.75))
                 .shadow(color: .black.opacity(0.035), radius: 12, y: 5)
         }
+    }
+}
+
+// MARK: - Context limit settings
+
+/// Pushed from the lightning panel's single "上下文上限" row.
+///
+/// Every write also calls `publishContextUsage()`. `contextUsage` caches the
+/// denominator and nothing else recomputed it until the next turn, so a stored
+/// change left the bar measuring against the old window — the reason repeated
+/// edits looked like they did nothing. Re-publishing in the same step keeps the
+/// bar, the panel figure and the compaction policy on the same number.
+///
+/// A value at or above the model's native window is stored but cannot bind, so
+/// the page says so instead of reporting a cap that is not in effect.
+@MainActor struct ContextLimitSettingsView: View {
+    @ObservedObject var vm: AIChatViewModel
+    @State private var text = ""
+    @State private var message: String?
+    /// Bumped after each write: `UserDefaults` is not observed here, so this is
+    /// what makes the rows re-read the value they just changed.
+    @State private var revision = 0
+
+    private var nativeLimit: Int { vm.currentModelContextWindow ?? 0 }
+    private var storedValue: Int { _ = revision; return ChatSurfacePreferences.contextProgressLimit }
+    private var effective: (limit: Int, isUserCap: Bool) {
+        _ = revision
+        return ChatSurfacePreferences.effectiveContextProgressLimit(native: nativeLimit)
+    }
+
+    var body: some View {
+        List {
+            Section {
+                HStack(spacing: 12) {
+                    Text("当前生效上限").font(.subheadline.weight(.semibold))
+                    Spacer(minLength: 8)
+                    Text(ChatRunControlPanel.limitText(effective.limit))
+                        .font(.headline.weight(.bold)).monospacedDigit()
+                        .foregroundColor(effective.isUserCap ? Color.yellow : Color.secondary)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(
+                            (effective.isUserCap ? Color.yellow : Color.primary).opacity(0.16),
+                            in: Capsule())
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityValue(effective.isUserCap
+                    ? "已设为 " + ChatRunControlPanel.limitText(effective.limit)
+                    : "跟随模型原生上限 " + ChatRunControlPanel.limitText(nativeLimit))
+                if storedValue > 0 && !effective.isUserCap {
+                    Text("已保存 \(ChatRunControlPanel.limitText(storedValue))，但该模型原生上限为 \(ChatRunControlPanel.limitText(nativeLimit))。高于模型的值不会生效，实际按模型上限执行。")
+                        .font(.caption).foregroundColor(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if !effective.isUserCap {
+                    Text("未设自定义上限，进度条与压缩按模型原生窗口计算。")
+                        .font(.caption).foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } header: {
+                Text("上限")
+            }
+
+            Section {
+                HStack(spacing: 8) {
+                    ForEach(ChatSurfacePreferences.contextProgressPresets, id: \.self) { preset in
+                        Button { apply(preset) } label: {
+                            Text(ChatRunControlPanel.limitText(preset))
+                                .font(.caption.weight(.semibold))
+                                .padding(.horizontal, 10).padding(.vertical, 6)
+                                .frame(maxWidth: .infinity)
+                                .background(storedValue == preset ? Color.yellow.opacity(0.22) : Color.primary.opacity(0.06),
+                                            in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityValue(storedValue == preset ? "当前已选中" : "未选中")
+                    }
+                }
+                .padding(.vertical, 2)
+            } header: {
+                Text("快捷预设")
+            }
+
+            Section {
+                TextField("如 120000、12.5万、1.5m", text: $text)
+                    .keyboardType(.decimalPad)
+                Button("应用自定义上限") {
+                    guard let value = ChatRunControlPanel.parseLimit(text) else {
+                        message = "请输入有效数字，例如 150000 或 12.5万。"
+                        return
+                    }
+                    apply(value)
+                }
+                .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            } header: {
+                Text("自定义")
+            }
+
+            Section {
+                Button {
+                    reset()
+                } label: {
+                    Label("恢复模型默认", systemImage: "arrow.counterclockwise")
+                }
+                if let message {
+                    Text(message).font(.caption).foregroundColor(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } footer: {
+                Text("最低 5 万 Token，最高为当前模型原生上下文上限。达到上限前会自动压缩整理，压缩期间可以继续输入，压缩完成后自动继续当前会话。")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .navigationTitle("上下文上限")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func apply(_ tokens: Int) {
+        let floor = ChatSurfacePreferences.contextProgressMinimum
+        let ceiling = nativeLimit > 0 ? max(floor, nativeLimit) : Int.max
+        let clamped = min(max(tokens, floor), ceiling)
+        ChatSurfacePreferences.setContextProgressLimit(clamped)
+        revision += 1
+        vm.publishContextUsage()
+        text = ""
+        if nativeLimit > 0 && clamped >= nativeLimit {
+            message = "已保存 \(ChatRunControlPanel.limitText(clamped))，等于模型原生上限 \(ChatRunControlPanel.limitText(nativeLimit))，进度条与压缩按模型上限计算。"
+        } else if clamped != tokens {
+            message = "已按范围调整：最低 5 万、最高模型原生上限，实际设为 \(ChatRunControlPanel.limitText(clamped))。"
+        } else {
+            message = "已设为 \(ChatRunControlPanel.limitText(clamped))，进度条已按新上限重算。"
+        }
+    }
+
+    private func reset() {
+        ChatSurfacePreferences.setContextProgressLimit(nil)
+        revision += 1
+        vm.publishContextUsage()
+        text = ""
+        message = "已恢复跟随模型原生上限。"
     }
 }

@@ -38,6 +38,22 @@ public enum ChatSurfacePreferences {
         d.set(max(contextProgressMinimum, tokens), forKey: contextProgressLimitKey)
     }
 
+    /// The limit that actually binds for a model whose native window is
+    /// `native`, plus whether the user's value is the one doing the binding.
+    ///
+    /// A user value at or above the native window cannot raise the model's own
+    /// ceiling, so it binds nothing: reporting it as "set" while the bar still
+    /// measures against the native window is exactly what made repeated
+    /// changes look like they did nothing. Both the lightning panel and
+    /// `resolvedContextWindow` read this, so the number shown and the number
+    /// used can never disagree.
+    public static func effectiveContextProgressLimit(native: Int) -> (limit: Int, isUserCap: Bool) {
+        let userValue = contextProgressLimit
+        guard userValue > 0 else { return (native, false) }
+        guard native > 0 else { return (userValue, true) }
+        return userValue < native ? (userValue, true) : (native, false)
+    }
+
     public enum OutputMetricPlacement: String, Sendable, CaseIterable {
         case tokensInBadge
         case speedInBadge
