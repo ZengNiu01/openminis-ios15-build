@@ -56,6 +56,8 @@ final class DevelopmentTaskAttention {
         case .environment: startKind = "build"
         case .nativeRun: startKind = "build"
         }
+        // A new task makes the previous "已构建/已安装" stale.
+        SessionAttentionCenter.shared.clearCompletedTask()
         SessionAttentionCenter.shared.publish(
             sessionID: track.sid,
             kind: startKind,
@@ -112,6 +114,11 @@ final class DevelopmentTaskAttention {
         guard !announced.contains(taskID) else { return }
         announced.insert(taskID)
         let succeeded = batch.state == .succeeded
+        // The status strip reads this to keep "已构建"/"已安装" on screen until
+        // the next task starts.
+        SessionAttentionCenter.shared.noteCompletedTask(
+            kind: track.label == "安装" ? "install" : "build",
+            succeeded: succeeded)
         let where_ = track.project.isEmpty ? "当前项目" : String(track.project.prefix(24))
         let title = succeeded ? "\(track.label)完成：\(where_)" : "\(track.label)未完成：\(where_)"
         var message = succeeded ? "原生任务已成功结束。" : "原生任务结束状态：\(batch.state.rawValue)。"

@@ -2933,6 +2933,24 @@ enum ContinuedCardStatus {
         }
     }
     @Published private(set) var events: [Event] = []
+    /// The last native build/install that reached a terminal state. The status
+    /// strip keeps showing "已构建"/"已安装" from this until the next task
+    /// starts, so a finished job stays readable instead of reverting to idle.
+    struct CompletedNativeTask: Equatable {
+        let kind: String        // "build" or "install"
+        let succeeded: Bool
+        let at: Date
+    }
+    @Published private(set) var lastCompletedTask: CompletedNativeTask?
+
+    func noteCompletedTask(kind: String, succeeded: Bool) {
+        lastCompletedTask = CompletedNativeTask(kind: kind, succeeded: succeeded, at: Date())
+    }
+
+    /// Called when a new native task starts: the previous result is stale.
+    func clearCompletedTask() {
+        if lastCompletedTask != nil { lastCompletedTask = nil }
+    }
     var bannerFrames: [String: CGRect] = [:]
     var navigatingSessionID: String?
     @Published private(set) var bannerPresentationEpoch = UUID()

@@ -126,6 +126,7 @@ import SwiftUI
         case .respringing: return .red
         case .compacting: return .cyan
         case .transferring: return .indigo
+        case .built, .installed: return .green
         }
     }
     private func status(_ snapshot: ChatRunStatusSnapshot) -> some View {

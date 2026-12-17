@@ -5,6 +5,9 @@ struct ChatRunStatusSnapshot: Equatable {
     enum State: String, Equatable {
         case working, waitingForConfirmation, reconnecting, failed, idle
         case building, installing, respringing, compacting, transferring
+        /// Terminal results of the last native task; they stay until the next
+        /// task starts, so "构建中" does not fall straight back to "空闲".
+        case built, installed
     }
     struct CodeChanges: Equatable {
         let addedLines: Int
@@ -36,6 +39,8 @@ struct ChatRunStatusSnapshot: Equatable {
         case .respringing: return "注销中"
         case .compacting: return "压缩中"
         case .transferring: return "传输中"
+        case .built: return "已构建"
+        case .installed: return "已安装"
         }
     }
     var toolFraction: Double? { toolCompletionFraction }
@@ -233,6 +238,11 @@ struct ChatRunStatusMetrics {
         else if allKinds.contains("respringPrepared") { state = .respringing }
         else if allKinds.contains("install") { state = .installing }
         else if allKinds.contains("build") { state = .building }
+        // A finished task keeps its result on the strip until the next one
+        // starts (noteCompletedTask / clearCompletedTask own that lifetime).
+        else if let done = SessionAttentionCenter.shared.lastCompletedTask, done.succeeded {
+            state = done.kind == "install" ? .installed : .built
+        }
         else if awaiting { state = .waitingForConfirmation }
         else if isProcessing && recovering { state = .reconnecting }
         else if isProcessing { state = .working }
