@@ -15,13 +15,14 @@ workflows:
         # Engine products are exported/imported so a UI-only change skips the
         # whole Apelin compile+link. Keyed by cloud-build.sh's engine stamp.
         MINIS_ENGINE_CACHE: cloud-output/engine-cache
-      cache:
-        cache_paths:
-          # Native deps, SwiftPM checkouts, DerivedData, VAD inputs and the
-          # prepared Swift runtime: all stamped inside the coordinator.
-          - cloud-output/work
-          - cloud-output/engine-cache
-        max_cached_size: 10GB
+    # cache is a top-level workflow key, sibling of environment — nesting it
+    # under environment made the whole file fail schema validation.
+    cache:
+      cache_paths:
+        # Native deps, SwiftPM checkouts, DerivedData, VAD inputs and the
+        # prepared Swift runtime: all stamped inside the coordinator.
+        - cloud-output/work
+        - cloud-output/engine-cache
     scripts:
       - name: Install build tools
         script: |
