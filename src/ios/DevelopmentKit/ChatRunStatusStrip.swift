@@ -15,11 +15,26 @@ import SwiftUI
     @AppStorage(ChatSurfacePreferences.outputMetricPlacementKey) private var outputMetricPlacement = ChatSurfacePreferences.OutputMetricPlacement.tokensInBadge.rawValue
     @State private var outputMetricNotice: String?
 
+    /// How many rings the single row would have to carry. The optional ones
+    /// appear only while that work is live, so a width-only rule cannot tell
+    /// a two-ring row from a five-ring one.
+    private var visibleRingCount: Int {
+        2 + (liveConcurrencyRing != nil ? 1 : 0)
+          + (liveFileTransferRing != nil ? 1 : 0)
+          + (liveBuildRing != nil ? 1 : 0)
+    }
+
     private func usesTwoRows(_ snapshot: ChatRunStatusSnapshot) -> Bool {
         let digits = String(snapshot.completedTools).count + String(snapshot.totalTools).count
         let changeDigits = String(snapshot.addedLines ?? 0).count + String(snapshot.removedLines ?? 0).count
-        return tall || availableWidth < 355 || digits > 6 || changeDigits > 6
+        // The width floor was 355, which put a 375 pt phone (iPhone 13 mini,
+        // SE 3rd gen) into two rows even though its content fits on one line:
+        // the row it gained held only the rings and the speed. 336 keeps a
+        // genuinely narrow strip in two rows while letting these widths stay
+        // single-row; a ring-heavy row still splits, because each ring is 17 pt.
+        return tall || availableWidth < 336 || digits > 6 || changeDigits > 6
             || (digits + changeDigits > 8 && availableWidth < 430)
+            || (visibleRingCount > 3 && availableWidth < 380)
     }
 
     private var state: ChatRunStatusSnapshot {
@@ -81,7 +96,10 @@ import SwiftUI
                 .onAppear { availableWidth = geometry.size.width }
                 .onChange(of: geometry.size.width) { availableWidth = $0 }
             }
-            .frame(height: usesTwoRows(snapshot) ? 92 : 44)
+            // Two rows of 11 pt monospace plus the 10 pt gap need ~50 pt; 92 left
+            // a tall empty band under the leather art. 64 still clears the
+            // capsule's 17 pt cap insets.
+            .frame(height: usesTwoRows(snapshot) ? 64 : 44)
             .background {
                 ZStack {
                     if backgroundStyle == ChatSurfacePreferences.StatusStripStyle.leather.rawValue {
