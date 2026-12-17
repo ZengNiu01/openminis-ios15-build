@@ -98,6 +98,13 @@ final class DevelopmentTaskAttention {
                 }
             }
             self?.followers[taskID] = nil
+            // The start event is the only thing keeping the native strip and
+            // the status strip in "构建中"/"安装中": nothing else removed it,
+            // so a finished task left both spinning and reading as in
+            // progress forever. Cleared on every exit path — terminal state,
+            // a lost attach, or the deadline.
+            SessionAttentionCenter.shared.resolveKey(sessionID: track.sid,
+                                                     key: "native-task-start-" + taskID)
         }
     }
 

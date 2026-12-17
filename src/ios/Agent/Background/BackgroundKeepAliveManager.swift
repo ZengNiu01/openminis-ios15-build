@@ -2955,6 +2955,7 @@ enum ContinuedCardStatus {
     private init() {
         if let data = UserDefaults.standard.data(forKey: storageKey),
            let saved = try? JSONDecoder().decode([Event].self, from: data) { events = saved }
+        pruneStaleProgressEvents()
         for name in [UIApplication.didEnterBackgroundNotification, UIApplication.didBecomeActiveNotification,
                      Notification.Name("minis.attentionChanged")] {
             observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -3062,6 +3063,32 @@ enum ContinuedCardStatus {
             dismiss(event.id)
         }
     }
+    /// Drops "in progress" events that cannot still be true in a new process.
+    ///
+    /// These events describe work happening inside this process's daemon
+    /// connection, but they are persisted and were never removed on the normal
+    /// path, so a single finished build could leave the native strip and the
+    /// status strip reading "构建中" for every launch afterwards. Respring and
+    /// logout are cleared unconditionally: they only describe the relaunch they
+    /// themselves cause. Build and install are cleared once they are older than
+    /// `staleProgressLifetime`, which is far longer than any real task.
+    private func pruneStaleProgressEvents() {
+        let relaunchOnly: Set<String> = ["respringPrepared", "respring", "logout"]
+        let progressKinds: Set<String> = ["build", "install", "compacting"]
+        let cutoff = Date().addingTimeInterval(-Self.staleProgressLifetime)
+        let before = events.count
+        events.removeAll { event in
+            if relaunchOnly.contains(event.kind) { return true }
+            return progressKinds.contains(event.kind) && event.created < cutoff
+        }
+        if events.count != before {
+            logger.info("[Attention] pruned \(before - events.count) stale progress event(s) on launch")
+            save()
+        }
+    }
+
+    private static let staleProgressLifetime: TimeInterval = 30 * 60
+
     private func save() {
         UserDefaults.standard.set(Array(notified), forKey: "taskAttention.notified.v1")
         UserDefaults.standard.set(Array(hiddenBannerIDs), forKey: "taskAttention.hiddenBanners.v1")

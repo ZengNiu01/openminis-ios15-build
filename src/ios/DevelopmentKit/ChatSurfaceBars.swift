@@ -117,7 +117,10 @@ struct ChatNativeActivityBar: View {
                                         .stroke(activity.color, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                                         .rotationEffect(.degrees(-90))
                                 } else {
-                                    Circle().fill(activity.color.opacity(0.55)).padding(3)
+                                    // Finished: a full ring. The solid dot this
+                                    // used to draw read as a ring that stopped
+                                    // short, so "done" looked unfinished.
+                                    Circle().stroke(activity.color.opacity(0.85), lineWidth: 2)
                                 }
                             }
                             .frame(width: 14, height: 14)
