@@ -1,0 +1,20 @@
+#!/bin/sh
+# minis-ent.deb postinst — the helper must run as root: the Minis binary lives
+# under /Applications, which the mobile user cannot write.
+set -e
+
+TOOL=/usr/bin/minis-ent
+WORK=/var/mobile/Library/MinisEnt
+
+chown root:wheel "$TOOL" 2>/dev/null || true
+chmod 4755 "$TOOL" || true
+
+# The work directory holds the original binary and its entitlements. Losing it
+# is not fatal (the tool rebuilds the snapshot on next use), but keeping the
+# permissions right means the helper can always write there.
+mkdir -p "$WORK"
+chown mobile:mobile "$WORK" 2>/dev/null || true
+chmod 755 "$WORK"
+
+echo "minis-ent installed. In a terminal run: minis-ent status"
+exit 0

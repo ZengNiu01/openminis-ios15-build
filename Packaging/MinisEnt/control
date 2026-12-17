@@ -1,0 +1,13 @@
+Package: com.zengniu.minisent
+Name: Minis 权益
+Version: 1.0
+Architecture: iphoneos-arm64e
+Maintainer: Minis cloud build
+Section: Utilities
+Priority: optional
+Depends: firmware (>= 15.0), uikittools, ldid
+Description: Inspect and switch the Minis app's signing entitlements.
+ A small desktop app plus a setuid helper: it reports which privileged keys
+ (platform-application, no-sandbox) the installed Minis binary carries, and
+ re-signs it on request so the effect on the built-in browser can be tested.
+ Every switch backs up the original binary first; "还原原始签名" restores it.

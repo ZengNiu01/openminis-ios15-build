@@ -231,6 +231,10 @@ fi
 python3 scripts/cloud-thin.py "$DERIVED_APP/Build/Products/Release-iphoneos" "$DERIVED_ENGINE/Build/Products/Release-iphoneos" 2>&1 | tee "$OUT/logs/cloud-thin.log"
 python3 scripts/cloud-package.py --help > "$OUT/evidence/cloud-package-help.txt"
 python3 scripts/cloud-package.py --app-products "$DERIVED_APP/Build/Products/Release-iphoneos" --engine-products "$DERIVED_ENGINE/Build/Products/Release-iphoneos" --app-xcresult "$OUT/evidence/Minis.xcresult" --engine-xcresult "$OUT/evidence/Engine.xcresult" --output "$OUT/packages" --bootstrap "${CLOUD_BOOTSTRAP:-roothide}" --version "${CLOUD_PACKAGE_VERSION:-1.15.16}" --swift-runtime-dir "$RUNTIME_DIR"
+# The entitlement switcher ships as its own small package. It stays out of
+# cloud-package.py because that packager validates the main app's exact
+# structure, and it must keep working when the Minis app itself will not launch.
+bash scripts/build-minisent.sh 2>&1 | tee "$OUT/logs/minisent-build.log"
 python3 - "$WORK" "$OUT" <<'PY'
 from pathlib import Path
 import hashlib,json,shutil,sys
