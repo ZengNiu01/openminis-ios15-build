@@ -79,16 +79,31 @@ class AttentionTests(unittest.TestCase):
   self.assertIn('content.body = "有一项会话请求等待你回答或确认',text('src/ios/Agent/Chat/UserAskCenter.swift'))
 class PageAndVersionTests(unittest.TestCase):
  def test_active_versions_match_deb_app_extensions(self):
-  self.assertEqual(json.loads(text('Packaging/MinisDevKit/profiles.json'))['version'],'1.15.16')
+  version='1.15.18'
+  self.assertEqual(json.loads(text('Packaging/MinisDevKit/profiles.json'))['version'],version)
   pbx=text('src/ios/Minis.xcodeproj/project.pbxproj')
-  self.assertEqual(pbx.count('MARKETING_VERSION = 1.15.16;'),8);self.assertNotIn('MARKETING_VERSION = 1.15;',pbx)
-  self.assertIn('MARKETING_VERSION="${CLOUD_PACKAGE_VERSION:-1.15.16}"',text('scripts/cloud-build.sh'))
+  self.assertEqual(pbx.count(f'MARKETING_VERSION = {version};'),8)
+  self.assertNotIn('MARKETING_VERSION = 1.15.16;',pbx)
+  build=text('scripts/cloud-build.sh')
+  self.assertIn(f'MARKETING_VERSION="${{CLOUD_PACKAGE_VERSION:-{version}}}"',build)
+  self.assertIn(f'--version "${{CLOUD_PACKAGE_VERSION:-{version}}}"',build)
+  codemagic=text('codemagic.yaml')
+  self.assertIn(f'CLOUD_PACKAGE_VERSION: "{version}"',codemagic)
+  self.assertIn('name: Minis 1.15.18 DEB',codemagic)
+  self.assertIn(f"os.environ.get('CLOUD_PACKAGE_VERSION', '{version}')",text('scripts/cloud-prepare.py'))
   prep=text('scripts/cloud-prepare.py')
   self.assertIn("settings['INFOPLIST_KEY_CFBundleShortVersionString'] = release_version",prep)
   self.assertIn("('Minis', 'MinisShare', 'MinisFileProvider', 'AgentWidgetExtension')",prep)
- def test_both_builders_reject_app_package_version_mismatch(self):
-  self.assertIn("get('CFBundleShortVersionString') == args.version",text('scripts/cloud-package.py'))
-  self.assertIn("info.get('CFBundleShortVersionString')!=args.version",text('tools/minis-stage.py'))
+  self.assertIn(f"default='{version}'",text('tools/minis-stage.py'))
+  self.assertIn(f"default: '{version}'",text('.github/workflows/cloud-build.yml'))
+  self.assertIn(f"CLOUD_PACKAGE_VERSION: '{version}'",text('.github/workflows/cloud-round7.yml'))
+ def test_packagers_bind_deb_version_to_app_and_extensions(self):
+  package=text('scripts/cloud-package.py')
+  stage=text('tools/minis-stage.py')
+  self.assertIn("get('CFBundleShortVersionString') == args.version",package)
+  self.assertIn("all(ext.get(k) == main[k] for k in ('CFBundleVersion', 'CFBundleShortVersionString'))",package)
+  self.assertIn("info.get('CFBundleShortVersionString')!=args.version",stage)
+  self.assertIn("any(ext.get(key)!=info.get(key) for key in ('CFBundleShortVersionString','CFBundleVersion'))",stage)
  def test_toolchain_duplicate_display_removed_features_stay(self):
   s=text('src/ios/DevelopmentKit/DevelopmentEnvironmentView.swift')
   self.assertNotIn('Section("新项目工具链',s);self.assertNotIn('Section("环境任务")',s)

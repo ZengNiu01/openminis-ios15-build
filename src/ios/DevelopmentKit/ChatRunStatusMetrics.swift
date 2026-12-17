@@ -4,7 +4,7 @@ import Foundation
 struct ChatRunStatusSnapshot: Equatable {
     enum State: String, Equatable {
         case working, waitingForConfirmation, reconnecting, failed, idle
-        case building, installing, respringing, compacting, transferring
+        case building, installing, preparing, nativeRunning, respringing, compacting, transferring
         /// Terminal results of the last native task; they stay until the next
         /// task starts, so "构建中" does not fall straight back to "空闲".
         case built, installed
@@ -36,6 +36,8 @@ struct ChatRunStatusSnapshot: Equatable {
         case .idle: return "空闲"
         case .building: return "构建中"
         case .installing: return "安装中"
+        case .preparing: return "准备中"
+        case .nativeRunning: return "原生命令中"
         case .respringing: return "注销中"
         case .compacting: return "压缩中"
         case .transferring: return "传输中"
@@ -233,14 +235,16 @@ struct ChatRunStatusMetrics {
         // they are not "working" (no model turn is running) and not "idle".
         let globalKinds = Set(SessionAttentionCenter.shared.events.map(\.kind))
         let sessionKinds = Set(events.map(\.kind))
-        let allKinds = globalKinds.union(sessionKinds)
         if isCompacting { state = .compacting }
-        else if allKinds.contains("respringPrepared") { state = .respringing }
-        else if allKinds.contains("install") { state = .installing }
-        else if allKinds.contains("build") { state = .building }
+        else if globalKinds.contains("respringPrepared") { state = .respringing }
+        else if sessionKinds.contains("install") { state = .installing }
+        else if sessionKinds.contains("build") { state = .building }
+        else if sessionKinds.contains("environment") { state = .preparing }
+        else if sessionKinds.contains("nativeRun") { state = .nativeRunning }
         // A finished task keeps its result on the strip until the next one
-        // starts (noteCompletedTask / clearCompletedTask own that lifetime).
-        else if let done = SessionAttentionCenter.shared.lastCompletedTask, done.succeeded {
+        // starts in the same session.
+        else if let done = SessionAttentionCenter.shared.lastCompletedTask,
+                done.sessionID == sid, done.succeeded {
             state = done.kind == "install" ? .installed : .built
         }
         else if awaiting { state = .waitingForConfirmation }

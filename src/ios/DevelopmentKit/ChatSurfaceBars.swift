@@ -90,11 +90,14 @@ struct ChatNativeActivityBar: View {
     }
 
     private var activities: [Activity] {
-        let kinds = Set(center.events.map(\.kind))
+        let sessionID = vm.sessionId
+        let kinds = Set(center.events.filter { $0.sessionID == sessionID }.map(\.kind))
         let status = vm.sessionId.map { health.status($0) }
         return [
             Activity(id: "build", title: "构建", color: .yellow, active: kinds.contains("build")),
             Activity(id: "install", title: "安装", color: .pink, active: kinds.contains("install")),
+            Activity(id: "environment", title: "准备", color: .orange, active: kinds.contains("environment")),
+            Activity(id: "nativeRun", title: "原生命令", color: .teal, active: kinds.contains("nativeRun")),
             Activity(id: "compact", title: "压缩", color: .mint, active: vm.isCompacting),
             Activity(id: "bridge", title: "原生桥接", color: .teal, active: status?.lane == .native && status?.requesting == true),
             Activity(id: "transfer", title: "传输", color: .brown, active: vm.hasLoadingAttachments),
@@ -155,6 +158,11 @@ struct ChatNativeActivityBar: View {
         }
         // Outside the conditional: the bar may be hidden when the next message
         // is sent, and a modifier on the hidden branch would never fire.
+        .onChange(of: vm.sessionId) { _ in
+            // A finished ring belongs to the previous conversation and must
+            // not leak into the next one.
+            seenActive.removeAll()
+        }
         .onChange(of: vm.isProcessing) { processing in
             if processing {
                 // A new turn starts: drop the finished rings so the row shows

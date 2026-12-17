@@ -193,7 +193,7 @@ def main():
     p.add_argument('--app',type=Path,required=True);p.add_argument('--engine',type=Path,required=True)
     p.add_argument('--app-report',type=Path,required=True);p.add_argument('--engine-report',type=Path,required=True)
     p.add_argument('--bootstrap',choices=('rootless','roothide'),required=True);p.add_argument('--output',type=Path,required=True)
-    p.add_argument('--version',default='1.15.16');p.add_argument('--ldid',default='ldid');p.add_argument('--dpkg-deb',default='dpkg-deb')
+    p.add_argument('--version',default='1.15.18');p.add_argument('--ldid',default='ldid');p.add_argument('--dpkg-deb',default='dpkg-deb')
     a=p.parse_args()
     try:print(json.dumps(stage(a),indent=2));return 0
     except (StageError,OSError,KeyError,ValueError) as e:print(json.dumps({'ok':False,'error':str(e),'packageProduced':False}));return 2

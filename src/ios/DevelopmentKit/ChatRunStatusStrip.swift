@@ -123,6 +123,8 @@ import SwiftUI
         case .idle: return .gray
         case .building: return .blue
         case .installing: return .purple
+        case .preparing: return .orange
+        case .nativeRunning: return .teal
         case .respringing: return .red
         case .compacting: return .cyan
         case .transferring: return .indigo

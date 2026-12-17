@@ -34,7 +34,7 @@ class Round7UI(unittest.TestCase):
   s=(R/'.github/workflows/cloud-round7.yml').read_text()
   self.assertIn('shutil.copytree(checkout, root',s)
   self.assertNotIn("parts = Path('cloud-round6-parts')",s)
-  self.assertIn("CLOUD_PACKAGE_VERSION: '1.15.16'",s)
+  self.assertIn("CLOUD_PACKAGE_VERSION: '1.15.18'",s)
   self.assertIn("CLOUD_MINIMUM_IOS: '15.0'",s)
   self.assertIn('bound.targetProjectID = currentProject',s)
   self.assertIn('rebuild-round6-vad.py',s)

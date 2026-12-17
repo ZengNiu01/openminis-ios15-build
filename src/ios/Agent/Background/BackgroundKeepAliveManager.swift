@@ -2937,19 +2937,22 @@ enum ContinuedCardStatus {
     /// strip keeps showing "已构建"/"已安装" from this until the next task
     /// starts, so a finished job stays readable instead of reverting to idle.
     struct CompletedNativeTask: Equatable {
+        let sessionID: String?
         let kind: String        // "build" or "install"
         let succeeded: Bool
         let at: Date
     }
     @Published private(set) var lastCompletedTask: CompletedNativeTask?
 
-    func noteCompletedTask(kind: String, succeeded: Bool) {
-        lastCompletedTask = CompletedNativeTask(kind: kind, succeeded: succeeded, at: Date())
+    func noteCompletedTask(sessionID: String?, kind: String, succeeded: Bool) {
+        lastCompletedTask = CompletedNativeTask(sessionID: sessionID, kind: kind, succeeded: succeeded, at: Date())
     }
 
-    /// Called when a new native task starts: the previous result is stale.
-    func clearCompletedTask() {
-        if lastCompletedTask != nil { lastCompletedTask = nil }
+    /// Called when a new native task starts in a session: only that session's
+    /// previous result is stale; another chat's completed result is unrelated.
+    func clearCompletedTask(sessionID: String?) {
+        guard lastCompletedTask?.sessionID == sessionID else { return }
+        lastCompletedTask = nil
     }
     var bannerFrames: [String: CGRect] = [:]
     var navigatingSessionID: String?
@@ -2989,7 +2992,7 @@ enum ContinuedCardStatus {
             // user is looking at the session they belong to. Plain outcomes
             // still stay out of their own chat, where the transcript already
             // shows the result.
-            if ["connection", "build", "install", "respringPrepared", "respring",
+            if ["connection", "build", "install", "environment", "nativeRun", "respringPrepared", "respring",
                 "compacting", "compactComplete", "compactFailed", "paused", "resumed"].contains($0.kind) {
                 return true
             }
@@ -3092,7 +3095,7 @@ enum ContinuedCardStatus {
     /// `staleProgressLifetime`, which is far longer than any real task.
     private func pruneStaleProgressEvents() {
         let relaunchOnly: Set<String> = ["respringPrepared", "respring", "logout"]
-        let progressKinds: Set<String> = ["build", "install", "compacting"]
+        let progressKinds: Set<String> = ["build", "install", "environment", "nativeRun", "compacting"]
         let cutoff = Date().addingTimeInterval(-Self.staleProgressLifetime)
         let before = events.count
         events.removeAll { event in
