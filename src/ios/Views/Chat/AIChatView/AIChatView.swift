@@ -773,7 +773,10 @@ struct AIChatView: View {
 
     private var bodyStage1: AnyView {
         AnyView(pageContent
-        .background(ChatPhotoBackgroundView())
+        // Extend past the safe area so the wallpaper reaches behind the
+        // navigation bar; the bar itself paints only a translucent scrim, so
+        // the image shows through while titles stay opaque.
+        .background(ChatPhotoBackgroundView().ignoresSafeArea())
         .onDrop(of: [.image, .movie, .fileURL, .data], isTargeted: $isDropTargeted) { providers in
             handleDropProviders(providers)
             return true

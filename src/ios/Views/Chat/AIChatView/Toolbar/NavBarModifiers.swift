@@ -56,9 +56,16 @@ struct NavBarStyleModifier: ViewModifier {
     @AppStorage("chat.background.revision") private var wallpaperRevision = 0
 
     private var navigationSurface: Color {
-        topSurfaceMode == ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue
-            ? ChatColors.background.opacity(ChatSurfacePreferences.wallpaperSurfaceOpacity)
-            : ChatColors.background
+        guard topSurfaceMode == ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue else {
+            return ChatColors.background
+        }
+        // UINavigationBar treats a fully transparent colour as "no background"
+        // and falls back to its own opaque default, so a wallpaper set to full
+        // strength left the bar solid black. A small floor keeps the colour
+        // effective while the wallpaper still reads clearly underneath. Only the
+        // background is affected — titles and buttons stay fully opaque.
+        let opacity = max(0.08, ChatSurfacePreferences.wallpaperSurfaceOpacity)
+        return ChatColors.background.opacity(opacity)
     }
 
     /// [T-agent-transcript-navbar-lost] When false, the iOS 16-18 branch skips
