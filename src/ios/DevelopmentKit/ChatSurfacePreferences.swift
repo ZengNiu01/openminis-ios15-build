@@ -54,6 +54,70 @@ public enum ChatSurfacePreferences {
         return userValue < native ? (userValue, true) : (native, false)
     }
 
+    /// How a token count is written next to the context progress bar and in the
+    /// limit settings. `kilo` keeps the previous behaviour so an existing
+    /// install reads the same until the user picks another style.
+    public enum TokenDisplayStyle: String, Sendable, CaseIterable {
+        /// Digits below 10 000, then 1 万 / 1.2 万 / 15 万.
+        case tenThousand
+        /// Digits below 1 000, then 50.0k / 150k.
+        case kilo
+        /// `tenThousand` plus a `tok` suffix: 100tok / 1000tok / 1.2 万tok.
+        case tok
+
+        public var title: String {
+            switch self {
+            case .tenThousand: return "万"
+            case .kilo: return "k"
+            case .tok: return "tok"
+            }
+        }
+        public var detail: String {
+            switch self {
+            case .tenThousand: return "9999 以内直接写数字，1 万起写 1 万、1.2 万、15 万。"
+            case .kilo: return "999 以内直接写数字，1000 起写 50.0k、150k。"
+            case .tok: return "9999 以内写 100tok、1000tok；1 万起写 1 万tok、1.2 万tok。"
+            }
+        }
+    }
+
+    public static let tokenDisplayStyleKey = "chat.tokenDisplay.style"
+
+    /// `kilo` when nothing has been chosen, so the bar keeps the format it had
+    /// before this option existed.
+    public static var tokenDisplayStyle: TokenDisplayStyle {
+        guard let raw = UserDefaults.standard.string(forKey: tokenDisplayStyleKey),
+              let style = TokenDisplayStyle(rawValue: raw) else { return .kilo }
+        return style
+    }
+
+    public static func setTokenDisplayStyle(_ style: TokenDisplayStyle) {
+        UserDefaults.standard.set(style.rawValue, forKey: tokenDisplayStyleKey)
+    }
+
+    /// The single token formatter shared by the progress bar, the lightning
+    /// panel and the limit page, so one setting can never make them disagree.
+    public static func formatTokens(_ tokens: Int, style: TokenDisplayStyle? = nil) -> String {
+        let value = max(0, tokens)
+        switch style ?? tokenDisplayStyle {
+        case .kilo:
+            guard value >= 1_000 else { return "\(value)" }
+            let k = Double(value) / 1_000
+            return k >= 100 ? String(format: "%.0fk", k) : String(format: "%.1fk", k)
+        case .tenThousand:
+            return value >= 10_000 ? wan(value) : "\(value)"
+        case .tok:
+            return value >= 10_000 ? wan(value) + "tok" : "\(value)tok"
+        }
+    }
+
+    /// 10 000 → 1 万, 11 000 → 1.1 万, 150 000 → 15 万. Trailing .0 is dropped
+    /// so a whole number never reads as "15.0 万".
+    private static func wan(_ value: Int) -> String {
+        let text = String(format: "%.1f", Double(value) / 10_000)
+        return (text.hasSuffix(".0") ? String(text.dropLast(2)) : text) + "万"
+    }
+
     public enum OutputMetricPlacement: String, Sendable, CaseIterable {
         case tokensInBadge
         case speedInBadge

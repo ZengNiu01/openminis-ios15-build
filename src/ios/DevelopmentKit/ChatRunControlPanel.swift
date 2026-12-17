@@ -248,10 +248,10 @@ import SwiftUI
             : "跟随模型原生上限 " + Self.limitText(nativeContextLimit))
     }
 
-    /// "12 万" style, shared by the row and the settings page.
+    /// "15 万" / "150k" / "15 万tok" — the same formatter the progress bar uses,
+    /// so the number on the row and the number in the bar always match.
     static func limitText(_ tokens: Int) -> String {
-        tokens <= 0 ? "跟随模型"
-            : (tokens >= 10_000 ? String(format: "%.0f 万", Double(tokens) / 10_000) : "\(tokens)")
+        tokens <= 0 ? "跟随模型" : ChatSurfacePreferences.formatTokens(tokens)
     }
 
     /// Accepts plain tokens ("150000"), a 万 suffix ("15万", "12.5万") and an
@@ -664,6 +664,38 @@ private struct ChatRunPanelGlass: ViewModifier {
             }
 
             Section {
+                ForEach(ChatSurfacePreferences.TokenDisplayStyle.allCases, id: \.self) { style in
+                    Button { selectStyle(style) } label: {
+                        HStack(alignment: .top, spacing: 10) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(style.title).font(.subheadline.weight(.semibold))
+                                    .foregroundColor(.primary)
+                                Text(style.detail).font(.caption).foregroundColor(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 8)
+                            VStack(alignment: .trailing, spacing: 3) {
+                                if currentStyle == style {
+                                    Image(systemName: "checkmark").font(.caption.weight(.bold))
+                                        .foregroundColor(.yellow)
+                                }
+                                Text(ChatSurfacePreferences.formatTokens(150_000, style: style))
+                                    .font(.caption.monospacedDigit()).foregroundColor(.secondary)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityValue(currentStyle == style ? "当前已选中" : "未选中")
+                }
+            } header: {
+                Text("数字显示样式")
+            } footer: {
+                Text("只影响上下文上限进度条和本页显示的 Token 数字，状态条保持原样。")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Section {
                 Button {
                     reset()
                 } label: {
@@ -703,6 +735,16 @@ private struct ChatRunPanelGlass: ViewModifier {
         message = clamped != tokens
             ? "已按范围调整：最低 5 万，实际设为 \(ChatRunControlPanel.limitText(clamped))，进度条已按新上限重算。"
             : "已设为 \(ChatRunControlPanel.limitText(clamped))，进度条已按新上限重算。"
+    }
+
+    private var currentStyle: ChatSurfacePreferences.TokenDisplayStyle {
+        _ = revision
+        return ChatSurfacePreferences.tokenDisplayStyle
+    }
+
+    private func selectStyle(_ style: ChatSurfacePreferences.TokenDisplayStyle) {
+        ChatSurfacePreferences.setTokenDisplayStyle(style)
+        revision += 1
     }
 
     private func reset() {

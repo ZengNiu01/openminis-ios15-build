@@ -19,11 +19,9 @@ struct ChatContextProgressBar: View {
     }
 
     private func tokensText(_ tokens: Int) -> String {
-        if tokens >= 1000 {
-            let k = Double(tokens) / 1000
-            return k >= 100 ? String(format: "%.0fk", k) : String(format: "%.1fk", k)
-        }
-        return "\(tokens)"
+        // One formatter for every place that shows a token count, so the bar and
+        // the limit page cannot disagree about the same number.
+        ChatSurfacePreferences.formatTokens(tokens)
     }
 
     var body: some View {
