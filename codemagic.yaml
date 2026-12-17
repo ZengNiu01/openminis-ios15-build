@@ -1,0 +1,26 @@
+# Codemagic CI configuration for the Minis 1.15.16 patch2 source.
+# It runs the same macOS coordinator the GitHub workflow uses; no GitHub
+# Actions minutes or account billing are involved.
+workflows:
+  minis-ios15-patch2:
+    name: Minis 1.15.16 patch2
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      xcode: latest
+      vars:
+        CLOUD_BOOTSTRAP: roothide
+        CLOUD_MINIMUM_IOS: "15.0"
+        CLOUD_PACKAGE_VERSION: "1.15.17"
+    scripts:
+      - name: Show toolchain
+        script: |
+          xcodebuild -version
+          xcrun swiftc --version
+      - name: Build Minis and package the DEB
+        script: |
+          bash scripts/cloud-build.sh
+    artifacts:
+      - cloud-output/packages/*.deb
+      - cloud-output/logs/**
+      - cloud-output/evidence/**
