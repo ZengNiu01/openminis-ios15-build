@@ -183,13 +183,42 @@ h.update(subprocess.check_output(['xcrun', 'swiftc', '--version']))
 print(h.hexdigest())
 PY
 )
+# Engine products travel as a stamp-named tarball inside the cached directory, so
+# a build whose Apelin inputs did not change skips compile AND link entirely.
+# Archive layout is relative to cloud-output/: work/engine-derived,
+# work/engine-stamp, evidence/Engine.xcresult. The xcresult must travel because
+# cloud-package.py resolves it strictly.
+ENGINE_CACHE="$ROOT/${MINIS_ENGINE_CACHE:-cloud-output/engine-cache}"
+ENGINE_TARBALL="$ENGINE_CACHE/engine-$ENGINE_STAMP.tar.gz"
+mkdir -p "$ENGINE_CACHE"
+build_engine() {
+    /bin/rm -rf "$DERIVED_ENGINE" "$OUT/evidence/Engine.xcresult"
+    mkdir -p "$DERIVED_ENGINE/Build" "$OUT/evidence"
+    xcodebuild -project "$WORK/DevKit/Apelin/Apelin.xcodeproj" -scheme MinisDevKitEngine \
+        -derivedDataPath "$DERIVED_ENGINE" -clonedSourcePackagesDirPath "$WORKROOT/engine-packages" \
+        -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates \
+        -resultBundlePath "$OUT/evidence/Engine.xcresult" "${COMMON[@]}" build 2>&1 | tee "$OUT/logs/engine-build.log"
+    printf '%s\n' "$ENGINE_STAMP" > "$WORKROOT/engine-stamp"
+    tar -czf "$ENGINE_TARBALL" -C "$OUT" work/engine-derived work/engine-stamp evidence/Engine.xcresult
+    echo "Cached engine products as $(basename "$ENGINE_TARBALL")"
+}
 if [[ -f "$WORKROOT/engine-stamp" ]] && [[ "$(cat "$WORKROOT/engine-stamp")" == "$ENGINE_STAMP" ]] \
    && [[ -d "$DERIVED_ENGINE/Build/Products/Release-iphoneos" ]] && [[ -d "$OUT/evidence/Engine.xcresult" ]]; then
     echo "Reusing verified engine build (stamp $ENGINE_STAMP)"
+elif [[ -f "$ENGINE_TARBALL" ]]; then
+    echo "Restoring engine products from cache (stamp $ENGINE_STAMP)"
+    /bin/rm -rf "$DERIVED_ENGINE" "$OUT/evidence/Engine.xcresult"
+    mkdir -p "$OUT/evidence"
+    if tar -xzf "$ENGINE_TARBALL" -C "$OUT" && [[ -d "$DERIVED_ENGINE/Build/Products/Release-iphoneos" ]] \
+       && [[ -d "$OUT/evidence/Engine.xcresult" ]]; then
+        echo "Engine cache restored intact"
+    else
+        echo "Engine cache unusable; rebuilding." >&2
+        /bin/rm -f "$ENGINE_TARBALL" "$WORKROOT/engine-stamp"
+        build_engine
+    fi
 else
-    /bin/rm -rf "$OUT/evidence/Engine.xcresult"
-    xcodebuild -project "$WORK/DevKit/Apelin/Apelin.xcodeproj" -scheme MinisDevKitEngine -derivedDataPath "$DERIVED_ENGINE" -clonedSourcePackagesDirPath "$WORKROOT/engine-packages" -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -resultBundlePath "$OUT/evidence/Engine.xcresult" "${COMMON[@]}" build 2>&1 | tee "$OUT/logs/engine-build.log"
-    printf '%s\n' "$ENGINE_STAMP" > "$WORKROOT/engine-stamp"
+    build_engine
 fi
 # Thinning invalidates signatures, so it precedes ALL staging/ldid signing.
 # Keep the Xcode toolchain input unchanged; only prepare an isolated arm64 copy.
