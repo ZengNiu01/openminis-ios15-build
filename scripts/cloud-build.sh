@@ -81,6 +81,14 @@ fi
 DERIVED_APP="$WORKROOT/app-derived"
 DERIVED_ENGINE="$WORKROOT/engine-derived"
 COMMON=(MARKETING_VERSION="${CLOUD_PACKAGE_VERSION:-1.15.16}" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 'CODE_SIGN_IDENTITY=' DEVELOPMENT_TEAM= ENABLE_USER_SCRIPT_SANDBOXING=NO)
+# The submitted source snapshot has no app Package.resolved (it is excluded by
+# the source .gitignore), so resolve once WITHOUT the strict lock flag to let
+# Xcode produce the genuine lockfile, then keep every later step pinned to it.
+APP_LOCK="$WORK/src/ios/Minis.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+if [[ ! -f "$APP_LOCK" ]]; then
+    echo "No app Package.resolved in the submitted source; producing one with the resolver."
+    xcodebuild -resolvePackageDependencies -project "$WORK/src/ios/Minis.xcodeproj" -scheme Minis -clonedSourcePackagesDirPath "$WORKROOT/app-packages" 2>&1 | tee "$OUT/logs/app-resolve-initial.log"
+fi
 # Resolve separately and keep the genuine resolver-produced lockfiles as build
 # evidence. Do not call a manually authored candidate lock a resolved lock.
 xcodebuild -resolvePackageDependencies -project "$WORK/src/ios/Minis.xcodeproj" -scheme Minis -clonedSourcePackagesDirPath "$WORKROOT/app-packages" -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates 2>&1 | tee "$OUT/logs/app-resolve.log"
