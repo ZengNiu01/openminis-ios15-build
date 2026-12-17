@@ -60,7 +60,7 @@ public enum ChatSurfacePreferences {
     public enum TokenDisplayStyle: String, Sendable, CaseIterable {
         /// Digits below 10 000, then 1 万 / 1.2 万 / 15 万.
         case tenThousand
-        /// Digits below 1 000, then 50.0k / 150k.
+        /// Digits below 10 000, then 1 万k / 1.5 万k / 100 万k.
         case kilo
         /// `tenThousand` plus a `tok` suffix: 100tok / 1000tok / 1.2 万tok.
         case tok
@@ -75,7 +75,7 @@ public enum ChatSurfacePreferences {
         public var detail: String {
             switch self {
             case .tenThousand: return "9999 以内直接写数字，1 万起写 1 万、1.2 万、15 万。"
-            case .kilo: return "999 以内直接写数字，1000 起写 50.0k、150k。"
+            case .kilo: return "9999 以内直接写数字，1 万起写 1 万k、1.5 万k、100 万k。"
             case .tok: return "9999 以内写 100tok、1000tok；1 万起写 1 万tok、1.2 万tok。"
             }
         }
@@ -101,9 +101,7 @@ public enum ChatSurfacePreferences {
         let value = max(0, tokens)
         switch style ?? tokenDisplayStyle {
         case .kilo:
-            guard value >= 1_000 else { return "\(value)" }
-            let k = Double(value) / 1_000
-            return k >= 100 ? String(format: "%.0fk", k) : String(format: "%.1fk", k)
+            return value >= 10_000 ? wan(value) + "k" : "\(value)"
         case .tenThousand:
             return value >= 10_000 ? wan(value) : "\(value)"
         case .tok:
