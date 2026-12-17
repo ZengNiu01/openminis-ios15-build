@@ -37,6 +37,13 @@ final class BrowserUseManager: NSObject, ObservableObject {
     private let websiteDataStore: WKWebsiteDataStore
     private var additionalUserScripts: [WKUserScript] = []
     private var terminationRecoveryAttempts = 0
+    /// When the last WebContent death happened. The counter is only cleared
+    /// once the page has stayed alive for `terminationWindow`; clearing it on
+    /// every `didFinish` let a WebContent that loads and immediately dies
+    /// reset the budget and loop forever (thousands of attempts, 100% CPU).
+    private var lastTerminationAt: Date?
+    private static let terminationWindow: TimeInterval = 60
+    private static let maxAutoRecoveries = 3
     /// One automatic retry for a transient network failure, so a Wi-Fi switch
     /// or a momentarily unavailable host does not leave a dead page. Reset on
     /// every successful load; never loops.
@@ -2401,7 +2408,15 @@ extension BrowserUseManager: WKNavigationDelegate {
         Task { @MainActor in
             guard webView === self.webView else { return }
             self.isLoading = false
-            self.terminationRecoveryAttempts = 0
+            // Refund the recovery budget only when the page has actually stayed
+            // up. A WebContent that finishes loading and dies seconds later has
+            // to keep spending that budget — clearing it unconditionally here is
+            // what turned a poisoned WebContent into an endless rebuild loop.
+            let stayedUp = self.lastTerminationAt.map { Date().timeIntervalSince($0) >= Self.terminationWindow } ?? true
+            if stayedUp {
+                self.terminationRecoveryAttempts = 0
+                self.lastTerminationAt = nil
+            }
             self.autoRetryCount = 0
             self.loadError = nil  // [T-ios-webview-error-ui]
             self.currentURL = webView.url?.absoluteString ?? self.currentURL
@@ -2579,6 +2594,14 @@ extension BrowserUseManager: WKNavigationDelegate {
     nonisolated func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         MainActor.assumeIsolated {
             guard webView === self.webView else { return }
+            let now = Date()
+            // A death long after the previous one is a fresh episode, not a
+            // continuation: start the budget over so a page that worked for a
+            // while still gets its automatic recoveries.
+            if let last = self.lastTerminationAt, now.timeIntervalSince(last) > Self.terminationWindow {
+                self.terminationRecoveryAttempts = 0
+            }
+            self.lastTerminationAt = now
             self.terminationRecoveryAttempts += 1
             // A terminated WebContent process can be poisoned or immediately
             // killed again. Preserve the tab's website data/cookies, but only
@@ -2591,8 +2614,10 @@ extension BrowserUseManager: WKNavigationDelegate {
             let target = self.recoveryURL
             BrowserResourceMonitor.shared.webContentProcessDidTerminate(tabId: self.tabIdProvider?(), url: target?.absoluteString)
             // Recover by itself instead of leaving a dead page and waiting for
-            // a manual retry. Two attempts, then the real error is shown.
-            if let target, attempt <= 2 {
+            // a manual retry — but only a bounded number of times. Past the
+            // budget the page stays down on purpose: a WebContent that keeps
+            // dying would otherwise rebuild forever and pin the CPU.
+            if let target, attempt <= Self.maxAutoRecoveries {
                 self.lastRequestedURL = target
                 self.currentURL = target.absoluteString
                 self.loadError = nil
@@ -2600,7 +2625,9 @@ extension BrowserUseManager: WKNavigationDelegate {
                                     url: target, autoLoad: true)
                 return
             }
-            let message = target == nil ? "没有可恢复的网址，请在地址栏输入新网址。" : "已重建当前标签并隔离到新的网页进程。请点击重试加载原网址；不会自动重复页面操作。"
+            let message = target == nil
+                ? "没有可恢复的网址，请在地址栏输入新网址。"
+                : "网页进程连续 \(attempt) 次异常退出，已停止自动重建以避免持续占用 CPU。可点击重试，或稍后重新打开此页。"
             let error = NSError(domain: "BrowserUse", code: -3001, userInfo: [NSLocalizedDescriptionKey: "网页内容进程已终止；第\(attempt)次退出。\(message)"])
             self.lastRequestedURL = target
             self.currentURL = target?.absoluteString ?? ""
