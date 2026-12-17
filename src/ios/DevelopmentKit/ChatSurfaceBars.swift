@@ -137,9 +137,13 @@ struct ChatNativeActivityBar: View {
                 .background(Capsule().fill(ChatColors.background.opacity(ChatSurfacePreferences.wallpaperSurfaceOpacity)))
                 .overlay(Capsule().strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.6))
                 .accessibilityElement(children: .combine)
-                .onChange(of: live.map { "\($0.id)=\($0.active)" }) { _ in
+                .onChange(of: timeline.date) { date in
+                    // Refresh every second, not only when `active` flips: a
+                    // build running longer than the grace period kept its
+                    // timestamp at the start, so the finished ring vanished
+                    // instantly instead of staying up for the 30 s grace.
                     for activity in live where activity.active {
-                        lastActive[activity.id] = now
+                        lastActive[activity.id] = date
                     }
                 }
                 .onAppear {
