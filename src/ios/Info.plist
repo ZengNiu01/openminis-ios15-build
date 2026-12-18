@@ -235,6 +235,12 @@
 	<string>Minis uses reminders access so the AI agent can query and create reminders on your behalf.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Minis uses speech recognition to convert your voice into text messages.</string>
+	<!-- [T-notify-app-must-list-self] 与权益里的
+	     com.apple.private.usernotifications.bundle-identifiers 成对出现。
+	     Apelin 0.4.14 的主应用两者都有；缺任何一个，“设置 → 通知”里都没有
+	     本应用的页面。 -->
+	<key>SBAppUsesLocalNotifications</key>
+	<true/>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSSupportsLiveActivitiesFrequentUpdates</key>

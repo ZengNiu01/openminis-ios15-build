@@ -4,15 +4,6 @@
 <dict>
 	<key>application-identifier</key>
 	<string>com.zengniu.minis.app</string>
-	<!-- [T-notify-aps-required] aps-environment 是 usernotificationsd 接受本应用
-	     通知注册的前提，本地通知也一样。曾因“反复弹授权框”删掉它，结果更糟：
-	     注册被整体拒绝，requestAuthorization 之后状态仍是 notDetermined，
-	     “设置 → 通知”里连本应用条目都没有，图标显示空白，权限无法授予。
-	     越狱环境下 ldid 自签的这个键是被接受的，不需要 embedded.mobileprovision。
-	     反复弹框已由 NotificationPermissionState（每次安装最多请求一次）解决，
-	     不依赖删除该键。 -->
-	<key>aps-environment</key>
-	<string>development</string>
 	<key>com.apple.CommCenter.fine-grained</key>
 	<array>
 		<string>spi</string>
@@ -51,6 +42,16 @@
 	<true/>
 	<key>com.apple.private.security.storage.AppDataContainers</key>
 	<true/>
+	<!-- [T-notify-app-must-list-self] Apelin 0.4.14 的官方权益注释把这条说死了：
+	     带 platform-application 的应用不会被 usernotificationsd 按 bundle id
+	     信任，除非它把自己的 id 列在这里；否则授权、已投递列表、移除全部被拒，
+	     而且“设置 → 通知”里根本没有本应用的页面。之前删掉它是反的：那时加回
+	     的 aps-environment 才是多余的（Apelin 主应用没有这个键）。
+	     Info.plist 的 SBAppUsesLocalNotifications 是另一半，两者要同时存在。 -->
+	<key>com.apple.private.usernotifications.bundle-identifiers</key>
+	<array>
+		<string>com.zengniu.minis.app</string>
+	</array>
 	<!-- [T-ios16-webcontent] iOS 16 上 WKWebView 的网页进程（WebContent）在
 	     越狱自签的应用里起不来，表现为新建标签页即触发 -3001，且系统不产生
 	     任何崩溃或内存回收日志（进程没跑起来，也就无从“崩溃”）。iOS 15 的同一

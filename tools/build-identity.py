@@ -80,15 +80,18 @@ def audit(root=ROOT, runtime=False):
     # silently dropping notification authorization. Upstream 1.15.15/16
     # entitlements (per SOURCE-MANIFEST) omit it on the app side.
     check('notification-target', plist('Packaging/MinisDevKit/Daemon.entitlements').get('com.apple.private.usernotifications.bundle-identifiers') == [APP])
-    # [T-notify-aps-required] The app itself must carry aps-environment: without
-    # it usernotificationsd refuses the whole registration and the app never
-    # appears in Settings > Notifications (no entry, no icon, no authorization).
-    # And it must NOT carry the private bundle-identifiers entitlement, which
-    # makes a normal app look like a system app and removes it from that list.
-    # The two are complementary, not interchangeable — the daemon has the latter.
+    # [T-notify-app-must-list-self] Apelin 0.4.14 settles this: a binary that
+    # carries platform-application is not trusted by bundle id, so
+    # usernotificationsd refuses every call — authorization, the delivered
+    # list, their removal — unless the app's own id is listed here, and
+    # Settings has no Notifications page for it at all. The Info.plist's
+    # SBAppUsesLocalNotifications is the other half; both must be present.
+    # aps-environment is not part of it (Apelin's app does not carry it).
     check('notification-app-entitlements',
-          final.get('aps-environment') in ('development', 'production')
-          and 'com.apple.private.usernotifications.bundle-identifiers' not in final)
+          final.get('com.apple.private.usernotifications.bundle-identifiers') == [APP]
+          and 'aps-environment' not in final)
+    check('notification-info-plist',
+          plist('src/ios/Info.plist').get('SBAppUsesLocalNotifications') is True)
     for path in ('src/ios/DevelopmentKit/Upstream/AppProtocol.swift', 'DevKit/Apelin/Shared/Protocol/AppProtocol.swift'):
         body = text(path)
         check('client-service:' + path, all('"' + value + '"' in body for value in (ENGINE + '.service', ENGINE + '.client', p['clientPath'])))
