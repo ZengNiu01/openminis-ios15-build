@@ -41,6 +41,7 @@ struct ChatRunStatusSnapshot: Equatable {
         case .respringing: return "注销中"
         case .compacting: return "压缩中"
         case .transferring: return "传输中"
+        case .childrenRunning: return "子代理运行中"
         case .built: return "已构建"
         case .installed: return "已安装"
         }
@@ -250,6 +251,7 @@ struct ChatRunStatusMetrics {
         else if awaiting { state = .waitingForConfirmation }
         else if isProcessing && recovering { state = .reconnecting }
         else if isProcessing { state = .working }
+        else if hasLiveChildren { state = .childrenRunning }
         else if failed && !userDidCancel { state = .failed }
         else { state = .idle }
         let context = contextUsage.flatMap {

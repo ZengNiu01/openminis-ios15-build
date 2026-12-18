@@ -188,6 +188,7 @@ import SwiftUI
         case .respringing: return .red
         case .compacting: return .cyan
         case .transferring: return .indigo
+        case .childrenRunning: return .indigo
         case .built, .installed: return .green
         }
     }
