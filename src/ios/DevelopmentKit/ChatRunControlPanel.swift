@@ -18,32 +18,44 @@ import SwiftUI
     private var sid: String { vm.executionControlSessionID }
     private var pending: [ChatExecutionControl.PendingStep] { execution.pending(for: sid) }
 
+    /// Frozen when the sheet opens and re-read on demand. A 1 s timeline rebuilt
+    /// this whole panel — eight cards inside one ScrollView — every second, which
+    /// is what made scrolling drop frames. Durations no longer tick live; the
+    /// refresh button re-reads them.
+    @State private var panelNow = Date()
+    /// The same defaults key MinisCue reads, so a flip here takes effect on the
+    /// very next banner without a restart.
+    @AppStorage("minis.shortCues.enabled") private var shortCuesEnabled = true
+
     var body: some View {
         NavigationView {
-            TimelineView(.periodic(from: .now, by: 1)) { timeline in
-                let snapshot = ChatRunStatusMetrics.snapshot(vm: vm,
-                    connection: vm.sessionId.map { health.status($0) }, now: timeline.date)
-                let tools = currentTools
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 22) {
-                        overview(snapshot)
-                        toolsCard(tools, now: timeline.date)
-                        agentsCard(tools, now: timeline.date)
-                        metricsCard(snapshot)
-                        executionCard
-                        thinkingCard
-                        permissionsCard
-                        stopCard
-                    }
-                    .padding(18)
-                    .frame(maxWidth: 760)
-                    .frame(maxWidth: .infinity)
+            let snapshot = ChatRunStatusMetrics.snapshot(vm: vm,
+                connection: vm.sessionId.map { health.status($0) }, now: panelNow)
+            let tools = currentTools
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    overview(snapshot)
+                    toolsCard(tools, now: panelNow)
+                    agentsCard(tools, now: panelNow)
+                    metricsCard(snapshot)
+                    executionCard
+                    thinkingCard
+                    permissionsCard
+                    stopCard
                 }
-                .background(panelBackground.ignoresSafeArea())
+                .padding(18)
+                .frame(maxWidth: 760)
+                .frame(maxWidth: .infinity)
             }
+            .background(panelBackground.ignoresSafeArea())
+            .onAppear { panelNow = Date() }
             .navigationTitle("任务详情")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button { panelNow = Date() } label: { Image(systemName: "arrow.clockwise") }
+                        .accessibilityLabel("刷新任务详情")
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("完成") { dismiss() }.accessibilityLabel("关闭任务详情")
                 }
@@ -332,6 +344,16 @@ import SwiftUI
             }
             if let controlMessage { detail(controlMessage).foregroundColor(.orange) }
             detail("仅在当前模型支持的等级中选择，不覆盖保存的思考设置，不切换模型或权限。当前已发出的请求保持原快照，后续请求生效。")
+        }
+    }
+
+    /// The in-app cue switch. It lives beside the banner settings because that is
+    /// what it governs, and MinisCue reads the same defaults key.
+    private var cueCard: some View {
+        card {
+            heading("提示音效", icon: "speaker.wave.2")
+            Toggle("横幅与连接提示音", isOn: $shortCuesEnabled)
+            detail("关闭后，应用内横幅与连接状态不再播放音效。原生命令开始的弹窗本来就不发声。")
         }
     }
 

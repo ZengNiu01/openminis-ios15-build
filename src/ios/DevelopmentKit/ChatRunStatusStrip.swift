@@ -15,6 +15,9 @@ import SwiftUI
     @AppStorage(ChatSurfacePreferences.outputSpeedVisibleKey) private var outputSpeedVisible = true
     @AppStorage(ChatSurfacePreferences.outputMetricPlacementKey) private var outputMetricPlacement = ChatSurfacePreferences.OutputMetricPlacement.tokensInBadge.rawValue
     @State private var outputMetricNotice: String?
+    /// A frozen copy of the run metrics for the details sheet. Rebuilding that
+    /// List on the 1 s timeline is what made it stutter while scrolling.
+    @State private var detailSnapshot: ChatRunStatusSnapshot?
 
     private var state: ChatRunStatusSnapshot {
         ChatRunStatusMetrics.snapshot(vm: vm, connection: vm.sessionId.map { health.status($0) })
@@ -258,8 +261,8 @@ import SwiftUI
 
     private var details: some View {
         NavigationView {
-            TimelineView(.periodic(from: .now, by: 1)) { _ in
-                let snapshot = state
+            Group {
+                let snapshot = detailSnapshot ?? state
                 List {
                     Section("实际运行状态") {
                         Text(snapshot.stateTitle)
@@ -309,7 +312,14 @@ import SwiftUI
             }
             .navigationTitle("运行指标")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { showDetails = false } } }
+            .onAppear { detailSnapshot = state }
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button { detailSnapshot = state } label: { Image(systemName: "arrow.clockwise") }
+                        .accessibilityLabel("刷新运行指标")
+                }
+                ToolbarItem(placement: .confirmationAction) { Button("完成") { showDetails = false } }
+            }
         }.navigationViewStyle(.stack)
     }
     private func percentage(_ fraction: Double?) -> String {

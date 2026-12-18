@@ -3199,7 +3199,10 @@ struct SessionAttentionBanners: View {
         .padding(.horizontal, 12).padding(.top, 8)
         .frame(maxWidth: 560).frame(maxWidth: .infinity, alignment: .top)
         .onPreferenceChange(AttentionCardFrames.self) { frames in center.bannerFrames = frames }
-        .animation(.easeOut(duration: 0.2), value: center.visible.map(\.id))
+        // A spring instead of a 0.2 s ease-out: the card settles into place the
+        // way a native notification banner does, instead of snapping in and out.
+        .animation(.spring(response: 0.42, dampingFraction: 0.82, blendDuration: 0.1),
+                   value: center.visible.map(\.id))
     }
 }
 
@@ -3207,6 +3210,9 @@ private struct SessionAttentionCard: View {
     let event: SessionAttentionCenter.Event
     @ObservedObject private var center = SessionAttentionCenter.shared
     @State private var drag: CGFloat = 0
+    /// True from the first drag movement until a moment after the finger lifts,
+    /// so the release that ends a swipe cannot also fire the row's buttons.
+    @State private var dragging = false
     private var family: SessionAttentionCenter.Event.Family { event.family }
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -3254,22 +3260,45 @@ private struct SessionAttentionCard: View {
                 .strokeBorder(family.isWarning ? Color.red.opacity(0.85) : Color.primary.opacity(0.10),
                               lineWidth: family.isWarning ? 1.6 : 0.8)
         }
-        .offset(y: min(0, drag))
+        .offset(y: drag)
+        .opacity(1 - min(0.5, max(0, -drag) / 200))
+        .allowsHitTesting(!dragging)
         .task(id: center.bannerPresentationEpoch) {
             guard !BackgroundKeepAliveManager.shared.userIsAway, !SessionLockStore.shared.appIsLocked else { return }
-            if event.kind != "connection" { MinisCue.banner(event.id, kind: family.cue) } // connection cue already emitted once per run
+            // A native command starting is routine and the banner already says so;
+            // a cue would talk over whatever the user is doing.
+            if event.kind != "connection" && event.kind != "nativeRun" {
+                MinisCue.banner(event.id, kind: family.cue) // connection cue already emitted once per run
+            }
             let seconds = event.bannerDuration ?? 7
             do { try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)) } catch { return }
             guard !Task.isCancelled, !BackgroundKeepAliveManager.shared.userIsAway,
                   !SessionLockStore.shared.appIsLocked else { return }
             center.hideBanner(event.id)
         }
-        .simultaneousGesture(DragGesture(minimumDistance: 16)
-            .onChanged { drag = $0.translation.height }
-            .onEnded { value in
-                if value.translation.height < -35 { SessionAttentionCenter.shared.dismiss(event.id) }
-                drag = 0
-            })
+        // highPriority, not simultaneous: the old gesture let the row's own buttons
+        // receive the same touch, so a swipe that ended over one opened it.
+        .highPriorityGesture(
+            DragGesture(minimumDistance: 4)
+                .onChanged { value in
+                    dragging = true
+                    // Damped follow: upward moves track the finger at ~55%, a
+                    // downward pull barely budges, so it feels rubber-banded
+                    // instead of welded to the touch.
+                    let raw = value.translation.height
+                    drag = raw < 0 ? raw * 0.55 : raw * 0.12
+                }
+                .onEnded { value in
+                    let projected = value.predictedEndTranslation.height
+                    if value.translation.height < -60 || projected < -180 {
+                        SessionAttentionCenter.shared.dismiss(event.id)
+                    } else {
+                        withAnimation(.spring(response: 0.34, dampingFraction: 0.75)) { drag = 0 }
+                    }
+                    // Hold taps off for a beat after the release.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { dragging = false }
+                }
+        )
     }
 }
 

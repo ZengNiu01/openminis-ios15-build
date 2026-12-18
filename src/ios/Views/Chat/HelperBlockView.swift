@@ -1303,16 +1303,18 @@ struct ReattachingSpinner: View {
     var lineWidth: CGFloat = 2
     var color: Color = .accentColor
 
+    @State private var spinning = false
     var body: some View {
-        TimelineView(.animation) { ctx in
-            let t = ctx.date.timeIntervalSinceReferenceDate
-            let angle = t.truncatingRemainder(dividingBy: 1.0) * 360
-            Circle()
-                .trim(from: 0, to: 0.72)
-                .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(angle))
-                .frame(width: size, height: size)
-        }
-        .accessibilityLabel(AppLocalized("running"))
+        // Core Animation drives the rotation, not SwiftUI. `TimelineView(.animation)`
+        // rebuilt this view on every display frame; a chat carrying several
+        // running tool blocks turned that into visible stutter while scrolling.
+        Circle()
+            .trim(from: 0, to: 0.72)
+            .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+            .rotationEffect(.degrees(spinning ? 360 : 0))
+            .animation(.linear(duration: 1).repeatForever(autoreverses: false), value: spinning)
+            .frame(width: size, height: size)
+            .onAppear { spinning = true }
+            .accessibilityLabel(AppLocalized("running"))
     }
 }
