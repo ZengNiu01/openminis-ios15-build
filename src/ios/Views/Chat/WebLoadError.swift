@@ -154,8 +154,18 @@ struct WebLoadErrorOverlay: View {
                 .fixedSize(horizontal: false, vertical: true)
             if let diagnostic = error.diagnostic {
                 DisclosureGroup("错误详情") {
-                    Text(diagnostic).font(.caption.monospaced()).textSelection(.enabled)
-                        .fixedSize(horizontal: false, vertical: true)
+                    // Several lines now (system / process / memory / sandbox /
+                    // signature). Without a scroll view the later ones fall off
+                    // the screen, which is exactly the half that answers the
+                    // question.
+                    ScrollView {
+                        Text(diagnostic)
+                            .font(.caption.monospaced())
+                            .textSelection(.enabled)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(maxHeight: 220)
                 }
             }
             Button(action: onRetry) {

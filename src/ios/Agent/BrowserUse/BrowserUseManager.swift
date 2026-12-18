@@ -2633,6 +2633,9 @@ extension BrowserUseManager: WKNavigationDelegate {
             // news. Rebuilding on it is what produced 520 attempts.
             guard !self.recoveryExhausted else { return }
             let now = Date()
+            let previousAt = self.lastTerminationAt
+            let interval = previousAt.map { now.timeIntervalSince($0) }
+            let poolWasRotated = self.terminationRecoveryAttempts >= 1
             // A death long after the previous one is a fresh episode, not a
             // continuation: start the budget over so a page that worked for a
             // while still gets its automatic recoveries.
@@ -2710,9 +2713,10 @@ extension BrowserUseManager: WKNavigationDelegate {
             // a working browser and an endless -3001 loop), and the available
             // memory is the one number that separates "killed for memory" from
             // every other cause without a system log.
-            let os = ProcessInfo.processInfo.operatingSystemVersion
-            let storeKind = self.degradedToMemoryStore ? "memory-only" : "persistent"
-            let diagnostic = "WKErrorWebContentProcessTerminated (-3001) · iOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion) · tab \(self.tabIdProvider?() ?? -1) · attempt \(attempt) · store \(storeKind) · app memory \(snapshot.appMemoryMB) MB · app available \(snapshot.appAvailableMemoryMB) MB · WebContent memory not exposed by public WebKit API"
+            let diagnostic = BrowserDiagnostics.terminationReport(
+                attempts: attempt, interval: interval,
+                usesMemoryStore: self.degradedToMemoryStore,
+                poolRotated: poolWasRotated, snapshot: snapshot)
             self.loadError = WebLoadError(title: "网页进程已终止", message: message, systemImage: "exclamationmark.triangle", failedURL: target, diagnostic: diagnostic)
             if let cont = self.navigationContinuation {
                 self.navigationContinuation = nil
