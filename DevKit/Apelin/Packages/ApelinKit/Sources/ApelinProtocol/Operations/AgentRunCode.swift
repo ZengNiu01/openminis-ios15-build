@@ -131,6 +131,9 @@ public struct NativeRunStartRequest: OperationRequest {
     public var permissionMode: ApprovalMode
     public var operationConfirmed: Bool
     public var ownerVerified: Bool
+    /// Extra variables the app injects, merged over the preset environment.
+    /// Used to hand the command the session's attachments and workspace paths.
+    public var environment: [String: String]?
     public init(executionID: String, callerSessionID: String, projectID: String? = nil,
                 spec: RunCodeSpec, workingDirectory: String = ".", timeoutSeconds: Int = 120,
                 asRoot: Bool = false, input: DescriptorSlot? = nil, output: DescriptorSlot? = nil,

@@ -116,9 +116,19 @@ actor NativeExecution {
         let request = AgentRunCodeRequest(sessionID: "minis-native:" + reservation, spec: run.spec,
             workingDirectory: run.workingDirectory, timeoutSeconds: run.timeoutSeconds, approval: .relaxed, asRoot: run.asRoot)
         let directory = try AgentRunCode.workingDirectory(run.workingDirectory, project: project.path)
+        var environment = AgentRunCode.environment(preset: nil, project: project, installRoot: host.installRoot,
+            home: host.home, asRoot: run.asRoot)
+        // The app injects MINIS_ATTACHMENTS / MINIS_WORKSPACE so a command can reach
+        // its own session's files without guessing a container path. Later entries
+        // win, so drop any preset line with the same key first.
+        if let extra = run.environment {
+            for key in extra.keys.sorted() {
+                environment.removeAll { $0.hasPrefix(key + "=") }
+                environment.append(key + "=" + (extra[key] ?? ""))
+            }
+        }
         _ = try AgentRunCode.invocation(run.spec, as: identity,
-            environment: AgentRunCode.environment(preset: nil, project: project, installRoot: host.installRoot,
-                home: host.home, asRoot: run.asRoot), installRoot: host.installRoot, directory: directory)
+            environment: environment, installRoot: host.installRoot, directory: directory)
         // Capture before publishing a handle: a cancel during registry awaits
         // also kills a command that has not spawned yet.
         let stops = AgentRunCode.stopCount(session: request.sessionID)

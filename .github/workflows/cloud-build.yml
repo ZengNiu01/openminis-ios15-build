@@ -18,7 +18,7 @@ on:
       package_version:
         description: Debian package version
         required: true
-        default: '1.15.25'
+        default: '1.15.26'
       xcode_version:
         description: Installed Xcode selection (latest-stable or exact version)
         required: true

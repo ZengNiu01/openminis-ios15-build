@@ -50,6 +50,22 @@ enum DevelopmentNativeExecution {
         if name == "nativeRunStart" {
             let permissions = DevelopmentNativePermissions.current
             payload["workingDirectory"] = fields["workingDirectory"] ?? .string(".")
+            // Hand the command its own session's attachment and workspace paths.
+            // The container root carries a random UUID, so the app — not the model —
+            // has to say where they are. Absolute paths only; the model never guesses.
+            let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
+            let sessionRoot = library.appendingPathComponent("MinisChat/minis/\(sid)", isDirectory: true)
+            let attachments = sessionRoot.appendingPathComponent("attachments", isDirectory: true)
+            let workspace = sessionRoot.appendingPathComponent("workspace", isDirectory: true)
+            try? FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: true)
+            try? FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
+            payload["environment"] = .object([
+                "MINIS_ATTACHMENTS": .string(attachments.path),
+                "MINIS_WORKSPACE": .string(workspace.path),
+                "MINIS_SESSION": .string(sid),
+                // Default naming convention for exports: Minis-<version>.deb.
+                "MINIS_VERSION": .string((Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "unknown"),
+            ])
             payload["timeoutSeconds"] = fields["timeoutSeconds"] ?? .number(120)
             payload["asRoot"] = fields["asRoot"] ?? .bool(false)
             payload["permissionMode"] = .string(permissions.mode.rawValue)
