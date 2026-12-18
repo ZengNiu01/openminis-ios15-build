@@ -25,17 +25,17 @@ workflows:
     # appeared in the log, so nothing was being restored either.
     cache:
       cache_paths:
-        # CompilationCache.noindex follows -derivedDataPath, and cloud-build.sh
-        # passes one ($WORKROOT/app-derived), so the cache lives inside our own
-        # DerivedData — NOT under ~/Library/Developer/Xcode/DerivedData. The
-        # default-location path cached nothing at all: no "Saving cache" step
-        # has ever appeared and Restoring stayed under a second.
-        - cloud-output/work/app-derived/CompilationCache.noindex
-        - cloud-output/work/engine-derived/CompilationCache.noindex
+        # CompilationCache.noindex follows -derivedDataPath, so it sits inside
+        # our own DerivedData. It is real: the 1.15.23 build printed
+        # "compilation cache: 798M at .../app-derived/CompilationCache.noindex".
+        # Codemagic still saved nothing, and the docs' examples are all absolute
+        # paths (~/Library/...), so spell these as absolute too.
+        - $CM_BUILD_DIR/cloud-output/work/app-derived/CompilationCache.noindex
+        - $CM_BUILD_DIR/cloud-output/work/engine-derived/CompilationCache.noindex
         # The prepared Swift runtime and VAD inputs are expensive to rebuild
         # but small on disk, so caching them is worthwhile.
-        - cloud-output/work/swift-runtime-arm64
-        - cloud-output/work/vad-cache
+        - $CM_BUILD_DIR/cloud-output/work/swift-runtime-arm64
+        - $CM_BUILD_DIR/cloud-output/work/vad-cache
     scripts:
       - name: Install build tools
         script: |
