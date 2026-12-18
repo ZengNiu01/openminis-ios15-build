@@ -17,11 +17,20 @@ workflows:
         MINIS_ENGINE_CACHE: cloud-output/engine-cache
     # cache is a top-level workflow key, sibling of environment — nesting it
     # under environment made the whole file fail schema validation.
+    #
+    # Only the expensive derived state, not the whole work tree. `work/source`
+    # is rsynced fresh on every run and was the bulk of the upload; caching it
+    # bought nothing and plausibly pushed the entry past Codemagic's limit —
+    # the Caches page has stayed empty and no Saving cache step has ever
+    # appeared in the log, so nothing was being restored either.
     cache:
       cache_paths:
-        # Native deps, SwiftPM checkouts, DerivedData, VAD inputs and the
-        # prepared Swift runtime: all stamped inside the coordinator.
-        - cloud-output/work
+        # DerivedData for the app and the engine, the prepared Swift runtime,
+        # VAD inputs, and the engine's own exported products.
+        - cloud-output/work/app-derived
+        - cloud-output/work/engine-derived
+        - cloud-output/work/swift-runtime-arm64
+        - cloud-output/work/vad-cache
         - cloud-output/engine-cache
     scripts:
       - name: Install build tools
