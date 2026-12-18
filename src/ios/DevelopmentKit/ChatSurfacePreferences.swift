@@ -59,20 +59,14 @@ public enum ChatSurfacePreferences {
     }
 
     /// How a token count is written next to the context progress bar and in the
-    /// limit settings. `kilo` was the implicit default before this option
-    /// existed; it is kept only so a stored value still parses, and `kilo`
-    /// itself is no longer offered — the bar goes back to the plain 万 form.
+    /// limit settings. `kilo` is the default — 1 万k / 1.5 万k / 100 万k.
     public enum TokenDisplayStyle: String, Sendable, CaseIterable {
         /// Digits below 10 000, then 1 万 / 1.2 万 / 15 万.
         case tenThousand
-        /// Retired: 1 万k / 1.5 万k. Only reachable through a legacy stored
-        /// value, which is migrated to `tenThousand` below.
+        /// Digits below 10 000, then 1 万k / 1.5 万k / 100 万k.
         case kilo
         /// `tenThousand` plus a `tok` suffix: 100tok / 1000tok / 1.2 万tok.
         case tok
-
-        /// `kilo` is deliberately absent: the k suffix is not offered any more.
-        public static var allCases: [TokenDisplayStyle] { [.tenThousand, .tok] }
 
         public var title: String {
             switch self {
@@ -83,23 +77,21 @@ public enum ChatSurfacePreferences {
         }
         public var detail: String {
             switch self {
-            case .tenThousand: return "9999 以内直接写数字，1 万起写 1 万、1.2 万、15 万。"
-            case .kilo: return "9999 以内直接写数字，1 万起写 1 万k、1.5 万k、100 万k。"
-            case .tok: return "9999 以内写 100tok、1000tok；1 万起写 1 万tok、1.2 万tok。"
+            case .tenThousand: return "9999 以内直接写数字，1 万起写 1 万、1.251 万、15 万。"
+            case .kilo: return "999 以内直接写数字，1000 起写 1k、1.5k、150k。"
+            case .tok: return "9999 以内写 100tok、1000tok；1 万起写 1 万tok、1.251 万tok。"
             }
         }
     }
 
     public static let tokenDisplayStyleKey = "chat.tokenDisplay.style"
 
-    /// `tenThousand` when nothing has been chosen — the bar reads 1.2 万 rather
-    /// than 1.2 万k. A stored `kilo` cannot be told apart from the old implicit
-    /// default, so it migrates to the same place instead of leaving an install
-    /// stuck on the k suffix.
+    /// `kilo` when nothing has been chosen: the bar keeps the k suffix by
+    /// default, and 万 / tok remain selectable.
     public static var tokenDisplayStyle: TokenDisplayStyle {
         guard let raw = UserDefaults.standard.string(forKey: tokenDisplayStyleKey),
-              let style = TokenDisplayStyle(rawValue: raw) else { return .tenThousand }
-        return style == .kilo ? .tenThousand : style
+              let style = TokenDisplayStyle(rawValue: raw) else { return .kilo }
+        return style
     }
 
     public static func setTokenDisplayStyle(_ style: TokenDisplayStyle) {
@@ -112,7 +104,11 @@ public enum ChatSurfacePreferences {
         let value = max(0, tokens)
         switch style ?? tokenDisplayStyle {
         case .kilo:
-            return value >= 10_000 ? wan(value) + "k" : "\(value)"
+            // 999 → 999, 1000 → 1k, 1500 → 1.5k, 150000 → 150k. No 万 in this
+            // form — the k suffix stands on its own.
+            guard value >= 1000 else { return "\(value)" }
+            let text = String(format: "%.1f", Double(value) / 1000)
+            return (text.hasSuffix(".0") ? String(text.dropLast(2)) : text) + "k"
         case .tenThousand:
             return value >= 10_000 ? wan(value) : "\(value)"
         case .tok:
@@ -120,11 +116,14 @@ public enum ChatSurfacePreferences {
         }
     }
 
-    /// 10 000 → 1 万, 11 000 → 1.1 万, 150 000 → 15 万. Trailing .0 is dropped
-    /// so a whole number never reads as "15.0 万".
+    /// 10 000 → 1 万, 12 510 → 1.251 万, 15 000 → 1.5 万, 150 000 → 15 万.
+    /// Three decimals, trailing zeros trimmed, so a whole value never reads as
+    /// "15.000 万" and 12 510 keeps its precision instead of collapsing to 1.3 万.
     private static func wan(_ value: Int) -> String {
-        let text = String(format: "%.1f", Double(value) / 10_000)
-        return (text.hasSuffix(".0") ? String(text.dropLast(2)) : text) + "万"
+        var text = String(format: "%.3f", Double(value) / 10_000)
+        while text.hasSuffix("0") { text.removeLast() }
+        if text.hasSuffix(".") { text.removeLast() }
+        return text + "万"
     }
 
     public enum OutputMetricPlacement: String, Sendable, CaseIterable {
