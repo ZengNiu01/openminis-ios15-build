@@ -521,9 +521,10 @@ extension AIChatViewModel {
             attachments[i].cacheURL = url
             attachments[i].kind = .image
             attachments[i].loadState = .ready
+            attachments[i].loadError = nil
         } catch {
             logger.error("Failed to cache picked image: \(error.localizedDescription)")
-            markPlaceholderFailed(id: id)
+            markPlaceholderFailed(id: id, error: error)
         }
     }
 
@@ -549,17 +550,19 @@ extension AIChatViewModel {
             attachments[i].cacheURL = destURL
             attachments[i].kind = .video
             attachments[i].loadState = .ready
+            attachments[i].loadError = nil
         } catch {
             logger.error("Failed to cache picked video: \(error.localizedDescription)")
-            markPlaceholderFailed(id: id)
+            markPlaceholderFailed(id: id, error: error)
         }
     }
 
     /// Flip a placeholder to `.failed` so its chip shows an error state the user
     /// can dismiss. Leaves successfully-loaded siblings untouched.
-    func markPlaceholderFailed(id: UUID) {
+    func markPlaceholderFailed(id: UUID, error: Error? = nil) {
         guard let idx = attachments.firstIndex(where: { $0.id == id }) else { return }
         attachments[idx].loadState = .failed
+        attachments[idx].loadError = error.map { String($0.localizedDescription.prefix(240)) }
     }
 
     /// True while any attachment is still loading — used to gate the send button.
@@ -615,7 +618,7 @@ extension AIChatViewModel {
                 // failed chip or leave a cache file behind.
             } catch {
                 logger.error("Failed to import attachment \(name): \(error.localizedDescription)")
-                self.markPlaceholderFailed(id: id)
+                self.markPlaceholderFailed(id: id, error: error)
             }
         }
         CloudAttachmentImportRegistry.shared.set(task, for: id)
@@ -628,7 +631,13 @@ extension AIChatViewModel {
         guard let sourceURL = CloudAttachmentImportRegistry.shared.url(for: id),
               let index = attachments.firstIndex(where: { $0.id == id }),
               attachments[index].loadState == .failed else { return }
+        // finish() marked this id as done when the first attempt failed, and
+        // set(task:) cancels any task for a done id. Re-remembering the URL
+        // clears that flag; without it the retry task is cancelled on arrival
+        // and the chip stays in .loading forever.
+        CloudAttachmentImportRegistry.shared.remember(sourceURL, for: id)
         attachments[index].loadState = .loading
+        attachments[index].loadError = nil
         attachments[index].kind = Self.attachmentKind(for: sourceURL)
         startFileAttachmentImport(sourceURL, id: id)
     }
@@ -656,10 +665,11 @@ extension AIChatViewModel {
             attachments[index].cacheURL = destURL
             attachments[index].kind = kind
             attachments[index].loadState = .ready
+            attachments[index].loadError = nil
         } catch {
             try? FileManager.default.removeItem(at: destURL)
             logger.error("Failed to cache file attachment \(fileName): \(error.localizedDescription)")
-            markPlaceholderFailed(id: id)
+            markPlaceholderFailed(id: id, error: error)
         }
     }
 

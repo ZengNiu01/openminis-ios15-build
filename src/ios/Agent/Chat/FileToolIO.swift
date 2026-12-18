@@ -74,12 +74,14 @@ enum FileToolIO {
     /// index per character); `sed` / a script in the shell handles those.
     static let maxEditBytes = 8 * 1024 * 1024
 
-    enum IOError: Error, CustomStringConvertible {
+    enum IOError: Error, CustomStringConvertible, LocalizedError {
         /// `cloudState`: the item's iCloud state when the timeout fired (nil
         /// for a file that is not in iCloud).
         case timedOut(operation: String, seconds: Int, mayHaveWritten: Bool, cloudState: String? = nil)
         /// iCloud reported that it cannot download the item.
         case downloadFailed(reason: String)
+
+        var errorDescription: String? { description }
 
         var description: String {
             switch self {
@@ -228,22 +230,20 @@ enum FileToolIO {
         return "\(ns.localizedDescription) (\(ns.domain) \(ns.code))"
     }
 
-    /// A stale provider download error should not block content that is already
-    /// materialized and readable on this device.
-    private static func isLocallyReadable(_ url: URL) -> Bool {
-        FileManager.default.isReadableFile(atPath: url.path)
-    }
-
-    /// Run `body` under a coordinated read of `url` when it is cloud-backed,
-    /// or directly otherwise.
+    /// A stale File Provider/iCloud status must not veto a coordinated read:
+    /// the provider's metadata may still say "not downloaded" after the bytes
+    /// have materialized locally. Treat the download request as a hint, then
+    /// let NSFileCoordinator ask the provider for the authoritative readable
+    /// file. Only report a download failure if coordinated access also fails.
     private static func coordinatedRead<T>(_ url: URL, cancellation: Cancellation, _ body: (URL) throws -> T) throws -> T {
         guard isCloudBacked(url) else { return try body(url) }
+        var downloadRequestError: Error?
         do {
             try requestDownload(url)
         } catch {
-            // If the bytes are already here, a failed/stale download request
-            // is not a reason to refuse the read.
-            if !isLocallyReadable(url) { throw error }
+            downloadRequestError = error
+            // Keep going: a stale download error does not prove the local bytes
+            // are missing. Coordinated access below is the definitive probe.
         }
         let coordinator = NSFileCoordinator()
         cancellation.attach(coordinator)
@@ -252,17 +252,35 @@ enum FileToolIO {
         coordinator.coordinate(readingItemAt: url, options: [], error: &coordError) { readURL in
             result = Result { try body(readURL) }
         }
-        if let coordError { throw coordError }
+        if let coordError {
+            if let downloadRequestError {
+                let state = cloudState(url).map { "; cloud status: \($0)" } ?? ""
+                throw IOError.downloadFailed(reason: "download request: \(describe(downloadRequestError)); coordinated read: \(describe(coordError))\(state)")
+            }
+            throw coordError
+        }
         guard let result else { throw CocoaError(.fileReadUnknown) }
-        return try result.get()
+        do {
+            return try result.get()
+        } catch {
+            if let downloadRequestError {
+                let state = cloudState(url).map { "; cloud status: \($0)" } ?? ""
+                throw IOError.downloadFailed(reason: "download request: \(describe(downloadRequestError)); coordinated read: \(describe(error))\(state)")
+            }
+            throw error
+        }
     }
 
     /// Run `body` under a coordinated write of `url` when it is cloud-backed,
     /// or directly otherwise. `.forMerging` because callers read-modify-write.
     private static func coordinatedWrite<T>(_ url: URL, cancellation: Cancellation, _ body: (URL) throws -> T) throws -> T {
         guard isCloudBacked(url) || isCloudBacked(url.deletingLastPathComponent()) else { return try body(url) }
+        // Same rule as the read path: a download error is a hint, not a veto.
+        // A write that replaces a cloud file still needs the old bytes only if
+        // the caller merges; the coordinated access below decides whether the
+        // item is actually reachable.
         if FileManager.default.fileExists(atPath: url.path) {
-            try requestDownload(url)
+            try? requestDownload(url)
         }
         let coordinator = NSFileCoordinator()
         cancellation.attach(coordinator)
@@ -350,7 +368,7 @@ enum FileToolIO {
             }
         }
         if isCloudBacked(url) {
-            try requestDownload(url)
+            try? requestDownload(url)
             let coordinator = NSFileCoordinator()
             cancellation.attach(coordinator)
             var coordError: NSError?

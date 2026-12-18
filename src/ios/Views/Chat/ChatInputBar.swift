@@ -322,7 +322,7 @@ private struct AttachmentChip: View {
             Button {
                 onRetry()
             } label: {
-                VStack(spacing: 4) {
+                VStack(spacing: 3) {
                     Image(systemName: "arrow.clockwise.icloud.fill")
                         .font(.system(size: 18))
                         .foregroundStyle(.orange)
@@ -330,8 +330,16 @@ private struct AttachmentChip: View {
                         .font(.system(size: 9, weight: .medium))
                         .foregroundStyle(ChatColors.secondaryText)
                         .multilineTextAlignment(.center)
+                    if let reason = attachment.loadError, !reason.isEmpty {
+                        Text(reason)
+                            .font(.system(size: 7))
+                            .foregroundStyle(ChatColors.secondaryText.opacity(0.85))
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
+                    }
                 }
-                .frame(width: 76, height: 64)
+                .frame(width: 104)
+                .frame(minHeight: 64, maxHeight: 78)
                 .background(ChatColors.secondaryBg)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.orange.opacity(0.5), lineWidth: 0.5))

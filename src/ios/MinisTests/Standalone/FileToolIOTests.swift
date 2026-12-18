@@ -211,8 +211,26 @@ let io = (try? String(contentsOf: ios.appendingPathComponent("Agent/Chat/FileToo
 check("no status poll gating the access any more (the coordinated access waits for the download)",
       !io.contains("Thread.sleep") && !io.contains("downloadWait") && !io.contains("notDownloaded(seconds"))
 check("reads, writes and edits ask for the download, then coordinate",
-      io.components(separatedBy: "try requestDownload(url)\n").count - 1 == 3)
+      io.components(separatedBy: "requestDownload(url)").count - 1 == 3)
+check("only the read path records a download error; a write does not fail on one",
+      io.components(separatedBy: "try requestDownload(url)").count - 1 == 1
+      && io.components(separatedBy: "try? requestDownload(url)").count - 1 == 2)
 check("the download error and conflicts are read", io.contains(".ubiquitousItemDownloadingErrorKey") && io.contains(".ubiquitousItemHasUnresolvedConflictsKey"))
+let coordinatedRead = io.components(separatedBy: "private static func coordinatedRead").last ?? ""
+let downloadFailureAt = coordinatedRead.range(of: "downloadRequestError = error")?.lowerBound
+let coordinatedAccessAt = coordinatedRead.range(of: "coordinator.coordinate(readingItemAt:")?.lowerBound
+check("a stale iCloud download-status error does not short-circuit coordinated access",
+      downloadFailureAt != nil && coordinatedAccessAt != nil && downloadFailureAt! < coordinatedAccessAt!)
+check("if both the download request and coordinated read fail, report both causes",
+      coordinatedRead.contains("coordinated read: \\(describe(error))"))
+let attachmentVM = (try? String(contentsOf: ios.appendingPathComponent("Agent/Chat/AIChatViewModel+Attachments.swift"), encoding: .utf8)) ?? ""
+let chatInput = (try? String(contentsOf: ios.appendingPathComponent("Views/Chat/ChatInputBar.swift"), encoding: .utf8)) ?? ""
+check("failed iCloud attachment keeps the retry URL and real error for diagnosis",
+      attachmentVM.contains("markPlaceholderFailed(id: id, error: error)") && chatInput.contains("attachment.loadError"))
+check("a retry clears the finished flag before starting, or set(task:) cancels it",
+      attachmentVM.components(separatedBy: "func retryFailedFileAttachment").count == 2
+      && (attachmentVM.components(separatedBy: "func retryFailedFileAttachment").last ?? "")
+          .components(separatedBy: "remember(sourceURL, for: id)").count - 1 == 1)
 
 print("▶️  5. source guards")
 let tools = (try? String(contentsOf: ios.appendingPathComponent("Agent/Chat/AIChatViewModel+FileTools.swift"), encoding: .utf8)) ?? ""

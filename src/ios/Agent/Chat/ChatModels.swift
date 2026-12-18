@@ -748,6 +748,9 @@ struct InputAttachment: Identifiable {
     /// concurrent `loadTransferable` completes. Non-picker attachments are
     /// `.ready` by default so all existing construction sites are unchanged.
     var loadState: LoadState
+    /// Kept only for the visible failed chip; lets the user distinguish a stale
+    /// cloud-status error from access denial, timeout, or an unsupported file.
+    var loadError: String?
 
     enum Kind {
         case image      // JPEG/PNG/GIF/WebP
@@ -761,12 +764,14 @@ struct InputAttachment: Identifiable {
         case failed
     }
 
-    init(id: UUID = UUID(), fileName: String, cacheURL: URL, kind: Kind, loadState: LoadState = .ready) {
+    init(id: UUID = UUID(), fileName: String, cacheURL: URL, kind: Kind,
+         loadState: LoadState = .ready, loadError: String? = nil) {
         self.id = id
         self.fileName = fileName
         self.cacheURL = cacheURL
         self.kind = kind
         self.loadState = loadState
+        self.loadError = loadError
     }
 
     /// A loading placeholder shown the instant photos are picked, before bytes
