@@ -60,6 +60,26 @@ struct ChatContextProgressBar: View {
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
+                // Long press: switch the suffix right here, or open the panel.
+                .contextMenu {
+                    Section("Token 后缀") {
+                        ForEach(ChatSurfacePreferences.TokenDisplayStyle.allCases, id: \.self) { style in
+                            Button {
+                                ChatSurfacePreferences.setTokenDisplayStyle(style)
+                                tokenStyleRaw = style.rawValue
+                            } label: {
+                                if tokenStyleRaw == style.rawValue {
+                                    Label(style.title, systemImage: "checkmark")
+                                } else {
+                                    Text(style.title)
+                                }
+                            }
+                        }
+                    }
+                    Button { showControlPanel = true } label: {
+                        Label("运行指标", systemImage: "chart.bar")
+                    }
+                }
                 .accessibilityLabel("上下文占用 \(Int(fraction * 100))%，已用 \(usage.usedTokens) Token，上限 \(usage.windowTokens) Token")
                 .sheet(isPresented: $showControlPanel) { ChatRunControlPanel(vm: vm) }
             }
