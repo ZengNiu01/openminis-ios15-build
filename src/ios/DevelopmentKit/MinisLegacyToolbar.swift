@@ -28,6 +28,24 @@ private struct MinisLegacyBarAppearance: UIViewControllerRepresentable {
         var visible = true
         var blurred = true
         override func viewDidAppear(_ animated: Bool) { super.viewDidAppear(animated); apply() }
+
+        /// SwiftUI owns the bar and can install its own appearance again when
+        /// the view graph rebuilds or the bar's scroll-edge state flips. Without
+        /// this, the blur would come back after the first rebuild and the
+        /// wallpaper would be frosted again. Only checked when we asked for no
+        /// material, and only rewritten when the material actually returned, so
+        /// a steady bar costs one nil check per layout pass.
+        override func viewDidLayoutSubviews() {
+            super.viewDidLayoutSubviews()
+            guard !blurred else { return }
+            guard let bar = navigationController?.navigationBar else { return }
+            if bar.standardAppearance.backgroundEffect != nil
+                || bar.scrollEdgeAppearance?.backgroundEffect != nil
+                || bar.compactAppearance?.backgroundEffect != nil {
+                apply()
+            }
+        }
+
         func apply() {
             guard let bar = navigationController?.navigationBar else { return }
             let appearance = UINavigationBarAppearance()
