@@ -71,7 +71,7 @@ workflows:
   # nothing. This runs scripts/build-minisent.sh alone: Swift compile of
   # MinisEnt.app, the helper, and dpkg-deb packaging.
   minisent-patch2:
-    name: Minisent 1.2 DEB
+    name: Minisent 1.3 DEB
     instance_type: mac_mini_m2
     max_build_duration: 30
     environment:

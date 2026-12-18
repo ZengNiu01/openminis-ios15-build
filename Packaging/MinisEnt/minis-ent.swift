@@ -21,16 +21,31 @@ import Foundation
 private let workDir = ProcessInfo.processInfo.environment["MINIS_ENT_WORK"]
     ?? "/var/mobile/Library/MinisEnt"
 
-/// The app bundle, in install order. roothide installs at the real root, a
-/// rootless bootstrap under /var/jb, and a manual Filza install may land in
-/// either Applications directory.
+/// The app bundle. roothide redirects package paths through a randomly named
+/// `.jbroot-*` directory under Bundle/Application; normal iOS installations
+/// also place application bundles inside a UUID-named directory there.
+/// Enumerate those layouts instead of assuming the app bundle is directly at
+/// `/var/containers/Bundle/Application/ZengniuMinis.app`.
 private let appCandidates: [String] = {
     if let override = ProcessInfo.processInfo.environment["MINIS_ENT_APP"] { return [override] }
-    return [
+    var candidates = [
         "/Applications/ZengniuMinis.app",
         "/var/jb/Applications/ZengniuMinis.app",
         "/var/containers/Bundle/Application/ZengniuMinis.app",
     ]
+    let root = "/var/containers/Bundle/Application"
+    if let entries = try? FileManager.default.contentsOfDirectory(atPath: root) {
+        for name in entries.sorted() {
+            let base = root + "/" + name
+            if name.hasPrefix(".jbroot-") {
+                candidates.append(base + "/Applications/ZengniuMinis.app")
+                candidates.append(base + "/var/jb/Applications/ZengniuMinis.app")
+            } else {
+                candidates.append(base + "/ZengniuMinis.app")
+            }
+        }
+    }
+    return candidates
 }()
 
 private let ldidCandidates: [String] = {
