@@ -4,12 +4,15 @@
 <dict>
 	<key>application-identifier</key>
 	<string>com.zengniu.minis.app</string>
-	<!-- [T-notify-no-aps] 本地通知不需要 aps-environment，而 deb 里的 app 只有
-	     ldid 签名、没有 embedded.mobileprovision。声明了这个键却没有描述文件时，
-	     usernotificationsd 会认为签名声明无效，直接拒绝整个通知注册：请求后状态
-	     一直停在 notDetermined，“设置 → 通知”里连本应用的条目都不出现。
-	     删除它不影响 devkitd（守护进程权益里本就没有这一项），也不影响本地横幅、
-	     应用内提示与 daemon 代发。 -->
+	<!-- [T-notify-aps-required] aps-environment 是 usernotificationsd 接受本应用
+	     通知注册的前提，本地通知也一样。曾因“反复弹授权框”删掉它，结果更糟：
+	     注册被整体拒绝，requestAuthorization 之后状态仍是 notDetermined，
+	     “设置 → 通知”里连本应用条目都没有，图标显示空白，权限无法授予。
+	     越狱环境下 ldid 自签的这个键是被接受的，不需要 embedded.mobileprovision。
+	     反复弹框已由 NotificationPermissionState（每次安装最多请求一次）解决，
+	     不依赖删除该键。 -->
+	<key>aps-environment</key>
+	<string>development</string>
 	<key>com.apple.CommCenter.fine-grained</key>
 	<array>
 		<string>spi</string>
@@ -48,13 +51,6 @@
 	<true/>
 	<key>com.apple.private.security.storage.AppDataContainers</key>
 	<true/>
-	<!-- [T-notify-entitlement] usernotificationsd 在没有列出本应用 bundle id 时，
-	     会静默拒绝授权与投递：requestAuthorization 回调可能返回已允许，但状态不会持久，
-	     下次启动又回到“未请求”，于是反复弹出“允许通知”。 -->
-	<key>com.apple.private.usernotifications.bundle-identifiers</key>
-	<array>
-		<string>com.zengniu.minis.app</string>
-	</array>
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>group.com.zengniu.minis.app</string>
@@ -124,8 +120,11 @@
 		<string>com.zengniu.minis.app</string>
 	</array>
 	<!-- platform-application：没有它时，依赖平台身份校验的设备会拒绝启动本应用
-	     （装完一打开就异常）。通知改由守护进程代发，并靠上面的 bundle-identifiers
-	     让本应用自己的授权状态能够持久，因此两项可以同时保留。 -->
+	     （装完一打开就异常）。
+	     通知分工：本应用只带 aps-environment，让 usernotificationsd 接受它自己的
+	     授权请求并出现在“设置 → 通知”；com.apple.private.usernotifications.
+	     bundle-identifiers 只给 devkitd（它代表本应用投递）。本应用若也带上该私有
+	     权益，会被当作系统应用而从通知设置里消失，授权与投递一起失效。 -->
 	<key>platform-application</key>
 	<true/>
 </dict>
