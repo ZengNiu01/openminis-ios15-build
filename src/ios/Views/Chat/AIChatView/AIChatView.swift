@@ -1357,22 +1357,31 @@ struct AIChatView: View {
                 await withTaskGroup(of: Void.self) { group in
                     for job in jobs {
                         group.addTask {
+                            // `try?` here used to throw the reason away, so the
+                            // chip said only "download failed" whatever went
+                            // wrong. Keep the error and hand it to the chip.
+                            // MinisPhotoItem.loadData()/loadVideoURL() return a
+                            // non-optional value and throw on failure.
                             if job.isVideo {
-                                if let videoURL = try? await job.item.loadVideoURL() {
+                                do {
+                                    let videoURL = try await job.item.loadVideoURL()
                                     await MainActor.run {
                                         vm.finalizeVideoPlaceholder(id: job.id, from: videoURL, originalDate: job.date)
                                     }
-                                } else {
-                                    await MainActor.run { vm.markPlaceholderFailed(id: job.id) }
-                                }
-                            } else if let data = try? await job.item.loadData() {
-                                // Preserve original encoded bytes (PNG transparency,
-                                // HEIC, animated GIFs, EXIF) — written verbatim.
-                                await MainActor.run {
-                                    vm.finalizeImagePlaceholder(id: job.id, data: data, fileExtension: job.ext, originalDate: job.date)
+                                } catch {
+                                    await MainActor.run { vm.markPlaceholderFailed(id: job.id, error: error) }
                                 }
                             } else {
-                                await MainActor.run { vm.markPlaceholderFailed(id: job.id) }
+                                do {
+                                    let data = try await job.item.loadData()
+                                    // Preserve original encoded bytes (PNG transparency,
+                                    // HEIC, animated GIFs, EXIF) — written verbatim.
+                                    await MainActor.run {
+                                        vm.finalizeImagePlaceholder(id: job.id, data: data, fileExtension: job.ext, originalDate: job.date)
+                                    }
+                                } catch {
+                                    await MainActor.run { vm.markPlaceholderFailed(id: job.id, error: error) }
+                                }
                             }
                         }
                     }
