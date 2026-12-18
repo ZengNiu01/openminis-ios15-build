@@ -7,6 +7,13 @@ import SwiftUI
     @ObservedObject private var health = SessionConnectionHealth.shared
     @Environment(\.sizeCategory) private var sizeCategory
     @Environment(\.colorScheme) private var colorScheme
+    @ObservedObject private var voice = VoiceOutputPlayer.shared
+    /// When the compact or speech ring finished, so it can leave after a beat
+    /// instead of sitting there. Neither has a real percentage — the model only
+    /// exposes a boolean — so the live state is a spinning arc.
+    @State private var compactFinishedAt: Date?
+    @State private var speechFinishedAt: Date?
+    private static let remarkLinger: TimeInterval = 5
     @State private var showDetails = false
     @State private var showControlPanel = false
     @State private var availableWidth: CGFloat = 390
@@ -198,6 +205,8 @@ import SwiftUI
             // denominator/activity they are omitted rather than animated.
             if let transfer = liveFileTransferRing { ring(transfer.fraction, color: .orange, title: "文件传输进度") }
             if let build = liveBuildRing { ring(build.fraction, color: .blue, title: "构建阶段进度") }
+            compactRingView
+            speechRingView
             ring(snapshot.contextFraction, color: .green, title: "上下文占用")
             ring(snapshot.toolFraction, color: .cyan, title: "本轮工具结束比例")
         }
@@ -206,6 +215,37 @@ import SwiftUI
     private struct OptionalRing { let fraction: Double?; var running: Int; var limit: Int }
     private var liveFileTransferRing: OptionalRing? { nil }
     private var liveBuildRing: OptionalRing? { nil }
+
+    /// Compact (orange) and read-aloud (yellow). Neither model publishes a
+    /// percentage — only `isCompacting` / `isPlaying` — so a live ring spins
+    /// instead of pretending to know a fraction. When the activity ends it
+    /// becomes a full ring for a few seconds, then leaves.
+    @ViewBuilder
+    private var compactRingView: some View {
+        if vm.isCompacting {
+            spinningRing(color: .orange, title: "上下文压缩中")
+        } else if let done = compactFinishedAt, Date().timeIntervalSince(done) < Self.remarkLinger {
+            ring(1, color: .orange, title: "上下文压缩完成")
+        }
+    }
+
+    @ViewBuilder
+    private var speechRingView: some View {
+        if voice.isPlaying {
+            spinningRing(color: .yellow, title: "正在朗读")
+        } else if let done = speechFinishedAt, Date().timeIntervalSince(done) < Self.remarkLinger {
+            ring(1, color: .yellow, title: "朗读结束")
+        }
+    }
+
+    private func spinningRing(color: Color, title: String) -> some View {
+        Button { showDetails = true } label: {
+            SpinningStatusRing(color: color, foreground: stripForeground)
+                .frame(width: 17, height: 17).frame(height: 36)
+        }.buttonStyle(.plain)
+            .accessibilityLabel(title)
+    }
+
     private func ring(_ fraction: Double?, color: Color, title: String) -> some View {
         Button { showDetails = true } label: {
             ZStack {
@@ -316,5 +356,26 @@ import SwiftUI
     }
     private func percentage(_ fraction: Double?) -> String {
         fraction.map { String(format: "%.1f%%", min(1, max(0, $0)) * 100) } ?? "暂无数据"
+    }
+}
+
+/// A thin arc that spins while an activity has no measurable fraction. Core
+/// Animation drives the rotation, so the strip's 1 s timeline does not fight it.
+private struct SpinningStatusRing: View {
+    let color: Color
+    let foreground: Color
+    @State private var spinning = false
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(foreground.opacity(0.22), lineWidth: 2.5)
+            Circle()
+                .trim(from: 0, to: 0.3)
+                .stroke(color, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                .rotationEffect(.degrees(spinning ? 360 : 0))
+                .animation(.linear(duration: 1).repeatForever(autoreverses: false), value: spinning)
+        }
+        .onAppear { spinning = true }
+        .accessibilityHidden(true)
     }
 }
