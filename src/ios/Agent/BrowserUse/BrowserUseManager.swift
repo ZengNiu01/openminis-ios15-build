@@ -42,8 +42,20 @@ final class BrowserUseManager: NSObject, ObservableObject {
     /// every `didFinish` let a WebContent that loads and immediately dies
     /// reset the budget and loop forever (thousands of attempts, 100% CPU).
     private var lastTerminationAt: Date?
-    private static let terminationWindow: TimeInterval = 60
-    private static let maxAutoRecoveries = 3
+    /// A page has to stay alive this long before the budget resets. 60s was too
+    /// short on a phone: a heavy page that is jetsammed a minute after load
+    /// looked like a fresh episode and got three more rebuilds, forever. Five
+    /// minutes means only a page that genuinely held up earns a new budget.
+    private static let terminationWindow: TimeInterval = 300
+    /// Two, not three. Each rebuild spawns a WebContent process that competes
+    /// for the same memory that just killed the last one; a third attempt on a
+    /// phone mostly adds CPU and heat without ever succeeding.
+    private static let maxAutoRecoveries = 2
+    /// Delay before the second rebuild, so the system can reclaim the memory of
+    /// the process it just killed. Rebuilding immediately tends to hit the same
+    /// ceiling and die again.
+    private static let recoveryBackoff: TimeInterval = 2
+    private var recoveryTask: Task<Void, Never>?
     /// One automatic retry for a transient network failure, so a Wi-Fi switch
     /// or a momentarily unavailable host does not leave a dead page. Reset on
     /// every successful load; never loops.
@@ -1928,6 +1940,9 @@ final class BrowserUseManager: NSObject, ObservableObject {
     /// identity guards in the navigation delegate.
     private func replaceWebView(profile: UserAgentProfile, customString: String?, url: URL?,
                                 autoLoad: Bool = true) {
+        // A pending backoff rebuild is about to be superseded by this one.
+        recoveryTask?.cancel()
+        recoveryTask = nil
         let oldView = webView
         oldView.navigationDelegate = nil
         oldView.uiDelegate = nil
@@ -2063,6 +2078,12 @@ final class BrowserUseManager: NSObject, ObservableObject {
     func retryFailedLoad() {
         let url = lastRequestedURL ?? webView.url ?? URL(string: currentURL)
         loadError = nil
+        // An explicit retry is a new episode: give the page its automatic
+        // recovery budget back. Without this, the counter stayed past its
+        // limit and every manual retry was dead on arrival. It cannot loop on
+        // its own — the next budget is only spent by automatic rebuilds.
+        terminationRecoveryAttempts = 0
+        lastTerminationAt = nil
         guard let url else {
             webView.reload()
             isLoading = true
@@ -2621,8 +2642,22 @@ extension BrowserUseManager: WKNavigationDelegate {
                 self.lastRequestedURL = target
                 self.currentURL = target.absoluteString
                 self.loadError = nil
-                self.replaceWebView(profile: self.currentProfile, customString: webView.customUserAgent,
-                                    url: target, autoLoad: true)
+                // The first death rebuilds at once (a single transient kill
+                // should be invisible). Later ones wait: the process that just
+                // died is usually killed for memory, and rebuilding into the
+                // same ceiling only burns CPU and heat before dying again.
+                self.recoveryTask?.cancel()
+                if attempt == 1 {
+                    self.replaceWebView(profile: self.currentProfile, customString: webView.customUserAgent,
+                                        url: target, autoLoad: true)
+                } else {
+                    self.recoveryTask = Task { @MainActor [weak self] in
+                        try? await Task.sleep(nanoseconds: UInt64(Self.recoveryBackoff * 1_000_000_000))
+                        guard let self, !Task.isCancelled, self.webView === webView else { return }
+                        self.replaceWebView(profile: self.currentProfile, customString: webView.customUserAgent,
+                                            url: target, autoLoad: true)
+                    }
+                }
                 return
             }
             let message = target == nil
@@ -2633,7 +2668,13 @@ extension BrowserUseManager: WKNavigationDelegate {
             self.currentURL = target?.absoluteString ?? ""
             self.replaceWebView(profile: self.currentProfile, customString: webView.customUserAgent, url: target, autoLoad: false)
             let snapshot = BrowserResourceMonitor.shared.snapshot()
-            let diagnostic = "WKErrorWebContentProcessTerminated (-3001) · tab \(self.tabIdProvider?() ?? -1) · attempt \(attempt) · app memory \(snapshot.appMemoryMB) MB · WebContent memory not exposed by public WebKit API"
+            // iOS version goes in the record because the same package behaves
+            // differently across versions (15 vs 16 was the difference between
+            // a working browser and an endless -3001 loop), and the available
+            // memory is the one number that separates "killed for memory" from
+            // every other cause without a system log.
+            let os = ProcessInfo.processInfo.operatingSystemVersion
+            let diagnostic = "WKErrorWebContentProcessTerminated (-3001) · iOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion) · tab \(self.tabIdProvider?() ?? -1) · attempt \(attempt) · app memory \(snapshot.appMemoryMB) MB · app available \(snapshot.appAvailableMemoryMB) MB · WebContent memory not exposed by public WebKit API"
             self.loadError = WebLoadError(title: "网页进程已终止", message: message, systemImage: "exclamationmark.triangle", failedURL: target, diagnostic: diagnostic)
             if let cont = self.navigationContinuation {
                 self.navigationContinuation = nil
