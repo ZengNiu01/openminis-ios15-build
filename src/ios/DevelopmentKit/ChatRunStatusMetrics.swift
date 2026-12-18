@@ -263,6 +263,9 @@ struct ChatRunStatusMetrics {
             toolCompletionFraction: ChatRunStatusMetrics.fraction(used: completed, total: counts.total),
             codeChanges: chatRunMetrics.codeChanges(for: chatRunMetrics.tools(visible: visible, all: allTools)),
             outputTokensPerSecond: output.speed, outputSpeedIsEstimated: output.estimated,
-            outputTokens: output.tokens)
+            outputTokens: output.tokens,
+            elapsed: chatRunMetrics.runElapsed(now: now),
+            queuedPrompts: promptQueue.count,
+            awaitingDeadline: UserAskCenter.shared.pendingAsks(inSession: sid ?? "").first?.expiresAt)
     }
 }

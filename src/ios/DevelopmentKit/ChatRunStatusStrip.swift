@@ -100,8 +100,14 @@ import SwiftUI
                 // type, rings and spacing together — instead of spending a
                 // second row on the overflow; a wider phone keeps 1.0 so
                 // nothing is blown up.
-                let designWidth: CGFloat = 390
+                // A wide screen uses its own width instead of a 390 pt column: the row stays
+                // one line, but the gaps between groups grow with the screen rather
+                // than leaving empty margins on both sides. 760 matches the max width
+                // of the detail panel, so the two read as one system.
+                let designWidth = min(760, max(390, geometry.size.width))
                 let scale = min(1, max(0.62, geometry.size.width / designWidth))
+                // A narrow row drops the context ring before any type shrinks.
+                let compact = geometry.size.width < 340
                 HStack(spacing: 8) {
                     lightning
                     separator
@@ -196,19 +202,49 @@ import SwiftUI
         Button { showDetails = true } label: {
             HStack(spacing: 4) {
                 Circle().fill(dotColor(snapshot)).frame(width: 7, height: 7)
-                Text(snapshot.stateTitle).lineLimit(1).minimumScaleFactor(0.8)
+                Text(statusLine(snapshot)).lineLimit(1).minimumScaleFactor(0.7)
             }.frame(minHeight: 36)
-        }.buttonStyle(.plain).accessibilityLabel("实际运行状态：" + snapshot.stateTitle)
+        }.buttonStyle(.plain).accessibilityLabel("实际运行状态：" + statusLine(snapshot))
     }
-    private func rings(_ snapshot: ChatRunStatusSnapshot) -> some View {
+
+    /// State plus whatever real numbers exist: how long this run has taken, how
+    /// long the open question has left, how many prompts are waiting.
+    private func statusLine(_ snapshot: ChatRunStatusSnapshot) -> String {
+        var parts = [snapshot.stateTitle]
+        if let elapsed = snapshot.elapsed, elapsed >= 1 {
+            parts.append(Self.durationText(elapsed))
+        }
+        if let deadline = snapshot.awaitingDeadline {
+            let left = deadline.timeIntervalSinceNow
+            if left > 0 {
+                parts.append(String(format: "%d:%02d", Int(left) / 60, Int(left) % 60))
+            }
+        }
+        if snapshot.queuedPrompts > 0 {
+            parts.append("待处理 \(snapshot.queuedPrompts)")
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    private static func durationText(_ seconds: TimeInterval) -> String {
+        let total = Int(seconds)
+        if total < 60 { return "\(total)s" }
+        if total < 3600 { return String(format: "%dm%02ds", total / 60, total % 60) }
+        return String(format: "%dh%02dm", total / 3600, (total % 3600) / 60)
+    }
+    private func rings(_ snapshot: ChatRunStatusSnapshot, compact: Bool) -> some View {
         HStack(spacing: 5) {
-            // Optional rings are inserted on the left; when there is no real
-            // denominator/activity they are omitted rather than animated.
+            // Reconnecting and attachment transfer have no measurable fraction,
+            // so they spin; the rest are real proportions.
+            if snapshot.state == .reconnecting { spinningRing(color: .red, title: "连接恢复中") }
+            if vm.hasLoadingAttachments { spinningRing(color: .orange, title: "附件传输中") }
             if let transfer = liveFileTransferRing { ring(transfer.fraction, color: .orange, title: "文件传输进度") }
             if let build = liveBuildRing { ring(build.fraction, color: .blue, title: "构建阶段进度") }
             compactRingView
             speechRingView
-            ring(snapshot.contextFraction, color: .green, title: "上下文占用")
+            // The context ring is the first casualty of a narrow row: the same
+            // number is one tap away in 运行指标.
+            if !compact { ring(snapshot.contextFraction, color: .green, title: "上下文占用") }
             ring(snapshot.toolFraction, color: .cyan, title: "本轮工具结束比例")
         }
     }
