@@ -49,17 +49,23 @@ enum BrowserDiagnostics {
             + " · 还可分配 \(snapshot.appAvailableMemoryMB) MB"
             + " · CPU \(String(format: "%.0f", snapshot.appCPUPercent))%")
 
-        // Sandbox evidence by file access. Cheap, and it needs no entitlement
-        // API: an app that can read /Applications is not sandboxed.
+        // Sandbox evidence by file access. The app's own bundle is the honest
+        // probe: on a roothide install the bundle sits under
+        // .jbroot-<hash>/Applications, so a hardcoded /Applications check
+        // answers false for a perfectly installed app and reports "sandboxed"
+        // when it is not — exactly what the 1.15.22 report printed.
+        let ownBundleReadable = FileManager.default.isReadableFile(
+            atPath: Bundle.main.bundlePath + "/Info.plist")
         let applicationsReadable = FileManager.default.isReadableFile(
             atPath: "/Applications/ZengniuMinis.app/Info.plist")
         let globalPrefsReadable = FileManager.default.isReadableFile(
             atPath: "/private/var/mobile/Library/Preferences/.GlobalPreferences.plist")
         let containerWritable = isContainerWritable()
-        lines.append("【沙盒】应用目录 \(applicationsReadable ? "可读" : "不可读")"
+        lines.append("【沙盒】自身包 \(ownBundleReadable ? "可读" : "不可读")"
+            + " · /Applications \(applicationsReadable ? "可读" : "不可读")"
             + " · 系统偏好 \(globalPrefsReadable ? "可读" : "不可读")"
             + " · 数据容器 \(containerWritable ? "可写" : "不可写")"
-            + " → \(applicationsReadable && globalPrefsReadable ? "无沙盒已生效" : "无沙盒未生效")")
+            + " → \(ownBundleReadable && globalPrefsReadable ? "无沙盒已生效" : "无沙盒未生效")")
 
         // The signature's own view of the same question. Disagreement with the
         // line above means the kernel and the signature are not saying the same
