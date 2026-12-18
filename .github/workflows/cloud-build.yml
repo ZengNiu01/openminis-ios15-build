@@ -58,6 +58,33 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
           submodules: false
+      # Reuse the expensive half of a build: native dependency downloads, the
+      # SwiftPM checkouts, DerivedData and the prepared Swift runtime all live
+      # under cloud-output/work, and the engine's own build cache under
+      # cloud-output/engine-cache. Codemagic already caches these two paths;
+      # the Actions runner was rebuilding them from scratch every time (~32
+      # minutes, of which ~24 was compilation).
+      #
+      # Correctness rests on the scripts, not on the key: cloud-build.sh stamps
+      # cloud-output/work/native-stamp with the SDK version, Go version and the
+      # hash of every native build input, and rebuilds those dependencies when
+      # the stamp does not match. A restored tree from another source revision
+      # is therefore safe — the sources themselves are rsynced fresh over
+      # cloud-output/work/source on every run.
+      #
+      # The key tracks dependency inputs, not the app's own source: changing a
+      # Swift file should not throw away the checkouts and DerivedData that the
+      # change is about to compile against. restore-keys keeps a partial hit
+      # working when the lock files do move.
+      - name: Restore build caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            cloud-output/work
+            cloud-output/engine-cache
+          key: minis-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/Package.resolved', 'tools/cloud-native-sources.json', 'deps/build_*.sh', 'DevKit/Apelin/Apelind/Package.resolved') }}
+          restore-keys: |
+            minis-${{ runner.os }}-${{ runner.arch }}-
       - name: Select installed Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
