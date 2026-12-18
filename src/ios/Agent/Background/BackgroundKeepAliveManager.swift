@@ -3314,7 +3314,7 @@ private struct SessionAttentionCard: View {
         }
         .onAppear { if family.isWarning { pulse = true } }
         .offset(y: drag)
-        .opacity(1 - min(0.5, max(0, -drag) / 200))
+        .opacity(1 - min(0.5, max(0, -drag) / CGFloat(200)))
         .allowsHitTesting(!dragging)
         .task(id: center.bannerPresentationEpoch) {
             guard !BackgroundKeepAliveManager.shared.userIsAway, !SessionLockStore.shared.appIsLocked else { return }

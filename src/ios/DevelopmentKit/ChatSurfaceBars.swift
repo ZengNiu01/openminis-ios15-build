@@ -10,6 +10,8 @@ struct ChatContextProgressBar: View {
     @ObservedObject var vm: AIChatViewModel
     @State private var showControlPanel = false
     @AppStorage("chat.background.revision") private var wallpaperRevision = 0
+    /// Same defaults key the lightning panel writes, so the two never disagree.
+    @AppStorage(ChatSurfacePreferences.tokenDisplayStyleKey) private var tokenStyleRaw = ChatSurfacePreferences.TokenDisplayStyle.kilo.rawValue
 
     private func stageColor(_ fraction: Double) -> Color {
         if fraction >= 0.95 { return .red }
