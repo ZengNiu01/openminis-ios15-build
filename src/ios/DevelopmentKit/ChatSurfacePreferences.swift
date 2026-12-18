@@ -47,11 +47,15 @@ public enum ChatSurfacePreferences {
     /// changes look like they did nothing. Both the lightning panel and
     /// `resolvedContextWindow` read this, so the number shown and the number
     /// used can never disagree.
+    ///
+    /// A value equal to the native window counts as the user's cap: the number
+    /// that binds is the same either way, and calling it "not applied" made the
+    /// page warn about a limit that was never above the model's.
     public static func effectiveContextProgressLimit(native: Int) -> (limit: Int, isUserCap: Bool) {
         let userValue = contextProgressLimit
         guard userValue > 0 else { return (native, false) }
         guard native > 0 else { return (userValue, true) }
-        return userValue < native ? (userValue, true) : (native, false)
+        return userValue <= native ? (userValue, true) : (native, false)
     }
 
     /// How a token count is written next to the context progress bar and in the

@@ -624,8 +624,11 @@ private struct ChatRunPanelGlass: ViewModifier {
                 .accessibilityValue(effective.isUserCap
                     ? "已设为 " + ChatRunControlPanel.limitText(effective.limit)
                     : "跟随模型原生上限 " + ChatRunControlPanel.limitText(nativeLimit))
-                if storedValue > 0 && !effective.isUserCap {
-                    Text("已保存 \(ChatRunControlPanel.limitText(storedValue))，但该模型原生上限为 \(ChatRunControlPanel.limitText(nativeLimit))。高于模型的值不会生效，实际按模型上限执行。")
+                // Only a value above the native window needs a note. An equal
+                // value binds the same number, and saying it "does not take
+                // effect" there was a false warning about the user's own input.
+                if nativeLimit > 0 && storedValue > nativeLimit {
+                    Text("已保存 \(ChatRunControlPanel.limitText(storedValue))，高于该模型原生上限 \(ChatRunControlPanel.limitText(nativeLimit))；压缩会按模型上限提前触发。")
                         .font(.caption).foregroundColor(.orange)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if !effective.isUserCap {
@@ -709,7 +712,7 @@ private struct ChatRunPanelGlass: ViewModifier {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } footer: {
-                Text("最低 5 万 Token，最高为当前模型原生上下文上限。达到上限前会自动压缩整理，压缩期间可以继续输入，压缩完成后自动继续当前会话。")
+                Text("最低 5 万 Token。可以高于当前模型原生上限，压缩仍按模型上限触发，因此可能提前开始。达到上限前会自动压缩整理，压缩期间可以继续输入，压缩完成后自动继续当前会话。")
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -719,25 +722,22 @@ private struct ChatRunPanelGlass: ViewModifier {
 
     private func apply(_ tokens: Int) {
         let floor = ChatSurfacePreferences.contextProgressMinimum
-        let ceiling = nativeLimit > 0 ? max(floor, nativeLimit) : Int.max
-        let clamped = min(max(tokens, floor), ceiling)
-        // A value at or above the model's own window cannot bind: return to the
-        // default rather than storing a number that would never take effect.
-        if nativeLimit > 0 && clamped >= nativeLimit {
-            ChatSurfacePreferences.setContextProgressLimit(nil)
-            revision += 1
-            vm.publishContextUsage()
-            text = ""
-            message = "该模型原生上限为 \(ChatRunControlPanel.limitText(nativeLimit))，设置值高于它无法生效，已归还默认（跟随模型原生上限）。"
-            return
-        }
+        // A value above the model's own window is kept as entered. The model
+        // cannot use more than its native window, so compression still happens
+        // at that ceiling — but silently rewriting the user's number to "default"
+        // made the setting look broken. Say what will happen instead.
+        let clamped = max(tokens, floor)
         ChatSurfacePreferences.setContextProgressLimit(clamped)
         revision += 1
         vm.publishContextUsage()
         text = ""
-        message = clamped != tokens
-            ? "已按范围调整：最低 5 万，实际设为 \(ChatRunControlPanel.limitText(clamped))，进度条已按新上限重算。"
-            : "已设为 \(ChatRunControlPanel.limitText(clamped))，进度条已按新上限重算。"
+        if nativeLimit > 0 && clamped > nativeLimit {
+            message = "已保存 \(ChatRunControlPanel.limitText(clamped))，高于该模型原生上限 \(ChatRunControlPanel.limitText(nativeLimit))；压缩会按模型上限提前触发。"
+        } else {
+            message = clamped != tokens
+                ? "已按范围调整：最低 5 万，实际设为 \(ChatRunControlPanel.limitText(clamped))，进度条已按新上限重算。"
+                : "已设为 \(ChatRunControlPanel.limitText(clamped))，进度条已按新上限重算。"
+        }
     }
 
     private var currentStyle: ChatSurfacePreferences.TokenDisplayStyle {
