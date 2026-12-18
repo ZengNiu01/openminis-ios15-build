@@ -196,7 +196,6 @@ import SwiftUI
         HStack(spacing: 5) {
             // Optional rings are inserted on the left; when there is no real
             // denominator/activity they are omitted rather than animated.
-            if let concurrency = liveConcurrencyRing { ring(concurrency.fraction, color: .purple, title: "并发任务占用\(concurrency.running)/\(concurrency.limit)") }
             if let transfer = liveFileTransferRing { ring(transfer.fraction, color: .orange, title: "文件传输进度") }
             if let build = liveBuildRing { ring(build.fraction, color: .blue, title: "构建阶段进度") }
             ring(snapshot.contextFraction, color: .green, title: "上下文占用")
