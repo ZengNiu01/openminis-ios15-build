@@ -60,6 +60,10 @@ final class BrowserUseManager: NSObject, ObservableObject {
     /// ceiling and die again.
     private static let recoveryBackoff: TimeInterval = 2
     private var recoveryTask: Task<Void, Never>?
+    /// Set once the recovery budget is spent. Without it the give-up path still
+    /// rebuilt the WebView, and the replacement's WebContent died on arrival,
+    /// which called straight back into the delegate: 520 attempts on device.
+    private var recoveryExhausted = false
     /// One automatic retry for a transient network failure, so a Wi-Fi switch
     /// or a momentarily unavailable host does not leave a dead page. Reset on
     /// every successful load; never loops.
@@ -2073,6 +2077,11 @@ final class BrowserUseManager: NSObject, ObservableObject {
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: Self.navigationTimeout)
         lastRequestedURL = url          // [T-ios-webview-error-ui]
         loadError = nil
+        // A typed address is a fresh attempt: clear the give-up state so the
+        // new page gets its own recovery budget.
+        recoveryExhausted = false
+        terminationRecoveryAttempts = 0
+        lastTerminationAt = nil
         webView.load(request)
         isLoading = true
     }
@@ -2088,6 +2097,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         // its own — the next budget is only spent by automatic rebuilds.
         terminationRecoveryAttempts = 0
         lastTerminationAt = nil
+        recoveryExhausted = false
         guard let url else {
             webView.reload()
             isLoading = true
@@ -2619,6 +2629,9 @@ extension BrowserUseManager: WKNavigationDelegate {
     nonisolated func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         MainActor.assumeIsolated {
             guard webView === self.webView else { return }
+            // Past the budget every further death is the expected outcome, not
+            // news. Rebuilding on it is what produced 520 attempts.
+            guard !self.recoveryExhausted else { return }
             let now = Date()
             // A death long after the previous one is a fresh episode, not a
             // continuation: start the budget over so a page that worked for a
@@ -2680,6 +2693,10 @@ extension BrowserUseManager: WKNavigationDelegate {
                 }
                 return
             }
+            // Give up for good on this WebView. The replacement below is only
+            // to clear the dead view and paint the error card — the guard at
+            // the top of this method stops its terminations from rebuilding.
+            self.recoveryExhausted = true
             let message = target == nil
                 ? "没有可恢复的网址，请在地址栏输入新网址。"
                 : "网页进程连续 \(attempt) 次异常退出，已停止自动重建以避免持续占用 CPU。可点击重试，或稍后重新打开此页。"
