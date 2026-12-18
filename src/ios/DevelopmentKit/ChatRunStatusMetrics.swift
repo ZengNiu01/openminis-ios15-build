@@ -5,6 +5,8 @@ struct ChatRunStatusSnapshot: Equatable {
     enum State: String, Equatable {
         case working, waitingForConfirmation, reconnecting, failed, idle
         case building, installing, preparing, nativeRunning, respringing, compacting, transferring
+        /// The transcript is quiet but child agents are still running: not idle.
+        case childrenRunning
         /// Terminal results of the last native task; they stay until the next
         /// task starts, so "构建中" does not fall straight back to "空闲".
         case built, installed
@@ -24,6 +26,12 @@ struct ChatRunStatusSnapshot: Equatable {
     let outputTokensPerSecond: Double?
     let outputSpeedIsEstimated: Bool
     let outputTokens: Int?
+    /// Seconds since this run started; nil when there is no trustworthy clock.
+    let elapsed: TimeInterval?
+    /// Prompts waiting behind the current turn.
+    let queuedPrompts: Int
+    /// When the open question expires, so the strip can count down.
+    let awaitingDeadline: Date?
 
     // Stable strip-facing names; longer names above document their meaning.
     var stateKind: State { state }
@@ -131,6 +139,14 @@ struct ChatRunStatusMetrics {
         clocks[stream]?.end = max(clock.start, date)
     }
 
+    /// Seconds since the earliest stream of this run started. nil when the run has
+    /// no clock (loaded history), so the strip shows nothing rather than 0.
+    func runElapsed(now: Date) -> TimeInterval? {
+        guard runID != nil else { return nil }
+        guard let first = clocks.values.map(\.start).min() else { return nil }
+        return max(0, now.timeIntervalSince(first))
+    }
+
     mutating func record(run: UUID, tokens: Int, estimated: Bool) {
         guard active, runID == run else { return }
         self.tokens = tokens > 0 ? tokens : nil
@@ -231,6 +247,12 @@ struct ChatRunStatusMetrics {
         let recovering = connection?.recovery ?? (sid.map { SessionConnectionHealth.shared.status($0).recovery } ?? false)
         let tail = messages.last { !$0.isQueued && !$0.isInternalBridge && ($0.role == .assistant || $0.role == .user) }
         let failed = (tail?.role == .assistant && tail?.error != nil) || errorMessage != nil
+        // A quiet transcript is not the same as idle: child agents can still run.
+        let hasLiveChildren = sid.map { id in
+            AgentJobRegistry.shared.list().contains {
+                $0.target.parentSessionId == id && ($0.state == .running || $0.state == .pending)
+            }
+        } ?? false
         let state: ChatRunStatusSnapshot.State
         // Native work and compaction are real, observable states of their own;
         // they are not "working" (no model turn is running) and not "idle".
