@@ -347,13 +347,20 @@ import SwiftUI
         }
     }
 
-    /// The in-app cue switch. It lives beside the banner settings because that is
-    /// what it governs, and MinisCue reads the same defaults key.
+    /// Cue switches, one row per banner family, plus a master switch. Each row
+    /// writes its own defaults key that MinisCue reads, so muting the build cue
+    /// leaves the respring warning audible.
     private var cueCard: some View {
         card {
             heading("提示音效", icon: "speaker.wave.2")
-            Toggle("横幅与连接提示音", isOn: $shortCuesEnabled)
-            detail("关闭后，应用内横幅与连接状态不再播放音效。原生命令开始的弹窗本来就不发声。")
+            Toggle("总开关", isOn: $shortCuesEnabled)
+            ForEach(MinisCue.Kind.allCases, id: \.self) { kind in
+                Toggle(kind.title, isOn: Binding(
+                    get: { MinisCue.kindEnabled(kind) },
+                    set: { MinisCue.setKindEnabled($0, for: kind) }))
+                    .disabled(!shortCuesEnabled)
+            }
+            detail("每一类状态独立保存：关掉“构建”不影响“重启桌面”或“执行异常”。总开关关闭时全部静音。原生命令开始的弹窗本来就不发声。")
         }
     }
 

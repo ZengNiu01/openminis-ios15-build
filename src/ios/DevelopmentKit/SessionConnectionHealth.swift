@@ -287,9 +287,27 @@ struct ChatConnectionLost: LocalizedError {
     /// One cue per in-app banner family. The raw value is also the WAV base
     /// name (`minis-<rawValue>.wav`), so adding a kind only needs a new file
     /// plus a case here — no call site has to know the mapping.
-    enum Kind: String {
+    enum Kind: String, CaseIterable {
         case confirmation, exception, connection, notification
         case build, install, network, paused, resumed, respring, compact, error, success
+
+        var title: String {
+            switch self {
+            case .confirmation: return "需要确认"
+            case .exception: return "执行异常"
+            case .connection: return "连接状态"
+            case .notification: return "一般通知"
+            case .build: return "构建"
+            case .install: return "安装"
+            case .network: return "网络错误"
+            case .paused: return "已暂停"
+            case .resumed: return "已恢复"
+            case .respring: return "重启桌面"
+            case .compact: return "上下文压缩"
+            case .error: return "错误"
+            case .success: return "成功"
+            }
+        }
     }
     private static var last = Date.distantPast
     private static var sounds: [String: SystemSoundID] = [:]
@@ -305,8 +323,19 @@ struct ChatConnectionLost: LocalizedError {
     static var enabled: Bool {
         UserDefaults.standard.object(forKey: "minis.shortCues.enabled") as? Bool ?? true
     }
+
+    /// Per-family switches. A missing key means on, so an existing install keeps
+    /// every cue it had and only an explicit off silences one family.
+    static func kindEnabled(_ kind: Kind) -> Bool {
+        UserDefaults.standard.object(forKey: "minis.shortCues.kind." + kind.rawValue) as? Bool ?? true
+    }
+
+    static func setKindEnabled(_ value: Bool, for kind: Kind) {
+        UserDefaults.standard.set(value, forKey: "minis.shortCues.kind." + kind.rawValue)
+    }
+
     static func play(_ kind: Kind) {
-        guard enabled, UIApplication.shared.applicationState == .active,
+        guard enabled, kindEnabled(kind), UIApplication.shared.applicationState == .active,
               Date().timeIntervalSince(last) >= 1.5 else { return }
         var id = sounds[kind.rawValue] ?? 0
         if id == 0, let url = Bundle.main.url(forResource: "minis-" + kind.rawValue, withExtension: "wav") {

@@ -2891,8 +2891,15 @@ enum ContinuedCardStatus {
                 case .info: return .gray
                 }
             }
-            /// Warning families get a real outline; the rest keep a hairline.
-            var isWarning: Bool { self == .respring || self == .error }
+            /// Warning families get a red outline that pulses. Pause, network failure
+            /// and a limit stop need attention just as much as a respring or an
+            /// exception, so they count here too.
+            var isWarning: Bool {
+                switch self {
+                case .respring, .error, .network, .paused: return true
+                default: return false
+                }
+            }
             var cue: MinisCue.Kind {
                 switch self {
                 case .build: return .build
@@ -3213,6 +3220,9 @@ private struct SessionAttentionCard: View {
     /// True from the first drag movement until a moment after the finger lifts,
     /// so the release that ends a swipe cannot also fire the row's buttons.
     @State private var dragging = false
+    /// Drives the warning outline's breathing. The repeat is a Core Animation
+    /// animation, so it does not re-render the card on every frame.
+    @State private var pulse = false
     private var family: SessionAttentionCenter.Event.Family { event.family }
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -3254,12 +3264,19 @@ private struct SessionAttentionCard: View {
         }
         .modifier(MinisProgressGlass(cornerRadius: 18))
         .overlay {
-            // A warning family is outlined in red at real width; everything
-            // else keeps the same hairline so it reads as a normal notice.
+            // A warning family is outlined in red at real width; everything else
+            // keeps the same hairline so it reads as a normal notice. Warnings
+            // pulse between 0.95 and 0.35 — noticeable at a glance, without sound.
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(family.isWarning ? Color.red.opacity(0.85) : Color.primary.opacity(0.10),
-                              lineWidth: family.isWarning ? 1.6 : 0.8)
+                .strokeBorder(family.isWarning ? Color.red.opacity(pulse ? 0.35 : 0.95)
+                                               : Color.primary.opacity(0.10),
+                              lineWidth: family.isWarning ? 1.8 : 0.8)
+                .animation(family.isWarning
+                           ? .easeInOut(duration: 0.85).repeatForever(autoreverses: true)
+                           : .default,
+                           value: pulse)
         }
+        .onAppear { if family.isWarning { pulse = true } }
         .offset(y: drag)
         .opacity(1 - min(0.5, max(0, -drag) / 200))
         .allowsHitTesting(!dragging)
