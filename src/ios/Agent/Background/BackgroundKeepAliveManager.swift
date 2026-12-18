@@ -2996,33 +2996,51 @@ enum ContinuedCardStatus {
             })
         }
     }
+    /// Night silence, 23:00–08:00 by default. Only something that needs an
+    /// answer, a real failure, or a process-wide respring breaks through.
+    static func isQuietHour(_ date: Date = Date()) -> Bool {
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: "minis.banners.quiet") as? Bool ?? true else { return false }
+        let start = defaults.object(forKey: "minis.banners.quiet.start") as? Int ?? 23
+        let end = defaults.object(forKey: "minis.banners.quiet.end") as? Int ?? 8
+        let hour = Calendar.current.component(.hour, from: date)
+        return start <= end ? (hour >= start && hour < end) : (hour >= start || hour < end)
+    }
+
+    /// Kinds that still speak during quiet hours.
+    private static let quietAllowed: Set<String> = [
+        "approval", "permission", "question", "configApproval",
+        "error", "compactFailed", "respring", "respringPrepared", "logout",
+    ]
+
     var visible: [Event] {
-        Array(events.filter {
-            guard !hiddenBannerIDs.contains($0.id) else { return false }
-            let text = $0.title + " " + $0.message
-            // 1) Needs you: approve, answer, or clear a failure.
-            if ["approval", "permission", "question", "configApproval",
-                "error", "compactFailed", "paused"].contains($0.kind) {
-                return true
+        let quiet = Self.isQuietHour()
+        var seenKinds = Set<String>()
+        var kept: [Event] = []
+        for event in events {
+            guard !hiddenBannerIDs.contains(event.id) else { continue }
+            let text = event.title + " " + event.message
+            // Quiet hours: only what needs the user or actually failed.
+            if quiet, !Self.quietAllowed.contains(event.kind),
+               !(event.kind == "connection" && (event.title.contains("断开") || event.title.contains("失败"))) {
+                continue
             }
-            // 2) Process-wide state that can affect every session.
-            if ["respringPrepared", "respring", "logout"].contains($0.kind) { return true }
-            // 3) Coming back online is worth one line.
-            if $0.kind == "resumed" || $0.kind == "continued" { return true }
-            // 4) Finished work: a completed build, install or package.
-            if ["build", "install", "outcome"].contains($0.kind),
-               text.contains("完成") || text.contains("成功") || text.contains("打包") || text.contains("失败") {
-                return true
-            }
-            // 5) A network blip is noise. Only the give-up line ("断开") is
-            //    worth a banner; "网络路径暂时不可用" keeps retrying silently.
-            if $0.kind == "connection" {
-                return $0.title.contains("断开") || $0.title.contains("失败")
-            }
-            // 6) Everything else belongs to its own chat, where the transcript
-            //    already shows it. Progress for another session never interrupts.
-            return $0.sessionID == nil || $0.sessionID != visibleSessionID
-        }.prefix(4))
+            let show = ["approval", "permission", "question", "configApproval",
+                        "error", "compactFailed", "paused"].contains(event.kind)
+                || ["respringPrepared", "respring", "logout"].contains(event.kind)
+                || event.kind == "resumed" || event.kind == "continued"
+                || (["build", "install", "outcome"].contains(event.kind)
+                    && (text.contains("完成") || text.contains("成功") || text.contains("打包") || text.contains("失败")))
+                || (event.kind == "connection" && (event.title.contains("断开") || event.title.contains("失败")))
+                || (event.sessionID == nil || event.sessionID != visibleSessionID)
+            guard show else { continue }
+            // One banner per kind: five progress lines for one build read as one.
+            guard !seenKinds.contains(event.kind) else { continue }
+            seenKinds.insert(event.kind)
+            kept.append(event)
+            if kept.count == 4 { break }
+        }
+        return kept
     }
     func publish(sessionID: String?, kind: String, title: String, message: String,
                  key: String, system: Bool = true, duration: TimeInterval? = nil) {

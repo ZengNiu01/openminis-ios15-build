@@ -13,6 +13,7 @@ import SwiftUI
     /// exposes a boolean — so the live state is a spinning arc.
     @State private var compactFinishedAt: Date?
     @State private var speechFinishedAt: Date?
+    @AppStorage("chat.statusStrip.collapsed") private var collapsed = false
     private static let remarkLinger: TimeInterval = 5
     @State private var showDetails = false
     @State private var showControlPanel = false
@@ -111,20 +112,24 @@ import SwiftUI
                 HStack(spacing: 8) {
                     lightning
                     separator
-                    counter(snapshot)
-                    separator
+                    if !collapsed {
+                        counter(snapshot)
+                        separator
+                    }
                     status(snapshot)
                     Spacer(minLength: 2)
-                    rings(snapshot)
-                    // Only shown when there is a real before/after
-                    // measurement; an em dash row was pure noise.
-                    if hasChanges(snapshot) {
-                        separator
-                        changes(snapshot)
-                    }
-                    if stripMetricVisible {
-                        separator
-                        stripMetric(snapshot)
+                    if !collapsed {
+                        rings(snapshot, compact: compact)
+                        // Only shown when there is a real before/after
+                        // measurement; an em dash row was pure noise.
+                        if hasChanges(snapshot) {
+                            separator
+                            changes(snapshot)
+                        }
+                        if stripMetricVisible {
+                            separator
+                            stripMetric(snapshot)
+                        }
                     }
                 }
                 .font(.system(size: tall ? 14 : 11, weight: .medium, design: .monospaced))
@@ -153,6 +158,32 @@ import SwiftUI
             }
             .clipShape(Capsule())
             .shadow(color: .black.opacity(0.2), radius: 3, y: 2)
+            // Long press: the two panels and, while work is running, a stop.
+            .contextMenu {
+                Button { showControlPanel = true } label: {
+                    Label("任务详情", systemImage: "bolt.fill")
+                }
+                Button { showDetails = true } label: {
+                    Label("运行指标", systemImage: "chart.bar")
+                }
+                if vm.isProcessing || vm.isCompacting {
+                    Divider()
+                    Button(role: .destructive) { vm.cancel() } label: {
+                        Label("停止本轮", systemImage: "stop.fill")
+                    }
+                }
+            }
+            // Swipe left to fold the row down to just the state line, right to
+            // unfold. Same gesture family as a notification, same spring.
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 24)
+                    .onEnded { value in
+                        guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
+                            collapsed = value.translation.width < 0
+                        }
+                    }
+            )
             .sheet(isPresented: $showDetails) { details }
             .sheet(isPresented: $showControlPanel) { ChatRunControlPanel(vm: vm) }
         }
