@@ -1,4 +1,4 @@
-name: Minis 1.15.21 current-source cloud build
+name: Minis 1.15.22 current-source cloud build
 # Preserve the proven Intel-hosted build configuration from round 4.
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ jobs:
       HOMEBREW_NO_INSTALL_CLEANUP: '1'
       HOMEBREW_NO_ANALYTICS: '1'
       CLOUD_BOOTSTRAP: roothide
-      CLOUD_PACKAGE_VERSION: '1.15.21'
+      CLOUD_PACKAGE_VERSION: '1.15.22'
       CLOUD_MINIMUM_IOS: '15.0'
       GOTOOLCHAIN: go1.25.5
       GOEXPERIMENT: nojsonv2
@@ -192,7 +192,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v5
         with:
-          name: Minis-1.15.21-${{ github.run_number }}-roothide
+          name: Minis-1.15.22-${{ github.run_number }}-roothide
           path: round7-source/cloud-output/packages/
           if-no-files-found: error
           retention-days: 14
@@ -200,7 +200,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: Minis-1.15.21-Logs-${{ github.run_number }}
+          name: Minis-1.15.22-Logs-${{ github.run_number }}
           path: |
             round7-source/cloud-output/precheck-console.log
             round7-source/cloud-output/build-console.log

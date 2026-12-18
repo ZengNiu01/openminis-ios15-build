@@ -66,5 +66,26 @@ mkdir -p "$WORK"
 chown mobile:mobile "$WORK" 2>/dev/null || true
 chmod 755 "$WORK"
 
+# Record where the app really lives while this script still runs as root with no
+# sandbox. The panel and the helper cannot trust their own probes: when a
+# process runs inside an app container, an /Applications lookup can be
+# redirected to the bootstrap or refused outright, so fileExists answers false
+# for a bundle dpkg plainly installed — which is exactly how the tool came to
+# report "找不到 Minis 应用" on a device that had it installed.
+APP_BUNDLE="$(dpkg -L com.zengniu.minis.app 2>/dev/null | grep 'Applications/ZengniuMinis\.app$' | head -n 1 || true)"
+if [ -z "$APP_BUNDLE" ] || [ ! -d "$APP_BUNDLE" ]; then
+    for candidate in /Applications/ZengniuMinis.app /var/jb/Applications/ZengniuMinis.app; do
+        if [ -d "$candidate" ]; then APP_BUNDLE="$candidate"; break; fi
+    done
+fi
+if [ -n "$APP_BUNDLE" ] && [ -d "$APP_BUNDLE" ]; then
+    printf '%s\n' "$APP_BUNDLE" > "$WORK/app.path"
+    chown mobile:mobile "$WORK/app.path" 2>/dev/null || true
+    chmod 644 "$WORK/app.path"
+    echo "minis-ent: recorded Minis app bundle at $APP_BUNDLE"
+else
+    echo "minis-ent: warning — could not record the Minis app bundle path" >&2
+fi
+
 echo "minis-ent installed at $TOOL (setuid root). Run: minis-ent status"
 exit 0

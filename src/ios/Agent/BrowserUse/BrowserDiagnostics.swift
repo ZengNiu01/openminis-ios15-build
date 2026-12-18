@@ -80,6 +80,7 @@ enum BrowserDiagnostics {
 
         let profile = Bundle.main.bundlePath + "/embedded.mobileprovision"
         lines.append("【签名】包名 \(Bundle.main.bundleIdentifier ?? "未知")"
+            + " · 路径 \(Bundle.main.bundlePath)"
             + " · 描述文件 \(FileManager.default.fileExists(atPath: profile) ? "有" : "无")"
             + " · 主程序可执行 \(Bundle.main.executablePath.map { FileManager.default.isExecutableFile(atPath: $0) ? "是" : "否" } ?? "未知")")
 

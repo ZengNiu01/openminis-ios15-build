@@ -59,6 +59,31 @@ final class EntModel: ObservableObject {
     @Published var status = "读取中…"
     @Published var log = ""
     @Published var busy = false
+    @Published var appPath = EntModel.readAppPath()
+
+    /// The helper and the panel both read this file, so a path recorded here
+    /// reaches the privileged side without either process needing to see
+    /// /Applications itself. postinst fills it in at install time; this field
+    /// is the manual fallback when that guess was wrong.
+    static var appPathFile: String { "/var/mobile/Library/MinisEnt/app.path" }
+
+    static func readAppPath() -> String {
+        (try? String(contentsOfFile: appPathFile, encoding: .utf8))?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    }
+
+    func saveAppPath(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        do {
+            try FileManager.default.createDirectory(atPath: "/var/mobile/Library/MinisEnt",
+                                                    withIntermediateDirectories: true)
+            try (trimmed + "\n").write(toFile: Self.appPathFile, atomically: true, encoding: .utf8)
+            log = "已记录应用路径：\(trimmed)"
+        } catch {
+            log = "写入失败：\(error.localizedDescription)"
+        }
+    }
 
     func refresh() { run(["status"]) }
 
@@ -146,6 +171,21 @@ struct ContentView: View {
                         .textSelection(.enabled)
                 } header: {
                     Text("当前状态")
+                }
+
+                Section {
+                    TextField("/Applications/ZengniuMinis.app", text: $model.appPath)
+                        .font(.system(size: 11, design: .monospaced))
+                        .textInputAutocapitalization(.never)
+                        .disableAutocorrection(true)
+                        .textSelection(.enabled)
+                    Button("记录该路径") { model.saveAppPath(model.appPath) }
+                        .disabled(model.busy)
+                } header: {
+                    Text("应用路径")
+                } footer: {
+                    Text("安装脚本会自动记录一次。若面板仍提示找不到应用，把 Minis 的 .app 完整路径填在这里，切换签名时按此路径定位。")
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Section {

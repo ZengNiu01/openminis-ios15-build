@@ -135,11 +135,42 @@ private func firstExecutable(_ candidates: [String]) -> String? {
 }
 
 private func locateApp() -> URL {
+    // A path recorded at install time, or typed into the panel, is the only
+    // source that survives this environment: when a process runs inside an app
+    // container, every /Applications probe can be redirected to the bootstrap
+    // (or refused outright), so fileExists answers false for paths that dpkg
+    // really did write. postinst records the dpkg view while it is still root
+    // and unsandboxed.
+    let recorded = workDir + "/app.path"
+    if let text = try? String(contentsOfFile: recorded, encoding: .utf8) {
+        let path = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !path.isEmpty, FileManager.default.fileExists(atPath: path + "/ZengniuMinis") {
+            return URL(fileURLWithPath: path)
+        }
+    }
+    if let fromDpkg = appBundleFromDpkg(),
+       FileManager.default.fileExists(atPath: fromDpkg + "/ZengniuMinis") {
+        return URL(fileURLWithPath: fromDpkg)
+    }
     for path in appCandidates where FileManager.default.fileExists(atPath: path + "/ZengniuMinis") {
         return URL(fileURLWithPath: path)
     }
-    fail("找不到 Minis 应用。已查找：\n" + appCandidates.map { "  " + $0 }.joined(separator: "\n")
-         + "\n如果 Minis 安装在别处，设置环境变量 MINIS_ENT_APP 指向它的 .app 目录。")
+    fail("找不到 Minis 应用。已查找：\n" + ([recorded, "dpkg -L com.zengniu.minis.app"] + appCandidates)
+        .map { "  " + $0 }.joined(separator: "\n")
+         + "\n如果 Minis 安装位置仍不同，把该 .app 目录的完整路径写入 \(recorded) 后重试。")
+}
+
+/// Asks dpkg where it put the package. The database itself may be reachable
+/// even when the installed path is not visible from this process.
+private func appBundleFromDpkg() -> String? {
+    guard let dpkg = firstExecutable(["/usr/bin/dpkg", "/var/jb/usr/bin/dpkg", "/bin/dpkg"]) else { return nil }
+    let result = run(dpkg, ["-L", "com.zengniu.minis.app"])
+    guard result.ok else { return nil }
+    for line in result.out.split(separator: "\n") {
+        let path = line.trimmingCharacters(in: .whitespaces)
+        if path.hasSuffix(".app") { return path }
+    }
+    return nil
 }
 
 private func locateLdid() -> String {

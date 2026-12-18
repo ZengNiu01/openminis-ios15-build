@@ -6,6 +6,7 @@ import SwiftUI
     @ObservedObject var vm: AIChatViewModel
     @ObservedObject private var health = SessionConnectionHealth.shared
     @Environment(\.sizeCategory) private var sizeCategory
+    @Environment(\.colorScheme) private var colorScheme
     @State private var showDetails = false
     @State private var showControlPanel = false
     @State private var availableWidth: CGFloat = 390
@@ -19,6 +20,55 @@ import SwiftUI
         ChatRunStatusMetrics.snapshot(vm: vm, connection: vm.sessionId.map { health.status($0) })
     }
     private var tall: Bool { sizeCategory.isAccessibilityCategory }
+
+    /// The strip's own text colour. The leather artwork is dark in both modes,
+    /// so it keeps white — that surface is the one thing this must not change.
+    /// A native capsule follows whatever actually sits behind it: the wallpaper
+    /// when one is set (blended with the system background by the surface
+    /// opacity the capsule applies), otherwise the system background itself.
+    /// Dark behind → white text, light behind → near-black.
+    private var stripForeground: Color {
+        guard backgroundStyle != ChatSurfacePreferences.StatusStripStyle.leather.rawValue else { return .white }
+        let systemLuminance: Double = colorScheme == .dark ? 0 : 1
+        let surface = ChatSurfacePreferences.wallpaperSurfaceOpacity
+        let effective = Self.wallpaperLuminance.map { $0 * (1 - surface) + systemLuminance * surface }
+            ?? systemLuminance
+        return effective < 0.55 ? Color.white : Color(white: 0.07)
+    }
+
+    /// Average relative luminance of the stored wallpaper, cached per file
+    /// revision so the 1 s timeline tick never re-decodes the image.
+    private static var cachedWallpaperLuminance: (stamp: Date, value: Double)?
+    private static var cachedWallpaperURL: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("ChatAppearance", isDirectory: true)
+            .appendingPathComponent("background.original")
+    }
+    private static var wallpaperLuminance: Double? {
+        let url = cachedWallpaperURL
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let stamp = attributes[.modificationDate] as? Date else { return nil }
+        if let cached = cachedWallpaperLuminance, cached.stamp == stamp { return cached.value }
+        guard let image = UIImage(contentsOfFile: url.path), let source = image.cgImage else { return nil }
+        let side = 8
+        var pixels = [UInt8](repeating: 0, count: side * side * 4)
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: &pixels, width: side, height: side,
+                                      bitsPerComponent: 8, bytesPerRow: side * 4,
+                                      space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        context.draw(source, in: CGRect(x: 0, y: 0, width: side, height: side))
+        var total = 0.0
+        for index in stride(from: 0, to: pixels.count, by: 4) {
+            let red = Double(pixels[index]) / 255
+            let green = Double(pixels[index + 1]) / 255
+            let blue = Double(pixels[index + 2]) / 255
+            total += 0.2126 * red + 0.7152 * green + 0.0722 * blue
+        }
+        let value = total / Double(side * side)
+        cachedWallpaperLuminance = (stamp, value)
+        return value
+    }
 
     /// The two values live in fixed places. "Swap" only exchanges what each
     /// place shows; neither value is ever duplicated into the other place.
@@ -63,7 +113,7 @@ import SwiftUI
                 }
                 .font(.system(size: tall ? 14 : 11, weight: .medium, design: .monospaced))
                 .lineLimit(1)
-                .foregroundColor(.white)
+                .foregroundColor(stripForeground)
                 .padding(.horizontal, 17)
                 .frame(width: designWidth, height: 44)
                 .scaleEffect(scale, anchor: .center)
@@ -105,7 +155,7 @@ import SwiftUI
         .accessibilityLabel("展开任务运行与执行设置")
     }
     private var separator: some View {
-        Rectangle().fill(Color.white.opacity(0.22)).frame(width: 1, height: 18).accessibilityHidden(true)
+        Rectangle().fill(stripForeground.opacity(0.22)).frame(width: 1, height: 18).accessibilityHidden(true)
     }
     private func counter(_ snapshot: ChatRunStatusSnapshot) -> some View {
         Button { showDetails = true } label: {
@@ -164,12 +214,12 @@ import SwiftUI
     private func ring(_ fraction: Double?, color: Color, title: String) -> some View {
         Button { showDetails = true } label: {
             ZStack {
-                Circle().stroke(Color.white.opacity(0.22), lineWidth: 2.5)
+                Circle().stroke(stripForeground.opacity(0.22), lineWidth: 2.5)
                 if let fraction {
                     Circle().trim(from: 0, to: min(1, max(0, fraction)))
                         .stroke(color, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                } else { Text("—").font(.system(size: 8)).foregroundColor(.white) }
+                } else { Text("—").font(.system(size: 8)).foregroundColor(stripForeground) }
             }.frame(width: 17, height: 17).frame(height: 36)
         }.buttonStyle(.plain)
             .accessibilityLabel(title)

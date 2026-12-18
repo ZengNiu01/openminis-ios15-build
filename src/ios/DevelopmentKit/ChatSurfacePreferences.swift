@@ -59,15 +59,20 @@ public enum ChatSurfacePreferences {
     }
 
     /// How a token count is written next to the context progress bar and in the
-    /// limit settings. `kilo` keeps the previous behaviour so an existing
-    /// install reads the same until the user picks another style.
+    /// limit settings. `kilo` was the implicit default before this option
+    /// existed; it is kept only so a stored value still parses, and `kilo`
+    /// itself is no longer offered — the bar goes back to the plain 万 form.
     public enum TokenDisplayStyle: String, Sendable, CaseIterable {
         /// Digits below 10 000, then 1 万 / 1.2 万 / 15 万.
         case tenThousand
-        /// Digits below 10 000, then 1 万k / 1.5 万k / 100 万k.
+        /// Retired: 1 万k / 1.5 万k. Only reachable through a legacy stored
+        /// value, which is migrated to `tenThousand` below.
         case kilo
         /// `tenThousand` plus a `tok` suffix: 100tok / 1000tok / 1.2 万tok.
         case tok
+
+        /// `kilo` is deliberately absent: the k suffix is not offered any more.
+        public static var allCases: [TokenDisplayStyle] { [.tenThousand, .tok] }
 
         public var title: String {
             switch self {
@@ -87,12 +92,14 @@ public enum ChatSurfacePreferences {
 
     public static let tokenDisplayStyleKey = "chat.tokenDisplay.style"
 
-    /// `kilo` when nothing has been chosen, so the bar keeps the format it had
-    /// before this option existed.
+    /// `tenThousand` when nothing has been chosen — the bar reads 1.2 万 rather
+    /// than 1.2 万k. A stored `kilo` cannot be told apart from the old implicit
+    /// default, so it migrates to the same place instead of leaving an install
+    /// stuck on the k suffix.
     public static var tokenDisplayStyle: TokenDisplayStyle {
         guard let raw = UserDefaults.standard.string(forKey: tokenDisplayStyleKey),
-              let style = TokenDisplayStyle(rawValue: raw) else { return .kilo }
-        return style
+              let style = TokenDisplayStyle(rawValue: raw) else { return .tenThousand }
+        return style == .kilo ? .tenThousand : style
     }
 
     public static func setTokenDisplayStyle(_ style: TokenDisplayStyle) {
