@@ -55,8 +55,12 @@ struct NavBarStyleModifier: ViewModifier {
     @AppStorage(ChatSurfacePreferences.topSurfaceModeKey) private var topSurfaceMode = ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue
     @AppStorage("chat.background.revision") private var wallpaperRevision = 0
 
+    private var showsWallpaper: Bool {
+        topSurfaceMode == ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue
+    }
+
     private var navigationSurface: Color {
-        guard topSurfaceMode == ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue else {
+        guard showsWallpaper else {
             return ChatColors.background
         }
         // UINavigationBar treats a fully transparent colour as "no background"
@@ -110,51 +114,49 @@ struct NavBarStyleModifier: ViewModifier {
                 // MessageListViewController.
                 .modifier(MacOS27OpaqueNavigationBar(background: navigationSurface))
         } else {
-            // iOS 16–18: opaque navbar background
-            content
-                .minisToolbarBackground(navigationSurface, for: .navigationBar)
-                .minisToolbarBackground(.visible, for: .navigationBar)
-                .overlay(alignment: .top) {
-                    if measuresSafeArea {
-                        // [T-ios-geometry-observer-crash] onGeometryChange
-                        // replaces the GeometryReader scaffold (async-renderer
-                        // SIGTRAP — see the floating-bar site). The proxy
-                        // measures the same Color.clear the reader wrapped;
-                        // ignoresSafeArea/frame stay outside it exactly as
-                        // before, and the action's initial fire covers the old
-                        // onAppear seed.
-                        Color.clear
-                            .minisOnGeometryChange(for: CGFloat.self) { proxy in
-                                proxy.safeAreaInsets.top
-                            } action: { topSafeAreaInset = $0 }
-                            .ignoresSafeArea()
-                            .frame(height: 0)
-                    }
-                }
+            legacyBarSurface(content)
         }
         #else
-            // iOS 16–18: opaque navbar background
+        legacyBarSurface(content)
+        #endif
+    }
+
+    /// iOS 15–18 bar background.
+    ///
+    /// With a wallpaper the bar must paint *only* a translucent colour. SwiftUI's
+    /// `toolbarBackground(_ color:)` (which this used to call) installs the
+    /// system's own background material first, so the wallpaper behind the bar
+    /// came out frosted and darkened however transparent the colour was — that
+    /// is why the wallpaper never reached the bar. `minisClearToolbarBackground`
+    /// drops the material and leaves the colour as the only fill.
+    @ViewBuilder
+    private func legacyBarSurface<Content: View>(_ content: Content) -> some View {
+        if showsWallpaper {
+            content
+                .minisClearToolbarBackground(navigationSurface)
+                .overlay(alignment: .top) { safeAreaProbe }
+        } else {
             content
                 .minisToolbarBackground(navigationSurface, for: .navigationBar)
                 .minisToolbarBackground(.visible, for: .navigationBar)
-                .overlay(alignment: .top) {
-                    if measuresSafeArea {
-                        // [T-ios-geometry-observer-crash] onGeometryChange
-                        // replaces the GeometryReader scaffold (async-renderer
-                        // SIGTRAP — see the floating-bar site). The proxy
-                        // measures the same Color.clear the reader wrapped;
-                        // ignoresSafeArea/frame stay outside it exactly as
-                        // before, and the action's initial fire covers the old
-                        // onAppear seed.
-                        Color.clear
-                            .minisOnGeometryChange(for: CGFloat.self) { proxy in
-                                proxy.safeAreaInsets.top
-                            } action: { topSafeAreaInset = $0 }
-                            .ignoresSafeArea()
-                            .frame(height: 0)
-                    }
-                }
-        
-        #endif
+                .overlay(alignment: .top) { safeAreaProbe }
+        }
+    }
+
+    /// [T-ios-geometry-observer-crash] onGeometryChange replaces the
+    /// GeometryReader scaffold (async-renderer SIGTRAP — see the floating-bar
+    /// site). The proxy measures the same Color.clear the reader wrapped;
+    /// ignoresSafeArea/frame stay outside it exactly as before, and the
+    /// action's initial fire covers the old onAppear seed.
+    @ViewBuilder
+    private var safeAreaProbe: some View {
+        if measuresSafeArea {
+            Color.clear
+                .minisOnGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.safeAreaInsets.top
+                } action: { topSafeAreaInset = $0 }
+                .ignoresSafeArea()
+                .frame(height: 0)
+        }
     }
 }

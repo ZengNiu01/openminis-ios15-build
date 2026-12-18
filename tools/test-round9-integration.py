@@ -79,7 +79,7 @@ class AttentionTests(unittest.TestCase):
   self.assertIn('content.body = "有一项会话请求等待你回答或确认',text('src/ios/Agent/Chat/UserAskCenter.swift'))
 class PageAndVersionTests(unittest.TestCase):
  def test_active_versions_match_deb_app_extensions(self):
-  version='1.15.18'
+  version='1.15.20'
   self.assertEqual(json.loads(text('Packaging/MinisDevKit/profiles.json'))['version'],version)
   pbx=text('src/ios/Minis.xcodeproj/project.pbxproj')
   self.assertEqual(pbx.count(f'MARKETING_VERSION = {version};'),8)
@@ -89,7 +89,7 @@ class PageAndVersionTests(unittest.TestCase):
   self.assertIn(f'--version "${{CLOUD_PACKAGE_VERSION:-{version}}}"',build)
   codemagic=text('codemagic.yaml')
   self.assertIn(f'CLOUD_PACKAGE_VERSION: "{version}"',codemagic)
-  self.assertIn('name: Minis 1.15.18 DEB',codemagic)
+  self.assertIn('name: Minis 1.15.20 DEB',codemagic)
   self.assertIn(f"os.environ.get('CLOUD_PACKAGE_VERSION', '{version}')",text('scripts/cloud-prepare.py'))
   prep=text('scripts/cloud-prepare.py')
   self.assertIn("settings['INFOPLIST_KEY_CFBundleShortVersionString'] = release_version",prep)

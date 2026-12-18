@@ -134,7 +134,7 @@ class PresentationTests(unittest.TestCase):
   self.assertIn('progress.apply(event)',s)
   self.assertIn('Button("查看日志")',s)
  def test_active_versions_use_11518(self):
-  self.assertEqual(json.loads(read('Packaging/MinisDevKit/profiles.json'))['version'],'1.15.18')
-  self.assertEqual(read('src/ios/Minis.xcodeproj/project.pbxproj').count('MARKETING_VERSION = 1.15.18;'),8)
-  self.assertIn("CLOUD_PACKAGE_VERSION: '1.15.18'",read('.github/workflows/cloud-round7.yml'))
+  self.assertEqual(json.loads(read('Packaging/MinisDevKit/profiles.json'))['version'],'1.15.20')
+  self.assertEqual(read('src/ios/Minis.xcodeproj/project.pbxproj').count('MARKETING_VERSION = 1.15.20;'),8)
+  self.assertIn("CLOUD_PACKAGE_VERSION: '1.15.20'",read('.github/workflows/cloud-round7.yml'))
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -220,7 +220,7 @@ def prepare(root, output, plan_only=False):
         engine_only(engine)
         deployment(engine, SERVICES)
         deployment(app, ['Minis'])
-        release_version = os.environ.get('CLOUD_PACKAGE_VERSION', '1.15.18')
+        release_version = os.environ.get('CLOUD_PACKAGE_VERSION', '1.15.20')
         if not re.fullmatch(r'\d+\.\d+\.\d+', release_version):
             raise PrepareError('CLOUD_PACKAGE_VERSION must be a three-component App/DEB version')
         for target_name in ('Minis', 'MinisShare', 'MinisFileProvider', 'AgentWidgetExtension'):
