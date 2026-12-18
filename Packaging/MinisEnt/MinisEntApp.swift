@@ -8,12 +8,32 @@
 import SwiftUI
 import UIKit
 
-private let toolCandidates = [
-    "/usr/bin/minis-ent",
-    "/var/jb/usr/bin/minis-ent",
-    "/usr/local/bin/minis-ent",
-    "/var/jb/usr/local/bin/minis-ent",
-]
+/// Where the helper can live, in the order it is worth checking.
+///
+/// The first entry is the copy postinst places inside the app bundle. That one
+/// exists because of a bootstrap split this app cannot see: on a roothide
+/// install dpkg puts `Applications/` in the real /Applications, but `usr/bin/`
+/// goes into the bootstrap's jbroot — a directory with a randomised name that
+/// the app has no way to guess. The app bundle copy is found by construction.
+///
+/// The jbroot entries cover the case where postinst could not write the copy.
+private var toolCandidates: [String] {
+    var list = [Bundle.main.bundlePath + "/minis-ent"]
+    list += [
+        "/usr/bin/minis-ent",
+        "/var/jb/usr/bin/minis-ent",
+        "/usr/local/bin/minis-ent",
+        "/var/jb/usr/local/bin/minis-ent",
+    ]
+    // roothide: /var/containers/Bundle/Application/.jbroot-<hash>/usr/bin.
+    let base = "/var/containers/Bundle/Application"
+    if let items = try? FileManager.default.contentsOfDirectory(atPath: base) {
+        for name in items.sorted() where name.hasPrefix(".jbroot-") {
+            list.append(base + "/" + name + "/usr/bin/minis-ent")
+        }
+    }
+    return list
+}
 
 /// First helper that exists and is executable, or nil with a diagnostic that
 /// names every place it looked — "not found" alone sends the user hunting.

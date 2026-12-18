@@ -1,6 +1,6 @@
 Package: com.zengniu.minisent
 Name: Minis 权益
-Version: 1.1
+Version: 1.2
 Architecture: iphoneos-arm64e
 Maintainer: Minis cloud build
 Section: Utilities

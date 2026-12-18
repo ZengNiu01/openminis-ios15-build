@@ -21,6 +21,34 @@ fi
 chown root:wheel "$TOOL" 2>/dev/null || true
 chmod 4755 "$TOOL" || true
 
+# Keep a second copy inside the app bundle, and make it the one the app finds.
+#
+# On a roothide install dpkg writes the .app to the real /Applications but
+# puts usr/bin inside the bootstrap's jbroot, whose path has a randomised name
+# — the app cannot guess it, which is why it reported "找不到 minis-ent" with
+# the helper installed. Bundle.main.bundlePath has no such problem.
+#
+# dpkg -L is the only reliable way to learn where this package's .app actually
+# went: /Applications is not the same directory from inside the bootstrap.
+APP_DIR="$(dpkg -L com.zengniu.minisent 2>/dev/null | grep 'Applications/MinisEnt\.app$' | head -n 1 || true)"
+if [ -z "$APP_DIR" ] || [ ! -d "$APP_DIR" ]; then
+    for candidate in /Applications/MinisEnt.app /var/jb/Applications/MinisEnt.app; do
+        if [ -d "$candidate" ]; then APP_DIR="$candidate"; break; fi
+    done
+fi
+if [ -n "$APP_DIR" ] && [ -d "$APP_DIR" ]; then
+    cp -p "$TOOL" "$APP_DIR/minis-ent" 2>/dev/null || true
+    chown root:wheel "$APP_DIR/minis-ent" 2>/dev/null || true
+    chmod 4755 "$APP_DIR/minis-ent" 2>/dev/null || true
+    if [ -u "$APP_DIR/minis-ent" ]; then
+        echo "minis-ent: helper copied into $APP_DIR (setuid root)"
+    else
+        echo "minis-ent: warning — copy in $APP_DIR is not setuid" >&2
+    fi
+else
+    echo "minis-ent: warning — could not locate MinisEnt.app to place the helper copy" >&2
+fi
+
 if [ ! -u "$TOOL" ]; then
     echo "minis-ent: warning — $TOOL is not setuid after chmod" >&2
 fi

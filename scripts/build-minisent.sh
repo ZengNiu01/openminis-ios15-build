@@ -14,7 +14,7 @@ cd "$ROOT"
 OUT="$ROOT/cloud-output"
 BUILD="$OUT/minisent-build"
 PKG="$BUILD/root"
-VERSION="${MINISENT_VERSION:-1.1}"
+VERSION="${MINISENT_VERSION:-1.2}"
 ARCH=iphoneos-arm64e
 PKGID=com.zengniu.minisent
 
