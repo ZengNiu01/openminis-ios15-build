@@ -34,7 +34,11 @@ final class BrowserUseManager: NSObject, ObservableObject {
     private var navigationContinuation: CheckedContinuation<Void, Error>?
     @Published private(set) var currentProfile: UserAgentProfile = .mobileSafari
     private var processPool: WKProcessPool
-    private let websiteDataStore: WKWebsiteDataStore
+    private var websiteDataStore: WKWebsiteDataStore
+    /// Set once the memory-only store has been swapped in. The switch costs
+    /// cookies and logins, so it happens at most once per tab, and only after
+    /// the persistent store has already failed to keep a process alive.
+    private var degradedToMemoryStore = false
     private var additionalUserScripts: [WKUserScript] = []
     private var terminationRecoveryAttempts = 0
     /// When the last WebContent death happened. The counter is only cleared
@@ -2630,7 +2634,20 @@ extension BrowserUseManager: WKNavigationDelegate {
             // consecutive death: a fresh pool on the first kill also throws
             // away the network/session state, which made the automatic retry
             // read as "the browser cannot connect".
-            if self.terminationRecoveryAttempts >= 2 { self.processPool = WKProcessPool() }
+            if self.terminationRecoveryAttempts >= 2 {
+                self.processPool = WKProcessPool()
+                // [T-ios16-webcontent] If the WebContent process cannot be
+                // started at all, the persistent data store is a candidate
+                // cause: it lives in the app's container and iOS 16 asks the
+                // new process for access to it before it will run. A
+                // memory-only store needs no container, so the second failure
+                // is worth spending the session on — a browser that works
+                // without saved logins beats one that never renders a page.
+                if #available(iOS 16, *), !self.degradedToMemoryStore {
+                    self.websiteDataStore = .nonPersistent()
+                    self.degradedToMemoryStore = true
+                }
+            }
             let attempt = self.terminationRecoveryAttempts
             let target = self.recoveryURL
             BrowserResourceMonitor.shared.webContentProcessDidTerminate(tabId: self.tabIdProvider?(), url: target?.absoluteString)

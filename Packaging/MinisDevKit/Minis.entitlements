@@ -51,6 +51,13 @@
 	<true/>
 	<key>com.apple.private.security.storage.AppDataContainers</key>
 	<true/>
+	<!-- [T-ios16-webcontent] iOS 16 上 WKWebView 的网页进程（WebContent）在
+	     越狱自签的应用里起不来，表现为新建标签页即触发 -3001，且系统不产生
+	     任何崩溃或内存回收日志（进程没跑起来，也就无从“崩溃”）。iOS 15 的同一
+	     个包完全正常，所以这是版本相关而不是签名损坏。该键让 WebKit 接受本
+	     应用作为其客户端；用 minisent 可以单独回退验证。 -->
+	<key>com.apple.private.WebKit</key>
+	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>group.com.zengniu.minis.app</string>
