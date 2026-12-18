@@ -2999,15 +2999,28 @@ enum ContinuedCardStatus {
     var visible: [Event] {
         Array(events.filter {
             guard !hiddenBannerIDs.contains($0.id) else { return false }
-            // Connection, native work (build/install), respring, compaction and
-            // pause/resume are process-wide states: they matter even while the
-            // user is looking at the session they belong to. Plain outcomes
-            // still stay out of their own chat, where the transcript already
-            // shows the result.
-            if ["connection", "build", "install", "environment", "nativeRun", "respringPrepared", "respring",
-                "compacting", "compactComplete", "compactFailed", "paused", "resumed"].contains($0.kind) {
+            let text = $0.title + " " + $0.message
+            // 1) Needs you: approve, answer, or clear a failure.
+            if ["approval", "permission", "question", "configApproval",
+                "error", "compactFailed", "paused"].contains($0.kind) {
                 return true
             }
+            // 2) Process-wide state that can affect every session.
+            if ["respringPrepared", "respring", "logout"].contains($0.kind) { return true }
+            // 3) Coming back online is worth one line.
+            if $0.kind == "resumed" || $0.kind == "continued" { return true }
+            // 4) Finished work: a completed build, install or package.
+            if ["build", "install", "outcome"].contains($0.kind),
+               text.contains("完成") || text.contains("成功") || text.contains("打包") || text.contains("失败") {
+                return true
+            }
+            // 5) A network blip is noise. Only the give-up line ("断开") is
+            //    worth a banner; "网络路径暂时不可用" keeps retrying silently.
+            if $0.kind == "connection" {
+                return $0.title.contains("断开") || $0.title.contains("失败")
+            }
+            // 6) Everything else belongs to its own chat, where the transcript
+            //    already shows it. Progress for another session never interrupts.
             return $0.sessionID == nil || $0.sessionID != visibleSessionID
         }.prefix(4))
     }
