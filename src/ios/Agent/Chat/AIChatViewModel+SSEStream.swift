@@ -969,7 +969,13 @@ extension AIChatViewModel {
                 // the expanded view. `.done` still force-flushes the tail.
                 let thinkNow = Date()
                 let flushInterval = AssistantBlock.thinkingFlushInterval(forLength: result.thinkingText.count)
-                if thinkNow.timeIntervalSince(lastThinkingDeltaFlush) >= flushInterval {
+                // While the list is suspended (the user is scrolling) publishing here
+                // would repaint a cell that is being dragged. The buffer keeps
+                // accumulating; the next delta after the scroll settles
+                // publishes the whole thing in one go, so nothing is lost.
+                let uiSuspended = await MainActor.run { self.streamingUIUpdatesSuspended }
+                if thinkNow.timeIntervalSince(lastThinkingDeltaFlush) >= flushInterval,
+                   !uiSuspended {
                     lastThinkingDeltaFlush = thinkNow
                     await MainActor.run {
                         guard msgIdx < self.messages.count,
