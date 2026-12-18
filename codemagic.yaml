@@ -25,13 +25,16 @@ workflows:
     # appeared in the log, so nothing was being restored either.
     cache:
       cache_paths:
-        # DerivedData for the app and the engine, the prepared Swift runtime,
-        # VAD inputs, and the engine's own exported products.
-        - cloud-output/work/app-derived
-        - cloud-output/work/engine-derived
+        # Xcode 26+ compilation cache is the one macOS acceleration that
+        # survives between builds. Caching DerivedData itself does NOT speed
+        # up iOS builds (docs.codemagic.io/knowledge-codemagic/caching/) and
+        # pushed the entry past the 3 GB personal-account limit, which is why
+        # the Caches page has always been empty and nothing was ever saved.
+        - ~/Library/Developer/Xcode/DerivedData/CompilationCache.noindex
+        # The prepared Swift runtime and VAD inputs are expensive to rebuild
+        # but small on disk, so caching them is worthwhile.
         - cloud-output/work/swift-runtime-arm64
         - cloud-output/work/vad-cache
-        - cloud-output/engine-cache
     scripts:
       - name: Install build tools
         script: |

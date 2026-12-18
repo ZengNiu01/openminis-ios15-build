@@ -80,7 +80,7 @@ else
 fi
 DERIVED_APP="$WORKROOT/app-derived"
 DERIVED_ENGINE="$WORKROOT/engine-derived"
-COMMON=(MARKETING_VERSION="${CLOUD_PACKAGE_VERSION:-1.15.20}" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 'CODE_SIGN_IDENTITY=' DEVELOPMENT_TEAM= ENABLE_USER_SCRIPT_SANDBOXING=NO)
+COMMON=(MARKETING_VERSION="${CLOUD_PACKAGE_VERSION:-1.15.20}" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 'CODE_SIGN_IDENTITY=' DEVELOPMENT_TEAM= ENABLE_USER_SCRIPT_SANDBOXING=NO COMPILATION_CACHE_ENABLE_CACHING=True)
 # The submitted source snapshot has no app Package.resolved (it is excluded by
 # the source .gitignore), so resolve once WITHOUT the strict lock flag to let
 # Xcode produce the genuine lockfile, then keep every later step pinned to it.
