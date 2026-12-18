@@ -2634,18 +2634,21 @@ extension BrowserUseManager: WKNavigationDelegate {
             // consecutive death: a fresh pool on the first kill also throws
             // away the network/session state, which made the automatic retry
             // read as "the browser cannot connect".
-            if self.terminationRecoveryAttempts >= 2 {
+            // [T-ios16-webcontent] On iOS 16 the first death is already
+            // conclusive when the page is a fresh tab: the WebContent process
+            // never got far enough to render, so "it was a transient kill" is
+            // not the likely story — the persistent store it has to be granted
+            // access to is. Waiting for a second failure only adds another dead
+            // page and another rebuild; switch on the first one.
+            //
+            // The switch costs cookies and logins, which is why it is still
+            // gated on iOS 16 and still happens at most once per tab.
+            if self.terminationRecoveryAttempts >= 1 {
                 self.processPool = WKProcessPool()
-                // [T-ios16-webcontent] If the WebContent process cannot be
-                // started at all, the persistent data store is a candidate
-                // cause: it lives in the app's container and iOS 16 asks the
-                // new process for access to it before it will run. A
-                // memory-only store needs no container, so the second failure
-                // is worth spending the session on — a browser that works
-                // without saved logins beats one that never renders a page.
                 if #available(iOS 16, *), !self.degradedToMemoryStore {
                     self.websiteDataStore = .nonPersistent()
                     self.degradedToMemoryStore = true
+                    logger.warning("[WebContent] switched to a memory-only data store after the first termination")
                 }
             }
             let attempt = self.terminationRecoveryAttempts
@@ -2691,7 +2694,8 @@ extension BrowserUseManager: WKNavigationDelegate {
             // memory is the one number that separates "killed for memory" from
             // every other cause without a system log.
             let os = ProcessInfo.processInfo.operatingSystemVersion
-            let diagnostic = "WKErrorWebContentProcessTerminated (-3001) · iOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion) · tab \(self.tabIdProvider?() ?? -1) · attempt \(attempt) · app memory \(snapshot.appMemoryMB) MB · app available \(snapshot.appAvailableMemoryMB) MB · WebContent memory not exposed by public WebKit API"
+            let storeKind = self.degradedToMemoryStore ? "memory-only" : "persistent"
+            let diagnostic = "WKErrorWebContentProcessTerminated (-3001) · iOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion) · tab \(self.tabIdProvider?() ?? -1) · attempt \(attempt) · store \(storeKind) · app memory \(snapshot.appMemoryMB) MB · app available \(snapshot.appAvailableMemoryMB) MB · WebContent memory not exposed by public WebKit API"
             self.loadError = WebLoadError(title: "网页进程已终止", message: message, systemImage: "exclamationmark.triangle", failedURL: target, diagnostic: diagnostic)
             if let cont = self.navigationContinuation {
                 self.navigationContinuation = nil
