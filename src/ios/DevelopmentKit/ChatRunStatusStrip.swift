@@ -13,6 +13,9 @@ import SwiftUI
     /// exposes a boolean — so the live state is a spinning arc.
     @State private var compactFinishedAt: Date?
     @State private var speechFinishedAt: Date?
+    /// When the tool ring reached full, so it can leave after the same linger
+    /// instead of sitting at 100% forever.
+    @State private var toolCompletedAt: Date?
     @AppStorage("chat.statusStrip.collapsed") private var collapsed = false
     private static let remarkLinger: TimeInterval = 5
     @State private var showDetails = false
@@ -109,6 +112,9 @@ import SwiftUI
                 let scale = min(1, max(0.62, geometry.size.width / designWidth))
                 // A narrow row drops the context ring before any type shrinks.
                 let compact = geometry.size.width < 340
+                // Below this the tool ring steps aside as well, leaving the state
+                // line plus only the rings that carry live information.
+                let tight = geometry.size.width < 300
                 HStack(spacing: 8) {
                     lightning
                     separator
@@ -131,6 +137,12 @@ import SwiftUI
                             stripMetric(snapshot)
                         }
                     }
+                }
+                // Stamp the moment the tool ring fills, so it can leave after the linger
+                // instead of sitting at 100%.
+                .onChange(of: snapshot.toolFraction) { value in
+                    if let value, value >= 0.999 { toolCompletedAt = Date() }
+                    else { toolCompletedAt = nil }
                 }
                 .font(.system(size: tall ? 14 : 11, weight: .medium, design: .monospaced))
                 .lineLimit(1)
@@ -263,7 +275,7 @@ import SwiftUI
         if total < 3600 { return String(format: "%dm%02ds", total / 60, total % 60) }
         return String(format: "%dh%02dm", total / 3600, (total % 3600) / 60)
     }
-    private func rings(_ snapshot: ChatRunStatusSnapshot, compact: Bool) -> some View {
+    private func rings(_ snapshot: ChatRunStatusSnapshot, compact: Bool, tight: Bool) -> some View {
         HStack(spacing: 5) {
             // Reconnecting and attachment transfer have no measurable fraction,
             // so they spin; the rest are real proportions.
@@ -273,11 +285,22 @@ import SwiftUI
             if let build = liveBuildRing { ring(build.fraction, color: .blue, title: "构建阶段进度") }
             compactRingView
             speechRingView
-            // The context ring is the first casualty of a narrow row: the same
-            // number is one tap away in 运行指标.
+            // Context and tool rings yield first when the row runs out of room:
+            // both numbers are one tap away in 运行指标, and they reappear as
+            // soon as the width comes back.
             if !compact { ring(snapshot.contextFraction, color: .green, title: "上下文占用") }
-            ring(snapshot.toolFraction, color: .cyan, title: "本轮工具结束比例")
+            if !tight && toolRingVisible(snapshot) {
+                ring(snapshot.toolFraction, color: .cyan, title: "本轮工具结束比例")
+            }
         }
+    }
+
+    /// A tool ring sitting at 100% has nothing left to say after a few seconds,
+    /// so it leaves; it returns when work resumes or room is available again.
+    private func toolRingVisible(_ snapshot: ChatRunStatusSnapshot) -> Bool {
+        guard let fraction = snapshot.toolFraction, fraction >= 0.999 else { return true }
+        guard let since = toolCompletedAt else { return true }
+        return Date().timeIntervalSince(since) < Self.remarkLinger
     }
 
     private struct OptionalRing { let fraction: Double?; var running: Int; var limit: Int }
