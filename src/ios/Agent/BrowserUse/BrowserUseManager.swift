@@ -64,6 +64,12 @@ final class BrowserUseManager: NSObject, ObservableObject {
     /// rebuilt the WebView, and the replacement's WebContent died on arrival,
     /// which called straight back into the delegate: 520 attempts on device.
     private var recoveryExhausted = false
+    /// Navigation milestones for the current page. A -3001 that arrives with
+    /// neither set means the WebContent process never answered the load at all
+    /// — it was never given the chance to render, which is a different fault
+    /// from one that starts, paints, and dies.
+    private var sawProvisionalStart = false
+    private var sawCommit = false
     /// One automatic retry for a transient network failure, so a Wi-Fi switch
     /// or a momentarily unavailable host does not leave a dead page. Reset on
     /// every successful load; never loops.
@@ -1951,6 +1957,9 @@ final class BrowserUseManager: NSObject, ObservableObject {
         // A pending backoff rebuild is about to be superseded by this one.
         recoveryTask?.cancel()
         recoveryTask = nil
+        // Milestones belong to the page in the old view.
+        sawProvisionalStart = false
+        sawCommit = false
         let oldView = webView
         oldView.navigationDelegate = nil
         oldView.uiDelegate = nil
@@ -2439,6 +2448,20 @@ final class BrowserUseManager: NSObject, ObservableObject {
 // MARK: - WKNavigationDelegate
 
 extension BrowserUseManager: WKNavigationDelegate {
+    nonisolated func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        MainActor.assumeIsolated {
+            guard webView === self.webView else { return }
+            self.sawProvisionalStart = true
+        }
+    }
+
+    nonisolated func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        MainActor.assumeIsolated {
+            guard webView === self.webView else { return }
+            self.sawCommit = true
+        }
+    }
+
     nonisolated func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         Task { @MainActor in
             guard webView === self.webView else { return }
@@ -2716,7 +2739,9 @@ extension BrowserUseManager: WKNavigationDelegate {
             let diagnostic = BrowserDiagnostics.terminationReport(
                 attempts: attempt, interval: interval,
                 usesMemoryStore: self.degradedToMemoryStore,
-                poolRotated: poolWasRotated, snapshot: snapshot)
+                poolRotated: poolWasRotated, snapshot: snapshot,
+                sawProvisionalStart: self.sawProvisionalStart,
+                sawCommit: self.sawCommit)
             self.loadError = WebLoadError(title: "网页进程已终止", message: message, systemImage: "exclamationmark.triangle", failedURL: target, diagnostic: diagnostic)
             if let cont = self.navigationContinuation {
                 self.navigationContinuation = nil

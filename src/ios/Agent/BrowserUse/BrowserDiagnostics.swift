@@ -3,20 +3,21 @@ import UIKit
 
 /// Structured environment report attached to a -3001 termination.
 ///
-/// The one-line version already answered one question — "is this memory?" — by
-/// reporting `app available 2967 MB`. It could not answer the next one, which
-/// is the one that matters: whether WebKit refused to start the WebContent
-/// process or started it and lost it immediately. That distinction decides
-/// which layer to fix, and it is visible from inside the app:
+/// The one-line version answered "is this memory?" and nothing else. This one
+/// answers the question that actually decides the fix — did WebKit refuse to
+/// start the WebContent process, or start it and lose it — using only facts the
+/// app can read for itself. This failure leaves no crash report and no jetsam
+/// entry, so an external log is not available to fall back on.
 ///
-///   * if the sandbox checks below say the app cannot read outside its own
-///     container, the signature is not being honoured the way the app assumes,
-///     and WebKit has no business starting a content process for it;
-///   * if they pass, the process was permitted and died anyway, so the cause is
-///     in WebKit's own startup path.
-///
-/// Everything here is read from the app itself, so it costs nothing and needs
-/// no syslog — which the device does not have for this failure.
+/// The decisive lines are:
+///   * 【权益】 — whether the shipped entitlements are actually in force. An app
+///     that carries no-sandbox but reads as "无" is not running the signature we
+///     think it is, and no amount of WebKit-side work will help.
+///   * 【页面阶段】 — whether the load ever reached the content process. "尚未
+///     开始加载" means it was never given the chance; "已提交渲染" means it
+///     started and died later, which is a different fault.
+///   * 【系统日志】 — whether the system reclaimed the process (jetsam writes a
+///     record; a refused start writes nothing).
 enum BrowserDiagnostics {
 
     /// One multi-line block, grouped so a glance is enough. Values that cannot
@@ -26,7 +27,9 @@ enum BrowserDiagnostics {
         interval: TimeInterval?,
         usesMemoryStore: Bool,
         poolRotated: Bool,
-        snapshot: BrowserResourceMonitor.Snapshot
+        snapshot: BrowserResourceMonitor.Snapshot,
+        sawProvisionalStart: Bool,
+        sawCommit: Bool
     ) -> String {
         let os = ProcessInfo.processInfo.operatingSystemVersion
         let device = UIDevice.current
@@ -37,8 +40,8 @@ enum BrowserDiagnostics {
             + " · \(device.model) · 机身温度 \(thermalText(snapshot.thermalState))"
             + " · 低电量模式 \(snapshot.lowPowerMode ? "开" : "关")")
 
-        let intervalText = interval.map { String(format: "%.2f 秒", $0) } ?? "未知"
-        lines.append("【进程】第 \(attempts) 次终止 · 距上次 \(intervalText)"
+        lines.append("【进程】第 \(attempts) 次终止 · 距上次 "
+            + (interval.map { String(format: "%.2f 秒", $0) } ?? "未知")
             + " · 数据存储 \(usesMemoryStore ? "仅内存" : "持久化")"
             + " · 网页进程池 \(poolRotated ? "已重建" : "未重建")")
 
@@ -46,10 +49,8 @@ enum BrowserDiagnostics {
             + " · 还可分配 \(snapshot.appAvailableMemoryMB) MB"
             + " · CPU \(String(format: "%.0f", snapshot.appCPUPercent))%")
 
-        // Sandbox evidence. An app that cannot read /Applications is running
-        // sandboxed; the shipped entitlement says it should not be. These two
-        // lines are the difference between "signature not honoured" and
-        // "signature honoured, WebKit still failed".
+        // Sandbox evidence by file access. Cheap, and it needs no entitlement
+        // API: an app that can read /Applications is not sandboxed.
         let applicationsReadable = FileManager.default.isReadableFile(
             atPath: "/Applications/ZengniuMinis.app/Info.plist")
         let globalPrefsReadable = FileManager.default.isReadableFile(
@@ -60,25 +61,107 @@ enum BrowserDiagnostics {
             + " · 数据容器 \(containerWritable ? "可写" : "不可写")"
             + " → \(applicationsReadable && globalPrefsReadable ? "无沙盒已生效" : "无沙盒未生效")")
 
+        // The signature's own view of the same question. Disagreement with the
+        // line above means the kernel and the signature are not saying the same
+        // thing, which is worth knowing before changing anything.
+        let noSandbox = entitlementPresent("com.apple.private.security.no-sandbox")
+        let platform = entitlementPresent("platform-application")
+        let webkitClient = entitlementPresent("com.apple.private.WebKit")
+        func mark(_ value: Bool?) -> String {
+            switch value {
+            case .some(true): return "有"
+            case .some(false): return "无"
+            case .none: return "读取失败"
+            }
+        }
+        lines.append("【权益】无沙盒 \(mark(noSandbox))"
+            + " · platform-application \(mark(platform))"
+            + " · WebKit 客户端 \(mark(webkitClient))")
+
         let profile = Bundle.main.bundlePath + "/embedded.mobileprovision"
         lines.append("【签名】包名 \(Bundle.main.bundleIdentifier ?? "未知")"
             + " · 描述文件 \(FileManager.default.fileExists(atPath: profile) ? "有" : "无")"
             + " · 主程序可执行 \(Bundle.main.executablePath.map { FileManager.default.isExecutableFile(atPath: $0) ? "是" : "否" } ?? "未知")")
 
-        lines.append("【网页进程】-3001 表示网页内容进程已被终止"
-            + " · 该进程内存无法通过公开接口读取")
+        // Which bootstrap is in play changes where files live and which sandbox
+        // rules apply, so it is worth stating rather than inferring later.
+        lines.append("【环境】引导 \(bootstrapText()) · WebKit 版本 \(webkitVersion())")
+
+        // The load's progress at the moment of death.
+        let stage: String
+        if sawCommit {
+            stage = "已提交渲染（进程起来过）"
+        } else if sawProvisionalStart {
+            stage = "已开始加载，未渲染"
+        } else {
+            stage = "尚未开始加载（进程未响应）"
+        }
+        lines.append("【页面阶段】\(stage)")
+
         lines.append("【系统日志】" + recentJetsamText())
 
         return lines.joined(separator: "\n")
     }
 
+    // MARK: - Environment probes
+
+    /// `ProcessInfo.thermalState` arrives as a plain string; the UI is Chinese.
+    private static func thermalText(_ state: String) -> String {
+        switch state.lowercased() {
+        case "nominal": return "正常"
+        case "fair": return "偏热"
+        case "serious": return "较热"
+        case "critical": return "过热"
+        default: return state
+        }
+    }
+
+    private static func bootstrapText() -> String {
+        let fm = FileManager.default
+        if fm.fileExists(atPath: "/var/jb") { return "rootless（/var/jb）" }
+        let base = "/var/containers/Bundle/Application"
+        if let items = try? fm.contentsOfDirectory(atPath: base),
+           items.contains(where: { $0.hasPrefix(".jbroot-") }) {
+            return "roothide（jbroot）"
+        }
+        if fm.fileExists(atPath: "/usr/lib/libhooker.dylib") { return "roothide（libhooker）" }
+        return "未知"
+    }
+
+    private static func webkitVersion() -> String {
+        let path = "/System/Library/Frameworks/WebKit.framework/Info.plist"
+        guard let dict = NSDictionary(contentsOfFile: path),
+              let version = dict["CFBundleVersion"] as? String else { return "未知" }
+        return version
+    }
+
+    /// Ask the kernel what the signature actually grants.
+    ///
+    /// SecTaskCreateFromSelf is private, so it is resolved at runtime rather
+    /// than linked: a missing symbol must degrade to "读取失败", not stop the
+    /// app from launching.
+    private static func entitlementPresent(_ key: String) -> Bool? {
+        typealias CreateFn = @convention(c) (CFAllocator?) -> CFTypeRef?
+        typealias CopyFn = @convention(c) (CFTypeRef?, CFString,
+                                           UnsafeMutablePointer<Unmanaged<CFError>?>?) -> CFTypeRef?
+        guard let handle = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_LAZY),
+              let createSymbol = dlsym(handle, "SecTaskCreateFromSelf"),
+              let copySymbol = dlsym(handle, "SecTaskCopyValueForEntitlement") else { return nil }
+        let create = unsafeBitCast(createSymbol, to: CreateFn.self)
+        let copy = unsafeBitCast(copySymbol, to: CopyFn.self)
+        guard let task = create(nil) else { return nil }
+        // String bridges to CFString directly; going through NSString would
+        // hand the C function a different type.
+        return copy(task, key as CFString, nil) != nil
+    }
+
     /// Whether the system recorded a memory kill for WebContent.
     ///
-    /// This is the one fact the app can read that tells "the system reclaimed
-    /// it" apart from "it never started": jetsam writes an .ips file, a refused
-    /// start writes nothing. Only the newest few files are opened, and only
-    /// their first few KB, because the reports are large and this runs on the
-    /// main actor while the user is looking at an error card.
+    /// This is the one fact that tells "the system reclaimed it" apart from "it
+    /// never started": jetsam writes an .ips file, a refused start writes
+    /// nothing. Only the newest few files are opened, and only their first few
+    /// KB, because the reports are large and this runs on the main actor while
+    /// the user is looking at an error card.
     private static func recentJetsamText() -> String {
         let dir = "/var/mobile/Library/Logs/DiagnosticReports"
         guard let names = try? FileManager.default.contentsOfDirectory(atPath: dir) else {
@@ -99,17 +182,6 @@ enum BrowserDiagnostics {
             if text.contains("WebContent") { withWebContent += 1 }
         }
         return "最近 \(jetsam.count) 份内存回收记录，其中 \(withWebContent) 份涉及网页进程"
-    }
-
-    /// `ProcessInfo.thermalState` is a plain string here; the UI is Chinese.
-    private static func thermalText(_ state: String) -> String {
-        switch state.lowercased() {
-        case "nominal": return "正常"
-        case "fair": return "偏热"
-        case "serious": return "较热"
-        case "critical": return "过热"
-        default: return state
-        }
     }
 
     /// Write and remove a probe file in the app's own container. A container
