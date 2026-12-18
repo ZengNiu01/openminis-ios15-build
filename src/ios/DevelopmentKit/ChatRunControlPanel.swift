@@ -40,6 +40,7 @@ import SwiftUI
                     metricsCard(snapshot)
                     executionCard
                     thinkingCard
+                    cueCard
                     permissionsCard
                     stopCard
                 }
