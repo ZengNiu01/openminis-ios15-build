@@ -53,3 +53,27 @@ workflows:
       - cloud-output/packages/*.deb
       - cloud-output/logs/**
       - cloud-output/evidence/**
+
+  # Only the desktop helper app changed. The main package is byte-identical to
+  # the one already installed, so rebuilding it would cost ~20 minutes for
+  # nothing. This runs scripts/build-minisent.sh alone: Swift compile of
+  # MinisEnt.app, the helper, and dpkg-deb packaging.
+  minisent-patch2:
+    name: Minisent 1.2 DEB
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install packaging tools
+        script: |
+          set -euo pipefail
+          brew install ldid dpkg
+          command -v dpkg-deb
+          command -v ldid
+      - name: Build MinisEnt package
+        script: |
+          set -euo pipefail
+          bash scripts/build-minisent.sh
+    artifacts:
+      - cloud-output/packages/*.deb
