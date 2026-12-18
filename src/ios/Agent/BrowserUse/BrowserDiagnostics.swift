@@ -175,9 +175,10 @@ enum BrowserDiagnostics {
             let path = dir + "/" + name
             guard let handle = FileHandle(forReadingAtPath: path) else { continue }
             defer { try? handle.close() }
-            // read(upToCount:) returns Data? and throws, so `try?` yields Data??.
-            guard let maybeHead = try? handle.read(upToCount: 8192),
-                  let head = maybeHead,
+            // `try?` flattens the double optional Swift would otherwise build
+            // from a throwing call that already returns Data?, so this binds
+            // Data directly. Binding it twice does not compile.
+            guard let head = try? handle.read(upToCount: 8192),
                   let text = String(data: head, encoding: .utf8) else { continue }
             if text.contains("WebContent") { withWebContent += 1 }
         }
