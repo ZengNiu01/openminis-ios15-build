@@ -125,7 +125,7 @@ import SwiftUI
                     status(snapshot)
                     Spacer(minLength: 2)
                     if !collapsed {
-                        rings(snapshot, compact: compact)
+                        rings(snapshot, compact: compact, tight: tight)
                         // Only shown when there is a real before/after
                         // measurement; an em dash row was pure noise.
                         if hasChanges(snapshot) {
