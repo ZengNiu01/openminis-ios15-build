@@ -205,13 +205,6 @@ import SwiftUI
     }
 
     private struct OptionalRing { let fraction: Double?; var running: Int; var limit: Int }
-    private var liveConcurrencyRing: OptionalRing? {
-        let sid = vm.executionControlSessionID
-        let jobs = AgentJobRegistry.shared.list().filter { $0.target.parentSessionId == sid && ($0.state == .running || $0.state == .pending) }
-        guard !jobs.isEmpty else { return nil }
-        let limit = max(1, AgentJobRegistry.maxChildJobsPerParent)
-        return OptionalRing(fraction: Double(jobs.filter { $0.state == .running }.count) / Double(limit), running: jobs.count, limit: limit)
-    }
     private var liveFileTransferRing: OptionalRing? { nil }
     private var liveBuildRing: OptionalRing? { nil }
     private func ring(_ fraction: Double?, color: Color, title: String) -> some View {

@@ -2844,7 +2844,7 @@ enum ContinuedCardStatus {
         /// at a glance without reading its text.
         enum Family: String {
             case build, install, network, paused, resumed, respring, compact
-            case question, success, error, info
+            case question, success, error, info, native
 
             var title: String {
                 switch self {
@@ -2859,6 +2859,7 @@ enum ContinuedCardStatus {
                 case .success: return "完成"
                 case .error: return "异常"
                 case .info: return "提示"
+                case .native: return "原生命令"
                 }
             }
             var icon: String {
@@ -2874,6 +2875,7 @@ enum ContinuedCardStatus {
                 case .success: return "checkmark.circle.fill"
                 case .error: return "exclamationmark.triangle.fill"
                 case .info: return "info.circle.fill"
+                case .native: return "terminal.fill"
                 }
             }
             var tint: Color {
@@ -2889,6 +2891,7 @@ enum ContinuedCardStatus {
                 case .success: return .green
                 case .error: return .red
                 case .info: return .gray
+                case .native: return .blue
                 }
             }
             /// Warning families get a red outline that pulses. Pause, network failure
@@ -2913,6 +2916,7 @@ enum ContinuedCardStatus {
                 case .success: return .success
                 case .error: return .error
                 case .info: return .notification
+                case .native: return .notification
                 }
             }
         }
@@ -2924,6 +2928,7 @@ enum ContinuedCardStatus {
             case "resumed", "continued": return .resumed
             case "compacting", "compactComplete", "compactFailed": return .compact
             case "respring", "respringPrepared", "logout": return .respring
+            case "nativeRun": return .native
             case "approval", "permission", "question", "configApproval": return .question
             case "outcome":
                 if title.contains("构建") { return .build }

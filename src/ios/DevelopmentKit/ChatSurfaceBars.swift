@@ -81,6 +81,13 @@ struct ChatNativeActivityBar: View {
     /// on this turn's result. One set covers both: a ring is drawn as finished
     /// whenever it is listed here but no longer active.
     @State private var seenActive: Set<String> = []
+    /// When each ring finished, so it can leave on its own delay instead of
+    /// waiting for the next message.
+    @State private var finishedAt: [String: Date] = [:]
+    /// When every ring finished, so the whole bar retires a few seconds later.
+    @State private var allFinishedAt: Date?
+    private static let ringLinger: TimeInterval = 5
+    private static let barLinger: TimeInterval = 7
 
     private struct Activity {
         let id: String
@@ -104,16 +111,59 @@ struct ChatNativeActivityBar: View {
         ]
     }
 
+    /// One ring per allowed child-job slot, filled while a job runs, plus the
+    /// live count. Moved here from the status strip: a per-job count reads
+    /// better as separate rings than as one fraction.
+    private var concurrencyRings: some View {
+        HStack(spacing: 5) {
+            HStack(spacing: 3) {
+                ForEach(0..<concurrency.limit, id: \.self) { index in
+                    ZStack {
+                        Circle().stroke(Color.primary.opacity(0.15), lineWidth: 2)
+                        if index < concurrency.running {
+                            Circle().stroke(Color.purple.opacity(0.9), lineWidth: 2)
+                        }
+                    }
+                    .frame(width: 12, height: 12)
+                }
+            }
+            Text("并发数:\(concurrency.total)")
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(ChatColors.secondaryText)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("并发任务 \(concurrency.total)，运行中 \(concurrency.running)，上限 \(concurrency.limit)")
+    }
+
+    /// One ring per allowed child-job slot: filled while a job runs. Kept next
+    /// to the activity rings so the bar answers "what is running" in one row.
+    private var concurrency: (running: Int, total: Int, limit: Int) {
+        let sid = vm.executionControlSessionID
+        let jobs = AgentJobRegistry.shared.list().filter {
+            $0.target.parentSessionId == sid && ($0.state == .running || $0.state == .pending)
+        }
+        let limit = max(1, AgentJobRegistry.maxChildJobsPerParent)
+        return (jobs.filter { $0.state == .running }.count, jobs.count, limit)
+    }
+
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { _ in
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let now = context.date
             let live = activities
             // Keep a ring listed once it has been seen running, so the row
-            // survives the transition that ends it. Filtering on `active` alone
-            // removed the row before the change handler could observe the flip,
-            // and the finished state never appeared.
-            let visible = live.filter { $0.active || seenActive.contains($0.id) }
-            if !visible.isEmpty {
+            // survives the transition that ends it; then let it go after its own
+            // linger instead of holding the bar until the next message.
+            let visible = live.filter { activity in
+                guard activity.active || seenActive.contains(activity.id) else { return false }
+                guard !activity.active, let finished = finishedAt[activity.id] else { return true }
+                return now.timeIntervalSince(finished) < Self.ringLinger
+            }
+            // Once every ring has finished the bar retires a few seconds later; a bar that
+            // never had a ring must not appear at all.
+            let barAlive = allFinishedAt.map { now.timeIntervalSince($0) < Self.barLinger } ?? true
+            if (!visible.isEmpty || allFinishedAt != nil) && barAlive {
                 HStack(spacing: 14) {
+                    if concurrency.total > 0 { concurrencyRings }
                     ForEach(visible, id: \.id) { activity in
                         HStack(spacing: 5) {
                             ZStack {
@@ -150,8 +200,18 @@ struct ChatNativeActivityBar: View {
                     }
                 }
                 .onChange(of: live.map { "\($0.id)=\($0.active)" }) { _ in
+                    let now = Date()
                     for activity in live where activity.active {
                         seenActive.insert(activity.id)
+                        finishedAt.removeValue(forKey: activity.id)
+                    }
+                    for activity in live where !activity.active {
+                        if finishedAt[activity.id] == nil { finishedAt[activity.id] = now }
+                    }
+                    if live.contains(where: { $0.active }) {
+                        allFinishedAt = nil
+                    } else if allFinishedAt == nil {
+                        allFinishedAt = now
                     }
                 }
             }
