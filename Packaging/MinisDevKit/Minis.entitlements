@@ -93,6 +93,12 @@
 	<key>com.apple.security.exception.mach-lookup.global-name</key>
 	<array>
 		<string>com.zengniu.minis.devkit.service</string>
+		<string>com.apple.WebKit.WebContent</string>
+		<string>com.apple.WebKit.WebContent.Development</string>
+		<string>com.apple.WebKit.Networking</string>
+		<string>com.apple.WebKit.Networking.Development</string>
+		<string>com.apple.WebKit.GPU</string>
+		<string>com.apple.WebKit.GPU.Development</string>
 	</array>
 	<key>com.apple.security.iokit-user-client-class</key>
 	<array>

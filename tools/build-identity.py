@@ -72,7 +72,18 @@ def audit(root=ROOT, runtime=False):
         check('no-legacy-entitlement:' + path, 'com.openminis.app' not in json.dumps(ent) and 'dev.openminis.devkit' not in json.dumps(ent))
     final = plist('Packaging/MinisDevKit/Minis.entitlements')
     check('client-entitlement', final.get(ENGINE + '.client') is True and final.get('keychain-access-groups') == [APP])
-    check('client-mach-lookup', final.get('com.apple.security.exception.mach-lookup.global-name') == [ENGINE + '.service'])
+    lookup = final.get('com.apple.security.exception.mach-lookup.global-name') or []
+    check('client-mach-lookup', ENGINE + '.service' in lookup)
+    # [T-webkit-mach-lookup] iOS 16 launches WebContent, Networking and GPU as
+    # separate XPC services. An explicit mach-lookup allow-list that omits them
+    # still lets the app build a WKWebView, but the process pool dies before the
+    # first paint — the 2s-apart terminations seen on iOS 16.1.1 while the same
+    # package browses fine on iOS 15.1. iOS 15 reaches these services another
+    # way, which is why the single-entry list was enough there.
+    check('webkit-mach-lookup', all(name in lookup for name in (
+        'com.apple.WebKit.WebContent',
+        'com.apple.WebKit.Networking',
+        'com.apple.WebKit.GPU')))
     # [T-notify-entitlement] Only the daemon (which posts on the app's behalf)
     # needs the private usernotifications bundle-identifiers entitlement. The
     # app deliberately omits it: a normal app carrying that private entitlement

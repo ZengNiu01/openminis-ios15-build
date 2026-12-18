@@ -4132,7 +4132,7 @@
 				ISH_LIBS_DIR = "$(SRCROOT)/../../deps/libs";
 				"ISH_LIBS_DIR[sdk=iphonesimulator*]" = "$(SRCROOT)/../../deps/libs/iphonesimulator";
 				LIBRARY_SEARCH_PATHS = "$(ISH_LIBS_DIR)";
-				MARKETING_VERSION = 1.15.20;
+				MARKETING_VERSION = 1.15.21;
 				OTHER_LDFLAGS = (
 					"-lish_emu",
 					"-lish",
@@ -4195,7 +4195,7 @@
 				ISH_LIBS_DIR = "$(SRCROOT)/../../deps/libs";
 				"ISH_LIBS_DIR[sdk=iphonesimulator*]" = "$(SRCROOT)/../../deps/libs/iphonesimulator";
 				LIBRARY_SEARCH_PATHS = "$(ISH_LIBS_DIR)";
-				MARKETING_VERSION = 1.15.20;
+				MARKETING_VERSION = 1.15.21;
 				OTHER_LDFLAGS = (
 					"-lish_emu",
 					"-lish",
@@ -4233,7 +4233,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.15.20;
+				MARKETING_VERSION = 1.15.21;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zengniu.minis.app.ShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -4260,7 +4260,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.15.20;
+				MARKETING_VERSION = 1.15.21;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zengniu.minis.app.ShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -4287,7 +4287,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.15.20;
+				MARKETING_VERSION = 1.15.21;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zengniu.minis.app.FileProvider;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -4314,7 +4314,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.15.20;
+				MARKETING_VERSION = 1.15.21;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zengniu.minis.app.FileProvider;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -4341,7 +4341,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.15.20;
+				MARKETING_VERSION = 1.15.21;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zengniu.minis.app.AgentWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -4368,7 +4368,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.15.20;
+				MARKETING_VERSION = 1.15.21;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zengniu.minis.app.AgentWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
