@@ -8,7 +8,26 @@
 import SwiftUI
 import UIKit
 
-private let toolPath = "/usr/bin/minis-ent"
+private let toolCandidates = [
+    "/usr/bin/minis-ent",
+    "/var/jb/usr/bin/minis-ent",
+    "/usr/local/bin/minis-ent",
+    "/var/jb/usr/local/bin/minis-ent",
+]
+
+/// First helper that exists and is executable, or nil with a diagnostic that
+/// names every place it looked — "not found" alone sends the user hunting.
+private func locateTool() -> (path: String?, detail: String) {
+    for path in toolCandidates where FileManager.default.isExecutableFile(atPath: path) {
+        return (path, "")
+    }
+    let report = toolCandidates.map { path -> String in
+        let exists = FileManager.default.fileExists(atPath: path)
+        return "  \(path) — \(exists ? "存在但不可执行" : "不存在")"
+    }
+    return (nil, "找不到 minis-ent。已查找：\n" + report.joined(separator: "\n")
+            + "\n请确认 minisent.deb 已安装（dpkg -l com.zengniu.minisent）。")
+}
 
 struct ToolResult {
     let ok: Bool
@@ -45,8 +64,9 @@ final class EntModel: ObservableObject {
     }
 
     nonisolated private static func invoke(_ args: [String]) -> ToolResult {
-        guard FileManager.default.isExecutableFile(atPath: toolPath) else {
-            return ToolResult(ok: false, text: "找不到 \(toolPath)。\n请确认已安装 minis-ent.deb。")
+        let located = locateTool()
+        guard let toolPath = located.path else {
+            return ToolResult(ok: false, text: located.detail)
         }
         // `Process` (NSTask) does not exist in the iOS SDK, so the helper is
         // started with posix_spawn and its output read through a pipe. The

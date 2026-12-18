@@ -1,13 +1,35 @@
 #!/bin/sh
-# minis-ent.deb postinst — the helper must run as root: the Minis binary lives
+# minisent.deb postinst — the helper must run as root: the Minis binary lives
 # under /Applications, which the mobile user cannot write.
 set -e
 
 TOOL=/usr/bin/minis-ent
 WORK=/var/mobile/Library/MinisEnt
 
+if [ ! -f "$TOOL" ]; then
+    echo "minis-ent: helper missing at $TOOL" >&2
+    exit 1
+fi
+
+# A script would run as mobile no matter what this bit says; refuse to install
+# a helper that cannot work rather than let the app report a confusing failure.
+if head -c 2 "$TOOL" 2>/dev/null | grep -q '#!'; then
+    echo "minis-ent: $TOOL is an interpreter script; setuid is ignored on those" >&2
+    exit 1
+fi
+
 chown root:wheel "$TOOL" 2>/dev/null || true
 chmod 4755 "$TOOL" || true
+
+if [ ! -u "$TOOL" ]; then
+    echo "minis-ent: warning — $TOOL is not setuid after chmod" >&2
+fi
+
+# setuid needs a filesystem mounted without nosuid. Say so up front instead of
+# letting the first switch fail with EPERM.
+if mount 2>/dev/null | grep -q "on / .*nosuid"; then
+    echo "minis-ent: warning — / is mounted nosuid, the helper will not get root" >&2
+fi
 
 # The work directory holds the original binary and its entitlements. Losing it
 # is not fatal (the tool rebuilds the snapshot on next use), but keeping the
@@ -16,5 +38,5 @@ mkdir -p "$WORK"
 chown mobile:mobile "$WORK" 2>/dev/null || true
 chmod 755 "$WORK"
 
-echo "minis-ent installed. In a terminal run: minis-ent status"
+echo "minis-ent installed at $TOOL (setuid root). Run: minis-ent status"
 exit 0

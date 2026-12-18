@@ -14,7 +14,7 @@ cd "$ROOT"
 OUT="$ROOT/cloud-output"
 BUILD="$OUT/minisent-build"
 PKG="$BUILD/root"
-VERSION="${MINISENT_VERSION:-1.0}"
+VERSION="${MINISENT_VERSION:-1.1}"
 ARCH=iphoneos-arm64e
 PKGID=com.zengniu.minisent
 
@@ -57,7 +57,40 @@ printf '%s' "$actual" | grep -q 'com.apple.private.security.no-sandbox' \
     || { echo 'signed app lost its no-sandbox entitlement' >&2; exit 65; }
 
 echo '── helper tool ──'
-install -m 0755 Packaging/MinisEnt/minis-ent.sh "$PKG/usr/bin/minis-ent"
+# A native binary, not a script: iOS ignores the setuid bit on interpreter
+# scripts, so a shell helper would run as mobile and never be able to write the
+# app bundle. -static-stdlib keeps the Swift runtime inside the helper, which
+# has no app bundle of its own to load it from.
+HELPER="$BUILD/minis-ent"
+compile_helper() {
+    xcrun -sdk iphoneos swiftc \
+        -target arm64-apple-ios15.0 \
+        -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" \
+        -O "$@" \
+        -framework Foundation \
+        Packaging/MinisEnt/minis-ent.swift \
+        -o "$HELPER"
+}
+if ! compile_helper -static-stdlib 2>"$BUILD/helper-static.log"; then
+    # A static Swift runtime keeps the helper self-contained, which is what we
+    # want on a bootstrap that may not carry libswift*.dylib. If this SDK has
+    # no static library for it, fall back to a dynamic build and say so — a
+    # helper that links at launch is still better than no helper at all.
+    echo '── static Swift runtime unavailable; linking dynamically ──' >&2
+    sed -n '1,20p' "$BUILD/helper-static.log" >&2
+    compile_helper
+fi
+
+# The helper carries no entitlements: it gets its privilege from the setuid bit
+# alone, and postinst applies that. Signing is still required for the kernel to
+# start it.
+"$LDID" -S "$HELPER"
+
+install -m 0755 "$HELPER" "$PKG/usr/bin/minis-ent"
+"$LDID" -e "$PKG/usr/bin/minis-ent" >/dev/null \
+    || { echo 'helper signature is unreadable' >&2; exit 65; }
+[[ "$(file -b "$PKG/usr/bin/minis-ent")" != *script* ]] \
+    || { echo 'helper is still an interpreter script; setuid would be ignored' >&2; exit 65; }
 
 echo '── package ──'
 cp Packaging/MinisEnt/control "$PKG/DEBIAN/control"
