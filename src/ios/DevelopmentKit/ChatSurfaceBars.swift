@@ -9,6 +9,7 @@ import SwiftUI
 struct ChatContextProgressBar: View {
     @ObservedObject var vm: AIChatViewModel
     @State private var showControlPanel = false
+    @State private var showModelPicker = false
     @AppStorage("chat.background.revision") private var wallpaperRevision = 0
     /// Same defaults key the lightning panel writes, so the two never disagree.
     @AppStorage(ChatSurfacePreferences.tokenDisplayStyleKey) private var tokenStyleRaw = ChatSurfacePreferences.TokenDisplayStyle.kilo.rawValue
@@ -78,12 +79,20 @@ struct ChatContextProgressBar: View {
                             }
                         }
                     }
+                    Button { showModelPicker = true } label: {
+                        Label("选择模型", systemImage: "cpu")
+                    }
                     Button { showControlPanel = true } label: {
                         Label("运行指标", systemImage: "chart.bar")
                     }
                 }
                 .accessibilityLabel("上下文占用 \(Int(fraction * 100))%，已用 \(usage.usedTokens) Token，上限 \(usage.windowTokens) Token")
                 .sheet(isPresented: $showControlPanel) { ChatRunControlPanel(vm: vm) }
+                .sheet(isPresented: $showModelPicker) {
+                    SessionModelPicker(sessionId: vm.sessionId) {
+                        await vm.ensureSessionReturningId()
+                    }
+                }
             }
         }
     }

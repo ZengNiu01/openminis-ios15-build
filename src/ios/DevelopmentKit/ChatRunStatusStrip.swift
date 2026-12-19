@@ -29,6 +29,9 @@ import SwiftUI
     /// A frozen copy of the run metrics for the details sheet. Rebuilding that
     /// List on the 1 s timeline is what made it stutter while scrolling.
     @State private var detailSnapshot: ChatRunStatusSnapshot?
+    /// Opens the same picker the title bar uses, so the model can be switched
+    /// without leaving the chat.
+    @State private var showModelPicker = false
 
     private var state: ChatRunStatusSnapshot {
         ChatRunStatusMetrics.snapshot(vm: vm, connection: vm.sessionId.map { health.status($0) })
@@ -178,6 +181,9 @@ import SwiftUI
                 Button { showDetails = true } label: {
                     Label("运行指标", systemImage: "chart.bar")
                 }
+                Button { showModelPicker = true } label: {
+                    Label("选择模型", systemImage: "cpu")
+                }
                 if vm.isProcessing || vm.isCompacting {
                     Divider()
                     Button(role: .destructive) { vm.cancel() } label: {
@@ -198,6 +204,11 @@ import SwiftUI
             )
             .sheet(isPresented: $showDetails) { details }
             .sheet(isPresented: $showControlPanel) { ChatRunControlPanel(vm: vm) }
+            .sheet(isPresented: $showModelPicker) {
+                SessionModelPicker(sessionId: vm.sessionId) {
+                    await vm.ensureSessionReturningId()
+                }
+            }
         }
     }
 
