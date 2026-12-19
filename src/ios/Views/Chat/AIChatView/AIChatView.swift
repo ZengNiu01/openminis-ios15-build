@@ -1965,5 +1965,23 @@ struct AIChatView: View {
 
     var body: some View {
         bodyStage13
+            // [T-edge-swipe-back] 从屏幕左边缘右滑回会话列表。iOS 15 那条自定义
+            // 路由链上系统返回手势是断的，iOS 16 的 NavigationStack 之所以有时
+            // 也不响应，是因为 path 是计算 Binding、手势 pop 与它互相覆盖。这
+            // 里自己判一次：起手在左缘 28pt 内、横向位移超过 90pt、且以横为主，
+            // 就 dismiss（在 push 栈里等价于 pop）。
+            .simultaneousGesture(edgeSwipeBack)
+    }
+
+    /// 左边缘右滑返回。判据刻意写严，避免和正文的纵向滚动、以及消息气泡的
+    /// 长按菜单抢手势。
+    private var edgeSwipeBack: some Gesture {
+        DragGesture(minimumDistance: 18, coordinateSpace: .global)
+            .onEnded { value in
+                guard value.startLocation.x < 28 else { return }
+                guard value.translation.width > 90 else { return }
+                guard abs(value.translation.height) < value.translation.width * 0.7 else { return }
+                dismiss()
+            }
     }
 }
