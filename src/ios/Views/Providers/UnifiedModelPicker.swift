@@ -557,7 +557,18 @@ struct UnifiedModelPicker: View {
         // `searchText` — that is what keeps a keystroke from triggering this
         // whole pass during view evaluation.
         let query = debouncedSearch.lowercased()
-        guard !query.isEmpty else { return base }
+        guard !query.isEmpty else {
+            // [T-multi-pin-group] 勾中的模型提到各自分组的最前面，其余保持原
+            // 顺序。取消勾选就回到原来位置 —— 顺序完全由 selectedEntryIds 推
+            // 出，不在缓存里留任何状态。搜索时保持相关性排序，不做这个前置。
+            guard isMulti, !selectedEntryIds.isEmpty else { return base }
+            return base.map { item in
+                let pinned = item.entries.filter { selectedEntryIds.contains($0.id) }
+                guard !pinned.isEmpty else { return item }
+                let rest = item.entries.filter { !selectedEntryIds.contains($0.id) }
+                return (item.instance, pinned + rest)
+            }
+        }
         return base.compactMap { item in
             // [T-picker-search-provider-name] A provider-name hit shows the
             // instance's WHOLE model list, mirroring visibleGroups where a
@@ -644,13 +655,6 @@ struct UnifiedModelPicker: View {
 
     var body: some View {
         List {
-            // [T-multi-pin] 多选模式下把勾中的模型置顶，一眼能看出这次选了什么。
-            // 不勾选时这个区整个不存在（selectedEntryIds 为空，或退出后重进时
-            // 没有回显），列表自然回到原来的分组排列。
-            if isMulti && !selectedEntryIds.isEmpty {
-                pinnedSelectionSection
-            }
-
             if let note = config.headerNote {
                 Section {
                     HStack(alignment: .top, spacing: 8) {
@@ -982,34 +986,6 @@ struct UnifiedModelPicker: View {
         if id.hasSuffix("/system-asr-online")  { return "asr-online" }
         if id.hasSuffix("/system-asr-offline") { return "asr-offline" }
         return ""   // bare sentinel / auto default
-    }
-
-    // MARK: - Pinned selection
-
-    /// 勾中的模型，按 id 排序保证位置稳定。
-    private var pinnedSelectedEntries: [ModelEntry] {
-        selectedEntryIds.sorted().compactMap { store.entry(for: $0) }
-    }
-
-    @ViewBuilder
-    private var pinnedSelectionSection: some View {
-        Section {
-            ForEach(pinnedSelectedEntries, id: \.id) { entry in
-                entryRow(entry)
-            }
-        } header: {
-            HStack(spacing: 6) {
-                Text(AppLocalized("已选"))
-                Spacer()
-                Text("\(selectedEntryIds.count)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .textCase(nil)
-        } footer: {
-            Text("点一下取消勾选，它就从这里移除。")
-                .font(.caption2)
-        }
     }
 
     // MARK: - Custom Combinations
