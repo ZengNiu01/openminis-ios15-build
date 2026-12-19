@@ -178,6 +178,7 @@ struct ChatFolder: Identifiable, Codable, Hashable {
         sortIndex: Int = 0,
         pinnedAt: Date? = nil,
         desc: String? = nil,
+        scope: String? = nil,
         createdAt: Date = Date(),
         updatedAt: Date = Date()
     ) {
@@ -189,6 +190,7 @@ struct ChatFolder: Identifiable, Codable, Hashable {
         self.sortIndex = sortIndex
         self.pinnedAt = pinnedAt
         self.desc = desc
+        self.scope = scope
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

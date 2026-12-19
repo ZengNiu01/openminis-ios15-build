@@ -77,7 +77,8 @@ extension ContentView {
             // runs on every list-affecting change, so the snapshot tracks the
             // sidebar rather than going stale after the first load.
             ViewModelCache.noteSessionsLoaded(sessions)
-            folders = await ChatStore.shared.listFolders()
+            let folderScope = developmentWorkspace.selectedProjectID
+        folders = (await ChatStore.shared.listFolders()).filter { $0.scope == nil || $0.scope == folderScope }
             sessionRefreshInFlight = false
             lastRefreshFinishedAt = Date()
             if sessionRefreshPending {

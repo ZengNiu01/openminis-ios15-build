@@ -22,7 +22,7 @@ extension ChatStore {
     /// All folders, most recently updated first.
     func listFolders() -> [ChatFolder] {
         let sql = """
-            SELECT id, name, icon, color, origin, sort_index, created_at, updated_at, pinned_at, description
+            SELECT id, name, icon, color, origin, sort_index, created_at, updated_at, pinned_at, description, scope
             FROM folders ORDER BY updated_at DESC
             """
         var stmt: OpaquePointer?
@@ -44,6 +44,7 @@ extension ChatStore {
                     sortIndex: Int(sqlite3_column_int64(stmt, 5)),
                     pinnedAt: pinnedAt,
                     desc: Self.colTextOpt(stmt, 9),
+                    scope: Self.colTextOpt(stmt, 10),
                     createdAt: Date(timeIntervalSince1970: sqlite3_column_double(stmt, 6)),
                     updatedAt: Date(timeIntervalSince1970: sqlite3_column_double(stmt, 7))
                 ))
@@ -56,15 +57,15 @@ extension ChatStore {
     /// Create a folder and return it. `id` is a fresh UUID. `desc` is the
     /// one-sentence auto-grouping context, capped at 100 characters.
     @discardableResult
-    func createFolder(name: String, icon: String? = nil, color: String? = nil, origin: String = "manual", desc: String? = nil) -> ChatFolder {
+    func createFolder(name: String, icon: String? = nil, color: String? = nil, origin: String = "manual", desc: String? = nil, scope: String? = nil) -> ChatFolder {
         let cappedDesc = desc.flatMap { d -> String? in
             let t = d.trimmingCharacters(in: .whitespacesAndNewlines)
             return t.isEmpty ? nil : String(t.prefix(100))
         }
-        let folder = ChatFolder(name: name, icon: icon, color: color, origin: origin, desc: cappedDesc)
+        let folder = ChatFolder(name: name, icon: icon, color: color, origin: origin, desc: cappedDesc, scope: scope)
         let sql = """
-            INSERT INTO folders (id, name, icon, color, origin, sort_index, description, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO folders (id, name, icon, color, origin, sort_index, description, scope, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """
         var stmt: OpaquePointer?
         if sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK {
@@ -83,8 +84,9 @@ extension ChatStore {
             sqlite3_bind_text(stmt, 5, (folder.origin as NSString).utf8String, -1, nil)
             sqlite3_bind_int64(stmt, 6, Int64(folder.sortIndex))
             bindOptionalText(stmt, index: 7, value: folder.desc)
-            sqlite3_bind_double(stmt, 8, folder.createdAt.timeIntervalSince1970)
-            sqlite3_bind_double(stmt, 9, folder.updatedAt.timeIntervalSince1970)
+            bindOptionalText(stmt, index: 8, value: folder.scope)
+            sqlite3_bind_double(stmt, 9, folder.createdAt.timeIntervalSince1970)
+            sqlite3_bind_double(stmt, 10, folder.updatedAt.timeIntervalSince1970)
             sqlite3_step(stmt)
         }
         sqlite3_finalize(stmt)

@@ -90,6 +90,7 @@ extension ChatStore {
         addColumnIfMissing(table: "sessions", column: "remote_origin_device_id", definition: "TEXT")
         addColumnIfMissing(table: "sync_devices", column: "upload_types", definition: "TEXT NOT NULL DEFAULT ''")
         addColumnIfMissing(table: "sessions", column: "pinned_at", definition: "REAL")
+        addColumnIfMissing(table: "folders", column: "scope", definition: "TEXT")
         // Folder membership. NULL = ungrouped. Intentionally NOT a declared FK:
         // a folder_id pointing at a folder that does not exist locally is a
         // legitimate transient state (the session's SessionV2 record can arrive
@@ -317,6 +318,7 @@ extension ChatStore {
                 sort_index  INTEGER NOT NULL DEFAULT 0,
                 pinned_at   REAL,
                 description TEXT,
+                scope       TEXT,
                 created_at  REAL NOT NULL,
                 updated_at  REAL NOT NULL
             )

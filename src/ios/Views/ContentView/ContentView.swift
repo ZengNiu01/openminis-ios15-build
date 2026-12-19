@@ -619,6 +619,12 @@ struct ContentView: View {
             isSelecting = false; selectedIds.removeAll()
             selectedSessionId = nil; currentStackSessionId = nil; navigationPath = MinisNavigationPath()
             // Selecting an existing project lands on its session list; do not auto-open a chat.
+            // Folders are project-scoped now, so the list must be rebuilt.
+            let scope = developmentWorkspace.selectedProjectID
+            Task {
+                let all = await ChatStore.shared.listFolders()
+                await MainActor.run { folders = all.filter { $0.scope == nil || $0.scope == scope } }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: .newChatRequested).receive(on: RunLoop.main)) { _ in
             activeToolSheet = nil
@@ -925,7 +931,7 @@ struct ContentView: View {
                     case .existing(let folderId):
                         await ChatStore.shared.setFolder(folderId, forSessions: Array(req.sessionIds))
                     case .create(let name, let desc):
-                        let folder = await ChatStore.shared.createFolder(name: name, desc: desc)
+                        let folder = await ChatStore.shared.createFolder(name: name, desc: desc, scope: developmentWorkspace.selectedProjectID)
                         await ChatStore.shared.setFolder(folder.id, forSessions: Array(req.sessionIds))
                     case .removeFromFolder:
                         await ChatStore.shared.setFolder(nil, forSessions: Array(req.sessionIds))
@@ -1371,7 +1377,8 @@ struct ContentView: View {
         // but no folders shows a flat list and the folder cards only
         // "appear after a while" (whenever refreshSessionList next ran —
         // the exact symptom reported from the Mac build).
-        folders = await ChatStore.shared.listFolders()
+        let folderScope = developmentWorkspace.selectedProjectID
+        folders = (await ChatStore.shared.listFolders()).filter { $0.scope == nil || $0.scope == folderScope }
         let shareAlreadyHandled = shareCoordinator.bufferVersion > 0
         // A Home Screen Quick Action that fired during launch will
         // open the right session itself via `quickActionRouter.newChatTrigger`.
