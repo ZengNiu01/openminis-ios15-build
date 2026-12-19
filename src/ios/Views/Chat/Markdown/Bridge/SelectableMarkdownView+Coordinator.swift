@@ -317,33 +317,66 @@ extension SelectableMarkdownView {
 
 // MARK: - [T-stream-append] 流式追加的安全性判断
 
-/// 判断「这次只处理新增的那一段」安不安全。
+/// 判断「这次只渲染新增的那一段」安不安全。
 ///
-/// 只看新增字符里有没有打开/关闭代码围栏。围栏没闭合时，尾部内容属于代码
-/// 块，单看片段无法决定它按什么样式排（等宽字体 / 语法高亮 / 列表缩进），
-/// 所以这种情况退回全量重建。围栏闭合或根本没进过围栏时，增量追加是安全的。
+/// 只认一种情况：上一段是普通段落，这次又追加了**纯文字**。任何块级起始
+/// （标题 / 列表 / 引用 / 表格 / 代码围栏）或行内标记（**粗体**、`代码`、
+/// [链接](x)、![图片](x)、$公式$）都会让 fragment 与整段渲染产生分歧 ——
+/// 星号会原样印出来，代码会变成正文。这类一律返回 false，回退全量。
 ///
 /// 状态只依赖输入字符序列，不含时间或随机因素：同一串 delta 永远得到同一个
 /// canAppendIncrementally。
 struct MarkdownStreamState {
     private(set) var inFence = false
+    /// 上一次渲染结束时，块是不是普通段落。初始为 true：空文档的第一段就是
+    /// 段落，续写进去是安全的。
+    private(set) var lastBlockIsPlain = true
 
-    /// 只喂新增的字符，不要重复喂已经喂过的。
-    mutating func note(delta: String) {
+    /// 行内标记字符——出现任何一个都不做增量。
+    /// 反斜杠转义、数学 `$`、下划线强调都算。
+    private static let inlineMarkers: Set<Character> = [
+        "*", "_", "`", "[", "]", "<", ">", "|", "#", "~", "$", "\\",
+    ]
+
+    /// 喂新增字符。返回这次能不能只处理这一段。
+    mutating func note(delta: String) -> Bool {
+        guard !delta.isEmpty else { return lastBlockIsPlain && !inFence }
+
         for line in delta.split(separator: "\n", omittingEmptySubsequences: false) {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
-            let ticks = trimmed.prefix { $0 == "`" || $0 == "~" }.count
-            let rest = trimmed.dropFirst(ticks)
-            // 三个及以上的反引号/波浪号才算围栏；缩进代码块（4 空格）不算一
-            // 次切换，它由渲染器自己处理。
-            if ticks >= 3, !rest.isEmpty || ticks >= 3 {
-                // 同一行里紧跟内容的 ```lang 是开围栏；孤零零的 ``` 是闭围栏，
-                // 两者都切换状态。
-                inFence.toggle()
+            if trimmed.isEmpty {
+                // 空行意味着新段落 —— 新段落是不是「普通段落」要等它第一行
+                // 出来才知道，这里先按不安全处理。
+                lastBlockIsPlain = false
+                continue
             }
-        }
-    }
+            let ticks = trimmed.prefix { $0 == "`" || $0 == "~" }.count
+            if ticks >= 3 {
+                inFence.toggle()
+                lastBlockIsPlain = false
+                continue
+            }
+            if inFence { continue }
 
-    /// 尾部能不能只做追加。
-    var canAppendIncrementally: Bool { !inFence }
+            // 块级起始：标题 / 无序列表 / 有序列表 / 引用 / 表格 / 分隔线
+            let first = trimmed.first!
+            let looksLikeBlock =
+                first == "#" || first == "-" || first == "*" || first == "+"
+                || first == ">" || first == "|"
+                || trimmed.hasPrefix("---") || trimmed.hasPrefix("***")
+                || (first.isNumber && trimmed.contains(". "))
+            if looksLikeBlock {
+                lastBlockIsPlain = false
+                continue
+            }
+            // 行内标记出现在普通行里也不安全
+            if trimmed.contains(where: { Self.inlineMarkers.contains($0) }) {
+                lastBlockIsPlain = false
+                continue
+            }
+            // 这一行是纯文字；如果它在空行之后，它就是新段落的第一行
+            lastBlockIsPlain = true
+        }
+        return !inFence && lastBlockIsPlain
+    }
 }

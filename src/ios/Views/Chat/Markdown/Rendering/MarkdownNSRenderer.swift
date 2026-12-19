@@ -999,6 +999,29 @@ final class MarkdownNSRenderer {
         return attrs
     }
 
+    // MARK: Stream Fragment
+
+    /// [T-stream-append] Render a plain-text delta with the exact attributes a
+    /// full render would give the paragraph it belongs to.
+    ///
+    /// Only ever called for text that contains **no** block or inline markup —
+    /// the caller gates on that. Anything with a heading, list, quote, table,
+    /// fence, image, emphasis, link or math goes through `render(blocks:)`
+    /// instead, so the two paths can never disagree about styling.
+    func renderFragment(_ text: String) -> NSAttributedString {
+        guard !text.isEmpty else { return NSAttributedString() }
+        var attrs = baseAttributes(quoteDepth: 0)
+        let style: NSMutableParagraphStyle
+        if let existing = attrs[.paragraphStyle] as? NSParagraphStyle {
+            style = existing.mutableCopy() as! NSMutableParagraphStyle
+        } else {
+            style = NSMutableParagraphStyle()
+        }
+        style.lineSpacing = bodyLineSpacing
+        attrs[.paragraphStyle] = style
+        return NSAttributedString(string: text, attributes: attrs)
+    }
+
     // MARK: Math Attachments
 
     private func renderMathBlockAttachment(latex: String) -> RenderedBlock {

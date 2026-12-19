@@ -620,7 +620,24 @@ struct SelectableMarkdownView: UIViewRepresentable {
         // suffix above, the prebuilt cache covers the wrong content —
         // bypass it and re-render so the appended suffix lives in the
         // current view's storage (the prebuilt was for the full markdown).
-        if let prebuilt = cachedAttributedString, !fontChanged, !prebuiltHasTable, !_hasPlainSuffix {
+        // [T-stream-append] 增量：前缀不变、且新增内容确定是纯文字时，只渲染
+        // 那一小段再接到旧属性串后面。下游（附件遍历 / fastPath / fade / hang
+        // logger）全部照旧，因为它们拿到的仍是一份完整的 NSAttributedString。
+        let canAppendNow = context.coordinator.streamState.canAppendIncrementally
+            && markdown.hasPrefix(_prevMarkdown)
+            && markdown.count > _prevMarkdown.count
+        if canAppendNow,
+           let oldStorage = textView.textStorage,
+           oldStorage.length > 0 {
+            renderer.messageId = messageId
+            renderer.blockId = blockId
+            let delta = String(markdown.dropFirst(_prevMarkdown.count))
+            let mut = NSMutableAttributedString(attributedString: oldStorage)
+            mut.append(renderer.renderFragment(delta))
+            attributed = mut
+            usedCache = false
+            AppLogger(category: "MarkdownRenderer").info("[StreamAppend] incremental delta=\(delta.count) total=\(markdown.count) path=fragment")
+        } else if let prebuilt = cachedAttributedString, !fontChanged, !prebuiltHasTable, !_hasPlainSuffix {
             attributed = prebuilt
             usedCache = true
         } else {
