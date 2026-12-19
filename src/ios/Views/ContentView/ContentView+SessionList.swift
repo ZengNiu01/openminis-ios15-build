@@ -71,11 +71,14 @@ extension ContentView {
         // （DevelopmentFloatingActions 的 companionCenter / width - companionCenter），
         // 拿到的仍是全宽，贴在右侧的那两颗就被会话页盖掉一半，看起来是「被裁」
         // 而不是「缩进」。先 frame 真正收窄，再 padding 让出那一条。
-        .frame(width: stowState.occupiedWidth > 0
-               ? max(0, UIScreen.main.bounds.width - stowState.occupiedWidth)
-               : nil,
+        // occupiedWidth 是「列表露出的宽度」，所以内容就按它收窄，
+        // 右侧再让出剩下的部分。上一版把两个值写反了（内容用 W - occupied），
+        // 列表反而按会话页的宽度排版。
+        .frame(width: stowState.occupiedWidth > 0 ? stowState.occupiedWidth : nil,
                alignment: .leading)
-        .padding(.trailing, stowState.occupiedWidth)
+        .padding(.trailing, stowState.occupiedWidth > 0
+                 ? max(0, UIScreen.main.bounds.width - stowState.occupiedWidth)
+                 : 0)
     }
 
     /// Plain List with NavigationLink for stack (iPhone) layout.
