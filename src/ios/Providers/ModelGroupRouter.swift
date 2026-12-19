@@ -37,6 +37,28 @@ enum ModelGroupRouter {
     /// Cycles forward from the current entry, wrapping around to entries before it,
     /// so that one full round of all available entries is attempted per reasoning turn.
     /// Returns nil if no more fallbacks are available.
+    // MARK: - Custom combination (temporary list)
+
+    /// [T-combo-fallback] 自定义组合的失败转移。
+    ///
+    /// 组合不是 ModelGroup —— 它只是一串 entry id，存在会话的 binding 里。
+    /// 之前路由层只认 group，所以「多选三个模型」在重试耗尽后无处可去，直接
+    /// 抛错。这里让那串 id 也能当候选表用：按列表顺序取下一个，跳过禁用的
+    /// 与不可解析的，到尾再从头绕一圈。
+    static func nextFallback(
+        entryIds: [String],
+        currentEntryId: String,
+        store: ProviderConfigStore
+    ) -> String? {
+        let resolvable = entryIds.filter { store.entry(for: $0) != nil }
+        guard !resolvable.isEmpty else { return nil }
+        guard let currentIdx = resolvable.firstIndex(of: currentEntryId) else {
+            return resolvable.first(where: { $0 != currentEntryId })
+        }
+        let after = resolvable[(currentIdx + 1)...] + resolvable[..<currentIdx]
+        return after.first(where: { $0 != currentEntryId })
+    }
+
     static func nextFallback(
         group: ModelGroup,
         currentEntryId: String,

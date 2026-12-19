@@ -793,6 +793,7 @@ struct UnifiedModelPicker: View {
             if let seed = config.initialSelection, !seed.isEmpty, selectedEntryIds.isEmpty {
                 multiSelectToggle = true
                 selectedEntryIds = seed
+                selectedComboId = inferredComboId(for: seed)
             }
             loadSections()
             seedCollapse()
@@ -988,6 +989,18 @@ struct UnifiedModelPicker: View {
         return ""   // bare sentinel / auto default
     }
 
+    // MARK: - Combo selection
+
+    /// 当前这串勾选对应的组合 id。只有「勾选集合与某条组合的 entryIds 完全
+    /// 一致」才算选中该组合；只勾了一个模型时一律返回 nil —— 那时用户要的是
+    /// 「就用这一个」，不是「复用某条组合里的一员」。
+    private func inferredComboId(for ids: Set<String>) -> String? {
+        guard ids.count > 1 else { return nil }
+        let combos = config.customCombinations?() ?? []
+        let sorted = ids.sorted()
+        return combos.first { $0.entryIds.sorted() == sorted }?.id
+    }
+
     // MARK: - Custom Combinations
 
     /// 分组下方的「自定义组合」区块：多选勾出来的模型链，最多 5 条，新在前。
@@ -1089,11 +1102,15 @@ struct UnifiedModelPicker: View {
             .contentShape(Rectangle())
             .onTapGesture {
                 guard config.mode == .single else { return }
-                selectedComboId = (selectedComboId == combo.id) ? nil : combo.id
-                if selectedComboId != nil {
-                    multiSelectToggle = true
-                    selectedEntryIds = Set(combo.entryIds)
+                if selectedComboId == combo.id {
+                    selectedComboId = nil
+                    selectedEntryIds = []
+                    return
                 }
+                multiSelectToggle = true
+                selectedEntryIds = Set(combo.entryIds)
+                // 单模型组合不点亮：那种情况等同于「直接选这一个模型」。
+                selectedComboId = combo.entryIds.count > 1 ? combo.id : nil
             }
             .onLongPressGesture {
                 guard config.mode == .single else { return }
