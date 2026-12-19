@@ -1990,6 +1990,7 @@ struct AIChatView: View {
             .onDisappear {
                 swipeBackOffset = 0
                 swipeBackLocked = false
+                ChatStowState.shared.setStowed(false, width: 0)
             }
     }
 
@@ -2012,16 +2013,72 @@ struct AIChatView: View {
                 swipeBackLocked = false
                 guard wasLocked else { return }
                 let width = UIScreen.main.bounds.width
-                let far = value.translation.width > width * 0.33
-                let fast = value.predictedEndTranslation.width > width * 0.55
-                if far || fast {
-                    dismiss()
+                let stow = min(144, width * 0.42)
+                let stopPoint = width - stow          // 停靠位
+                let dx = value.translation.width
+                let predicted = value.predictedEndTranslation.width
+
+                // 三档：
+                //   < 1/4 屏宽             → 回原位
+                //   1/4 ~ 3/4，或停在停靠位附近 → 停靠（右侧留一条）
+                //   > 3/4，或快速右扫      → 完全收回
+                if predicted > width * 0.75 || dx > width * 0.75 {
+                    // 完全收回：先把页面推出去，再 pop，避免看到列表闪一下又回来。
+                    withAnimation(.easeIn(duration: 0.18)) { swipeBackOffset = width }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                        dismiss()
+                    }
+                } else if dx > width * 0.25 {
+                    // 停靠：露出一条列表。偏移量记在 stowProgress 里给列表用。
+                    withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
+                        swipeBackOffset = stopPoint
+                    }
+                    ChatStowState.shared.setStowed(true, width: stow)
                 } else {
-                    // 没滑够，弹回原位。
                     withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
                         swipeBackOffset = 0
                     }
                 }
             }
+            // 停靠态下再右滑 → 完全收回；左滑 → 回全屏。用一次轻扫判定，
+            // 不跟手（页面已经在停靠位，再跟手等于重复一遍第一阶段）。
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 24, coordinateSpace: .global)
+                    .onEnded { value in
+                        guard swipeBackOffset > 1 else { return }          // 只在停靠态生效
+                        guard abs(value.translation.width) > 40 else { return }
+                        guard abs(value.translation.height) < abs(value.translation.width) * 0.8 else { return }
+                        let width = UIScreen.main.bounds.width
+                        if value.translation.width > 0 {
+                            withAnimation(.easeIn(duration: 0.18)) { swipeBackOffset = width }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { dismiss() }
+                        } else {
+                            withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
+                                swipeBackOffset = 0
+                            }
+                            ChatStowState.shared.setStowed(false, width: 0)
+                        }
+                    }
+            )
+    }
+}
+
+// MARK: - [T-chat-stow] 停靠态广播
+
+/// 会话页停靠（右侧留一条、露出会话列表）时，把「让出多少宽度」告诉列表。
+///
+/// 列表是 NavigationStack 的 root，一直全宽躺在下面；会话页右移后露出的其实
+/// 是它的右半部分被盖住的那一段。它需要知道让出多少，才能把底部那排圆钮和
+/// 右侧的操作挪进可见区域。
+final class ChatStowState: ObservableObject {
+    static let shared = ChatStowState()
+    @Published private(set) var stowed = false
+    /// 会话页占住屏幕右侧的宽度（停靠时 = stowWidth，否则 0）。
+    @Published private(set) var occupiedWidth: CGFloat = 0
+
+    func setStowed(_ on: Bool, width: CGFloat) {
+        guard stowed != on || occupiedWidth != width else { return }
+        stowed = on
+        occupiedWidth = width
     }
 }

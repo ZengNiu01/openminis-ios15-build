@@ -458,6 +458,8 @@ struct ContentView: View {
     @State var isWideLayout = false
     /// Navigation path for stack (compact) layout.
     @State var navigationPath = MinisNavigationPath()
+    /// [T-chat-stow] 会话页停靠时的占用宽度（0 = 全屏）。列表据此让出右侧空间。
+    @ObservedObject var stowState = ChatStowState.shared
     /// Tracks the session ID currently visible on the compact navigation stack.
     @State var currentStackSessionId: String?
     /// [T-ios-stacknav-transition-attributegraph-race] Compact-layout analogue

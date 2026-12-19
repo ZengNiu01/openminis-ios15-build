@@ -63,6 +63,10 @@ extension ContentView {
             let n = SoulStore.cachedMetadata.name
             soulName = n.isEmpty ? "Minis" : n
         }
+        // [T-chat-stow] 会话页停靠时它盖住屏幕右侧那一条，列表并不知道。
+        // 按广播出来的占用宽度把内容整体往左让，底部那排圆钮与右侧操作就不会
+        // 被压在残余后面。全屏时 occupiedWidth 为 0，等同于没有这一行。
+        .padding(.trailing, stowState.occupiedWidth)
     }
 
     /// Plain List with NavigationLink for stack (iPhone) layout.
