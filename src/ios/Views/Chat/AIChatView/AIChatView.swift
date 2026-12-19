@@ -1981,6 +1981,28 @@ struct AIChatView: View {
             // 任意起点都能横滑，方向由第一次位移决定：横向压过纵向 1.2 倍才
             // 接管，否则把这次手势让给正文的纵向滚动。
             .simultaneousGesture(swipeBackGesture)
+            // 停靠态下再右滑 → 完全收回；左滑 → 回全屏。用一次轻扫判定，
+            // 不跟手（页面已经在停靠位，再跟手等于重复一遍第一阶段）。
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 24, coordinateSpace: .global)
+                    .onEnded { value in
+                        guard swipeBackOffset > 1 else { return }          // 只在停靠态生效
+                        guard abs(value.translation.width) > 40 else { return }
+                        guard abs(value.translation.height) < abs(value.translation.width) * 0.8 else { return }
+                        let width = UIScreen.main.bounds.width
+                        if value.translation.width > 0 {
+                            // [T-stow-release] 同上：dismiss 前主动释放停靠。
+                            ChatStowState.shared.setStowed(false, width: 0)
+                            withAnimation(.easeIn(duration: 0.18)) { swipeBackOffset = width }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { dismiss() }
+                        } else {
+                            withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
+                                swipeBackOffset = 0
+                            }
+                            ChatStowState.shared.setStowed(false, width: 0)
+                        }
+                    }
+            )
             // 每次回到这一页都从零偏移开始：dismiss() 之后 offset 停在半路，
             // 若路由没真的 pop（或被别的路径拉回来），下次进来会带着偏移。
             .onAppear {
@@ -2043,28 +2065,6 @@ struct AIChatView: View {
                     }
                 }
             }
-            // 停靠态下再右滑 → 完全收回；左滑 → 回全屏。用一次轻扫判定，
-            // 不跟手（页面已经在停靠位，再跟手等于重复一遍第一阶段）。
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 24, coordinateSpace: .global)
-                    .onEnded { value in
-                        guard swipeBackOffset > 1 else { return }          // 只在停靠态生效
-                        guard abs(value.translation.width) > 40 else { return }
-                        guard abs(value.translation.height) < abs(value.translation.width) * 0.8 else { return }
-                        let width = UIScreen.main.bounds.width
-                        if value.translation.width > 0 {
-                            // [T-stow-release] 同上：dismiss 前主动释放停靠。
-                            ChatStowState.shared.setStowed(false, width: 0)
-                            withAnimation(.easeIn(duration: 0.18)) { swipeBackOffset = width }
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { dismiss() }
-                        } else {
-                            withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
-                                swipeBackOffset = 0
-                            }
-                            ChatStowState.shared.setStowed(false, width: 0)
-                        }
-                    }
-            )
     }
 }
 

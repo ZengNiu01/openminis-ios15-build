@@ -450,7 +450,11 @@ extension AIChatViewModel {
     /// 优先 ModelGroup（正常分组），其次会话里的自定义组合（temporaryEntries）。
     /// 后者不是 ModelGroup，但它同样是一条有序的模型链，重试耗尽时应当沿着它
     /// 往下走 —— 否则「多选三个模型」在第一次失败后就没路可走了。
-    func fallbackCandidateEntryId(after currentEntryId: String) -> String? {
+    ///
+    /// `activeGroupId` 是 run 函数的 inout 参数，不是 VM 属性 —— 必须由调用方
+    /// 传进来（之前直接读 activeGroupId，编译期就是 cannot find in scope）。
+    func fallbackCandidateEntryId(after currentEntryId: String,
+                                  activeGroupId: String?) -> String? {
         let store = ProviderConfigStore.shared
         if let gid = activeGroupId, let group = store.group(for: gid) {
             return ModelGroupRouter.nextFallback(group: group, currentEntryId: currentEntryId, store: store)
@@ -464,9 +468,10 @@ extension AIChatViewModel {
     }
 
     /// 同上，但用于「有没有下一个可切」的布尔判断。
-    func hasFallbackCandidateEntryId(after currentEntryId: String?) -> Bool {
+    func hasFallbackCandidateEntryId(after currentEntryId: String?,
+                                     activeGroupId: String?) -> Bool {
         guard let currentEntryId else { return false }
-        return fallbackCandidateEntryId(after: currentEntryId) != nil
+        return fallbackCandidateEntryId(after: currentEntryId, activeGroupId: activeGroupId) != nil
     }
 
     func streamWithGroupFallback(
@@ -517,7 +522,7 @@ extension AIChatViewModel {
                 let trailLine = (model: hit.identity.modelName, instance: hit.identity.instanceLabel,
                                  reason: ProviderAvailabilityRules.reason(hit.problem))
                 let group = activeGroupId.flatMap { store.group(for: $0) }
-                let candidate = fallbackCandidateEntryId(after: unavailableEid)
+                let candidate = fallbackCandidateEntryId(after: unavailableEid, activeGroupId: activeGroupId)
                 let step = ProviderAvailabilityRules.nextStep(
                     hasGroup: group != nil,
                     candidate: candidate.flatMap { store.entry(for: $0) != nil ? $0 : nil },
@@ -655,7 +660,7 @@ extension AIChatViewModel {
                     throw error
                 }
 
-                let nextEntryId = fallbackCandidateEntryId(after: currentEid)
+                let nextEntryId = fallbackCandidateEntryId(after: currentEid, activeGroupId: activeGroupId)
                 logger.info("🔀ROUTE nextFallback returned: \(nextEntryId ?? "nil")")
 
                 guard let nextEntryId,
@@ -704,7 +709,7 @@ extension AIChatViewModel {
                         throw error
                     }
 
-                    let nextEntryId = fallbackCandidateEntryId(after: currentEid)
+                    let nextEntryId = fallbackCandidateEntryId(after: currentEid, activeGroupId: activeGroupId)
                     logger.info("🔀ROUTE always-strategy nextFallback returned: \(nextEntryId ?? "nil")")
 
                     guard let nextEntryId,
@@ -744,7 +749,7 @@ extension AIChatViewModel {
                 // the same availability filter the fallback branch will.
                 let hasFallbackTarget: Bool = {
                     guard activeGroupId != nil || (sessionId.flatMap { ProviderConfigStore.shared.binding(for: $0)?.temporaryEntries?.count ?? 0 } ?? 0) > 1 else { return false }
-                    return hasFallbackCandidateEntryId(after: currentEntryId)
+                    return hasFallbackCandidateEntryId(after: currentEntryId, activeGroupId: activeGroupId)
                 }()
                 if (error as? LLMError)?.isServerCapacityTransient == true, hasFallbackTarget {
                     let code = (error as? LLMError)?.httpStatusCode ?? 0
@@ -804,7 +809,7 @@ extension AIChatViewModel {
                         throw error
                     }
 
-                    let nextEntryId = fallbackCandidateEntryId(after: currentEid)
+                    let nextEntryId = fallbackCandidateEntryId(after: currentEid, activeGroupId: activeGroupId)
                     logger.info("🔀ROUTE after retry exhaustion, nextFallback returned: \(nextEntryId ?? "nil")")
 
                     guard let nextEntryId,
@@ -961,7 +966,7 @@ extension AIChatViewModel {
             // from a different entry. We do this by finding the next available entry
             // ourselves and updating the binding.
             if let currentEid = activeEntryId {
-                let nextEid = fallbackCandidateEntryId(after: currentEid)
+                let nextEid = fallbackCandidateEntryId(after: currentEid, activeGroupId: activeGroupId)
                 if let nextEid, !emptyResponseEntries.contains(nextEid) {
                     logger.info("🔀ROUTE-CONTENT manually advancing: \(currentEid) → \(nextEid)")
                     activeEntryId = nextEid
@@ -974,7 +979,7 @@ extension AIChatViewModel {
                     // [T-ios-switch-model-fallback-clobber] A pending user switch owns
                     // the binding; this path has the widest window (the whole empty
                     // stream was consumed before it runs).
-                    if let sid = sessionId, !pendingModelSwitch {
+                    if let sid = sessionId, !pendingModelSwitch, let gid = activeGroupId {
                         let binding = SessionModelBinding(
                             sessionId: sid,
                             primarySource: .group(groupId: gid, resolvedEntryId: nextEid),
