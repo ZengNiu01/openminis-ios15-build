@@ -1081,8 +1081,6 @@ struct UnifiedModelPicker: View {
                             .textFieldStyle(.roundedBorder)
                             .font(.subheadline)
                             .onSubmit { commitComboRename(combo.id) }
-                        Button("完成") { commitComboRename(combo.id) }
-                            .font(.caption)
                     } else {
                         Text(combo.name)
                             .font(.subheadline.weight(.medium))
@@ -1115,6 +1113,16 @@ struct UnifiedModelPicker: View {
                     multiSelectToggle = true
                     selectedEntryIds = Set(combo.entryIds)
                     selectedComboId = combo.id
+                }
+                // [T-combo-rename-done] 「完成」必须留在可点区之外。
+                // 父视图的 onTapGesture 优先级高于子视图 Button —— 放在
+                // 上面那个 HStack 里，点下去只会被手势吞掉（上一版收窄
+                // 可点区时漏了这一步，按钮仍然点不动）。
+                if renamingComboId == combo.id {
+                    Button("完成") { commitComboRename(combo.id) }
+                        .font(.caption)
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Color.accentColor)
                 }
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) {
