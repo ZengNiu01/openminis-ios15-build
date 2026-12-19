@@ -73,10 +73,11 @@ struct ProviderConfig: Codable, Equatable {
     var agentLoopModelEntryIds: [String]
     /// ModelGroup IDs whose members are available in agent loop (minis-model-use).
     var agentLoopGroupIds: [String]
-    /// 常用自定义组合：多选勾出来的模型链，最多 5 条，新在前。
-    var customCombinations: [CustomModelCombination] = []
-    /// 用户点过「新增」留了一个空位，本次退出时把选好的模型填进去。
-    var customSlotPending: Bool = false
+    /// 每个会话自己的常用组合：多选勾出来的模型链，最多 5 条，新在前。
+    /// 按 sessionId 分桶，跨会话互不影响。
+    var sessionCustomCombinations: [String: [CustomModelCombination]] = [:]
+    /// 每个会话自己是否留了一个待填空位。
+    var sessionCustomSlotPending: [String: Bool] = [:]
     /// Model group used for voice INPUT (speech-to-text), parallel to the
     /// Default Primary/Sub group selectors. Per-device (local-only, not synced).
     /// nil = offline System voice. The resolver picks the first audio-capable
@@ -110,7 +111,8 @@ struct ProviderConfig: Codable, Equatable {
          defaultPrimaryGroupId: String?, defaultSubGroupId: String?,
          sessionBindings: [String: SessionModelBinding],
          agentLoopModelEntryIds: [String] = [], agentLoopGroupIds: [String] = [],
-         customCombinations: [CustomModelCombination] = [], customSlotPending: Bool = false,
+         sessionCustomCombinations: [String: [CustomModelCombination]] = [:],
+         sessionCustomSlotPending: [String: Bool] = [:],
          voiceInputGroupId: String? = nil, voiceOutputGroupId: String? = nil,
          visionGroupId: String? = nil,
          sessionInferenceConfigs: [String: SessionInferenceConfig] = [:],
@@ -126,8 +128,8 @@ struct ProviderConfig: Codable, Equatable {
         self.sessionBindings = sessionBindings
         self.agentLoopModelEntryIds = agentLoopModelEntryIds
         self.agentLoopGroupIds = agentLoopGroupIds
-        self.customCombinations = customCombinations
-        self.customSlotPending = customSlotPending
+        self.sessionCustomCombinations = sessionCustomCombinations
+        self.sessionCustomSlotPending = sessionCustomSlotPending
         self.voiceInputGroupId = voiceInputGroupId
         self.voiceOutputGroupId = voiceOutputGroupId
         self.visionGroupId = visionGroupId
@@ -159,14 +161,14 @@ struct ProviderConfig: Codable, Equatable {
         deletedInstances = try container.decodeIfPresent([ProviderConfigTombstone].self, forKey: .deletedInstances) ?? []
         deletedModelEntries = try container.decodeIfPresent([ProviderConfigTombstone].self, forKey: .deletedModelEntries) ?? []
         deletedModelGroups = try container.decodeIfPresent([ProviderConfigTombstone].self, forKey: .deletedModelGroups) ?? []
-        customCombinations = (try? container.decodeIfPresent([CustomModelCombination].self, forKey: .customCombinations)) ?? []
-        customSlotPending = (try? container.decodeIfPresent(Bool.self, forKey: .customSlotPending)) ?? false
+        sessionCustomCombinations = (try? container.decodeIfPresent([String: [CustomModelCombination]].self, forKey: .sessionCustomCombinations)) ?? [:]
+        sessionCustomSlotPending = (try? container.decodeIfPresent([String: Bool].self, forKey: .sessionCustomSlotPending)) ?? [:]
     }
 
     private enum CodingKeys: String, CodingKey {
         case instances, modelEntries, modelGroups, defaultPrimaryGroupId, defaultSubGroupId
         case sessionBindings, agentLoopModelEntryIds, agentLoopGroupIds, sessionInferenceConfigs
-        case customCombinations, customSlotPending
+        case sessionCustomCombinations, sessionCustomSlotPending
         case voiceInputGroupId, voiceOutputGroupId, visionGroupId
         case deletedInstances, deletedModelEntries, deletedModelGroups
     }
@@ -2376,81 +2378,82 @@ final class ProviderConfigStore: ObservableObject {
         config.sessionBindings[sessionId]
     }
 
-    // MARK: - Custom combinations (多选临时组合)
+    // MARK: - Custom combinations (多选临时组合，按会话独立)
 
-    /// 常用组合，最多 5 条，最新在前。空数组表示还没组合过。
-    var customCombinations: [CustomModelCombination] { config.customCombinations }
-    /// 用户点过「新增」，等下一次退出时把勾选结果填进这个空位。
-    var customSlotPending: Bool { config.customSlotPending }
+    /// 这个会话的常用组合，最多 5 条，最新在前。
+    func customCombinations(for sessionId: String) -> [CustomModelCombination] {
+        config.sessionCustomCombinations[sessionId] ?? []
+    }
+    /// 这个会话是否留了一个待填空位。
+    func customSlotPending(for sessionId: String) -> Bool {
+        config.sessionCustomSlotPending[sessionId] ?? false
+    }
 
-    func setCustomSlotPending(_ on: Bool) {
-        guard config.customSlotPending != on else { return }
+    func setCustomSlotPending(_ on: Bool, for sessionId: String) {
+        var combos = customCombinations(for: sessionId)
         if on {
-            var combos = config.customCombinations
-            // 空位排在最后一张卡片下面，不算五组名额之内
+            guard combos.allSatisfy({ !$0.entryIds.isEmpty }) else { return }
             combos.append(CustomModelCombination(name: "自定义组合", entryIds: []))
-            config.customCombinations = combos
         } else {
-            config.customCombinations.removeAll { $0.entryIds.isEmpty }
+            combos.removeAll { $0.entryIds.isEmpty }
         }
-        config.customSlotPending = on
+        config.sessionCustomCombinations[sessionId] = combos
+        config.sessionCustomSlotPending[sessionId] = on
         save()
     }
 
-    /// 退出模型列表时调用。`entryIds` 是这次勾选的模型链。
-    ///
-    /// - 空列表：什么都不做，也不消耗空位。
-    /// - 有待填空位：填进去（与已有组合完全一致则放弃填充），新组合排最前。
-    /// - 无空位：生成一条新组合排最前，超过 5 条踢掉 createdAt 最早的一条。
+    /// 退出模型列表时调用，只影响这一个会话。
     @discardableResult
-    func commitCustomCombination(entryIds: [String], name: String = "自定义组合") -> Bool {
+    func commitCustomCombination(entryIds: [String], for sessionId: String,
+                                 name: String = "自定义组合") -> Bool {
+        guard !sessionId.isEmpty else { return false }
         var unique: [String] = []
         for id in entryIds where !unique.contains(id) { unique.append(id) }
         guard !unique.isEmpty else { return false }
 
-        var combos = config.customCombinations
+        var combos = customCombinations(for: sessionId)
         let slotIndex = combos.firstIndex { $0.entryIds.isEmpty }
-        // 与已有组合一模一样：不新增；若有待填空位就一并撤掉
         if combos.contains(where: { !$0.entryIds.isEmpty && $0.entryIds == unique }) {
             if let slotIndex { combos.remove(at: slotIndex) }
-            config.customCombinations = combos
-            config.customSlotPending = false
+            config.sessionCustomCombinations[sessionId] = combos
+            config.sessionCustomSlotPending[sessionId] = false
             save()
             return false
         }
         if let slotIndex {
-            // 填进新增的空位，不占新的名额
             combos[slotIndex].entryIds = unique
             combos[slotIndex].createdAt = Date()
-            config.customCombinations = combos
-            config.customSlotPending = false
+            config.sessionCustomCombinations[sessionId] = combos
+            config.sessionCustomSlotPending[sessionId] = false
             save()
             return true
         }
-        let combo = CustomModelCombination(name: name, entryIds: unique)
-        combos.insert(combo, at: 0)
+        combos.insert(CustomModelCombination(name: name, entryIds: unique), at: 0)
         let empties = combos.filter { $0.entryIds.isEmpty }
         var filled = combos.filter { !$0.entryIds.isEmpty }
         if filled.count > 5 {
             filled.sort { $0.createdAt > $1.createdAt }
             filled = Array(filled.prefix(5))
         }
-        combos = filled + empties
-        config.customCombinations = combos
-        config.customSlotPending = false
+        config.sessionCustomCombinations[sessionId] = filled + empties
+        config.sessionCustomSlotPending[sessionId] = false
         save()
         return true
     }
 
-    func removeCustomCombination(id: String) {
-        config.customCombinations.removeAll { $0.id == id }
+    func removeCustomCombination(id: String, for sessionId: String) {
+        var combos = customCombinations(for: sessionId)
+        combos.removeAll { $0.id == id }
+        config.sessionCustomCombinations[sessionId] = combos
         save()
     }
 
-    func renameCustomCombination(id: String, name: String) {
-        guard let i = config.customCombinations.firstIndex(where: { $0.id == id }) else { return }
+    func renameCustomCombination(id: String, name: String, for sessionId: String) {
+        var combos = customCombinations(for: sessionId)
+        guard let i = combos.firstIndex(where: { $0.id == id }) else { return }
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        config.customCombinations[i].name = trimmed.isEmpty ? "自定义组合" : trimmed
+        combos[i].name = trimmed.isEmpty ? "自定义组合" : trimmed
+        config.sessionCustomCombinations[sessionId] = combos
         save()
     }
 

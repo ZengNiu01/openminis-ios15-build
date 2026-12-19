@@ -138,6 +138,13 @@ struct ModelPickerConfig {
     var initialSelection: Set<String>? = nil
     /// 关闭时把最终勾选交出去，让调用方决定要不要生成自定义组合。
     var onClose: (@MainActor (Set<String>) -> Void)?
+    /// 自定义组合的读写全部交给调用方：picker 只负责画，存储位置由谁打开
+    /// 这个面板决定（会话自己的组合存在会话下，不跨会话）。
+    var customCombinations: (() -> [CustomModelCombination])?
+    var customSlotPending: (() -> Bool)?
+    var onAddCustomSlot: (() -> Void)?
+    var onRemoveCustomCombination: ((String) -> Void)?
+    var onRenameCustomCombination: ((String, String) -> Void)?
 
     enum Mode { case single, multi }
     enum GroupScope {
@@ -687,7 +694,7 @@ struct UnifiedModelPicker: View {
                 }
             }
 
-            if config.showGroups {
+            if config.showGroups, config.customCombinations != nil {
                 customCombinationsSection
             }
 
@@ -973,21 +980,22 @@ struct UnifiedModelPicker: View {
     /// 分组下方的「自定义组合」区块：多选勾出来的模型链，最多 5 条，新在前。
     @ViewBuilder
     private var customCombinationsSection: some View {
-        let combos = store.customCombinations
-        if !combos.isEmpty || store.customSlotPending {
+        let combos = config.customCombinations?() ?? []
+        let slotPending = config.customSlotPending?() ?? false
+        if !combos.isEmpty || slotPending {
             Section {
                 ForEach(combos) { combo in
                     customCombinationCard(combo)
                 }
                 if combos.filter({ !$0.entryIds.isEmpty }).count < 5 {
                     Button {
-                        store.setCustomSlotPending(true)
+                        config.onAddCustomSlot?()
                     } label: {
-                        Label(store.customSlotPending ? "空组合已就位" : "新增空组合",
-                              systemImage: store.customSlotPending ? "checkmark.circle" : "plus.circle")
+                        Label(slotPending ? "空组合已就位" : "新增空组合",
+                              systemImage: slotPending ? "checkmark.circle" : "plus.circle")
                             .font(.subheadline)
                     }
-                    .disabled(store.customSlotPending)
+                    .disabled(slotPending)
                 }
             } header: {
                 HStack {
@@ -998,7 +1006,7 @@ struct UnifiedModelPicker: View {
                         .foregroundStyle(.secondary)
                 }
             } footer: {
-                if store.customSlotPending {
+                if slotPending {
                     Text("退出模型列表时，这次勾选的模型会填进这个空组合。")
                 } else if combos.isEmpty {
                     Text("打开多选、勾几个模型，退出后自动生成一条组合。")
@@ -1044,7 +1052,7 @@ struct UnifiedModelPicker: View {
                 }
                 .buttonStyle(.plain)
                 Button(role: .destructive) {
-                    store.removeCustomCombination(id: combo.id)
+                    config.onRemoveCustomCombination?(combo.id)
                     if selectedComboId == combo.id { selectedComboId = nil }
                 } label: {
                     Image(systemName: "trash")
@@ -1096,7 +1104,7 @@ struct UnifiedModelPicker: View {
     }
 
     private func commitComboRename(_ id: String) {
-        store.renameCustomCombination(id: id, name: renameDraft)
+        config.onRenameCustomCombination?(id, renameDraft)
         renamingComboId = nil
     }
 

@@ -24,6 +24,12 @@ struct SessionModelPicker: View {
         self.ensureSessionId = ensureSessionId
     }
 
+    /// 当前会话 id，组合读写都以它为桶。
+    private var sid: String? {
+        guard let s = sessionId, !s.isEmpty else { return nil }
+        return s
+    }
+
     /// 上次退出时勾好的模型，用于重开面板时回显。
     private var seedSelection: Set<String>? {
         guard let sid = sessionId, let binding = store.binding(for: sid) else { return nil }
@@ -67,7 +73,12 @@ struct SessionModelPicker: View {
             onSelectInGroup: { entry, group in handleEntryTap(entry, inGroup: group) },
             onAddMulti: { ids in handleMultiAdd(ids) },
             initialSelection: seedSelection,
-            onClose: { ids in handleMultiClose(ids) }
+            onClose: { ids in handleMultiClose(ids) },
+            customCombinations: { sid.flatMap { store.customCombinations(for: $0) } ?? [] },
+            customSlotPending: { sid.flatMap { store.customSlotPending(for: $0) } ?? false },
+            onAddCustomSlot: { if let sid { store.setCustomSlotPending(true, for: sid) } },
+            onRemoveCustomCombination: { id in if let sid { store.removeCustomCombination(id: id, for: sid) } },
+            onRenameCustomCombination: { id, name in if let sid { store.renameCustomCombination(id: id, name: name, for: sid) } }
         ))
         }
         .alert(
@@ -124,7 +135,7 @@ struct SessionModelPicker: View {
         binding.temporaryEntries = ids.sorted()
         store.setBinding(binding, for: sid)
         guard previous != ids else { return }
-        store.commitCustomCombination(entryIds: ids.sorted())
+        store.commitCustomCombination(entryIds: ids.sorted(), for: sid)
     }
 
     // MARK: - Non-text output guard
