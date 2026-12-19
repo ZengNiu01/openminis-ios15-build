@@ -164,6 +164,9 @@ struct ChatFolder: Identifiable, Codable, Hashable {
     /// rendered in the home list, but shown as the Move-to-Group picker row
     /// subtitle and surfaced for editing in the rename dialog.
     var desc: String?
+    /// nil = global (visible in every list, the old behaviour). Otherwise the
+    /// Development Kit project this folder belongs to.
+    var scope: String?
     let createdAt: Date
     var updatedAt: Date
 

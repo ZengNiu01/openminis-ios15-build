@@ -621,9 +621,9 @@ struct ContentView: View {
             // Selecting an existing project lands on its session list; do not auto-open a chat.
             // Folders are project-scoped now, so the list must be rebuilt.
             let scope = developmentWorkspace.selectedProjectID
-            Task {
+            Task { @MainActor in
                 let all = await ChatStore.shared.listFolders()
-                await MainActor.run { folders = all.filter { $0.scope == nil || $0.scope == scope } }
+                folders = all.filter { $0.scope == nil || $0.scope == scope }
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .newChatRequested).receive(on: RunLoop.main)) { _ in
