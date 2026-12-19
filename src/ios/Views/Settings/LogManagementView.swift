@@ -178,6 +178,11 @@ struct LogManagementView: View {
                     Label("Minis 与 Ape 原生引擎诊断", systemImage: "cpu")
                 }
                 NavigationLink {
+                    NativeProcessDiagnosticsView()
+                } label: {
+                    Label("原生进程诊断", systemImage: "memorychip")
+                }
+                NavigationLink {
                     SelfCheckView()
                 } label: {
                     Label("一键自检", systemImage: "checklist")

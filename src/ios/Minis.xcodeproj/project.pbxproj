@@ -326,6 +326,7 @@
 		E5ITL0001 /* IdleTimerLease.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5ITL0011 /* IdleTimerLease.swift */; };
 		E5J000001 /* LoggingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5J000011 /* LoggingManager.swift */; };
 		E5J000002 /* LogManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5J000012 /* LogManagementView.swift */; };
+		E5J000003 /* NativeProcessDiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5J000013 /* NativeProcessDiagnosticsView.swift */; };
 		D11E00000000000000000E11 /* DiagnosticsCenterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11E00000000000000000E10 /* DiagnosticsCenterView.swift */; };
 		E5J000003 /* ConfigAuditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5J000013 /* ConfigAuditView.swift */; };
 		E5J000020 /* FileHandleSafeWrite.m in Sources */ = {isa = PBXBuildFile; fileRef = E5J000021 /* FileHandleSafeWrite.m */; };
@@ -1141,6 +1142,7 @@
 		E5ITL0011 /* IdleTimerLease.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleTimerLease.swift; sourceTree = "<group>"; };
 		E5J000011 /* LoggingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggingManager.swift; sourceTree = "<group>"; };
 		E5J000012 /* LogManagementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogManagementView.swift; sourceTree = "<group>"; };
+		E5J000013 /* NativeProcessDiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeProcessDiagnosticsView.swift; sourceTree = "<group>"; };
 		D11E00000000000000000E10 /* DiagnosticsCenterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsCenterView.swift; sourceTree = "<group>"; };
 		E5J000013 /* ConfigAuditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigAuditView.swift; sourceTree = "<group>"; };
 		E5J000021 /* FileHandleSafeWrite.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FileHandleSafeWrite.m; sourceTree = "<group>"; };
@@ -2664,6 +2666,7 @@
 				E5G000013 /* EnhancedBackgroundSettingsView.swift */,
 				E5P000012 /* EnvironmentVariablesView.swift */,
 				E5J000012 /* LogManagementView.swift */,
+				E5J000013 /* NativeProcessDiagnosticsView.swift */,
 				D11E00000000000000000E10 /* DiagnosticsCenterView.swift */,
 				E5CDX0012 /* CrashDiagnosticsView.swift */,
 				E5J000013 /* ConfigAuditView.swift */,
@@ -3552,6 +3555,7 @@
 				E5J000001 /* LoggingManager.swift in Sources */,
 				E5BADGE001 /* SessionBadgeStore.swift in Sources */,
 				E5J000002 /* LogManagementView.swift in Sources */,
+				E5J000003 /* NativeProcessDiagnosticsView.swift in Sources */,
 				D11E00000000000000000E11 /* DiagnosticsCenterView.swift in Sources */,
 				E5CDX0002 /* CrashDiagnosticsView.swift in Sources */,
 				E5J000003 /* ConfigAuditView.swift in Sources */,

@@ -129,6 +129,14 @@ final class SessionHost: @unchecked Sendable {
         // names the one to kill when testing a restart (Documents/Console.md).
         try? Data("\(getpid())\n".utf8).write(to: pidFile, options: .atomic)
 
+        // Describe our own address space once at startup. The app cannot
+        // inspect this daemon (task_for_pid is refused, proc_pid_rusage has no
+        // per-tag data), so the numbers the diagnostics page shows have to come
+        // from inside the process. Cheap: one task_info call plus a region pass.
+        VMRegions.write(into: URL(fileURLWithPath: home)
+            .appendingPathComponent("Documents", isDirectory: true)
+            .appendingPathComponent("com.zengniu.minis.devkit", isDirectory: true))
+
         let ready = DispatchSemaphore(value: 0)
         Task {
             // A worker's events and its exit, applied in the order they came:
