@@ -989,7 +989,8 @@ struct UnifiedModelPicker: View {
                 ForEach(combos) { combo in
                     customCombinationCard(combo)
                 }
-                if combos.filter({ !$0.entryIds.isEmpty }).count < 5 {
+                // 只有满 5 条才给「新增」：不满时退出自动生成，用不上占位。
+                if combos.filter({ !$0.entryIds.isEmpty }).count >= 5 {
                     Button {
                         config.onAddCustomSlot?()
                     } label: {
