@@ -986,13 +986,16 @@ struct UnifiedModelPicker: View {
                         selectedComboId = nil
                     }
                 }
-                if isMulti {
+                // [T-combo-add-gate] 只有「勾了两个以上、且当前不是在用某条
+                // 自定义组合」才出现 Add。只勾一个时 Add 没有意义（等于直接
+                // 选它），这时给 Done；正在用组合时组合本身已经生效，也不需要
+                // 再「添加」一次。勾 0 个同样只剩 Done + 开关。
+                if isMulti, selectedComboId == nil, selectedEntryIds.count >= 2 {
                     Button("Add (\(selectedEntryIds.count))") {
                         config.onAddMulti?(selectedEntryIds)
                         dismiss()
                     }
                     .font(.body.weight(.semibold))
-                    .disabled(selectedEntryIds.isEmpty)
                 } else {
                     Button("Done") { dismiss() }
                 }
@@ -1974,7 +1977,10 @@ struct UnifiedModelPicker: View {
         } else {
             selectedEntryIds.insert(entryId)
         }
-        selectedComboId = inferredComboId(for: selectedEntryIds)
+        // [T-combo-untick-on-edit] 用户手动增删任何一项，就说明这条组合已经
+        // 不是他刚选的那条了 —— 直接取消组合的勾，不去猜「现在像不像另一条
+        // 组合」。猜出来的高亮会让人以为自己还在用原来那条。
+        selectedComboId = nil
     }
 
     // MARK: - Cache-first loading [T-picker-cache-first]
