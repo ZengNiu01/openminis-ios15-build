@@ -1103,7 +1103,7 @@ struct UnifiedModelPicker: View {
         })
         ForEach(grouped.keys.sorted(), id: \.self) { instanceId in
             VStack(alignment: .leading, spacing: 2) {
-                Text(store.instance(for: instanceId)?.displayName ?? "未知服务商")
+                Text(store.instance(for: instanceId)?.label ?? "未知服务商")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 ForEach(grouped[instanceId] ?? [], id: \.self) { entryId in
