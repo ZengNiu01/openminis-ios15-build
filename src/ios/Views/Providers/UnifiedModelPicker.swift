@@ -145,6 +145,8 @@ struct ModelPickerConfig {
     var onAddCustomSlot: (() -> Void)?
     var onRemoveCustomCombination: ((String) -> Void)?
     var onRenameCustomCombination: ((String, String) -> Void)?
+    /// 切换组合的「全局」开关：打开后所有会话都能用这条组合。
+    var onSetCustomCombinationGlobal: ((String, Bool) -> Void)?
 
     enum Mode { case single, multi }
     enum GroupScope {
@@ -1051,6 +1053,17 @@ struct UnifiedModelPicker: View {
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
+                Toggle(isOn: Binding(
+                    get: { combo.isGlobal },
+                    set: { on in config.onSetCustomCombinationGlobal?(combo.id, on) }
+                )) {
+                    Text("全局")
+                        .font(.caption2)
+                }
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .scaleEffect(0.7)
+                .accessibilityLabel("全局：让所有会话都能用这条组合")
                 Button(role: .destructive) {
                     config.onRemoveCustomCombination?(combo.id)
                     if selectedComboId == combo.id { selectedComboId = nil }

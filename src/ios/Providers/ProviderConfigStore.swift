@@ -46,6 +46,8 @@ struct CustomModelCombination: Codable, Hashable, Identifiable {
     var name: String = "自定义组合"
     var entryIds: [String] = []
     var createdAt: Date = Date()
+    /// 打开后这条组合对所有会话可见（存在全局桶里），关掉就只留给当前会话。
+    var isGlobal: Bool = false
 }
 
 struct ProviderConfig: Codable, Equatable {
@@ -78,6 +80,8 @@ struct ProviderConfig: Codable, Equatable {
     var sessionCustomCombinations: [String: [CustomModelCombination]] = [:]
     /// 每个会话自己是否留了一个待填空位。
     var sessionCustomSlotPending: [String: Bool] = [:]
+    /// 打开「全局」开关的组合，所有会话都能看到和使用。
+    var globalCustomCombinations: [CustomModelCombination] = []
     /// Model group used for voice INPUT (speech-to-text), parallel to the
     /// Default Primary/Sub group selectors. Per-device (local-only, not synced).
     /// nil = offline System voice. The resolver picks the first audio-capable
@@ -113,6 +117,7 @@ struct ProviderConfig: Codable, Equatable {
          agentLoopModelEntryIds: [String] = [], agentLoopGroupIds: [String] = [],
          sessionCustomCombinations: [String: [CustomModelCombination]] = [:],
          sessionCustomSlotPending: [String: Bool] = [:],
+         globalCustomCombinations: [CustomModelCombination] = [],
          voiceInputGroupId: String? = nil, voiceOutputGroupId: String? = nil,
          visionGroupId: String? = nil,
          sessionInferenceConfigs: [String: SessionInferenceConfig] = [:],
@@ -130,6 +135,7 @@ struct ProviderConfig: Codable, Equatable {
         self.agentLoopGroupIds = agentLoopGroupIds
         self.sessionCustomCombinations = sessionCustomCombinations
         self.sessionCustomSlotPending = sessionCustomSlotPending
+        self.globalCustomCombinations = globalCustomCombinations
         self.voiceInputGroupId = voiceInputGroupId
         self.voiceOutputGroupId = voiceOutputGroupId
         self.visionGroupId = visionGroupId
@@ -163,12 +169,13 @@ struct ProviderConfig: Codable, Equatable {
         deletedModelGroups = try container.decodeIfPresent([ProviderConfigTombstone].self, forKey: .deletedModelGroups) ?? []
         sessionCustomCombinations = (try? container.decodeIfPresent([String: [CustomModelCombination]].self, forKey: .sessionCustomCombinations)) ?? [:]
         sessionCustomSlotPending = (try? container.decodeIfPresent([String: Bool].self, forKey: .sessionCustomSlotPending)) ?? [:]
+        globalCustomCombinations = (try? container.decodeIfPresent([CustomModelCombination].self, forKey: .globalCustomCombinations)) ?? []
     }
 
     private enum CodingKeys: String, CodingKey {
         case instances, modelEntries, modelGroups, defaultPrimaryGroupId, defaultSubGroupId
         case sessionBindings, agentLoopModelEntryIds, agentLoopGroupIds, sessionInferenceConfigs
-        case sessionCustomCombinations, sessionCustomSlotPending
+        case sessionCustomCombinations, sessionCustomSlotPending, globalCustomCombinations
         case voiceInputGroupId, voiceOutputGroupId, visionGroupId
         case deletedInstances, deletedModelEntries, deletedModelGroups
     }
@@ -2382,7 +2389,28 @@ final class ProviderConfigStore: ObservableObject {
 
     /// 这个会话的常用组合，最多 5 条，最新在前。
     func customCombinations(for sessionId: String) -> [CustomModelCombination] {
-        config.sessionCustomCombinations[sessionId] ?? []
+        let local = config.sessionCustomCombinations[sessionId] ?? []
+        return local + config.globalCustomCombinations
+    }
+
+    /// 切换某条组合的「全局」开关：打开移到全局桶，关掉移回本会话桶。
+    func setCustomCombinationGlobal(id: String, global: Bool, for sessionId: String) {
+        if global {
+            guard var combo = (config.sessionCustomCombinations[sessionId] ?? []).first(where: { $0.id == id }) else { return }
+            var local = config.sessionCustomCombinations[sessionId] ?? []
+            local.removeAll { $0.id == id }
+            combo.isGlobal = true
+            config.sessionCustomCombinations[sessionId] = local
+            config.globalCustomCombinations.append(combo)
+        } else {
+            guard let i = config.globalCustomCombinations.firstIndex(where: { $0.id == id }) else { return }
+            var combo = config.globalCustomCombinations.remove(at: i)
+            combo.isGlobal = false
+            var local = config.sessionCustomCombinations[sessionId] ?? []
+            local.insert(combo, at: 0)
+            config.sessionCustomCombinations[sessionId] = local
+        }
+        save()
     }
     /// 这个会话是否留了一个待填空位。
     func customSlotPending(for sessionId: String) -> Bool {
@@ -2413,7 +2441,8 @@ final class ProviderConfigStore: ObservableObject {
 
         var combos = customCombinations(for: sessionId)
         let slotIndex = combos.firstIndex { $0.entryIds.isEmpty }
-        if combos.contains(where: { !$0.entryIds.isEmpty && $0.entryIds == unique }) {
+        let dupeGlobal = config.globalCustomCombinations.contains { $0.entryIds == unique }
+        if dupeGlobal || combos.contains(where: { !$0.entryIds.isEmpty && $0.entryIds == unique }) {
             if let slotIndex { combos.remove(at: slotIndex) }
             config.sessionCustomCombinations[sessionId] = combos
             config.sessionCustomSlotPending[sessionId] = false

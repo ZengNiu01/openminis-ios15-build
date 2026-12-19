@@ -78,7 +78,8 @@ struct SessionModelPicker: View {
             customSlotPending: { sid.flatMap { store.customSlotPending(for: $0) } ?? false },
             onAddCustomSlot: { if let sid { store.setCustomSlotPending(true, for: sid) } },
             onRemoveCustomCombination: { id in if let sid { store.removeCustomCombination(id: id, for: sid) } },
-            onRenameCustomCombination: { id, name in if let sid { store.renameCustomCombination(id: id, name: name, for: sid) } }
+            onRenameCustomCombination: { id, name in if let sid { store.renameCustomCombination(id: id, name: name, for: sid) } },
+            onSetCustomCombinationGlobal: { id, on in if let sid { store.setCustomCombinationGlobal(id: id, global: on, for: sid) } }
         ))
         }
         .alert(
