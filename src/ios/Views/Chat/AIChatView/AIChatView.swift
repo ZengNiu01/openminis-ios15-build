@@ -228,6 +228,11 @@ struct AIChatView: View {
     /// 锁定为横向（锁定后纵向滚动不再参与）。
     @State private var swipeBackOffset: CGFloat = 0
     @State private var swipeBackLocked = false
+    /// 停靠已定格：会话页宽度收缩到 width - stowWidth，内容重排成真正的分屏。
+    /// 跟手拖动期间它是 false（整块平移），松手停在停靠位时才置 true。
+    @State private var stowDocked = false
+    /// 停靠时让给列表的宽度。
+    private var stowWidth: CGFloat { min(144, UIScreen.main.bounds.width * 0.42) }
     @State var inputFocused: Bool = false
     /// [T-in-chat-search] The search bar is open (mirrors vm.chatSearch.isActive):
     /// it shows under the navigation bar and the composer is hidden.
@@ -1969,7 +1974,13 @@ struct AIChatView: View {
 
     var body: some View {
         bodyStage13
-            .offset(x: swipeBackOffset)
+            // [T-stow-split] 停靠要做成真正的分屏：会话页宽度收缩，输入框变窄、
+            // 气泡重新换行，而不是整块被推出屏幕。拖动期间不收缩（跟手是平移），
+            // 松手停靠时才收缩 —— 那一刻 offset 从 stopPoint 归零、宽度同步收窄，
+            // 左边缘位置不变，所以看不出跳变。
+            .frame(width: stowDocked ? max(0, UIScreen.main.bounds.width - stowWidth) : nil)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .offset(x: stowDocked ? 0 : swipeBackOffset)
             // [T-swipe-back-interactive] 交互式右滑返回：整页跟着手指走，拖回
             // 原位松手就取消，滑过大约三分之一屏宽或有足够速度才真的返回。
             //
@@ -1995,10 +2006,14 @@ struct AIChatView: View {
                         if value.translation.width > 0 {
                             // [T-stow-release] 同上：dismiss 前主动释放停靠。
                             ChatStowState.shared.setStowed(false, width: 0)
-                            withAnimation(.easeIn(duration: 0.18)) { swipeBackOffset = width }
+                            withAnimation(.easeIn(duration: 0.18)) {
+                                stowDocked = false
+                                swipeBackOffset = width
+                            }
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { dismiss() }
                         } else {
                             withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
+                                stowDocked = false
                                 swipeBackOffset = 0
                             }
                             ChatStowState.shared.setStowed(false, width: 0)
@@ -2010,10 +2025,12 @@ struct AIChatView: View {
             .onAppear {
                 swipeBackOffset = 0
                 swipeBackLocked = false
+                stowDocked = false
             }
             .onDisappear {
                 swipeBackOffset = 0
                 swipeBackLocked = false
+                stowDocked = false
                 ChatStowState.shared.setStowed(false, width: 0)
             }
     }
@@ -2026,7 +2043,7 @@ struct AIChatView: View {
                 // 先跳回近全屏，随后它自己的 onEnded 判定「不足 1/4 屏宽」把
                 // offset 归零，第二档的 guard 也被这个脏值带偏，表现就是
                 // 「停靠之后再滑怎么都不收」。
-                guard swipeBackOffset <= 1 else { return }
+                guard !stowDocked else { return }
                 if !swipeBackLocked {
                     let dx = abs(value.translation.width)
                     let dy = abs(value.translation.height)
@@ -2062,9 +2079,11 @@ struct AIChatView: View {
                         dismiss()
                     }
                 } else if dx > width * 0.25 {
-                    // 停靠：露出一条列表。偏移量记在 stowProgress 里给列表用。
+                    // 停靠：露出左侧列表。偏移量记在 stowProgress 里给列表用。
+                    // stowDocked 让会话页同时收缩成 width - stow（真正的分屏）。
                     withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
-                        swipeBackOffset = stopPoint
+                        stowDocked = true
+                        swipeBackOffset = 0
                     }
                     ChatStowState.shared.setStowed(true, width: stow)
                 } else {
