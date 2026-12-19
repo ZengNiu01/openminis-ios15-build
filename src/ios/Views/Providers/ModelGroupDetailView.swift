@@ -401,7 +401,7 @@ struct ModelGroupDetailView: View {
             showGroups: false,
             onAddMulti: { ids in
                 guard var group = store.group(for: gid) else { return }
-                group.memberEntryIds.append(contentsOf: ids.sorted())
+                group.memberEntryIds.append(contentsOf: ids)
                 store.updateGroup(group, orderReason: "user-add")
             }
         )

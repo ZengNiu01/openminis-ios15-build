@@ -36,6 +36,12 @@ struct SessionModelPicker: View {
         return binding.temporaryEntries.map(Set.init)
     }
 
+    /// 上次勾选的顺序（temporaryEntries 本身就是故障转移顺序）。
+    private var seedSelectionOrder: [String]? {
+        guard let sid = sessionId, let binding = store.binding(for: sid) else { return nil }
+        return binding.temporaryEntries
+    }
+
     private var currentEntryId: String? {
         guard let sid = sessionId,
               let binding = store.binding(for: sid) else { return nil }
@@ -73,6 +79,7 @@ struct SessionModelPicker: View {
             onSelectInGroup: { entry, group in handleEntryTap(entry, inGroup: group) },
             onAddMulti: { ids in handleMultiAdd(ids) },
             initialSelection: seedSelection,
+            initialSelectionOrder: seedSelectionOrder,
             onClose: { ids in handleMultiClose(ids) },
             customCombinations: { sid.flatMap { store.customCombinations(for: $0) } ?? [] },
             customSlotPending: { sid.flatMap { store.customSlotPending(for: $0) } ?? false },
@@ -114,8 +121,17 @@ struct SessionModelPicker: View {
     /// Add from tick mode. The ids become the session's temporary entry list:
     /// kept on the binding so the next picker open shows them ticked again, but
     /// never written as a model group. Order is the picker's — sorted by id.
-    private func handleMultiAdd(_ ids: Set<String>) {
-        // 只是收起面板，勾选结果由 handleMultiClose 统一记录和组合。
+    private func handleMultiAdd(_ ids: [String]) {
+        // [T-combo-done-no-combo] 只有点 Add(N) 才把这条链固化成常用组合。
+        // 顺序按用户勾选的先后，不排序 —— 这就是故障转移顺序。
+        let sid = sessionId ?? ""
+        if !sid.isEmpty, !ids.isEmpty {
+            if var b = store.binding(for: sid) {
+                b.temporaryEntries = ids
+                store.setBinding(b, for: sid)
+            }
+            store.commitCustomCombination(entryIds: ids, for: sid)
+        }
         dismiss()
     }
 
@@ -123,7 +139,7 @@ struct SessionModelPicker: View {
 
     /// 关闭面板时比对：这次勾的东西和上次一样就什么都不做；变了才生成一条
     /// 新组合（有待填空位就填进去）。空勾不算变化，避免清空也生成空组合。
-    private func handleMultiClose(_ ids: Set<String>) {
+    private func handleMultiClose(_ ids: [String]) {
         let sid = sessionId ?? ""
         guard !sid.isEmpty else { return }
         // [T-combo-clear-on-empty] 全部取消勾选也要写回，否则旧的 temporaryEntries
@@ -136,15 +152,14 @@ struct SessionModelPicker: View {
             store.setCustomSlotPending(false, for: sid)
             return
         }
-        let previous = Set(store.binding(for: sid)?.temporaryEntries ?? [])
-        // 先记录勾选：即使这次不生成组合，重开面板仍要回显。
+        // 记录勾选：重开面板要按同样的顺序回显。
         // [T-combo-no-fake-binding] 没有 binding 时不要凭空造 directEntry ——
         // 那会把会话主模型改成「按 id 字典序第一个」勾选项，把勾选顺序意图丢掉。
         guard var binding = store.binding(for: sid) else { return }
-        binding.temporaryEntries = ids.sorted()
+        binding.temporaryEntries = ids
         store.setBinding(binding, for: sid)
-        guard previous != ids else { return }
-        store.commitCustomCombination(entryIds: ids.sorted(), for: sid)
+        // [T-combo-done-no-combo] 直接「完成」不生成组合 —— 只在这次会话里
+        // 按这个顺序走（失败 3 次就切下一个）。要固化成常用组合请点 Add(N)。
     }
 
     // MARK: - Non-text output guard

@@ -133,11 +133,15 @@ struct ModelPickerConfig {
     /// strategy) instead of downgrading to a direct-entry binding. Falls back to
     /// `onSelect` when nil.
     var onSelectInGroup: (@MainActor (ModelEntry, ModelGroup) -> Void)?
-    var onAddMulti: (@MainActor (Set<String>) -> Void)?
+    /// [T-combo-done-no-combo] 按**勾选顺序**交给调用方（不是 id 排序）：
+    /// 这条链就是本会话的故障转移顺序，顺序本身是用户的选择。
+    var onAddMulti: (@MainActor ([String]) -> Void)?
     /// 打开时预置的勾选（上次选好的模型），只在多选模式生效。
     var initialSelection: Set<String>? = nil
+    /// 初始勾选的**顺序**（来自上次的 temporaryEntries）。缺省时按 id 排序。
+    var initialSelectionOrder: [String]? = nil
     /// 关闭时把最终勾选交出去，让调用方决定要不要生成自定义组合。
-    var onClose: (@MainActor (Set<String>) -> Void)?
+    var onClose: (@MainActor ([String]) -> Void)?
     /// 自定义组合的读写全部交给调用方：picker 只负责画，存储位置由谁打开
     /// 这个面板决定（会话自己的组合存在会话下，不跨会话）。
     var customCombinations: (() -> [CustomModelCombination])?
@@ -289,7 +293,7 @@ struct ModelPickerConfig {
                 let groupEntryIds = Set(store.agentLoopGroupIds.compactMap { store.group(for: $0) }.flatMap(\.memberEntryIds))
                 return entries.union(groupEntryIds)
             },
-            onAddMulti: { ids in for id in ids.sorted() { store.addAgentLoopEntry(id) } }
+            onAddMulti: { ids in for id in ids { store.addAgentLoopEntry(id) } }
         )
     }
 }
@@ -315,6 +319,8 @@ struct UnifiedModelPicker: View {
     @State private var debouncedSearch = ""
     @State private var searchDebounceTask: Task<Void, Never>?
     @State private var selectedEntryIds: Set<String> = []
+    /// 勾选的点击顺序。temporaryEntries 用它做故障转移顺序，所以不能用 Set。
+    @State private var selectionOrder: [String] = []
     @State private var expandedGroupIds: Set<String> = []
     @State private var collapsedInstanceIds: Set<String> = []
     @State private var collapseSeeded = false
@@ -783,7 +789,7 @@ struct UnifiedModelPicker: View {
         }
         .onDisappear {
             searchDebounceTask?.cancel()
-            config.onClose?(selectedEntryIds)
+            config.onClose?(orderedSelection)
         }
         .navigationTitle(config.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -793,6 +799,7 @@ struct UnifiedModelPicker: View {
             if let seed = config.initialSelection, !seed.isEmpty, selectedEntryIds.isEmpty {
                 multiSelectToggle = true
                 selectedEntryIds = seed
+                selectionOrder = config.initialSelectionOrder ?? seed.sorted()
                 selectedComboId = inferredComboId(for: seed)
             }
             loadSections()
@@ -910,7 +917,7 @@ struct UnifiedModelPicker: View {
                 guard !ids.isEmpty else { return }
                 let store = ProviderConfigStore.shared
                 let name = Self.uniqueGroupName(for: dir, store: store)
-                let group = ModelGroup(name: name, memberEntryIds: ids.sorted())
+                let group = ModelGroup(name: name, memberEntryIds: ids)
                 store.addGroup(group)
                 if let dir {
                     if dir == .input { store.voiceInputGroupId = group.id }
@@ -965,6 +972,7 @@ struct UnifiedModelPicker: View {
                         multiSelectToggle = on
                         if !on {
                             selectedEntryIds.removeAll()
+                            selectionOrder.removeAll()
                             selectedComboId = nil
                         }
                     }
@@ -983,6 +991,7 @@ struct UnifiedModelPicker: View {
                     // 勾选一并清空，回到单选列表。
                     if !on {
                         selectedEntryIds.removeAll()
+                        selectionOrder.removeAll()
                         selectedComboId = nil
                     }
                 }
@@ -992,7 +1001,7 @@ struct UnifiedModelPicker: View {
                 // 再「添加」一次。勾 0 个同样只剩 Done + 开关。
                 if isMulti, selectedComboId == nil, selectedEntryIds.count >= 2 {
                     Button("Add (\(selectedEntryIds.count))") {
-                        config.onAddMulti?(selectedEntryIds)
+                        config.onAddMulti?(orderedSelection)
                         dismiss()
                     }
                     .font(.body.weight(.semibold))
@@ -1019,6 +1028,14 @@ struct UnifiedModelPicker: View {
     /// 当前这串勾选对应的组合 id。只有「勾选集合与某条组合的 entryIds 完全
     /// 一致」才算选中该组合；只勾了一个模型时一律返回 nil —— 那时用户要的是
     /// 「就用这一个」，不是「复用某条组合里的一员」。
+    /// 勾选按点击顺序；任何路径漏记的补在末尾，保证不丢模型。
+    private var orderedSelection: [String] {
+        var result = selectionOrder.filter { selectedEntryIds.contains($0) }
+        let seen = Set(result)
+        result.append(contentsOf: selectedEntryIds.subtracting(seen).sorted())
+        return result
+    }
+
     private func inferredComboId(for ids: Set<String>) -> String? {
         guard ids.count > 1 else { return nil }
         let combos = config.customCombinations?() ?? []
@@ -1102,6 +1119,7 @@ struct UnifiedModelPicker: View {
                     if selectedComboId == combo.id {
                         selectedComboId = nil
                         selectedEntryIds = []
+                        selectionOrder = []
                         return
                     }
                     // [T-combo-single-entry] 单模型组合等于「直接选这一个模型」，
@@ -1115,6 +1133,7 @@ struct UnifiedModelPicker: View {
                     }
                     multiSelectToggle = true
                     selectedEntryIds = Set(combo.entryIds)
+                    selectionOrder = combo.entryIds
                     selectedComboId = combo.id
                 }
                 // [T-combo-rename-done] 「完成」必须留在可点区之外。
@@ -1973,9 +1992,14 @@ struct UnifiedModelPicker: View {
 
     private func toggleSelection(_ entryId: String) {
         if selectedEntryIds.contains(entryId) {
+            // [T-combo-min-one] 最少留一个：取消最后一个会被拒绝。勾 0 个
+            // 退出等于没选，界面上也没法表达「用哪几个」，所以直接挡住。
+            guard selectedEntryIds.count > 1 else { return }
             selectedEntryIds.remove(entryId)
+            selectionOrder.removeAll { $0 == entryId }
         } else {
             selectedEntryIds.insert(entryId)
+            selectionOrder.append(entryId)
         }
         // [T-combo-untick-on-edit] 用户手动增删任何一项，就说明这条组合已经
         // 不是他刚选的那条了 —— 直接取消组合的勾，不去猜「现在像不像另一条
