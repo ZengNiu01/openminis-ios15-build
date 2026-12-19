@@ -650,11 +650,15 @@ extension CollectionViewMessageListV3.Coordinator {
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] _ in
                     guard let self, let vm = self.vm else { return }
-                    self.invalidateFooterHeightCaches()
+                    // [T-browse-jank] 正在上滑看历史时不做 footer 高度清缓存：
+                    // 清缓存会让下一次 layout 重问所有可见 cell 的高度，而这
+                    // 正是拖动中最贵的一步。标记 pending，等松手那一刻随快照
+                    // 一起补算。
                     if vm.streamingUIUpdatesSuspended {
                         self.hasPendingSnapshot = true
                         return
                     }
+                    self.invalidateFooterHeightCaches()
                     self.applySnapshot(messages: vm.messages)
                 }
                 .store(in: &subscriptions)
