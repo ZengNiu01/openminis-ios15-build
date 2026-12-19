@@ -1985,7 +1985,13 @@ struct UnifiedModelPicker: View {
     /// - 打开：把当前模型带进来，列表不会以「一个都没勾」开场（最少勾一个）
     /// - 关闭：勾选回到打开多选前的那个模型，而不是清空成什么都没有
     private func applyMultiToggle(_ on: Bool) {
-        let current = config.currentEntryId?()
+        // 当前模型可能已经不在 store 里（供应商被删、模型被移除）——
+        // 那就退回列表第一个可用模型，别让勾选落空。
+        let current: String? = {
+            let bound = config.currentEntryId?()
+            if let bound, store.entry(for: bound) != nil { return bound }
+            return firstAvailableEntryId
+        }()
         if on {
             guard selectedEntryIds.isEmpty, let current else { return }
             selectedEntryIds = [current]
@@ -1995,6 +2001,11 @@ struct UnifiedModelPicker: View {
             selectionOrder = current.map { [$0] } ?? []
             selectedComboId = nil
         }
+    }
+
+    /// 列表里第一个可用模型，用于「当前模型已不存在」时兜底。
+    private var firstAvailableEntryId: String? {
+        (sections ?? []).lazy.compactMap { $0.entries.first?.id }.first
     }
 
     private func toggleSelection(_ entryId: String) {
