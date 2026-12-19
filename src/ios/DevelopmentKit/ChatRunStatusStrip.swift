@@ -30,6 +30,26 @@ import SwiftUI
     /// List on the 1 s timeline is what made it stutter while scrolling.
     @State private var detailSnapshot: ChatRunStatusSnapshot?
     /// Opens the same picker the title bar uses, so the model can be switched
+
+    /// Sessions running in *other* projects. The menu names them by project, and
+    /// tapping only switches projects — landing on that project's list, never
+    /// jumping into the chat.
+    private var otherProjectRuns: [(project: DevelopmentProject, sessionID: String)] {
+        let store = DevelopmentWorkspaceStore.shared
+        let current = store.selectedProjectID
+        var out: [(DevelopmentProject, String)] = []
+        for sid in SessionActivityTracker.shared.activeSessions {
+            guard let pid = store.projectID(for: sid), pid != current,
+                  let project = store.projects.first(where: { $0.id == pid }) else { continue }
+            if out.contains(where: { $0.1 == sid }) { continue }
+            out.append((project, sid))
+        }
+        return out.sorted { $0.0.title < $1.0.title }
+    }
+
+    private func openProjectList(_ projectID: String) {
+        DevelopmentWorkspaceStore.shared.selectedProjectID = projectID
+    }
     /// without leaving the chat.
     @State private var showModelPicker = false
 
@@ -188,6 +208,15 @@ import SwiftUI
                     Divider()
                     Button(role: .destructive) { vm.cancel() } label: {
                         Label("停止本轮", systemImage: "stop.fill")
+                    }
+                }
+                if !otherProjectRuns.isEmpty {
+                    Section("其他项目运行中") {
+                        ForEach(otherProjectRuns, id: \.sessionID) { run in
+                            Button { openProjectList(run.project.id) } label: {
+                                Label("\(run.project.title)会话运行中", systemImage: "circle.fill")
+                            }
+                        }
                     }
                 }
             }

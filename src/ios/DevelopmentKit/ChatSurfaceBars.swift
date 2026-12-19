@@ -10,6 +10,26 @@ struct ChatContextProgressBar: View {
     @ObservedObject var vm: AIChatViewModel
     @State private var showControlPanel = false
     @State private var showModelPicker = false
+
+    /// Sessions running in *other* projects. The menu names them by project, and
+    /// tapping only switches projects — landing on that project's list, never
+    /// jumping into the chat.
+    private var otherProjectRuns: [(project: DevelopmentProject, sessionID: String)] {
+        let store = DevelopmentWorkspaceStore.shared
+        let current = store.selectedProjectID
+        var out: [(DevelopmentProject, String)] = []
+        for sid in SessionActivityTracker.shared.activeSessions {
+            guard let pid = store.projectID(for: sid), pid != current,
+                  let project = store.projects.first(where: { $0.id == pid }) else { continue }
+            if out.contains(where: { $0.1 == sid }) { continue }
+            out.append((project, sid))
+        }
+        return out.sorted { $0.0.title < $1.0.title }
+    }
+
+    private func openProjectList(_ projectID: String) {
+        DevelopmentWorkspaceStore.shared.selectedProjectID = projectID
+    }
     @AppStorage("chat.background.revision") private var wallpaperRevision = 0
     /// Same defaults key the lightning panel writes, so the two never disagree.
     @AppStorage(ChatSurfacePreferences.tokenDisplayStyleKey) private var tokenStyleRaw = ChatSurfacePreferences.TokenDisplayStyle.kilo.rawValue
@@ -85,6 +105,15 @@ struct ChatContextProgressBar: View {
                     Button { showControlPanel = true } label: {
                         Label("运行指标", systemImage: "chart.bar")
                     }
+                if !otherProjectRuns.isEmpty {
+                    Section("其他项目运行中") {
+                        ForEach(otherProjectRuns, id: \.sessionID) { run in
+                            Button { openProjectList(run.project.id) } label: {
+                                Label("\(run.project.title)会话运行中", systemImage: "circle.fill")
+                            }
+                        }
+                    }
+                }
                 }
                 .accessibilityLabel("上下文占用 \(Int(fraction * 100))%，已用 \(usage.usedTokens) Token，上限 \(usage.windowTokens) Token")
                 .sheet(isPresented: $showControlPanel) { ChatRunControlPanel(vm: vm) }
