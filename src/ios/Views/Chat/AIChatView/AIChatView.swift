@@ -230,7 +230,9 @@ struct AIChatView: View {
     @State private var swipeBackLocked = false
     /// 停靠已定格：会话页宽度收缩到 width - stowWidth，内容重排成真正的分屏。
     /// 跟手拖动期间它是 false（整块平移），松手停在停靠位时才置 true。
-    @State private var stowDocked = false
+    // internal 而非 private：chatToolbarKey 在 AIChatView+NavigationTitle.swift，
+    // 另一个文件里的 extension 读不到 private（private 只到文件作用域）。
+    @State var stowDocked = false
     /// 停靠时让给列表的宽度。参考图的实测比例：列表 ≈84%、会话 ≈16%。
     private static let stowFraction: CGFloat = 0.84
     private var stowWidth: CGFloat { UIScreen.main.bounds.width * Self.stowFraction }
