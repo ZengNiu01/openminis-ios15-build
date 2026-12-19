@@ -47,9 +47,17 @@ workflows:
           # ldid 签名、dpkg 打包、zstd 压缩、ripgrep 给 build-identity.py 做断言
           # （它跑在最前面，rg 缺失会让整轮构建在第一分钟就以
           # "[Errno 2] No such file or directory: 'rg'" 退出，Xcode 一行不跑）。
-          # llvm/lld/ninja/meson/go/libarchive/pkg-config 确认没被任何脚本调用。
+          #
+          # meson / ninja / go / pkg-config 是 scripts/cloud-native.sh:23 的
+          # 硬性前置：它 build 前会逐个 command -v 检查，缺一个就直接
+          # "cloud-native: Missing tool: <name>" 退出（第 6 步开头，1 分 50 秒）。
+          # 之前把这几个精简掉时误以为没人调用，实际是 cloud-native 在用。
+          # 以后精简 brew 包前，先 rg -l '<tool>' scripts/ tools/ 确认无引用。
           export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1
-          brew install dpkg ldid zstd ripgrep
+          brew install dpkg ldid zstd ripgrep meson ninja go pkg-config
+          for t in dpkg-deb ldid zstd rg meson ninja go pkg-config; do
+            command -v "$t" >/dev/null || { echo "missing $t after brew"; exit 1; }
+          done
       - name: Show toolchain
         script: |
           xcodebuild -version
