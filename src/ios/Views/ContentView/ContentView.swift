@@ -1451,11 +1451,12 @@ struct ContentView: View {
             // intent, and a stale crash flag must not swallow them.
             CrashReporter.shared.clearCrashLoopFlag()
             shareLog.warning("[Share] .task: crash-loop detected — skipping session restore, landing on the session list")
-        } else if let pending = LaunchResumeCoordinator.shared.pendingSessionID(),
+        } else if launchScreen != 3,
+                  let pending = LaunchResumeCoordinator.shared.pendingSessionID(),
                   sessions.contains(where: { $0.id == pending }) {
-            // A cold launch with a run that was under way: land in that chat,
-            // whatever the launch-screen setting says. AIChatView continues it
-            // after loading if the history is still resumable.
+            // A cold launch with a run that was under way: land in that chat —
+            // unless the user chose "Home", which means the list, always. Without
+            // this check the resume branch quietly overrode that setting.
             var tx = Transaction()
             tx.disablesAnimations = true
             withTransaction(tx) { openSession(pending) }
@@ -1475,13 +1476,11 @@ struct ContentView: View {
             case 3:
                 break
             default:
-                if !sessions.isEmpty,
-                   let latest = sessions.first,
-                   Date().timeIntervalSince(latest.updatedAt) > 15 * 60 {
-                    var tx = Transaction()
-                    tx.disablesAnimations = true
-                    withTransaction(tx) { openSession(Self.makeNewSessionId()) }
-                } else if isWideLayout, let latest = sessions.first {
+                // Auto on a phone lands on the list. Opening a fresh session just
+                // because 15 minutes had passed surprised people who only wanted
+                // to look at their chats. The wide layout still opens the most
+                // recent chat — both columns are visible there anyway.
+                if isWideLayout, let latest = sessions.first {
                     var tx = Transaction()
                     tx.disablesAnimations = true
                     withTransaction(tx) { openSession(latest.id) }
