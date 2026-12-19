@@ -1986,7 +1986,9 @@ struct AIChatView: View {
             .simultaneousGesture(
                 DragGesture(minimumDistance: 24, coordinateSpace: .global)
                     .onEnded { value in
-                        guard swipeBackOffset > 1 else { return }          // 只在停靠态生效
+                        // 只看停靠态本身：offset 在跟手过程中可能被别的
+                        // 手势改过，不能拿它当「我在停靠位」的证据。
+                        guard ChatStowState.shared.stowed else { return }
                         guard abs(value.translation.width) > 40 else { return }
                         guard abs(value.translation.height) < abs(value.translation.width) * 0.8 else { return }
                         let width = UIScreen.main.bounds.width
@@ -2019,6 +2021,12 @@ struct AIChatView: View {
     private var swipeBackGesture: some Gesture {
         DragGesture(minimumDistance: 12, coordinateSpace: .global)
             .onChanged { value in
+                // [T-stow-tier2] 停靠态（offset 停在停靠位）整段交给第二档手势。
+                // 不挡住的话第一档会把 offset 从 stopPoint 改成几像素 —— 页面
+                // 先跳回近全屏，随后它自己的 onEnded 判定「不足 1/4 屏宽」把
+                // offset 归零，第二档的 guard 也被这个脏值带偏，表现就是
+                // 「停靠之后再滑怎么都不收」。
+                guard swipeBackOffset <= 1 else { return }
                 if !swipeBackLocked {
                     let dx = abs(value.translation.width)
                     let dy = abs(value.translation.height)
