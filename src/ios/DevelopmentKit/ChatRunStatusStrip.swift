@@ -232,12 +232,15 @@ import SwiftUI
                         }
                     }
             )
-            .sheet(isPresented: $showDetails) { details }
-            .sheet(isPresented: $showControlPanel) { ChatRunControlPanel(vm: vm) }
-            .sheet(isPresented: $showModelPicker) {
-                SessionModelPicker(sessionId: vm.sessionId) {
-                    await vm.ensureSessionReturningId()
-                }
+        }
+        // [T-strip-sheets-stable] 三个 sheet 必须挂在 TimelineView 外面。
+        // 放在每秒重建的闭包里，presentation 会跟着 body 一起被拆装，
+        // 「选择模型」点过一次之后就再也弹不出来。
+        .sheet(isPresented: $showDetails) { details }
+        .sheet(isPresented: $showControlPanel) { ChatRunControlPanel(vm: vm) }
+        .sheet(isPresented: $showModelPicker) {
+            SessionModelPicker(sessionId: vm.sessionId) {
+                await vm.ensureSessionReturningId()
             }
         }
     }
@@ -411,7 +414,8 @@ import SwiftUI
     }
     private func tokens(_ snapshot: ChatRunStatusSnapshot) -> some View {
         Button { showDetails = true } label: {
-            Text(snapshot.outputTokens.map { (snapshot.speedEstimated ? "≈" : "") + $0.formatted() + " ↓" } ?? "— ↓")
+            // [T-strip-token-style] 走 formatTokens，长按切「万/k」时这里跟着变。
+            Text(snapshot.outputTokens.map { (snapshot.speedEstimated ? "≈" : "") + ChatSurfacePreferences.formatTokens($0) + " ↓" } ?? "— ↓")
                 .monospacedDigit().lineLimit(1).minimumScaleFactor(0.65).frame(minHeight: 36)
         }.buttonStyle(.plain)
             .accessibilityLabel("本轮输出 Token 数，" + (snapshot.outputTokens.map { String($0) } ?? "暂无数据") + (snapshot.speedEstimated ? "，估算" : "，服务商用量"))

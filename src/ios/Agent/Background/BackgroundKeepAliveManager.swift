@@ -3170,6 +3170,14 @@ enum ContinuedCardStatus {
         let keepAlive = BackgroundKeepAliveManager.shared
         guard event.systemNotifications, keepAlive.userIsAway, keepAlive.backgroundNotificationsEnabled,
               !notified.contains(event.id) else { return }
+        // [T-quiet-hours-system] 静默时段以前只挡应用内横幅，系统推送照发 ——
+        // 凌晨三点构建完成照样响铃。这里补同一道闸，白名单与 visible 一致：
+        // 需要用户回答的、真失败的、注销/重启的才穿透。
+        if Self.isQuietHour(), !Self.quietAllowed.contains(event.kind),
+           !(event.kind == "connection"
+             && (event.title.contains("断开") || event.title.contains("失败"))) {
+            return
+        }
         let center = UNUserNotificationCenter.current()
         center.getNotificationSettings { settings in
             let status = NotificationPermissionState.Status(settings.authorizationStatus)

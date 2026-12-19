@@ -1109,7 +1109,7 @@ struct UnifiedModelPicker: View {
                        let eid = combo.entryIds.first,
                        let e = store.entry(for: eid) {
                         config.onSelect?(e)
-                        if config.dismissOnSelect { dismiss() }
+                        dismissIfNeeded()
                         return
                     }
                     multiSelectToggle = true

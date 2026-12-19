@@ -2024,6 +2024,9 @@ struct AIChatView: View {
                 //   > 3/4，或快速右扫      → 完全收回
                 if predicted > width * 0.75 || dx > width * 0.75 {
                     // 完全收回：先把页面推出去，再 pop，避免看到列表闪一下又回来。
+                    // [T-stow-release] 先主动释放停靠：iPad 全屏栈里 dismiss() 是
+                    // 空操作，onDisappear 不触发，停靠态会永久占住列表右侧。
+                    ChatStowState.shared.setStowed(false, width: 0)
                     withAnimation(.easeIn(duration: 0.18)) { swipeBackOffset = width }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
                         dismiss()
@@ -2050,6 +2053,8 @@ struct AIChatView: View {
                         guard abs(value.translation.height) < abs(value.translation.width) * 0.8 else { return }
                         let width = UIScreen.main.bounds.width
                         if value.translation.width > 0 {
+                            // [T-stow-release] 同上：dismiss 前主动释放停靠。
+                            ChatStowState.shared.setStowed(false, width: 0)
                             withAnimation(.easeIn(duration: 0.18)) { swipeBackOffset = width }
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { dismiss() }
                         } else {

@@ -4,7 +4,7 @@
   "errors": [
     {
       "file": "src/ios/Views/ContentView/ContentView+SessionList.swift",
-      "line": 286,
+      "line": 290,
       "type": "ERROR",
       "text": "#endif"
     },
@@ -19,7 +19,7 @@
   "knownBaselineParserLimitations": [
     {
       "file": "src/ios/Views/ContentView/ContentView+SessionList.swift",
-      "line": 286,
+      "line": 290,
       "type": "ERROR",
       "text": "#endif"
     },

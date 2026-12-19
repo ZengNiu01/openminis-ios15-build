@@ -70,6 +70,8 @@ struct ChatRunStatusMetrics {
     }
     private(set) var runID: UUID?
     private(set) var active = false
+    /// 快照每秒取一次：只有活跃运行才需要扫全量 blocks，其余情况跳过。
+    var isActive: Bool { active }
     private var baselineToolIDs: Set<UUID> = []
     // Hold actual blocks across context compaction, without manufacturing terminal states.
     private var knownTools: [UUID: AssistantBlock] = [:]
@@ -222,8 +224,13 @@ struct ChatRunStatusMetrics {
     /// VM, nested blocks, UserAskCenter and SessionConnectionHealth. VM alone
     /// does not forward all nested @Published changes. No click action is installed.
     func chatRunStatusSnapshot(now: Date = Date(), connection: SessionConnectionHealth.State? = nil) -> ChatRunStatusSnapshot {
-        let allTools = messages.filter { $0.role == .assistant }
-            .flatMap { $0.blocks.filter { $0.toolStatus != nil } }
+        // [T-strip-idle-scan] 这个函数每秒被 TimelineView 调一次。空闲/历史会话
+        // 没有活跃运行，`tools(visible:all:)` 根本不会读 all，全量扫一遍所有消息的
+        // 每个 block 是纯浪费 —— 长会话下每秒几万次遍历。
+        let allTools: [AssistantBlock] = (chatRunMetrics.runID != nil && chatRunMetrics.isActive)
+            ? messages.filter { $0.role == .assistant }
+                .flatMap { $0.blocks.filter { $0.toolStatus != nil } }
+            : []
         let visible: [AssistantBlock]
         if chatRunMetrics.runID == nil {
             // Loaded history has no trustworthy live clock. Scope tools to the
@@ -239,7 +246,9 @@ struct ChatRunStatusMetrics {
         let completed = counts.completed
         let output = chatRunMetrics.output(now: now)
         let sid = sessionId
-        let events = sid.map { id in SessionAttentionCenter.shared.events.filter { $0.sessionID == id } } ?? []
+        // 只取一次 `.events`：它是 @Published 数组，重复访问等于重复拷贝。
+        let allEvents = SessionAttentionCenter.shared.events
+        let events = sid.map { id in allEvents.filter { $0.sessionID == id } } ?? []
         let awaiting = events.contains { ["approval", "permission", "question"].contains($0.kind) }
             || UserAskCenter.shared.hasPendingAsk(inSession: sid)
             || !ChatExecutionControl.shared.pending(for: executionControlSessionID).isEmpty
@@ -256,10 +265,11 @@ struct ChatRunStatusMetrics {
         let state: ChatRunStatusSnapshot.State
         // Native work and compaction are real, observable states of their own;
         // they are not "working" (no model turn is running) and not "idle".
-        let globalKinds = Set(SessionAttentionCenter.shared.events.map(\.kind))
         let sessionKinds = Set(events.map(\.kind))
+        // 全局只需要判断有没有 respringPrepared，不必建整张 kind 集合。
+        let respringPrepared = allEvents.contains { $0.kind == "respringPrepared" }
         if isCompacting { state = .compacting }
-        else if globalKinds.contains("respringPrepared") { state = .respringing }
+        else if respringPrepared { state = .respringing }
         else if sessionKinds.contains("install") { state = .installing }
         else if sessionKinds.contains("build") { state = .building }
         else if sessionKinds.contains("environment") { state = .preparing }
