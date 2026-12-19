@@ -638,7 +638,15 @@ private struct UserAskPendingCard: View {
                 guard abs(h - bodyHeight) > 0.5 else { return }
                 bodyHeight = h
                 UserAskPendingLayoutCache.setBodyHeight(h, layoutKey)
-                NotificationCenter.default.post(name: .thinkingBlockToggled, object: blockId)
+                // [T-user-ask-layout-loop] Post asynchronously: a synchronous
+                // post re-enters layout, which measures again, which posts
+                // again — the card pinned a core at 101% on a session whose
+                // last block was a question card. Deferring to the next turn
+                // lets layout settle first, so the second measurement returns
+                // the same height and the loop ends after one pass.
+                DispatchQueue.main.async {
+                    NotificationCenter.default.post(name: .thinkingBlockToggled, object: blockId)
+                }
             }
             actionBar
         }
@@ -650,7 +658,9 @@ private struct UserAskPendingCard: View {
             // The new question starts from its own remembered state (collapsed
             // unless the user opened it earlier in this card).
             questionExpanded = UserAskPendingLayoutCache.isExpanded(layoutKey)
-            NotificationCenter.default.post(name: .thinkingBlockToggled, object: blockId)
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(name: .thinkingBlockToggled, object: blockId)
+            }
         }
     }
 
