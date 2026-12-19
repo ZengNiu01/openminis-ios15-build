@@ -63,6 +63,10 @@ enum DevelopmentNativeExecution {
                 "MINIS_ATTACHMENTS": .string(attachments.path),
                 "MINIS_WORKSPACE": .string(workspace.path),
                 "MINIS_SESSION": .string(sid),
+                // The App Group shared area the File Provider exposes to the Files
+                // app. Copying a package here is the path that already produces a
+                // named attachment instead of a host-generated name.
+                "MINIS_SHARED": .string(AIChatViewModel.minisSharedPersistentDir.path),
                 // Default naming convention for exports: Minis-<version>.deb.
                 "MINIS_VERSION": .string((Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "unknown"),
             ])
