@@ -80,7 +80,7 @@ else
 fi
 DERIVED_APP="$WORKROOT/app-derived"
 DERIVED_ENGINE="$WORKROOT/engine-derived"
-COMMON=(MARKETING_VERSION="${CLOUD_PACKAGE_VERSION:-1.15.30}" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 'CODE_SIGN_IDENTITY=' DEVELOPMENT_TEAM= ENABLE_USER_SCRIPT_SANDBOXING=NO COMPILATION_CACHE_ENABLE_CACHING=YES)
+COMMON=(MARKETING_VERSION="${CLOUD_PACKAGE_VERSION:-1.15.31}" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 'CODE_SIGN_IDENTITY=' DEVELOPMENT_TEAM= ENABLE_USER_SCRIPT_SANDBOXING=NO COMPILATION_CACHE_ENABLE_CACHING=YES)
 # The submitted source snapshot has no app Package.resolved (it is excluded by
 # the source .gitignore), so resolve once WITHOUT the strict lock flag to let
 # Xcode produce the genuine lockfile, then keep every later step pinned to it.
@@ -248,7 +248,7 @@ else
 fi
 python3 scripts/cloud-thin.py "$DERIVED_APP/Build/Products/Release-iphoneos" "$DERIVED_ENGINE/Build/Products/Release-iphoneos" 2>&1 | tee "$OUT/logs/cloud-thin.log"
 python3 scripts/cloud-package.py --help > "$OUT/evidence/cloud-package-help.txt"
-python3 scripts/cloud-package.py --app-products "$DERIVED_APP/Build/Products/Release-iphoneos" --engine-products "$DERIVED_ENGINE/Build/Products/Release-iphoneos" --app-xcresult "$OUT/evidence/Minis.xcresult" --engine-xcresult "$OUT/evidence/Engine.xcresult" --output "$OUT/packages" --bootstrap "${CLOUD_BOOTSTRAP:-roothide}" --version "${CLOUD_PACKAGE_VERSION:-1.15.30}" --swift-runtime-dir "$RUNTIME_DIR"
+python3 scripts/cloud-package.py --app-products "$DERIVED_APP/Build/Products/Release-iphoneos" --engine-products "$DERIVED_ENGINE/Build/Products/Release-iphoneos" --app-xcresult "$OUT/evidence/Minis.xcresult" --engine-xcresult "$OUT/evidence/Engine.xcresult" --output "$OUT/packages" --bootstrap "${CLOUD_BOOTSTRAP:-roothide}" --version "${CLOUD_PACKAGE_VERSION:-1.15.31}" --swift-runtime-dir "$RUNTIME_DIR"
 # The entitlement switcher ships as its own small package. It stays out of
 # cloud-package.py because that packager validates the main app's exact
 # structure, and it must keep working when the Minis app itself will not launch.
