@@ -696,7 +696,10 @@ struct SelectableMarkdownView: UIViewRepresentable {
 
         var fastPathTaken = false
         var newAttachInTail = 0
-        if let oldStorage = textView.textStorage as? NSTextStorage,
+        // 围栏没闭合时尾部是代码，样式由 fence 决定，这时不走只替换尾部的快
+        // 路径，交回全量重建，宁可慢一拍也不把代码排成正文。
+        let canFastPath = context.coordinator.streamState.canAppendIncrementally
+        if canFastPath, let oldStorage = textView.textStorage as? NSTextStorage,
            oldStorage.length > 0,
            attributed.length > oldStorage.length {
             let prefixLen = oldStorage.length
@@ -729,8 +732,12 @@ struct SelectableMarkdownView: UIViewRepresentable {
         // fade the revealed range in word-by-word. Decoupled from fastPathTaken
         // so a full-replace token still animates. A scene-deferred / background
         // frame never reaches here; isNewMessage / rotation already cancelAll'd.
+        // [T-stream-fade-off] 流式期间不排逐词淡入。节流已经把文字成块吐出，
+        // 逐词淡入本来就看不出差别，却要为每一批新增词各提交一次 Core
+        // Animation 事务 —— 白吃 5~10% 的主线程。只对非流式的追加保留动画。
         if let revealRange = fadeRevealRange,
-           let liveStorage = textView.textStorage as? NSTextStorage {
+           let liveStorage = textView.textStorage as? NSTextStorage,
+           !AIChatViewModel.streamingFadeSuppressed {
             context.coordinator.fadeTextView = textView
             context.coordinator.fadeAnimator.scheduleAnimation(for: revealRange, in: liveStorage)
         }

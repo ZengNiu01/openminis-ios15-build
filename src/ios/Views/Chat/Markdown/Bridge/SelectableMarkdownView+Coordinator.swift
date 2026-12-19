@@ -25,6 +25,8 @@ extension SelectableMarkdownView {
 
     final class Coordinator: NSObject, UITextViewDelegate {
         var lastMarkdown: String = ""
+        /// [T-stream-append] 尾部能不能只追加，由新增字符里的围栏开关决定。
+        var streamState = MarkdownStreamState()
         var lastRenderedContentHash: Int? = nil
         /// [T-ios-reuse-cachewipe] Identity of the content this coordinator's
         /// text view is currently showing — `blockId` when the caller renders
@@ -311,4 +313,37 @@ extension SelectableMarkdownView {
             return false
         }
     }
+}
+
+// MARK: - [T-stream-append] 流式追加的安全性判断
+
+/// 判断「这次只处理新增的那一段」安不安全。
+///
+/// 只看新增字符里有没有打开/关闭代码围栏。围栏没闭合时，尾部内容属于代码
+/// 块，单看片段无法决定它按什么样式排（等宽字体 / 语法高亮 / 列表缩进），
+/// 所以这种情况退回全量重建。围栏闭合或根本没进过围栏时，增量追加是安全的。
+///
+/// 状态只依赖输入字符序列，不含时间或随机因素：同一串 delta 永远得到同一个
+/// canAppendIncrementally。
+struct MarkdownStreamState {
+    private(set) var inFence = false
+
+    /// 只喂新增的字符，不要重复喂已经喂过的。
+    mutating func note(delta: String) {
+        for line in delta.split(separator: "\n", omittingEmptySubsequences: false) {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            let ticks = trimmed.prefix { $0 == "`" || $0 == "~" }.count
+            let rest = trimmed.dropFirst(ticks)
+            // 三个及以上的反引号/波浪号才算围栏；缩进代码块（4 空格）不算一
+            // 次切换，它由渲染器自己处理。
+            if ticks >= 3, !rest.isEmpty || ticks >= 3 {
+                // 同一行里紧跟内容的 ```lang 是开围栏；孤零零的 ``` 是闭围栏，
+                // 两者都切换状态。
+                inFence.toggle()
+            }
+        }
+    }
+
+    /// 尾部能不能只做追加。
+    var canAppendIncrementally: Bool { !inFence }
 }
