@@ -495,6 +495,16 @@ extension AIChatViewModel {
                             .filter { !($0.model == trailLine.model && $0.instance == trailLine.instance) }
                         fallbackReasons.append(contentsOf: skipped)
                     }
+                    // Every member failed once. Give the group up to three passes:
+                    // a transient outage often clears, and the per-model rate-limit
+                    // retries have already run before we got here.
+                    if fallbackRound < 2, let group, !group.memberEntryIds.isEmpty {
+                        fallbackRound += 1
+                        triedEntries.removeAll()
+                        if let eid = currentEntryId { triedEntries.insert(eid) }
+                        logger.info("🔀ROUTE round \(fallbackRound + 1)/3 — clearing the tried set and retrying the group")
+                        continue
+                    }
                     throw groupExhaustedError(
                         fallbackTrail: fallbackReasons,
                         finalError: LLMError.providerError(message: AppLocalized("No usable model is left in this model group.")))

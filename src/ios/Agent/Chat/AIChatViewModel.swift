@@ -1544,6 +1544,10 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
 
     /// Accumulates reasons for provider fallbacks within a single attempt, consumed by runAgentLoop to insert info blocks.
     var fallbackReasons: [(model: String, instance: String, reason: String)] = []
+    /// How many complete passes over the model group have failed. Each member is
+    /// tried once per round (after its own rate-limit retries), and the group gets
+    /// three rounds before the request is reported as exhausted.
+    var fallbackRound = 0
 
     /// [T-provider-live-check] Model and provider each agent provider object
     /// of this conversation was built for, by entry id. Read before every

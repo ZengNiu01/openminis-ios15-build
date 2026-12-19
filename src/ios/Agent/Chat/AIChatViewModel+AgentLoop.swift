@@ -1123,6 +1123,7 @@ extension AIChatViewModel {
             let iterationStreamStart = Date()
             let prevEntryId = activeEntryId
             fallbackReasons.removeAll()
+            fallbackRound = 0
             // Phase B: route through effectiveAgentHistory() so compact summary is
             // synthesized at inference time instead of baked into agentHistory.
             var contextHistory = effectiveAgentHistory()
