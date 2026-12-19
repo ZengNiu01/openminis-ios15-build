@@ -44,11 +44,12 @@ workflows:
     scripts:
       - name: Install build tools
         script: |
-          # 只用得到 ldid（签名）、dpkg（打包）、zstd（压缩）。llvm/lld/ninja/
-          # meson/go/ripgrep/libarchive/pkg-config 全都没被调用，装它们纯粹是
-          # 每次多花 1-2 分钟解包。
+          # ldid 签名、dpkg 打包、zstd 压缩、ripgrep 给 build-identity.py 做断言
+          # （它跑在最前面，rg 缺失会让整轮构建在第一分钟就以
+          # "[Errno 2] No such file or directory: 'rg'" 退出，Xcode 一行不跑）。
+          # llvm/lld/ninja/meson/go/libarchive/pkg-config 确认没被任何脚本调用。
           export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1
-          brew install dpkg ldid zstd
+          brew install dpkg ldid zstd ripgrep
       - name: Show toolchain
         script: |
           xcodebuild -version
