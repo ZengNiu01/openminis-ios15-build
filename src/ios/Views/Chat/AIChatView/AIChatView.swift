@@ -816,6 +816,10 @@ struct AIChatView: View {
                 }
         }
         .navigationBarTitleDisplayMode(.inline)
+        // [T-stow-split-button] 左上角不再是系统返回箭头：那个位置的用途
+        // 改成「并排显示会话列表」。返回列表仍然可以用右滑手势（扫过 3/4
+        // 屏宽或快速右扫）。
+        .navigationBarBackButtonHidden(true)
         // [T-ios-navbar-toolbar-host] The ENTIRE toolbar now lives inside an
         // equatable-gated host child. Root cause of the mid-streaming "..."
         // menu refresh (4th attempt, this one from instrumentation): with
@@ -836,7 +840,9 @@ struct AIChatView: View {
         // .background position — the gate silently never engaged. EquatableView
         // wrapping is the only guaranteed path to ==.
         .background(
-            ChatToolbarHost(key: chatToolbarKey, showsTrailing: !ChatNavMenuBarItem.isEnabled, title: {
+            ChatToolbarHost(key: chatToolbarKey, showsTrailing: !ChatNavMenuBarItem.isEnabled, leading: {
+                stowSplitButton
+            }, title: {
                 chatNavPrincipalContent
             }, trailing: {
                 trailingMenu
@@ -846,6 +852,28 @@ struct AIChatView: View {
         // [T-ios-navbar-menu-baritem] Outside the equatable host on purpose:
         // its update pass is what refreshes the menu's action closures.
         )
+    }
+
+    /// [T-stow-split-button] 左上角开关：并排显示会话列表 / 收起回全屏。
+    /// 走的是与右滑停靠同一套状态（stowDocked + ChatStowState），所以两条
+    /// 路径的视觉与行为完全一致。
+    @ViewBuilder
+    private var stowSplitButton: some View {
+        Button {
+            let on = !stowDocked
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
+                stowDocked = on
+                swipeBackOffset = 0
+            }
+            ChatStowState.shared.setStowed(on, width: on ? stowWidth : 0)
+        } label: {
+            // sidebar.left 没有 fill 变体，用着色表达「已并排」，
+            // 而不是 .symbolVariant(.fill)（那会静默回退成原图，看不出状态）。
+            Image(systemName: "sidebar.left")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(stowDocked ? Color.accentColor : Color.primary)
+        }
+        .accessibilityLabel(stowDocked ? "收起会话列表" : "并排显示会话列表")
     }
 
     private var bodyStage2: AnyView {
