@@ -1,4 +1,5 @@
 import Darwin
+import MachO
 import Foundation
 
 /// Self-report for apelind's address space.

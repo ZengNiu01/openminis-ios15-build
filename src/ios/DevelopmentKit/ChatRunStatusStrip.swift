@@ -212,9 +212,10 @@ import SwiftUI
                 }
                 if !otherProjectRuns.isEmpty {
                     Section("其他项目运行中") {
-                        ForEach(otherProjectRuns, id: \.sessionID) { run in
-                            Button { openProjectList(run.project.id) } label: {
-                                Label("\(run.project.title)会话运行中", systemImage: "circle.fill")
+                        ForEach(otherProjectRuns.indices, id: \.self) { index in
+                            Button { openProjectList(otherProjectRuns[index].project.id) } label: {
+                                Label(otherProjectRuns[index].project.title + "会话运行中",
+                                      systemImage: "circle.fill")
                             }
                         }
                     }
