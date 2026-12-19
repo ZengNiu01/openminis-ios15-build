@@ -979,7 +979,7 @@ struct UnifiedModelPicker: View {
                 ForEach(combos) { combo in
                     customCombinationCard(combo)
                 }
-                if combos.count < 5 {
+                if combos.filter({ !$0.entryIds.isEmpty }).count < 5 {
                     Button {
                         store.setCustomSlotPending(true)
                     } label: {

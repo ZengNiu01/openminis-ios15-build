@@ -2385,6 +2385,14 @@ final class ProviderConfigStore: ObservableObject {
 
     func setCustomSlotPending(_ on: Bool) {
         guard config.customSlotPending != on else { return }
+        if on {
+            var combos = config.customCombinations
+            // 空位排在最后一张卡片下面，不算五组名额之内
+            combos.append(CustomModelCombination(name: "自定义组合", entryIds: []))
+            config.customCombinations = combos
+        } else {
+            config.customCombinations.removeAll { $0.entryIds.isEmpty }
+        }
         config.customSlotPending = on
         save()
     }
@@ -2401,18 +2409,33 @@ final class ProviderConfigStore: ObservableObject {
         guard !unique.isEmpty else { return false }
 
         var combos = config.customCombinations
-        // 一模一样就不重复生成
-        if combos.contains(where: { $0.entryIds == unique }) {
-            if config.customSlotPending { config.customSlotPending = false }
+        let slotIndex = combos.firstIndex { $0.entryIds.isEmpty }
+        // 与已有组合一模一样：不新增；若有待填空位就一并撤掉
+        if combos.contains(where: { !$0.entryIds.isEmpty && $0.entryIds == unique }) {
+            if let slotIndex { combos.remove(at: slotIndex) }
+            config.customCombinations = combos
+            config.customSlotPending = false
             save()
             return false
         }
+        if let slotIndex {
+            // 填进新增的空位，不占新的名额
+            combos[slotIndex].entryIds = unique
+            combos[slotIndex].createdAt = Date()
+            config.customCombinations = combos
+            config.customSlotPending = false
+            save()
+            return true
+        }
         let combo = CustomModelCombination(name: name, entryIds: unique)
         combos.insert(combo, at: 0)
-        if combos.count > 5 {
-            combos.sort { $0.createdAt > $1.createdAt }
-            combos = Array(combos.prefix(5))
+        let empties = combos.filter { $0.entryIds.isEmpty }
+        var filled = combos.filter { !$0.entryIds.isEmpty }
+        if filled.count > 5 {
+            filled.sort { $0.createdAt > $1.createdAt }
+            filled = Array(filled.prefix(5))
         }
+        combos = filled + empties
         config.customCombinations = combos
         config.customSlotPending = false
         save()
