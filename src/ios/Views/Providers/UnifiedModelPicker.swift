@@ -970,11 +970,7 @@ struct UnifiedModelPicker: View {
                     set: { on in
                         guard config.mode == .single else { return }
                         multiSelectToggle = on
-                        if !on {
-                            selectedEntryIds.removeAll()
-                            selectionOrder.removeAll()
-                            selectedComboId = nil
-                        }
+                        applyMultiToggle(on)
                     }
                 )) {
                     Text("多选")
@@ -987,13 +983,8 @@ struct UnifiedModelPicker: View {
                 .accessibilityLabel("多选：勾选多个模型临时用于本会话")
                 .onChange(of: multiSelectToggle) { on in
                     // 只是切换勾选模式，不再弹建组页。勾中的模型由 Add 一次性
-                    // 交给 onAddMulti，不落成任何分组。关掉开关即退出多选，
-                    // 勾选一并清空，回到单选列表。
-                    if !on {
-                        selectedEntryIds.removeAll()
-                        selectionOrder.removeAll()
-                        selectedComboId = nil
-                    }
+                    // 交给 onAddMulti，不落成任何分组。
+                    applyMultiToggle(on)
                 }
                 // [T-combo-add-gate] 只有「勾了两个以上、且当前不是在用某条
                 // 自定义组合」才出现 Add。只勾一个时 Add 没有意义（等于直接
@@ -1988,6 +1979,22 @@ struct UnifiedModelPicker: View {
         if m.contains(.audioOutput) { badges.append("audio-out") }
         if m.contains(.videoOutput) { badges.append("video-out") }
         return badges
+    }
+
+    /// [T-combo-restore-single] 多选开关的两个方向都要落到「当前模型」上：
+    /// - 打开：把当前模型带进来，列表不会以「一个都没勾」开场（最少勾一个）
+    /// - 关闭：勾选回到打开多选前的那个模型，而不是清空成什么都没有
+    private func applyMultiToggle(_ on: Bool) {
+        let current = config.currentEntryId?()
+        if on {
+            guard selectedEntryIds.isEmpty, let current else { return }
+            selectedEntryIds = [current]
+            selectionOrder = [current]
+        } else {
+            selectedEntryIds = current.map { Set([$0]) } ?? []
+            selectionOrder = current.map { [$0] } ?? []
+            selectedComboId = nil
+        }
     }
 
     private func toggleSelection(_ entryId: String) {
