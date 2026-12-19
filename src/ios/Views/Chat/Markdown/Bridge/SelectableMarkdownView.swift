@@ -637,9 +637,8 @@ struct SelectableMarkdownView: UIViewRepresentable {
         let canAppendNow = context.coordinator.streamState.canAppendIncrementally
             && markdown.hasPrefix(_prevMarkdown)
             && markdown.count > _prevMarkdown.count
-        if canAppendNow,
-           let oldStorage = textView.textStorage,
-           oldStorage.length > 0 {
+        if canAppendNow, textView.textStorage.length > 0 {
+            let oldStorage = textView.textStorage
             renderer.messageId = messageId
             renderer.blockId = blockId
             let delta = String(markdown.dropFirst(_prevMarkdown.count))

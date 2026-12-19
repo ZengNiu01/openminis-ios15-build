@@ -348,6 +348,9 @@ struct MarkdownStreamState {
         "*", "_", "`", "[", "]", "<", ">", "|", "#", "~", "$", "\\",
     ]
 
+    /// 尾部能不能只做追加。由最近一次 `note` 的结论得出，不做二次推断。
+    var canAppendIncrementally: Bool { !inFence && lastBlockIsPlain }
+
     /// 整体重置（前缀不成立时：重连 / 编辑历史 / cell 复用）。
     mutating func reset() {
         inFence = false
