@@ -224,6 +224,10 @@ struct AIChatView: View {
     @ObservedObject private var fontSettings = FontSettings.shared
     @ObservedObject private var deepLink = DeepLinkCoordinator.shared
     @Environment(\.dismiss) private var dismiss
+    /// [T-swipe-back-interactive] 交互式返回：整页横向偏移 + 本次手势是否已
+    /// 锁定为横向（锁定后纵向滚动不再参与）。
+    @State private var swipeBackOffset: CGFloat = 0
+    @State private var swipeBackLocked = false
     @State var inputFocused: Bool = false
     /// [T-in-chat-search] The search bar is open (mirrors vm.chatSearch.isActive):
     /// it shows under the navigation bar and the composer is hidden.
@@ -1965,23 +1969,59 @@ struct AIChatView: View {
 
     var body: some View {
         bodyStage13
-            // [T-edge-swipe-back] 从屏幕左边缘右滑回会话列表。iOS 15 那条自定义
-            // 路由链上系统返回手势是断的，iOS 16 的 NavigationStack 之所以有时
-            // 也不响应，是因为 path 是计算 Binding、手势 pop 与它互相覆盖。这
-            // 里自己判一次：起手在左缘 28pt 内、横向位移超过 90pt、且以横为主，
-            // 就 dismiss（在 push 栈里等价于 pop）。
-            .simultaneousGesture(edgeSwipeBack)
+            .offset(x: swipeBackOffset)
+            // [T-swipe-back-interactive] 交互式右滑返回：整页跟着手指走，拖回
+            // 原位松手就取消，滑过大约三分之一屏宽或有足够速度才真的返回。
+            //
+            // 为什么自己做：iOS 15 那条自定义路由链上系统返回手势是断的；
+            // iOS 16 的 NavigationStack 里 path 是计算 Binding，手势 pop 与它
+            // 互相覆盖，时灵时不灵。这里不依赖路由栈内部状态，dismiss() 在
+            // push 栈里就是 pop。
+            //
+            // 任意起点都能横滑，方向由第一次位移决定：横向压过纵向 1.2 倍才
+            // 接管，否则把这次手势让给正文的纵向滚动。
+            .simultaneousGesture(swipeBackGesture)
+            // 每次回到这一页都从零偏移开始：dismiss() 之后 offset 停在半路，
+            // 若路由没真的 pop（或被别的路径拉回来），下次进来会带着偏移。
+            .onAppear {
+                swipeBackOffset = 0
+                swipeBackLocked = false
+            }
+            .onDisappear {
+                swipeBackOffset = 0
+                swipeBackLocked = false
+            }
     }
 
-    /// 左边缘右滑返回。判据刻意写严，避免和正文的纵向滚动、以及消息气泡的
-    /// 长按菜单抢手势。
-    private var edgeSwipeBack: some Gesture {
-        DragGesture(minimumDistance: 18, coordinateSpace: .global)
+    private var swipeBackGesture: some Gesture {
+        DragGesture(minimumDistance: 12, coordinateSpace: .global)
+            .onChanged { value in
+                if !swipeBackLocked {
+                    let dx = abs(value.translation.width)
+                    let dy = abs(value.translation.height)
+                    guard dx > dy * 1.2 else { return }
+                    guard value.translation.width > 0 else { return }
+                    swipeBackLocked = true
+                }
+                guard swipeBackLocked else { return }
+                // 只跟右向，左向拉不动页面。
+                swipeBackOffset = max(0, value.translation.width)
+            }
             .onEnded { value in
-                guard value.startLocation.x < 28 else { return }
-                guard value.translation.width > 90 else { return }
-                guard abs(value.translation.height) < value.translation.width * 0.7 else { return }
-                dismiss()
+                let wasLocked = swipeBackLocked
+                swipeBackLocked = false
+                guard wasLocked else { return }
+                let width = UIScreen.main.bounds.width
+                let far = value.translation.width > width * 0.33
+                let fast = value.predictedEndTranslation.width > width * 0.55
+                if far || fast {
+                    dismiss()
+                } else {
+                    // 没滑够，弹回原位。
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
+                        swipeBackOffset = 0
+                    }
+                }
             }
     }
 }
