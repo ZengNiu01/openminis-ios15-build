@@ -30,8 +30,13 @@ workflows:
         # "compilation cache: 798M at .../app-derived/CompilationCache.noindex".
         # Codemagic still saved nothing, and the docs' examples are all absolute
         # paths (~/Library/...), so spell these as absolute too.
+        # 引擎产物以 stamp 命名的 tarball 存在这里，命中时整个引擎的编译 +
+        # 链接都跳过 —— 这是最大的一块（约 7-9 分钟）。
+        - $CM_BUILD_DIR/cloud-output/engine-cache
         - $CM_BUILD_DIR/cloud-output/work/app-derived/CompilationCache.noindex
-        - $CM_BUILD_DIR/cloud-output/work/engine-derived/CompilationCache.noindex
+        # 引擎自己的 CompilationCache 不再缓存：tarball 已经还原成品，它只是
+        # 白占 3GB 额度，挤掉 app 那份。
+        # - $CM_BUILD_DIR/cloud-output/work/engine-derived/CompilationCache.noindex
         # The prepared Swift runtime and VAD inputs are expensive to rebuild
         # but small on disk, so caching them is worthwhile.
         - $CM_BUILD_DIR/cloud-output/work/swift-runtime-arm64
@@ -39,7 +44,11 @@ workflows:
     scripts:
       - name: Install build tools
         script: |
-          brew install ripgrep ninja llvm lld libarchive pkg-config meson go dpkg ldid zstd
+          # 只用得到 ldid（签名）、dpkg（打包）、zstd（压缩）。llvm/lld/ninja/
+          # meson/go/ripgrep/libarchive/pkg-config 全都没被调用，装它们纯粹是
+          # 每次多花 1-2 分钟解包。
+          export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1
+          brew install dpkg ldid zstd
       - name: Show toolchain
         script: |
           xcodebuild -version

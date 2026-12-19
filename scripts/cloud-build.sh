@@ -181,7 +181,10 @@ import hashlib, subprocess
 from pathlib import Path
 root = Path.cwd()
 h = hashlib.sha256()
-files = [root / 'scripts/cloud-build.sh']
+# 只对引擎真正吃进去的输入取哈希：Apelin 源码与它自己的打包配置。刻意不
+# 包含 cloud-build.sh 本身 —— 改版本号、调 CI 参数都会让它变，那等于每次都
+# 白白重编一次引擎。脚本逻辑真变了，靠 ENGINE_MODEL 手动击穿。
+files = []
 for base in (root / 'DevKit/Apelin', root / 'Packaging/MinisDevKit'):
     files.extend(p for p in base.rglob('*')
                  if p.is_file() and '.build' not in p.parts and 'derivedData' not in p.parts)
