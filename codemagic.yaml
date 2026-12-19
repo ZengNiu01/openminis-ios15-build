@@ -53,11 +53,23 @@ workflows:
           # "cloud-native: Missing tool: <name>" 退出（第 6 步开头，1 分 50 秒）。
           # 之前把这几个精简掉时误以为没人调用，实际是 cloud-native 在用。
           # 以后精简 brew 包前，先 rg -l '<tool>' scripts/ tools/ 确认无引用。
+          # llvm / lld / libarchive 同理：cloud-native.sh:30-39 用
+          # brew --prefix llvm 取 clang（-target aarch64-linux-gnu 编 guest VDSO），
+          # ld.lld 做 ELF 链接，libarchive 的 pkgconfig 进 PKG_CONFIG_PATH。
+          # 这三个我上轮一起删了，逐个爆出来：先 meson，再 Homebrew LLVM clang。
           export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1
-          brew install dpkg ldid zstd ripgrep meson ninja go pkg-config
+          brew install dpkg ldid zstd ripgrep meson ninja go pkg-config llvm lld libarchive
           for t in dpkg-deb ldid zstd rg meson ninja go pkg-config; do
             command -v "$t" >/dev/null || { echo "missing $t after brew"; exit 1; }
           done
+          LLVM_PREFIX=$(brew --prefix llvm)
+          [[ -x "$LLVM_PREFIX/bin/clang" ]] || { echo "missing llvm clang at $LLVM_PREFIX"; exit 1; }
+          if [[ ! -x "$LLVM_PREFIX/bin/ld.lld" ]]; then
+            LLD_PREFIX=$(brew --prefix lld)
+            [[ -x "$LLD_PREFIX/bin/ld.lld" ]] || { echo "missing ld.lld"; exit 1; }
+          fi
+          [[ -d "$(brew --prefix libarchive)/lib/pkgconfig" ]] || { echo "missing libarchive pkgconfig"; exit 1; }
+          "$LLVM_PREFIX/bin/clang" --version | head -1
       - name: Show toolchain
         script: |
           xcodebuild -version
