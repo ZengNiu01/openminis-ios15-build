@@ -24,6 +24,12 @@ struct SessionModelPicker: View {
         self.ensureSessionId = ensureSessionId
     }
 
+    /// 上次退出时勾好的模型，用于重开面板时回显。
+    private var seedSelection: Set<String>? {
+        guard let sid = sessionId, let binding = store.binding(for: sid) else { return nil }
+        return binding.temporaryEntries.map(Set.init)
+    }
+
     private var currentEntryId: String? {
         guard let sid = sessionId,
               let binding = store.binding(for: sid) else { return nil }
@@ -59,7 +65,9 @@ struct SessionModelPicker: View {
             onSelect: { entry in handleEntryTap(entry) },
             onSelectGroup: { group in handleGroupTap(group) },
             onSelectInGroup: { entry, group in handleEntryTap(entry, inGroup: group) },
-            onAddMulti: { ids in handleMultiAdd(ids) }
+            onAddMulti: { ids in handleMultiAdd(ids) },
+            initialSelection: seedSelection,
+            onClose: { ids in handleMultiClose(ids) }
         ))
         }
         .alert(
@@ -95,9 +103,19 @@ struct SessionModelPicker: View {
     /// kept on the binding so the next picker open shows them ticked again, but
     /// never written as a model group. Order is the picker's — sorted by id.
     private func handleMultiAdd(_ ids: Set<String>) {
-        guard !ids.isEmpty else { dismiss(); return }
+        // 只是收起面板，勾选结果由 handleMultiClose 统一记录和组合。
+        dismiss()
+    }
+
+    // MARK: - 退出时生成常用组合
+
+    /// 关闭面板时比对：这次勾的东西和上次一样就什么都不做；变了才生成一条
+    /// 新组合（有待填空位就填进去）。空勾不算变化，避免清空也生成空组合。
+    private func handleMultiClose(_ ids: Set<String>) {
         let sid = sessionId ?? ""
-        guard !sid.isEmpty else { dismiss(); return }
+        guard !sid.isEmpty, !ids.isEmpty else { return }
+        let previous = Set(store.binding(for: sid)?.temporaryEntries ?? [])
+        // 先记录勾选：即使这次不生成组合，重开面板仍要回显。
         var binding = store.binding(for: sid) ?? SessionModelBinding(
             sessionId: sid,
             primarySource: .directEntry(modelEntryId: ids.sorted().first!),
@@ -105,7 +123,8 @@ struct SessionModelPicker: View {
         )
         binding.temporaryEntries = ids.sorted()
         store.setBinding(binding, for: sid)
-        dismiss()
+        guard previous != ids else { return }
+        store.commitCustomCombination(entryIds: ids.sorted())
     }
 
     // MARK: - Non-text output guard

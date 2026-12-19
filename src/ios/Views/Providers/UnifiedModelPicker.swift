@@ -134,6 +134,10 @@ struct ModelPickerConfig {
     /// `onSelect` when nil.
     var onSelectInGroup: (@MainActor (ModelEntry, ModelGroup) -> Void)?
     var onAddMulti: (@MainActor (Set<String>) -> Void)?
+    /// 打开时预置的勾选（上次选好的模型），只在多选模式生效。
+    var initialSelection: Set<String>? = nil
+    /// 关闭时把最终勾选交出去，让调用方决定要不要生成自定义组合。
+    var onClose: (@MainActor (Set<String>) -> Void)?
 
     enum Mode { case single, multi }
     enum GroupScope {
@@ -311,6 +315,11 @@ struct UnifiedModelPicker: View {
     /// and Add hands them to `onAddMulti` once. Nothing is written to the model
     /// group store, so a temporary pick leaves no new group behind.
     @State private var multiSelectToggle = false
+    /// 自定义组合：勾选/展开/改名状态（只在 picker 存活期间有效）
+    @State private var selectedComboId: String?
+    @State private var expandedComboIds: Set<String> = []
+    @State private var renamingComboId: String?
+    @State private var renameDraft = ""
     /// Presents the full Model Groups management page (Settings → Model Groups)
     /// on top of the picker via the "Edit" affordance in the group section header,
     /// so users can reconfigure groups without dismissing the picker and digging
@@ -678,6 +687,10 @@ struct UnifiedModelPicker: View {
                 }
             }
 
+            if config.showGroups {
+                customCombinationsSection
+            }
+
             // [T-picker-search-cap] Render the capped list; the footer below
             // says so when matches were truncated.
             ForEach(cappedEntriesByInstance, id: \.instance.id) { item in
@@ -748,12 +761,19 @@ struct UnifiedModelPicker: View {
                 debouncedSearch = trimmed
             }
         }
-        .onDisappear { searchDebounceTask?.cancel() }
+        .onDisappear {
+            searchDebounceTask?.cancel()
+            config.onClose?(selectedEntryIds)
+        }
         .navigationTitle(config.title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             // [T-picker-cache-first] Cache read is synchronous, so a warm open
             // already has its rows on this first frame; the rebuild is deferred.
+            if let seed = config.initialSelection, !seed.isEmpty, selectedEntryIds.isEmpty {
+                multiSelectToggle = true
+                selectedEntryIds = seed
+            }
             loadSections()
             seedCollapse()
             SystemVoiceCatalog.startObservingVoiceChanges()
@@ -946,6 +966,138 @@ struct UnifiedModelPicker: View {
         if id.hasSuffix("/system-asr-online")  { return "asr-online" }
         if id.hasSuffix("/system-asr-offline") { return "asr-offline" }
         return ""   // bare sentinel / auto default
+    }
+
+    // MARK: - Custom Combinations
+
+    /// 分组下方的「自定义组合」区块：多选勾出来的模型链，最多 5 条，新在前。
+    @ViewBuilder
+    private var customCombinationsSection: some View {
+        let combos = store.customCombinations
+        if !combos.isEmpty || store.customSlotPending {
+            Section {
+                ForEach(combos) { combo in
+                    customCombinationCard(combo)
+                }
+                if combos.count < 5 {
+                    Button {
+                        store.setCustomSlotPending(true)
+                    } label: {
+                        Label(store.customSlotPending ? "空组合已就位" : "新增空组合",
+                              systemImage: store.customSlotPending ? "checkmark.circle" : "plus.circle")
+                            .font(.subheadline)
+                    }
+                    .disabled(store.customSlotPending)
+                }
+            } header: {
+                HStack {
+                    Text("自定义组合")
+                    Spacer()
+                    Text("\(combos.count)/5")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } footer: {
+                if store.customSlotPending {
+                    Text("退出模型列表时，这次勾选的模型会填进这个空组合。")
+                } else if combos.isEmpty {
+                    Text("打开多选、勾几个模型，退出后自动生成一条组合。")
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func customCombinationCard(_ combo: CustomModelCombination) -> some View {
+        let selected = selectedComboId == combo.id
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 20))
+                    .foregroundStyle(selected ? Color.accentColor : Color(UIColor.tertiaryLabel))
+                if renamingComboId == combo.id {
+                    TextField("组合名称", text: $renameDraft)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.subheadline)
+                        .onSubmit { commitComboRename(combo.id) }
+                    Button("完成") { commitComboRename(combo.id) }
+                        .font(.caption)
+                } else {
+                    Text(combo.name)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Color(UIColor.label))
+                    Text("\(combo.entryIds.count) 个模型")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        if expandedComboIds.contains(combo.id) { expandedComboIds.remove(combo.id) }
+                        else { expandedComboIds.insert(combo.id) }
+                    }
+                } label: {
+                    Image(systemName: "chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .rotationEffect(.degrees(expandedComboIds.contains(combo.id) ? 180 : 0))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                Button(role: .destructive) {
+                    store.removeCustomCombination(id: combo.id)
+                    if selectedComboId == combo.id { selectedComboId = nil }
+                } label: {
+                    Image(systemName: "trash")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture {
+                guard config.mode == .single else { return }
+                selectedComboId = (selectedComboId == combo.id) ? nil : combo.id
+                if selectedComboId != nil {
+                    multiSelectToggle = true
+                    selectedEntryIds = Set(combo.entryIds)
+                }
+            }
+            .onLongPressGesture {
+                guard config.mode == .single else { return }
+                renamingComboId = combo.id
+                renameDraft = combo.name
+            }
+
+            if expandedComboIds.contains(combo.id) {
+                comboProviderRows(combo)
+            }
+        }
+    }
+
+    /// 展开后按服务商分组：先服务商名，再缩进的模型名。
+    @ViewBuilder
+    private func comboProviderRows(_ combo: CustomModelCombination) -> some View {
+        let grouped = Dictionary(grouping: combo.entryIds, by: { id in
+            store.entry(for: id)?.providerInstanceId ?? ""
+        })
+        ForEach(grouped.keys.sorted(), id: \.self) { instanceId in
+            VStack(alignment: .leading, spacing: 2) {
+                Text(store.instance(for: instanceId)?.displayName ?? "未知服务商")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                ForEach(grouped[instanceId] ?? [], id: \.self) { entryId in
+                    Text("  " + (store.entry(for: entryId)?.model.displayName ?? entryId))
+                        .font(.caption)
+                        .foregroundStyle(Color(UIColor.label))
+                }
+            }
+            .padding(.leading, 28)
+        }
+    }
+
+    private func commitComboRename(_ id: String) {
+        store.renameCustomCombination(id: id, name: renameDraft)
+        renamingComboId = nil
     }
 
     // MARK: - Group Row
