@@ -974,8 +974,14 @@ extension AIChatViewModel {
                 // accumulating; the next delta after the scroll settles
                 // publishes the whole thing in one go, so nothing is lost.
                 let uiSuspended = await MainActor.run { self.streamingUIUpdatesSuspended }
-                if thinkNow.timeIntervalSince(lastThinkingDeltaFlush) >= flushInterval,
-                   !uiSuspended {
+                // [T-thinking-suspend-wedge] 暂停标志万一没被复位（手势被系统
+                // 打断、列表被回收、切后台），这里就永远不 flush，用户看到的
+                // 是「深度思考不再刷新」。超过 3 秒一律放行一次，哪怕正在滚
+                // 动 —— 宁可多画一帧，也不能让面板彻底停住。
+                let wedged = uiSuspended
+                    && thinkNow.timeIntervalSince(lastThinkingDeltaFlush) >= 3.0
+                if (thinkNow.timeIntervalSince(lastThinkingDeltaFlush) >= flushInterval && !uiSuspended)
+                    || wedged {
                     lastThinkingDeltaFlush = thinkNow
                     await MainActor.run {
                         guard msgIdx < self.messages.count,

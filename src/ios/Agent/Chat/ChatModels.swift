@@ -546,10 +546,14 @@ final class AssistantBlock: Identifiable, ObservableObject {
     // Collapsed blocks are unaffected either way: deltas only append to the
     // non-published buffer, and the flush this paces merely updates the pill's
     // char counter when collapsed.
+    /// [T-thinking-smooth] 档位比之前密一倍。原来 0.3 / 0.6 / 1.0 秒在大段推理
+    /// 时是「一秒一大块」，看着像抖动；现在 0.15 / 0.25 / 0.4，配合视图上的缓动
+    /// 动画，出字是连续的。flush 本身只是字符串赋值，真正的开销在下游的 SwiftUI
+    /// 更新，加密一档换来的是可感知的平滑，不是白烧 CPU。
     static let thinkingFlushTiers: [(maxLength: Int, interval: TimeInterval)] = [
-        (1_000, 0.3),
-        (3_000, 0.6),
-        (Int.max, 1.0),
+        (1_000, 0.15),
+        (3_000, 0.25),
+        (Int.max, 0.40),
     ]
 
     /// Flush interval for a thinking buffer of `length` chars (see tier table).
