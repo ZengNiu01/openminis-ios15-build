@@ -326,6 +326,16 @@ extension SelectableMarkdownView {
 ///
 /// 状态只依赖输入字符序列，不含时间或随机因素：同一串 delta 永远得到同一个
 /// canAppendIncrementally。
+/// [T-stream-fade-off] 流式期间关掉逐词淡入的全局门。
+///
+/// 放在 AIChatViewModel 上会是 @MainActor 隔离的 static，而读取点在
+/// UIViewRepresentable 里；单独一个不带隔离的小类最省事，也避免 Swift 6
+/// 的 global-mutable-state 抱怨。
+final class StreamFadeGate {
+    static let shared = StreamFadeGate()
+    var suppressed = false
+}
+
 struct MarkdownStreamState {
     private(set) var inFence = false
     /// 上一次渲染结束时，块是不是普通段落。初始为 true：空文档的第一段就是
@@ -338,7 +348,14 @@ struct MarkdownStreamState {
         "*", "_", "`", "[", "]", "<", ">", "|", "#", "~", "$", "\\",
     ]
 
+    /// 整体重置（前缀不成立时：重连 / 编辑历史 / cell 复用）。
+    mutating func reset() {
+        inFence = false
+        lastBlockIsPlain = true
+    }
+
     /// 喂新增字符。返回这次能不能只处理这一段。
+    @discardableResult
     mutating func note(delta: String) -> Bool {
         guard !delta.isEmpty else { return lastBlockIsPlain && !inFence }
 

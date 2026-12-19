@@ -588,6 +588,17 @@ struct SelectableMarkdownView: UIViewRepresentable {
         #endif
         context.coordinator.lastRenderedContentHash = contentHash
 
+        // [T-stream-append] 先更新围墙状态：前缀成立只喂新增的那一段，前缀
+        // 不成立（重连 / 编辑历史 / cell 复用）就整体重置。这段必须放在所有
+        // 用到 canAppendIncrementally 的地方之前。
+        let _prevMarkdown = context.coordinator.lastMarkdown
+        if markdown.hasPrefix(_prevMarkdown) {
+            context.coordinator.streamState.note(delta: String(markdown.dropFirst(_prevMarkdown.count)))
+        } else {
+            context.coordinator.streamState.reset()
+            context.coordinator.streamState.note(delta: markdown)
+        }
+
         let renderStart = CFAbsoluteTimeGetCurrent()
         let renderer = context.coordinator.renderer
         let attributed: NSAttributedString
@@ -754,7 +765,7 @@ struct SelectableMarkdownView: UIViewRepresentable {
         // Animation 事务 —— 白吃 5~10% 的主线程。只对非流式的追加保留动画。
         if let revealRange = fadeRevealRange,
            let liveStorage = textView.textStorage as? NSTextStorage,
-           !AIChatViewModel.streamingFadeSuppressed {
+           !StreamFadeGate.shared.suppressed {
             context.coordinator.fadeTextView = textView
             context.coordinator.fadeAnimator.scheduleAnimation(for: revealRange, in: liveStorage)
         }

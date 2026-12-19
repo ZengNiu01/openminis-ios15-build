@@ -902,14 +902,9 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
         chatRunMetrics.record(run: run, tokens: receivedOutputTokens, estimated: receivedOutputEstimated)
         chatRunMetrics.observeTools(toolPreviewBlocks)
     }
-    /// [T-stream-fade-off] 只要有会话在流式输出，就关掉逐词淡入：节流已经把
-    /// 文字成块吐出，逐词淡入看不出差别却要为每批新增词各提交一次 CA 事务。
-    /// 放在 static 上是因为 SelectableMarkdownView 拿不到任何 vm 引用。
-    static var streamingFadeSuppressed = false
-
     @Published var isProcessing = false {
         didSet {
-            Self.streamingFadeSuppressed = isProcessing
+            StreamFadeGate.shared.suppressed = isProcessing
             _deinitSnapshot = "isProcessing=\(isProcessing) session=\(sessionId ?? "nil") draft=\(draftId ?? "nil")"
             // A cold launch may continue this exact session once, but only if
             // the run was really under way when the app left the foreground.
