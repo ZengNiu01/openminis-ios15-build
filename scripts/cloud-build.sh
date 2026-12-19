@@ -211,7 +211,13 @@ build_engine() {
         -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates \
         -resultBundlePath "$OUT/evidence/Engine.xcresult" "${COMMON[@]}" build 2>&1 | tee "$OUT/logs/engine-build.log"
     printf '%s\n' "$ENGINE_STAMP" > "$WORKROOT/engine-stamp"
-    tar -czf "$ENGINE_TARBALL" -C "$OUT" work/engine-derived work/engine-stamp evidence/Engine.xcresult
+    # [T-engine-cache-size] 只打包 Products，不打包 Build 中间产物：缓存命中的
+    # 判定只看 stamp + Products 目录，而 .o/.swiftmodule/CompilationCache 加起来
+    # 是几百 MB 到 1 GB 的死重量，压进 3GB 额度里会把 app 那份挤掉。
+    tar -czf "$ENGINE_TARBALL" -C "$OUT" \
+        work/engine-derived/Build/Products \
+        work/engine-stamp \
+        evidence/Engine.xcresult
     echo "Cached engine products as $(basename "$ENGINE_TARBALL")"
 }
 if [[ -f "$WORKROOT/engine-stamp" ]] && [[ "$(cat "$WORKROOT/engine-stamp")" == "$ENGINE_STAMP" ]] \
