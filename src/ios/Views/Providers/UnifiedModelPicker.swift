@@ -306,6 +306,10 @@ struct UnifiedModelPicker: View {
     @State private var collapsedInstanceIds: Set<String> = []
     @State private var collapseSeeded = false
     @State private var showCreateGroupSheet = false
+    /// The 多选 switch in the title bar. Turning it on opens the multi-select
+    /// picker whose checked models become one failover group: the router already
+    /// advances to the next member when the current one fails.
+    @State private var multiSelectToggle = false
     /// Presents the full Model Groups management page (Settings → Model Groups)
     /// on top of the picker via the "Edit" affordance in the group section header,
     /// so users can reconfigure groups without dismissing the picker and digging
@@ -914,6 +918,20 @@ struct UnifiedModelPicker: View {
                 .font(.body.weight(.semibold))
                 .disabled(selectedEntryIds.isEmpty)
             } else {
+                Toggle(isOn: $multiSelectToggle) {
+                    Text("多选")
+                        .font(.caption)
+                }
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .fixedSize()
+                .accessibilityLabel("多选：勾选多个模型组成故障转移组")
+                .onChange(of: multiSelectToggle) { on in
+                    if on {
+                        showCreateGroupSheet = true
+                        multiSelectToggle = false
+                    }
+                }
                 Button("Done") { dismiss() }
             }
         }
