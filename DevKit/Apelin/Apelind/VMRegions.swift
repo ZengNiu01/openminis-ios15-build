@@ -13,7 +13,7 @@ import Foundation
 /// Two views, because they answer different questions:
 ///   - `task_vm_info`: phys_footprint vs resident vs compressed. This is the
 ///     number the jetsam report quotes.
-///   - `mach_vm_region_recurse`: virtual size per vm tag, so MALLOC and IOKIT
+///   - `vm_region_recurse_64`: virtual size per vm tag, so MALLOC and IOKIT
 ///     can be told apart. Virtual size is NOT dirty memory — a large IOKIT
 ///     region with few dirty pages is reclaimable, which is exactly the
 ///     distinction that was missing.
@@ -40,10 +40,9 @@ enum VMRegions {
             out["physFootprintMB"] = round(Double(info.phys_footprint) / mb * 10) / 10
             out["residentMB"] = round(Double(info.resident_size) / mb * 10) / 10
             out["compressedMB"] = round(Double(info.compressed) / mb * 10) / 10
-            // wire_count is already in bytes on task_vm_info_data_t; the other
-            // two fields (internal / external) are not reliably present across
-            // SDKs, so they are left out rather than risking a compile error.
-            out["wiredMB"] = round(Double(info.wire_count) / mb * 10) / 10
+            // task_vm_info has no wire_count, and internal/external are not
+            // reliable across SDKs. The three above are the ones the jetsam
+            // report quotes, so those are what we publish.
         } else {
             out["taskInfoError"] = Int(kr)
         }
@@ -73,14 +72,14 @@ enum VMRegions {
         while guardCount < 200_000 {
             guardCount += 1
             var size: vm_size_t = 0
-            var depth: mach_msg_type_number_t = 0
+            var depth: natural_t = 0
             var info = vm_region_submap_info_data_64_t()
             var count = mach_msg_type_number_t(
                 MemoryLayout<vm_region_submap_info_data_64_t>.size / MemoryLayout<integer_t>.size
             )
             let kr = withUnsafeMutablePointer(to: &info) { pointer in
                 pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { rebound in
-                    mach_vm_region_recurse(mach_task_self_, &address, &size, &depth, rebound, &count)
+                    vm_region_recurse_64(mach_task_self_, &address, &size, &depth, rebound, &count)
                 }
             }
             if kr != KERN_SUCCESS || size == 0 { break }
