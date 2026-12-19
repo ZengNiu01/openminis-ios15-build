@@ -644,6 +644,13 @@ struct UnifiedModelPicker: View {
 
     var body: some View {
         List {
+            // [T-multi-pin] 多选模式下把勾中的模型置顶，一眼能看出这次选了什么。
+            // 不勾选时这个区整个不存在（selectedEntryIds 为空，或退出后重进时
+            // 没有回显），列表自然回到原来的分组排列。
+            if isMulti && !selectedEntryIds.isEmpty {
+                pinnedSelectionSection
+            }
+
             if let note = config.headerNote {
                 Section {
                     HStack(alignment: .top, spacing: 8) {
@@ -975,6 +982,34 @@ struct UnifiedModelPicker: View {
         if id.hasSuffix("/system-asr-online")  { return "asr-online" }
         if id.hasSuffix("/system-asr-offline") { return "asr-offline" }
         return ""   // bare sentinel / auto default
+    }
+
+    // MARK: - Pinned selection
+
+    /// 勾中的模型，按 id 排序保证位置稳定。
+    private var pinnedSelectedEntries: [ModelEntry] {
+        selectedEntryIds.sorted().compactMap { store.entry(for: $0) }
+    }
+
+    @ViewBuilder
+    private var pinnedSelectionSection: some View {
+        Section {
+            ForEach(pinnedSelectedEntries, id: \.id) { entry in
+                entryRow(entry)
+            }
+        } header: {
+            HStack(spacing: 6) {
+                Text(AppLocalized("已选"))
+                Spacer()
+                Text("\(selectedEntryIds.count)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .textCase(nil)
+        } footer: {
+            Text("点一下取消勾选，它就从这里移除。")
+                .font(.caption2)
+        }
     }
 
     // MARK: - Custom Combinations
