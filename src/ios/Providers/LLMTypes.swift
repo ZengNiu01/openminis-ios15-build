@@ -1097,6 +1097,10 @@ struct SessionModelBinding: Codable, Hashable {
     let sessionId: String
     var primarySource: SessionModelSource
     var subModelSource: SessionModelSource?
+    /// Entries picked with the 多选 switch, in order. Temporary by design: the
+    /// picker writes them here so the ticks survive reopening the sheet, and
+    /// nothing is ever added to the model group store.
+    var temporaryEntries: [String]? = nil
 }
 
 // MARK: - Session Inference Config

@@ -45,6 +45,10 @@ struct SessionModelPicker: View {
     }
 
     var body: some View {
+        // Wrapped so the picker's toolbar (and with it the 多选 switch) exists.
+        // Without a navigation container the toolbar never renders, which is why
+        // the two long-press entries had no multi-select switch.
+        MinisNavigationStack {
         UnifiedModelPicker(config: .init(
             title: "Choose Model",
             mode: .single,
@@ -54,8 +58,10 @@ struct SessionModelPicker: View {
             currentGroupId: { [self] in currentGroupId },
             onSelect: { entry in handleEntryTap(entry) },
             onSelectGroup: { group in handleGroupTap(group) },
-            onSelectInGroup: { entry, group in handleEntryTap(entry, inGroup: group) }
+            onSelectInGroup: { entry, group in handleEntryTap(entry, inGroup: group) },
+            onAddMulti: { ids in handleMultiAdd(ids) }
         ))
+        }
         .alert(
             AppLocalized("This model may not work as an Agent"),
             isPresented: Binding(
@@ -81,6 +87,25 @@ struct SessionModelPicker: View {
         } message: { selection in
             Text(AppLocalized("\(selection.entry.model.displayName) outputs \(selection.modalityLabel) and usually can't drive an Agent task. Pick a text-output model for the session, or add this model to Available Models in Agent Loop so the agent can call it via minis-model-use when it needs to generate \(selection.modalityLabel)."))
         }
+    }
+
+    // MARK: - Temporary multi-select
+
+    /// Add from tick mode. The ids become the session's temporary entry list:
+    /// kept on the binding so the next picker open shows them ticked again, but
+    /// never written as a model group. Order is the picker's — sorted by id.
+    private func handleMultiAdd(_ ids: Set<String>) {
+        guard !ids.isEmpty else { dismiss(); return }
+        let sid = sessionId ?? ""
+        guard !sid.isEmpty else { dismiss(); return }
+        var binding = store.binding(for: sid) ?? SessionModelBinding(
+            sessionId: sid,
+            primarySource: .directEntry(modelEntryId: ids.sorted().first!),
+            subModelSource: nil
+        )
+        binding.temporaryEntries = ids.sorted()
+        store.setBinding(binding, for: sid)
+        dismiss()
     }
 
     // MARK: - Non-text output guard

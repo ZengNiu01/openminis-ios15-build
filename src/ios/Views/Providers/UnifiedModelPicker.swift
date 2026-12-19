@@ -306,9 +306,10 @@ struct UnifiedModelPicker: View {
     @State private var collapsedInstanceIds: Set<String> = []
     @State private var collapseSeeded = false
     @State private var showCreateGroupSheet = false
-    /// The 多选 switch in the title bar. Turning it on opens the multi-select
-    /// picker whose checked models become one failover group: the router already
-    /// advances to the next member when the current one fails.
+    /// The 多选 switch in the title bar. Turning it on switches the list into
+    /// tick mode: rows show circles, checked ids collect in `selectedEntryIds`,
+    /// and Add hands them to `onAddMulti` once. Nothing is written to the model
+    /// group store, so a temporary pick leaves no new group behind.
     @State private var multiSelectToggle = false
     /// Presents the full Model Groups management page (Settings → Model Groups)
     /// on top of the picker via the "Edit" affordance in the group section header,
@@ -387,7 +388,7 @@ struct UnifiedModelPicker: View {
         return "\(config.title)|\(config.mode)|\(prefs)|\(hasFilter)|\(existing.hashValue)|\(systemVoiceRoster.revision)|\(ProviderModelRecency.revision)"
     }
 
-    private var isMulti: Bool { config.mode == .multi }
+    private var isMulti: Bool { config.mode == .multi || multiSelectToggle }
 
     // MARK: - Candidate Filtering
 
@@ -925,12 +926,11 @@ struct UnifiedModelPicker: View {
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .fixedSize()
-                .accessibilityLabel("多选：勾选多个模型组成故障转移组")
+                .accessibilityLabel("多选：勾选多个模型临时用于本会话")
                 .onChange(of: multiSelectToggle) { on in
-                    if on {
-                        showCreateGroupSheet = true
-                        multiSelectToggle = false
-                    }
+                    // 只是切换勾选模式，不再弹建组页。勾中的模型由 Add 一次性
+                    // 交给 onAddMulti，不落成任何分组。
+                    if !on { selectedEntryIds.removeAll() }
                 }
                 Button("Done") { dismiss() }
             }
