@@ -4,7 +4,9 @@ import SwiftUI
 /// Presented by the status strip's lightning button. All controls use the live
 /// execution coordinator; closing this sheet never interrupts a run.
 @MainActor struct ChatRunControlPanel: View {
-    @ObservedObject var vm: AIChatViewModel
+    /// Not observed on purpose: a thinking stream rewrites vm.messages every
+    /// ~0.3 s, which re-evaluated every card in this sheet on each tick.
+    let vm: AIChatViewModel
     @ObservedObject private var execution = ChatExecutionControl.shared
     @ObservedObject private var jobs = AgentJobRegistry.shared
     @ObservedObject private var health = SessionConnectionHealth.shared
@@ -23,6 +25,7 @@ import SwiftUI
     /// is what made scrolling drop frames. Durations no longer tick live; the
     /// refresh button re-reads them.
     @State private var panelNow = Date()
+    @State private var cachedTools: [AssistantBlock] = []
     /// The same defaults key MinisCue reads, so a flip here takes effect on the
     /// very next banner without a restart.
     @AppStorage("minis.shortCues.enabled") private var shortCuesEnabled = true
@@ -31,7 +34,7 @@ import SwiftUI
         NavigationView {
             let snapshot = ChatRunStatusMetrics.snapshot(vm: vm,
                 connection: vm.sessionId.map { health.status($0) }, now: panelNow)
-            let tools = currentTools
+            let tools = cachedTools
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     overview(snapshot)
@@ -49,12 +52,12 @@ import SwiftUI
                 .frame(maxWidth: .infinity)
             }
             .background(panelBackground.ignoresSafeArea())
-            .onAppear { panelNow = Date() }
+            .onAppear { panelNow = Date(); cachedTools = currentTools }
             .navigationTitle("任务详情")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button { panelNow = Date() } label: { Image(systemName: "arrow.clockwise") }
+                    Button { panelNow = Date(); cachedTools = currentTools } label: { Image(systemName: "arrow.clockwise") }
                         .accessibilityLabel("刷新任务详情")
                 }
                 ToolbarItem(placement: .confirmationAction) {
