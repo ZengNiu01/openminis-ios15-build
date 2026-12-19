@@ -1,9 +1,9 @@
-# Codemagic CI configuration for the Minis 1.15.28 release.
+# Codemagic CI configuration for the Minis 1.15.29 release.
 # It runs the same macOS coordinator the GitHub workflow uses; no GitHub
 # Actions minutes or account billing are involved.
 workflows:
   minis-ios15-patch2:
-    name: Minis 1.15.28 DEB
+    name: Minis 1.15.29 DEB
     instance_type: mac_mini_m2
     max_build_duration: 120
     environment:
@@ -11,7 +11,7 @@ workflows:
       vars:
         CLOUD_BOOTSTRAP: roothide
         CLOUD_MINIMUM_IOS: "15.0"
-        CLOUD_PACKAGE_VERSION: "1.15.28"
+        CLOUD_PACKAGE_VERSION: "1.15.29"
         # Engine products are exported/imported so a UI-only change skips the
         # whole Apelin compile+link. Keyed by cloud-build.sh's engine stamp.
         MINIS_ENGINE_CACHE: cloud-output/engine-cache
@@ -26,7 +26,7 @@ workflows:
     cache:
       cache_paths:
         # CompilationCache.noindex follows -derivedDataPath, so it sits inside
-        # our own DerivedData. It is real: the 1.15.28 build printed
+        # our own DerivedData. It is real: the 1.15.29 build printed
         # "compilation cache: 798M at .../app-derived/CompilationCache.noindex".
         # Codemagic still saved nothing, and the docs' examples are all absolute
         # paths (~/Library/...), so spell these as absolute too.
