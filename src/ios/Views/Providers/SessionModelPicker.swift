@@ -125,14 +125,22 @@ struct SessionModelPicker: View {
     /// 新组合（有待填空位就填进去）。空勾不算变化，避免清空也生成空组合。
     private func handleMultiClose(_ ids: Set<String>) {
         let sid = sessionId ?? ""
-        guard !sid.isEmpty, !ids.isEmpty else { return }
+        guard !sid.isEmpty else { return }
+        // [T-combo-clear-on-empty] 全部取消勾选也要写回，否则旧的 temporaryEntries
+        // 会继续当失败转移链用、下次开面板还会把旧勾种回来。
+        guard !ids.isEmpty else {
+            if var b = store.binding(for: sid) {
+                b.temporaryEntries = []
+                store.setBinding(b, for: sid)
+            }
+            store.setCustomSlotPending(false, for: sid)
+            return
+        }
         let previous = Set(store.binding(for: sid)?.temporaryEntries ?? [])
         // 先记录勾选：即使这次不生成组合，重开面板仍要回显。
-        var binding = store.binding(for: sid) ?? SessionModelBinding(
-            sessionId: sid,
-            primarySource: .directEntry(modelEntryId: ids.sorted().first!),
-            subModelSource: nil
-        )
+        // [T-combo-no-fake-binding] 没有 binding 时不要凭空造 directEntry ——
+        // 那会把会话主模型改成「按 id 字典序第一个」勾选项，把勾选顺序意图丢掉。
+        guard var binding = store.binding(for: sid) else { return }
         binding.temporaryEntries = ids.sorted()
         store.setBinding(binding, for: sid)
         guard previous != ids else { return }

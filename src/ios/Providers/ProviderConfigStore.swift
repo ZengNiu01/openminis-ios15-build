@@ -2386,46 +2386,69 @@ final class ProviderConfigStore: ObservableObject {
     }
 
     // MARK: - Custom combinations (多选临时组合，按会话独立)
+    //
+    // [T-combo-bucket-isolation] 本地桶与全局桶必须分开读写。
+    //
+    // 之前的写法把 customCombinations(for:) 的合并结果（local + global）读出来、
+    // 改动后整串写回本地桶，于是：
+    //   · 点一次「新增空组合」就把每条全局组合复制进本地桶 → 卡片成对重复；
+    //   · 5 条上限把全局组合也数进去，截断时反而删掉用户的本地组合；
+    //   · 删全局组合只从合并数组里删，全局桶没动 → 卡片原地复活；
+    //   · 改全局组合名只改到本地副本 → 出现同 id 两张卡。
+    // 现在每个写方法只动自己那个桶。
 
-    /// 这个会话的常用组合，最多 5 条，最新在前。
+    /// 合并视图（只读）：本会话的在前，全局的在后。UI 用这个。
     func customCombinations(for sessionId: String) -> [CustomModelCombination] {
         let local = config.sessionCustomCombinations[sessionId] ?? []
         return local + config.globalCustomCombinations
     }
 
+    /// 只读本地桶。所有"写回本地"的操作都必须从这里起手。
+    private func localCombinations(for sessionId: String) -> [CustomModelCombination] {
+        config.sessionCustomCombinations[sessionId] ?? []
+    }
+
+    private func setLocalCombinations(_ combos: [CustomModelCombination], for sessionId: String) {
+        config.sessionCustomCombinations[sessionId] = combos
+    }
+
     /// 切换某条组合的「全局」开关：打开移到全局桶，关掉移回本会话桶。
     func setCustomCombinationGlobal(id: String, global: Bool, for sessionId: String) {
         if global {
-            guard var combo = (config.sessionCustomCombinations[sessionId] ?? []).first(where: { $0.id == id }) else { return }
-            var local = config.sessionCustomCombinations[sessionId] ?? []
+            var local = localCombinations(for: sessionId)
+            guard var combo = local.first(where: { $0.id == id }) else { return }
             local.removeAll { $0.id == id }
             combo.isGlobal = true
-            config.sessionCustomCombinations[sessionId] = local
+            setLocalCombinations(local, for: sessionId)
+            // 同一 id 若已在全局桶（复制事故遗留），先清掉再追加。
+            config.globalCustomCombinations.removeAll { $0.id == id }
             config.globalCustomCombinations.append(combo)
         } else {
             guard let i = config.globalCustomCombinations.firstIndex(where: { $0.id == id }) else { return }
             var combo = config.globalCustomCombinations.remove(at: i)
             combo.isGlobal = false
-            var local = config.sessionCustomCombinations[sessionId] ?? []
+            var local = localCombinations(for: sessionId)
+            local.removeAll { $0.id == id }
             local.insert(combo, at: 0)
-            config.sessionCustomCombinations[sessionId] = local
+            setLocalCombinations(local, for: sessionId)
         }
         save()
     }
+
     /// 这个会话是否留了一个待填空位。
     func customSlotPending(for sessionId: String) -> Bool {
         config.sessionCustomSlotPending[sessionId] ?? false
     }
 
     func setCustomSlotPending(_ on: Bool, for sessionId: String) {
-        var combos = customCombinations(for: sessionId)
+        var combos = localCombinations(for: sessionId)
         if on {
             guard combos.allSatisfy({ !$0.entryIds.isEmpty }) else { return }
             combos.append(CustomModelCombination(name: "自定义组合", entryIds: []))
         } else {
             combos.removeAll { $0.entryIds.isEmpty }
         }
-        config.sessionCustomCombinations[sessionId] = combos
+        setLocalCombinations(combos, for: sessionId)
         config.sessionCustomSlotPending[sessionId] = on
         save()
     }
@@ -2439,12 +2462,14 @@ final class ProviderConfigStore: ObservableObject {
         for id in entryIds where !unique.contains(id) { unique.append(id) }
         guard !unique.isEmpty else { return false }
 
-        var combos = customCombinations(for: sessionId)
+        var combos = localCombinations(for: sessionId)
         let slotIndex = combos.firstIndex { $0.entryIds.isEmpty }
-        let dupeGlobal = config.globalCustomCombinations.contains { $0.entryIds == unique }
-        if dupeGlobal || combos.contains(where: { !$0.entryIds.isEmpty && $0.entryIds == unique }) {
+        // 查重覆盖两个桶（同一条链不该在全局和本地各存一份）。
+        let dupeGlobal = config.globalCustomCombinations.contains { Set($0.entryIds) == Set(unique) }
+        let dupeLocal = combos.contains { !$0.entryIds.isEmpty && Set($0.entryIds) == Set(unique) }
+        if dupeGlobal || dupeLocal {
             if let slotIndex { combos.remove(at: slotIndex) }
-            config.sessionCustomCombinations[sessionId] = combos
+            setLocalCombinations(combos, for: sessionId)
             config.sessionCustomSlotPending[sessionId] = false
             save()
             return false
@@ -2452,37 +2477,47 @@ final class ProviderConfigStore: ObservableObject {
         if let slotIndex {
             combos[slotIndex].entryIds = unique
             combos[slotIndex].createdAt = Date()
-            config.sessionCustomCombinations[sessionId] = combos
+            setLocalCombinations(combos, for: sessionId)
             config.sessionCustomSlotPending[sessionId] = false
             save()
             return true
         }
         combos.insert(CustomModelCombination(name: name, entryIds: unique), at: 0)
+        // 5 条上限只约束本地桶，全局组合不占名额。
         let empties = combos.filter { $0.entryIds.isEmpty }
         var filled = combos.filter { !$0.entryIds.isEmpty }
         if filled.count > 5 {
             filled.sort { $0.createdAt > $1.createdAt }
             filled = Array(filled.prefix(5))
         }
-        config.sessionCustomCombinations[sessionId] = filled + empties
+        setLocalCombinations(filled + empties, for: sessionId)
         config.sessionCustomSlotPending[sessionId] = false
         save()
         return true
     }
 
     func removeCustomCombination(id: String, for sessionId: String) {
-        var combos = customCombinations(for: sessionId)
+        // 两个桶都要删：卡片可能来自任意一个。
+        config.globalCustomCombinations.removeAll { $0.id == id }
+        var combos = localCombinations(for: sessionId)
         combos.removeAll { $0.id == id }
-        config.sessionCustomCombinations[sessionId] = combos
+        setLocalCombinations(combos, for: sessionId)
         save()
     }
 
     func renameCustomCombination(id: String, name: String, for sessionId: String) {
-        var combos = customCombinations(for: sessionId)
-        guard let i = combos.firstIndex(where: { $0.id == id }) else { return }
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        combos[i].name = trimmed.isEmpty ? "自定义组合" : trimmed
-        config.sessionCustomCombinations[sessionId] = combos
+        let finalName = trimmed.isEmpty ? "自定义组合" : trimmed
+        // 先看全局桶；改名只改那一份，不复制。
+        if let gi = config.globalCustomCombinations.firstIndex(where: { $0.id == id }) {
+            config.globalCustomCombinations[gi].name = finalName
+            save()
+            return
+        }
+        var combos = localCombinations(for: sessionId)
+        guard let i = combos.firstIndex(where: { $0.id == id }) else { return }
+        combos[i].name = finalName
+        setLocalCombinations(combos, for: sessionId)
         save()
     }
 

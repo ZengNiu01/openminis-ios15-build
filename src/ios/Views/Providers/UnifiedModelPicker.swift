@@ -952,28 +952,50 @@ struct UnifiedModelPicker: View {
             }
         }
         ToolbarItem(placement: .navigationBarTrailing) {
-            if isMulti {
-                Button("Add (\(selectedEntryIds.count))") {
-                    config.onAddMulti?(selectedEntryIds)
-                    dismiss()
-                }
-                .font(.body.weight(.semibold))
-                .disabled(selectedEntryIds.isEmpty)
-            } else {
-                Toggle(isOn: $multiSelectToggle) {
+            // [T-multi-toggle-always] 开关在多选模式下也必须在 —— 之前它只在
+            // 单选分支里渲染，一切到多选右上角只剩「添加(N)」，没有任何入口能
+            // 关回去，用户只能关掉面板重开。现在开关常驻，多选时和「添加」并排。
+            HStack(spacing: 10) {
+                // 显示值取自 isMulti：.multi 模式下开关必须是「开」，
+                // 否则列表在勾选态而开关显示关，拨一下会把勾选清掉。
+                Toggle(isOn: Binding(
+                    get: { isMulti },
+                    set: { on in
+                        guard config.mode == .single else { return }
+                        multiSelectToggle = on
+                        if !on {
+                            selectedEntryIds.removeAll()
+                            selectedComboId = nil
+                        }
+                    }
+                )) {
                     Text("多选")
                         .font(.caption)
                 }
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .fixedSize()
+                .disabled(config.mode == .multi)
                 .accessibilityLabel("多选：勾选多个模型临时用于本会话")
                 .onChange(of: multiSelectToggle) { on in
                     // 只是切换勾选模式，不再弹建组页。勾中的模型由 Add 一次性
-                    // 交给 onAddMulti，不落成任何分组。
-                    if !on { selectedEntryIds.removeAll() }
+                    // 交给 onAddMulti，不落成任何分组。关掉开关即退出多选，
+                    // 勾选一并清空，回到单选列表。
+                    if !on {
+                        selectedEntryIds.removeAll()
+                        selectedComboId = nil
+                    }
                 }
-                Button("Done") { dismiss() }
+                if isMulti {
+                    Button("Add (\(selectedEntryIds.count))") {
+                        config.onAddMulti?(selectedEntryIds)
+                        dismiss()
+                    }
+                    .font(.body.weight(.semibold))
+                    .disabled(selectedEntryIds.isEmpty)
+                } else {
+                    Button("Done") { dismiss() }
+                }
             }
         }
     }
@@ -1014,7 +1036,7 @@ struct UnifiedModelPicker: View {
                     customCombinationCard(combo)
                 }
                 // 只有满 5 条才给「新增」：不满时退出自动生成，用不上占位。
-                if combos.filter({ !$0.entryIds.isEmpty }).count >= 5 {
+                if combos.filter({ !$0.isGlobal && !$0.entryIds.isEmpty }).count >= 5 {
                     Button {
                         config.onAddCustomSlot?()
                     } label: {
@@ -1028,7 +1050,7 @@ struct UnifiedModelPicker: View {
                 HStack {
                     Text("自定义组合")
                     Spacer()
-                    Text("\(combos.count)/5")
+                    Text("\(combos.filter { !$0.isGlobal }.count)/5")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -1047,25 +1069,53 @@ struct UnifiedModelPicker: View {
         let selected = selectedComboId == combo.id
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 20))
-                    .foregroundStyle(selected ? Color.accentColor : Color(UIColor.tertiaryLabel))
-                if renamingComboId == combo.id {
-                    TextField("组合名称", text: $renameDraft)
-                        .textFieldStyle(.roundedBorder)
-                        .font(.subheadline)
-                        .onSubmit { commitComboRename(combo.id) }
-                    Button("完成") { commitComboRename(combo.id) }
-                        .font(.caption)
-                } else {
-                    Text(combo.name)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(Color(UIColor.label))
-                    Text("\(combo.entryIds.count) 个模型")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                // [T-combo-tap-region] 可点区只包「勾选圈 + 名字 + 数量」。
+                // 之前整行套 contentShape + onTapGesture，改名框旁的「完成」
+                // 按钮点下去会冒泡成「勾选这条组合」，重命名根本提交不了。
+                HStack(spacing: 8) {
+                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                        .font(.system(size: 20))
+                        .foregroundStyle(selected ? Color.accentColor : Color(UIColor.tertiaryLabel))
+                    if renamingComboId == combo.id {
+                        TextField("组合名称", text: $renameDraft)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.subheadline)
+                            .onSubmit { commitComboRename(combo.id) }
+                        Button("完成") { commitComboRename(combo.id) }
+                            .font(.caption)
+                    } else {
+                        Text(combo.name)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(Color(UIColor.label))
+                        Text("\(combo.entryIds.count) 个模型")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
                 }
-                Spacer()
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    // 改名进行中整行不响应，避免点到输入框/完成按钮时误选组合。
+                    guard renamingComboId == nil else { return }
+                    guard config.mode == .single else { return }
+                    if selectedComboId == combo.id {
+                        selectedComboId = nil
+                        selectedEntryIds = []
+                        return
+                    }
+                    // [T-combo-single-entry] 单模型组合等于「直接选这一个模型」，
+                    // 要走真正的选择，而不是把它勾上又不点亮组合。
+                    if combo.entryIds.count == 1,
+                       let eid = combo.entryIds.first,
+                       let e = store.entry(for: eid) {
+                        config.onSelect?(e)
+                        if config.dismissOnSelect { dismiss() }
+                        return
+                    }
+                    multiSelectToggle = true
+                    selectedEntryIds = Set(combo.entryIds)
+                    selectedComboId = combo.id
+                }
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) {
                         if expandedComboIds.contains(combo.id) { expandedComboIds.remove(combo.id) }
@@ -1089,6 +1139,18 @@ struct UnifiedModelPicker: View {
                 .toggleStyle(.switch)
                 .scaleEffect(0.7)
                 .accessibilityLabel("全局：让所有会话都能用这条组合")
+                // [T-combo-rename-button] 明确的改名入口。之前只有长按标题，
+                // 没有任何提示，等于藏起来了。
+                Button {
+                    renamingComboId = combo.id
+                    renameDraft = combo.name
+                } label: {
+                    Image(systemName: "pencil")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("重命名这条组合")
                 Button(role: .destructive) {
                     config.onRemoveCustomCombination?(combo.id)
                     if selectedComboId == combo.id { selectedComboId = nil }
@@ -1098,19 +1160,6 @@ struct UnifiedModelPicker: View {
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
-            }
-            .contentShape(Rectangle())
-            .onTapGesture {
-                guard config.mode == .single else { return }
-                if selectedComboId == combo.id {
-                    selectedComboId = nil
-                    selectedEntryIds = []
-                    return
-                }
-                multiSelectToggle = true
-                selectedEntryIds = Set(combo.entryIds)
-                // 单模型组合不点亮：那种情况等同于「直接选这一个模型」。
-                selectedComboId = combo.entryIds.count > 1 ? combo.id : nil
             }
             .onLongPressGesture {
                 guard config.mode == .single else { return }
@@ -1917,6 +1966,7 @@ struct UnifiedModelPicker: View {
         } else {
             selectedEntryIds.insert(entryId)
         }
+        selectedComboId = inferredComboId(for: selectedEntryIds)
     }
 
     // MARK: - Cache-first loading [T-picker-cache-first]

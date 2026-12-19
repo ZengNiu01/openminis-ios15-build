@@ -6,6 +6,10 @@ private let logger = AppLogger(category: "AIChatVM")
 // Original attempt is not a retry. Seven retries wait 65 seconds in total.
 enum ChatPauseRecoveryPolicy {
     static let delays = [5, 5, 10, 5, 10, 20, 10]
+    /// [T-combo-retry-3] 自定义组合（多选）场景的阶梯：3 次、共 20 秒。
+    /// 组合本身有多个候选，在这里死等 65 秒远不如早点换下一个模型 ——
+    /// 换一个通常立刻就能出结果。
+    static let combinationDelays = [5, 5, 10]
 }
 
 // BEGIN ChatRateLimitRetryState
@@ -261,15 +265,31 @@ extension AIChatViewModel {
     /// an empty response carries no status code, and switching models does not
     /// fix any of them — those keep the full 3/5/10/15/30s ladder. Explicit
     /// throttling has its separate shared 5 x 5s budget before any strategy.
-    nonisolated static func retryDelaysFor(error: Error, hasGroup: Bool) -> [Int] {
+    /// 重试阶梯的选择：
+    /// - 组合/多选（hasCombination == true）：固定 3 次（5/5/10），早点换下一个
+    /// - 普通分组 + 服务端 5xx：短阶梯
+    /// - 其余：完整 7 次
+    nonisolated static func retryDelaysFor(error: Error, hasGroup: Bool,
+                                          hasCombination: Bool = false) -> [Int] {
+        if hasCombination { return ChatPauseRecoveryPolicy.combinationDelays }
         guard hasGroup, (error as? LLMError)?.isServerCapacityTransient == true else {
             return retryDelays
         }
         return serverCapacityRetryDelays
     }
 
-    nonisolated func retryDelaysFor(error: Error, hasGroup: Bool) -> [Int] {
-        Self.retryDelaysFor(error: error, hasGroup: hasGroup)
+    nonisolated func retryDelaysFor(error: Error, hasGroup: Bool,
+                                    hasCombination: Bool = false) -> [Int] {
+        Self.retryDelaysFor(error: error, hasGroup: hasGroup, hasCombination: hasCombination)
+    }
+
+    /// 当前会话是不是「自定义组合」场景（temporaryEntries 有多于一条）。
+    /// fallback 候选也走同一判据，确保「3 次重试」与「切下一个」用同一份事实。
+    var isCombinationContext: Bool {
+        guard let sid = sessionId,
+              let temps = ProviderConfigStore.shared.binding(for: sid)?.temporaryEntries
+        else { return false }
+        return temps.count > 1
     }
 
     func streamWithAutoRetry(
@@ -739,7 +759,8 @@ extension AIChatViewModel {
                         tools: tools,
                         maxTokens: dynamicMaxTokens(provider: currentProvider, model: retryModel, lastContextTokens: lastContextTokens),
                         chatMessage: chatMessage,
-                        delays: retryDelaysFor(error: error, hasGroup: hasFallbackTarget),
+                        delays: retryDelaysFor(error: error, hasGroup: hasFallbackTarget,
+                                               hasCombination: isCombinationContext),
                         entryId: currentEntryId,
                         rateLimitState: rateLimitState
                     )
