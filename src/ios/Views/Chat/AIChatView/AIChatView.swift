@@ -858,15 +858,28 @@ struct AIChatView: View {
     /// [T-stow-split-button] 左上角开关：并排显示会话列表 / 收起回全屏。
     /// 走的是与右滑停靠同一套状态（stowDocked + ChatStowState），所以两条
     /// 路径的视觉与行为完全一致。
+    /// 收起停靠、回全屏。三条路径共用：点左上角开关、点那一条会话页、左拉。
+    private func exitStow() {
+        guard stowDocked else { return }
+        withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
+            stowDocked = false
+            swipeBackOffset = 0
+        }
+        ChatStowState.shared.setStowed(false, width: 0)
+    }
+
     @ViewBuilder
     private var stowSplitButton: some View {
         Button {
-            let on = !stowDocked
+            if stowDocked {
+                exitStow()
+                return
+            }
             withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
-                stowDocked = on
+                stowDocked = true
                 swipeBackOffset = 0
             }
-            ChatStowState.shared.setStowed(on, width: on ? stowWidth : 0)
+            ChatStowState.shared.setStowed(true, width: stowWidth)
         } label: {
             // sidebar.left 没有 fill 变体，用着色表达「已并排」，
             // 而不是 .symbolVariant(.fill)（那会静默回退成原图，看不出状态）。
@@ -2009,6 +2022,16 @@ struct AIChatView: View {
             // 左边缘位置不变，所以看不出跳变。
             .frame(width: stowDocked ? max(0, UIScreen.main.bounds.width - stowWidth) : nil)
             .frame(maxWidth: .infinity, alignment: .trailing)
+            // [T-stow-tap-expand] 停靠时会话页只剩一条，点它任意位置就回全屏
+            // （和往左拉同一个出口）。用 simultaneousGesture 的 TapGesture，
+            // 不抢第二档的 DragGesture —— 点与拉互不干扰。
+            .overlay {
+                if stowDocked {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .simultaneousGesture(TapGesture().onEnded { exitStow() })
+                }
+            }
             .offset(x: stowDocked ? 0 : swipeBackOffset)
             // [T-swipe-back-interactive] 交互式右滑返回：整页跟着手指走，拖回
             // 原位松手就取消，滑过大约三分之一屏宽或有足够速度才真的返回。
@@ -2041,11 +2064,7 @@ struct AIChatView: View {
                             }
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { dismiss() }
                         } else {
-                            withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
-                                stowDocked = false
-                                swipeBackOffset = 0
-                            }
-                            ChatStowState.shared.setStowed(false, width: 0)
+                            exitStow()
                         }
                     }
             )
