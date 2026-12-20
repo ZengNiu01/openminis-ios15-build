@@ -63,22 +63,14 @@ extension ContentView {
             let n = SoulStore.cachedMetadata.name
             soulName = n.isEmpty ? "Minis" : n
         }
-        // [T-chat-stow] 会话页停靠时它盖住屏幕右侧那一条，列表并不知道。
-        // 按广播出来的占用宽度把内容整体往左让，底部那排圆钮与右侧操作就不会
-        // 被压在残余后面。全屏时 occupiedWidth 为 0，等同于没有这一行。
-        // [T-stow-split] 光靠 padding 不够：padding 只把内容整体左移，不缩小
-        // 内容可用宽度。底部那排圆钮是 GeometryReader + .position() 绝对定位
-        // （DevelopmentFloatingActions 的 companionCenter / width - companionCenter），
-        // 拿到的仍是全宽，贴在右侧的那两颗就被会话页盖掉一半，看起来是「被裁」
-        // 而不是「缩进」。先 frame 真正收窄，再 padding 让出那一条。
-        // occupiedWidth 是「列表露出的宽度」，所以内容就按它收窄，
-        // 右侧再让出剩下的部分。上一版把两个值写反了（内容用 W - occupied），
-        // 列表反而按会话页的宽度排版。
-        .frame(width: stowState.occupiedWidth > 0 ? stowState.occupiedWidth : nil,
+        // [T-stow-split-sidebar] 停靠时收窄列表内容（行、底部圆钮按新宽度
+        // 重排）。注意不能收缩外层 NavigationStack —— 那会连 push 的会话页
+        // 一起缩。导航栏里的按钮由 SidebarToolbar 自己往左让。
+        .frame(width: stowState.occupiedWidth > 0
+               ? max(0, UIScreen.main.bounds.width - stowState.occupiedWidth)
+               : nil,
                alignment: .leading)
-        .padding(.trailing, stowState.occupiedWidth > 0
-                 ? max(0, UIScreen.main.bounds.width - stowState.occupiedWidth)
-                 : 0)
+        .padding(.trailing, 0)
     }
 
     /// Plain List with NavigationLink for stack (iPhone) layout.

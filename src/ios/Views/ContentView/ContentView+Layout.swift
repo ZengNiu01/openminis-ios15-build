@@ -90,6 +90,10 @@ extension ContentView {
                     }
                 }
         }
+        // [T-stow-split-sidebar] 不要在这里收窄整个 NavigationStack：
+        // 它的 root 是列表、push 的页面是会话，同一个栈。缩它就是连会话页
+        // 一起缩，会话页那套「缩到 16% 再右移」会算错基准。列表的收窄在
+        // sessionList 内部做，导航栏里的按钮各自往外让。
     }
 
     // MARK: - Detail View

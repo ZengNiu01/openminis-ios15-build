@@ -236,6 +236,11 @@ struct AIChatView: View {
     /// 停靠时让给列表的宽度。参考图的实测比例：列表 ≈84%、会话 ≈16%。
     private static let stowFraction: CGFloat = 0.84
     private var stowWidth: CGFloat { UIScreen.main.bounds.width * Self.stowFraction }
+    /// 会话页自己占住的宽度（= 屏宽 - 让给列表的那部分）。广播给列表用这个：
+    /// 列表拿它算自己该多宽，导航栏才会跟着收窄。
+    private var occupiedByChat: CGFloat {
+        max(0, UIScreen.main.bounds.width - stowWidth)
+    }
     @State var inputFocused: Bool = false
     /// [T-in-chat-search] The search bar is open (mirrors vm.chatSearch.isActive):
     /// it shows under the navigation bar and the composer is hidden.
@@ -881,7 +886,7 @@ struct AIChatView: View {
                 stowDocked = true
                 swipeBackOffset = 0
             }
-            ChatStowState.shared.setStowed(true, width: stowWidth)
+            ChatStowState.shared.setStowed(true, width: occupiedByChat)
         } label: {
             // sidebar.left 没有 fill 变体，用着色表达「已并排」，
             // 而不是 .symbolVariant(.fill)（那会静默回退成原图，看不出状态）。
@@ -2132,7 +2137,7 @@ struct AIChatView: View {
                         stowDocked = true
                         swipeBackOffset = 0
                     }
-                    ChatStowState.shared.setStowed(true, width: stow)
+                    ChatStowState.shared.setStowed(true, width: width - stow)
                 } else {
                     withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
                         swipeBackOffset = 0
@@ -2152,8 +2157,9 @@ struct AIChatView: View {
 final class ChatStowState: ObservableObject {
     static let shared = ChatStowState()
     @Published private(set) var stowed = false
-    /// 停靠时**列表露出的宽度**（= 列表可见宽度；会话页占剩下的部分）。
-    /// 全屏时为 0。列表拿它当自己的内容宽度用。
+    /// 停靠时**会话页占住的宽度**（= 屏宽 - 列表露出的宽度）。
+    /// 列表用 `W - occupiedWidth` 收窄自己 —— 注意是整个 NavigationStack 收窄，
+    /// 这样它自己的导航栏（标题、右上按钮）才会一起变窄，不被会话页盖住。
     @Published private(set) var occupiedWidth: CGFloat = 0
 
     func setStowed(_ on: Bool, width: CGFloat) {
