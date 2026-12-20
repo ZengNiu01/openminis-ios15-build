@@ -321,6 +321,8 @@ struct UnifiedModelPicker: View {
     @State private var selectedEntryIds: Set<String> = []
     /// 勾选的点击顺序。temporaryEntries 用它做故障转移顺序，所以不能用 Set。
     @State private var selectionOrder: [String] = []
+    /// 打开面板那一刻已有的勾选。列表只按它置顶，勾选过程中不动。
+    @State private var pinnedEntryIds: Set<String> = []
     @State private var expandedGroupIds: Set<String> = []
     @State private var collapsedInstanceIds: Set<String> = []
     @State private var collapseSeeded = false
@@ -564,14 +566,14 @@ struct UnifiedModelPicker: View {
         // whole pass during view evaluation.
         let query = debouncedSearch.lowercased()
         guard !query.isEmpty else {
-            // [T-multi-pin-group] 勾中的模型提到各自分组的最前面，其余保持原
-            // 顺序。取消勾选就回到原来位置 —— 顺序完全由 selectedEntryIds 推
-            // 出，不在缓存里留任何状态。搜索时保持相关性排序，不做这个前置。
-            guard isMulti, !selectedEntryIds.isEmpty else { return base }
+            // [T-multi-pin-on-open] 置顶只看「本次打开面板时已有的勾选」。
+            // 勾选过程中列表不再跳动 —— 刚勾上的模型留在原位，下次进来才
+            // 提到各自分组最前面。搜索时保持相关性排序，不做这个前置。
+            guard isMulti, !pinnedEntryIds.isEmpty else { return base }
             return base.map { item in
-                let pinned = item.entries.filter { selectedEntryIds.contains($0.id) }
+                let pinned = item.entries.filter { pinnedEntryIds.contains($0.id) }
                 guard !pinned.isEmpty else { return item }
-                let rest = item.entries.filter { !selectedEntryIds.contains($0.id) }
+                let rest = item.entries.filter { !pinnedEntryIds.contains($0.id) }
                 return (item.instance, pinned + rest)
             }
         }
@@ -800,6 +802,7 @@ struct UnifiedModelPicker: View {
                 multiSelectToggle = true
                 selectedEntryIds = seed
                 selectionOrder = config.initialSelectionOrder ?? seed.sorted()
+                pinnedEntryIds = seed
                 selectedComboId = inferredComboId(for: seed)
             }
             loadSections()
