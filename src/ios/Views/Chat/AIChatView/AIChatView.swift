@@ -2125,6 +2125,14 @@ struct AIChatView: View {
                 guard swipeBackLocked else { return }
                 // 只跟右向，左向拉不动页面。
                 swipeBackOffset = max(0, value.translation.width)
+                // [T-stow-live-preview] 手指还在屏幕上就把列表让出来：否则拖动
+                // 期间 occupiedWidth 仍是 0，左边露出的只是 root 的边距 —— 看着
+                // 像空白。超过 40pt 才算「在往停靠位拖」。
+                let previewing = swipeBackOffset > 40
+                if ChatStowState.shared.stowed != previewing {
+                    ChatStowState.shared.setStowed(previewing,
+                                                   width: previewing ? occupiedByChat : 0)
+                }
             }
             .onEnded { value in
                 let wasLocked = swipeBackLocked
@@ -2151,6 +2159,7 @@ struct AIChatView: View {
                     }
                     ChatStowState.shared.setStowed(true, width: width - stow)
                 } else {
+                    ChatStowState.shared.setStowed(false, width: 0)
                     withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
                         swipeBackOffset = 0
                     }
