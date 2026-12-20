@@ -311,7 +311,11 @@ static int cmd_list(int argc, char **argv, int stdout_fd,
                     BOOL compact, BOOL quiet) {
     // `list --projects`: the projects `send --project` accepts, so a model can
     // name the destination before handing work to another one.
-    if (noff_find_arg(argc, argv, "--projects")) {
+    // noff_find_arg only scans up to argc-2 and returns the NEXT argv as the
+    // value, so a trailing `--projects` (the normal way to write it) was never
+    // seen and a `list --projects foo` would have read "foo". A flag is what
+    // this is; noff_has_flag scans every argv and takes no value.
+    if (noff_has_flag(argc, argv, "--projects")) {
         NSDictionary *data = [SessionsOffloadBridge listProjects];
         noff_emit_json(stdout_fd, noff_json_envelope(TOOL_NAME, @"list", data), compact, quiet);
         return NOFF_EXIT_SUCCESS;
