@@ -2115,24 +2115,17 @@ struct AIChatView: View {
                 guard wasLocked else { return }
                 let width = UIScreen.main.bounds.width
                 let stow = stowWidth
-                let stopPoint = width - stow          // 停靠位
                 let dx = value.translation.width
                 let predicted = value.predictedEndTranslation.width
 
-                // 三档：
-                //   < 1/4 屏宽             → 回原位
-                //   1/4 ~ 3/4，或停在停靠位附近 → 停靠（右侧留一条）
-                //   > 3/4，或快速右扫      → 完全收回
-                if predicted > width * 0.75 || dx > width * 0.75 {
-                    // 完全收回：先把页面推出去，再 pop，避免看到列表闪一下又回来。
-                    // [T-stow-release] 先主动释放停靠：iPad 全屏栈里 dismiss() 是
-                    // 空操作，onDisappear 不触发，停靠态会永久占住列表右侧。
-                    ChatStowState.shared.setStowed(false, width: 0)
-                    withAnimation(.easeIn(duration: 0.18)) { swipeBackOffset = width }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
-                        dismiss()
-                    }
-                } else if dx > width * 0.25 {
+                // 两档：
+                //   < 1/4 屏宽（且不是快扫）→ 回原位
+                //   其余                    → 停靠（左侧露出列表）
+                // 没有「直接 pop」这一档了 —— 会话里的右滑最多到停靠位。
+                // [T-stow-only-hop] 会话里右滑只到停靠位，不再直接 pop 回列表 ——
+                // 不管扫得多快多远。要离开会话，在停靠位再右滑一次（第二档），
+                // 或者直接点列表里的项。
+                if dx > width * 0.25 || predicted > width * 0.75 {
                     // 停靠：露出左侧列表。偏移量记在 stowProgress 里给列表用。
                     // stowDocked 让会话页同时收缩成 width - stow（真正的分屏）。
                     withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
