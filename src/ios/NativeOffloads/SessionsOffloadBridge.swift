@@ -562,10 +562,14 @@ private let sessionLinkPrefix = "zengniu-minis://sessions/"
             // chip, not a URL (see MarkdownNSRenderer.isSessionJumpURL), so the
             // model only has to paste this field instead of assembling a link.
             let projectTitle = workspace.project(for: sid)?.title ?? ""
-            let sessionTitle = (title?.trimmingCharacters(in: .whitespacesAndNewlines))
+            // `??` takes an autoclosure, which cannot be async, so the lookup
+            // is done first and folded in afterwards.
+            var resolvedTitle = (title?.trimmingCharacters(in: .whitespacesAndNewlines))
                 .flatMap { $0.isEmpty ? nil : $0 }
-                ?? (await ChatStore.shared.getSession(sid))?.title
-                ?? sid
+            if resolvedTitle == nil {
+                resolvedTitle = (await ChatStore.shared.getSession(sid))?.title
+            }
+            let sessionTitle = resolvedTitle ?? sid
             let buttonLabel = projectTitle.isEmpty ? sessionTitle : projectTitle + " / " + sessionTitle
             let buttonMarkdown = "[\u{2192} \u{8f6c}\u{5230}\u{300c}" + buttonLabel
                 + "\u{300d}](" + sessionLinkPrefix + sid + ")"
