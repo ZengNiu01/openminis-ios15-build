@@ -575,9 +575,51 @@ struct ContentView: View {
         if let remembered = StowLastSessionMemory.recall(for: projectID, isKnown: belongs) {
             return remembered
         }
-        return displaySessions.first { session in
+        return sessions.first { session in
             !session.isChild && !session.isRemote && belongs(session.id)
         }?.id
+    }
+
+    /// One place for "the selection moved to another project".
+    ///
+    /// Called by BOTH the `selectedProjectID` observer and the
+    /// `.developmentProjectListRequested` receiver — `DevelopmentWorkspaceStore
+    /// .select()` posts that notification as well, and the receiver used to
+    /// blank `navigationPath` unconditionally, which is what dropped the docked
+    /// mode right after the switch (the dock is the navigation path's last
+    /// element, so clearing the path closes the strip).
+    ///
+    /// While docked the mode is kept: the strip is re-pointed at that project's
+    /// remembered chat, or its first one. When the project has no local session
+    /// yet (brand new project, or the list has not reloaded), the CURRENT docked
+    /// state is left untouched rather than dropping the user out of docked mode —
+    /// "keep the dock" is the promise, and an empty strip is a smaller lie than
+    /// a mode change nobody asked for.
+    func applyProjectSwitch() {
+        isSelecting = false
+        selectedIds.removeAll()
+        guard !isWideLayout, stowState.motion.isDocked else {
+            selectedSessionId = nil
+            currentStackSessionId = nil
+            navigationPath = MinisNavigationPath()
+            if stowState.motion.isDocked { stowState.activate(nil) }
+            return
+        }
+        guard let target = dockedChatForProject(developmentWorkspace.selectedProjectID) else {
+            // Nothing to show in the strip yet — stay docked, keep what is there.
+            selectedSessionId = nil
+            return
+        }
+        // Already the chat in the strip: nothing to navigate, keep the mode.
+        if compactChatRouteID == target {
+            selectedSessionId = nil
+            currentStackSessionId = target
+            return
+        }
+        stowState.expectDockedSwap(to: target)
+        selectedSessionId = nil
+        currentStackSessionId = target
+        navigationPath = MinisNavigationPath([target])
     }
 
     var body: some View {
@@ -628,13 +670,14 @@ struct ContentView: View {
             perform: handleSessionCreatedForPendingFolder
         )
         .onReceive(NotificationCenter.default.publisher(for: .developmentProjectListRequested).receive(on: RunLoop.main)) { _ in
-            // Selection is an explicit return-to-list action, including selecting
-            // the same project from Development Center inside Settings.
+            // Selection normally means "back to this project's list", including
+            // when it comes from Development Center inside Settings. While the
+            // compact layout is DOCKED the list is already visible and the mode
+            // must survive the switch — see applyProjectSwitch.
             activeToolSheet = nil
             pendingBackgroundNavigation = nil
             pendingNewChatAfterPop = false; pendingNewChatTargetId = nil
-            isSelecting = false; selectedIds.removeAll()
-            selectedSessionId = nil; currentStackSessionId = nil; navigationPath = MinisNavigationPath()
+            applyProjectSwitch()
         }
         .onChange(of: developmentWorkspace.selectedProjectID) { newProject in
             if let target = SessionAttentionCenter.shared.navigatingSessionID,
@@ -645,22 +688,12 @@ struct ContentView: View {
             }
             if let current = currentStackSessionId ?? selectedSessionId, Self.isNewSessionId(current), developmentWorkspace.matchesSelection(sessionID: current) { return }
             // Project switches do not cancel background agents or create empty chats.
-            isSelecting = false; selectedIds.removeAll()
-            // [T-stow-dock-survives-project-switch] While DOCKED, a project
-            // switch keeps the mode: the strip comes back on the chat this
-            // project was last left on, or its first session. Docked is a place
-            // (browse the list on the left, preview on the right), so dropping
-            // out of it on a switch would throw the user out of that place.
-            if !isWideLayout, stowState.motion.isDocked,
-               let target = dockedChatForProject(newProject) {
-                stowState.expectDockedSwap(to: target)
-                selectedSessionId = nil
-                currentStackSessionId = target
-                navigationPath = MinisNavigationPath([target])
-            } else {
-                selectedSessionId = nil; currentStackSessionId = nil; navigationPath = MinisNavigationPath()
-                if stowState.motion.isDocked { stowState.activate(nil) }
-            }
+            // [T-stow-dock-survives-project-switch] Docked is a place the user
+            // works in (list left, preview right); a project switch keeps it.
+            // `newProject` is only a trigger — applyProjectSwitch reads the
+            // workspace itself so both entry points agree.
+            let _ = newProject
+            applyProjectSwitch()
             // Selecting an existing project lands on its session list; do not auto-open a chat.
             // Folders are project-scoped now, so the list must be rebuilt.
             let scope = developmentWorkspace.selectedProjectID

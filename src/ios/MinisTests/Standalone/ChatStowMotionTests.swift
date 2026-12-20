@@ -202,8 +202,13 @@ do {
           navigation.contains("expectDockedSwap(to: id)"))
     check("re-tapping the current row does nothing",
           navigation.contains("if compactChatRouteID == id {") && navigation.contains("return"))
+    check("one project-switch path shared by both entry points",
+          content.contains("func applyProjectSwitch()"))
+    check("the notification receiver no longer blanks the path unconditionally",
+          !content.contains("selectedSessionId = nil; currentStackSessionId = nil; navigationPath = MinisNavigationPath()")
+          || content.components(separatedBy: "navigationPath = MinisNavigationPath()").count <= 3)
     check("a project switch restores the remembered chat",
-          content.contains("dockedChatForProject(newProject)"))
+          content.contains("dockedChatForProject(developmentWorkspace.selectedProjectID)"))
     check("…and preserves the dock", content.contains("stowState.expectDockedSwap(to: target)"))
     check("…with a first-session fallback",
           content.contains("displaySessions.first"))
