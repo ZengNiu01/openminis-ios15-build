@@ -431,10 +431,18 @@ extension ContentView {
         // Docked session list works like a channel selector: replace the strip's
         // chat and keep the mode. Declared BEFORE the path write so the container
         // knows this route change is a swap, not a navigation into the chat.
-        if stowState.motion.isDocked {
+        let dockedSwap = stowState.motion.isDocked
+        if dockedSwap {
             stowState.expectDockedSwap(to: id)
+            // Catch the machine up NOW instead of waiting for the container's
+            // onChange: the container re-renders with the new route on the very
+            // next pass, and until this machine knows it the strip would be laid
+            // out at a stale position (the visible "enters the chat, then hops
+            // back into the dock" flash).
+            stowState.activateKeepingPosition(id)
         }
-        let animate = Self.shouldAnimateSessionPush(
+        // A channel change is not a push; keep the transition transaction still.
+        let animate = !dockedSwap && Self.shouldAnimateSessionPush(
             requested: animated,
             pathIsEmpty: navigationPath.isEmpty,
             hasPendingBackgroundNavigation: pendingBackgroundNavigation != nil,

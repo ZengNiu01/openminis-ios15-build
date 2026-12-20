@@ -91,7 +91,11 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
             let width = max(0, geometry.size.width)
             let height = max(0, geometry.size.height)
             let reveal = state.motion.reveal(for: routeID)
-            let docked = routeID != nil && state.motion.routeID == routeID && state.motion.isDocked
+            // Same reason as reveal(for:): the mode, not the route identity,
+            // decides whether the strip is docked. Otherwise the frame between
+            // the path write and the machine's catch-up sizes the list to full
+            // width and lets touches through to the covered chat.
+            let docked = routeID != nil && state.motion.isDocked
             // While entering/exiting, keep the list's target layout stable;
             // the moving chat reveals it progressively rather than reflowing it
             // at every pixel. The outer host, not a list row, owns this width.

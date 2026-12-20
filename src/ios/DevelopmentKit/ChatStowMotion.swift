@@ -92,6 +92,12 @@ struct ChatStowMotion: Equatable {
     }
 
     func reveal(for route: String?) -> Double {
+        // DOCKED IS A MODE, NOT A ROUTE. A channel change writes a new route
+        // into the container one frame before this machine hears about it; if
+        // the offset depended on both matching, that frame rendered at 0 —
+        // the chat flashed full screen and then jumped back into the strip.
+        // While docked the strip's position is a property of the mode.
+        if position == .docked { return revealFraction }
         guard let route, routeID == route else { return 0 }
         return revealFraction
     }

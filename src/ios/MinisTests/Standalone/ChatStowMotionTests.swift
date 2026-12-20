@@ -128,6 +128,17 @@ do {
     // Leaving the mode is a separate, explicit action.
     m.showChat(for: "C")
     checkEq("tapping the strip expands", m.position, .fullScreen)
+
+    // The offset belongs to the MODE. A route the machine has not seen yet must
+    // still render at the dock point, or the swap flashes full screen.
+    var d = motion("A")
+    d.toggle(for: "A")
+    check("docked reveal is the dock point", near(d.reveal(for: "A"), dock))
+    check("…even for a route not yet applied", near(d.reveal(for: "B"), dock))
+    check("…and with no route at all", near(d.reveal(for: nil), dock))
+    d.showChat(for: "A")
+    check("full screen reveals nothing for a foreign route", d.reveal(for: "B") == 0)
+    check("…and nothing for no route", d.reveal(for: nil) == 0)
 }
 
 print("\n▶️  7. vertical drags never move the chat")
