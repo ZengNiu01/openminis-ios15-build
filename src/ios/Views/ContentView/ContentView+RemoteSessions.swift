@@ -44,9 +44,12 @@ extension ContentView {
             Section {
                 ForEach(entry.ids, id: \.self) { sessionId in
                     if let session = byId["\(entry.deviceId):\(sessionId)"] {
-                        MinisValueNavigationLink(value: "remote:\(entry.deviceId):\(session.id)") {
+                        Button {
+                            switchToSession("remote:\(entry.deviceId):\(session.id)")
+                        } label: {
                             RemoteSessionRow(session: session)
                         }
+                        .buttonStyle(.plain)
                         .listRowInsets(EdgeInsets())
                         .listRowSeparator(.hidden)
                         .contextMenu {
@@ -60,7 +63,7 @@ extension ContentView {
                                         remoteSessionId: sid, remoteDeviceId: deviceId
                                     ) {
                                         refreshSessionList()
-                                        selectedSessionId = forked.id
+                                        switchToSession(forked.id)
                                     }
                                 }
                             } label: {

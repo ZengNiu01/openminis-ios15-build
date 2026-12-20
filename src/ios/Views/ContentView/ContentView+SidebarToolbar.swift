@@ -352,8 +352,8 @@ extension ContentView {
             }
         }
         ToolbarItem(placement: .navigationBarTrailing) {
-            // [T-stow-split-sidebar] 停靠时导航栏仍按全宽绘制，右侧那一截被
-            // 会话页盖住。按钮自己往左让出被占的宽度，才不会被裁。
+            // The list has its own 84%-wide navigation host when docked;
+            // UIKit positions these items inside that real width.
             Group {
                 if isSelecting {
                     Button(selectedIds.count == sessions.count ? "Deselect All" : "Select All") {
@@ -372,7 +372,6 @@ extension ContentView {
                     }
                 }
             }
-            .padding(.trailing, stowState.occupiedWidth)
         }
         ToolbarItem(placement: .navigationBarTrailing) {
             Group {
@@ -429,7 +428,6 @@ extension ContentView {
                     }
                 }
             }
-            .padding(.trailing, stowState.occupiedWidth)
         }
     }
 }

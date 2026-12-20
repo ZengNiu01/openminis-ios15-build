@@ -116,7 +116,9 @@ extension ContentView {
                 Task { @MainActor in
                     if let dup = await SessionForkManager.shared.duplicateSession(sessionId: sid) {
                         refreshSessionList()
-                        selectedSessionId = dup.id
+                        // Compact needs a path commit; switchToSession routes
+                        // per layout instead of writing a selection it ignores.
+                        switchToSession(dup.id)
                     }
                 }
             case .forceSync(let sid):

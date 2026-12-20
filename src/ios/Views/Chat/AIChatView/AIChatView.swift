@@ -158,10 +158,12 @@ struct AIChatView: View {
     var remoteDeviceId: String? = nil
     /// Model group to bind when creating a new session (from long-press FAB).
     var initialGroupId: String? = nil
-    /// [T-stow-split-only] 停靠（会话页收缩 + 左侧露出列表）只对 iPhone 的
-    /// 导航栈成立。iPad 是分栏布局，列表本来就在左列 —— 在 detail 列再收缩
-    /// 只会把会话内容挤成 16% 的一条。那里传 false。
-    var supportsStow: Bool = true
+    /// Compact mode only: the OUTER container owns movement and gestures.
+    /// iPad detail stays independent and supplies no toggle action.
+    var supportsStow: Bool = false
+    var stowDocked: Bool = false
+    var onToggleStow: (() -> Void)?
+    private var canStow: Bool { supportsStow && onToggleStow != nil }
     @EnvironmentObject var shareCoordinator: ShareCoordinator
     @StateObject var cached: CachedViewModel
     /// [T-ios-crash-objectdestroy-composer-uaf] Relay for the composer's key
@@ -192,12 +194,15 @@ struct AIChatView: View {
     }
 
     init(sessionId: String? = nil, draftId: String? = nil, remoteDeviceId: String? = nil,
-         initialGroupId: String? = nil, supportsStow: Bool = true) {
+         initialGroupId: String? = nil, supportsStow: Bool = false,
+         stowDocked: Bool = false, onToggleStow: (() -> Void)? = nil) {
         self.sessionId = sessionId
         self.draftId = draftId
         self.remoteDeviceId = remoteDeviceId
         self.initialGroupId = initialGroupId
         self.supportsStow = supportsStow
+        self.stowDocked = stowDocked
+        self.onToggleStow = onToggleStow
         // [T-ios-aichatview-eager-cachedvm] Build the CachedViewModel INSIDE the
         // StateObject autoclosure so SwiftUI only constructs it the first time
         // this view's StateObject is created — NOT on every struct re-init.
@@ -229,24 +234,6 @@ struct AIChatView: View {
     @ObservedObject var configStore = ProviderConfigStore.shared
     @ObservedObject private var fontSettings = FontSettings.shared
     @ObservedObject private var deepLink = DeepLinkCoordinator.shared
-    @Environment(\.dismiss) private var dismiss
-    /// [T-swipe-back-interactive] 交互式返回：整页横向偏移 + 本次手势是否已
-    /// 锁定为横向（锁定后纵向滚动不再参与）。
-    @State private var swipeBackOffset: CGFloat = 0
-    @State private var swipeBackLocked = false
-    /// 停靠已定格：会话页宽度收缩到 width - stowWidth，内容重排成真正的分屏。
-    /// 跟手拖动期间它是 false（整块平移），松手停在停靠位时才置 true。
-    // internal 而非 private：chatToolbarKey 在 AIChatView+NavigationTitle.swift，
-    // 另一个文件里的 extension 读不到 private（private 只到文件作用域）。
-    @State var stowDocked = false
-    /// 停靠时让给列表的宽度。参考图的实测比例：列表 ≈84%、会话 ≈16%。
-    private static let stowFraction: CGFloat = 0.84
-    private var stowWidth: CGFloat { UIScreen.main.bounds.width * Self.stowFraction }
-    /// 会话页自己占住的宽度（= 屏宽 - 让给列表的那部分）。广播给列表用这个：
-    /// 列表拿它算自己该多宽，导航栏才会跟着收窄。
-    private var occupiedByChat: CGFloat {
-        max(0, UIScreen.main.bounds.width - stowWidth)
-    }
     @State var inputFocused: Bool = false
     /// [T-in-chat-search] The search bar is open (mirrors vm.chatSearch.isActive):
     /// it shows under the navigation bar and the composer is hidden.
@@ -830,10 +817,8 @@ struct AIChatView: View {
                 }
         }
         .navigationBarTitleDisplayMode(.inline)
-        // [T-stow-split-button] 左上角不再是系统返回箭头：那个位置的用途
-        // 改成「并排显示会话列表」。返回列表仍然可以用右滑手势（扫过 3/4
-        // 屏宽或快速右扫）。
-        .navigationBarBackButtonHidden(true)
+        // Only the compact outer container replaces Back with a sidebar toggle.
+        .navigationBarBackButtonHidden(canStow)
         // [T-ios-navbar-toolbar-host] The ENTIRE toolbar now lives inside an
         // equatable-gated host child. Root cause of the mid-streaming "..."
         // menu refresh (4th attempt, this one from instrumentation): with
@@ -868,41 +853,17 @@ struct AIChatView: View {
         )
     }
 
-    /// [T-stow-split-button] 左上角开关：并排显示会话列表 / 收起回全屏。
-    /// 走的是与右滑停靠同一套状态（stowDocked + ChatStowState），所以两条
-    /// 路径的视觉与行为完全一致。
-    /// 收起停靠、回全屏。三条路径共用：点左上角开关、点那一条会话页、左拉。
-    private func exitStow() {
-        guard stowDocked else { return }
-        withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
-            stowDocked = false
-            swipeBackOffset = 0
-        }
-        ChatStowState.shared.setStowed(false, width: 0)
-    }
-
+    /// Compact chat movement lives outside its navigation host. This button
+    /// only requests a route-checked toggle; it owns no offset or gesture state.
     @ViewBuilder
     private var stowSplitButton: some View {
-        if supportsStow { Button {
-            if stowDocked {
-                exitStow()
-                return
+        if canStow {
+            Button { onToggleStow?() } label: {
+                Image(systemName: "sidebar.left")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(stowDocked ? Color.accentColor : Color.primary)
             }
-            withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
-                stowDocked = true
-                swipeBackOffset = 0
-            }
-            ChatStowState.shared.setStowed(true, width: occupiedByChat)
-        } label: {
-            // sidebar.left 没有 fill 变体，用着色表达「已并排」，
-            // 而不是 .symbolVariant(.fill)（那会静默回退成原图，看不出状态）。
-            Image(systemName: "sidebar.left")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(stowDocked ? Color.accentColor : Color.primary)
-        }
-        .accessibilityLabel(stowDocked ? "收起会话列表" : "并排显示会话列表")
-        } else {
-            EmptyView()
+            .accessibilityLabel(stowDocked ? "收起会话列表" : "并排显示会话列表")
         }
     }
 
@@ -2031,161 +1992,8 @@ struct AIChatView: View {
     }
 
     var body: some View {
+        // The compact outer container moves the ENTIRE navigation host.
+        // No per-page offset, drag recognizer, global state or lifecycle reset.
         bodyStage13
-            // [T-stow-offset-only] 停靠只做整块右移，不收缩宽度。
-            //
-            // 为什么不能收缩：MinisNavigationStack 底下是 UINavigationController，
-            // push 页的导航栏由 UIKit 管，不跟 SwiftUI 的 frame/offset 走。收缩
-            // 之后内容是 16% 了，导航栏仍全宽居中，而 controller 自己的白底把
-            // 左侧 84% 盖住 —— 表现就是「会话列表看不见、像错误页面」。
-            //
-            // 整块（含 hosting view 的背景）右移才是唯一能让 root 露出来的做法：
-            // 左侧 84% 露出列表，代价是会话内容不重排、宽度仍按全宽排版后被
-            // 屏幕裁掉一部分。要真正的分屏得先改导航架构（自定义容器而不是
-            // UINavigationController）。
-            // [T-stow-tap-expand] 停靠时会话页只剩一条，点它任意位置就回全屏
-            // （和往左拉同一个出口）。用 simultaneousGesture 的 TapGesture，
-            // 不抢第二档的 DragGesture —— 点与拉互不干扰。
-            .overlay {
-                if stowDocked && supportsStow {
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .simultaneousGesture(TapGesture().onEnded { exitStow() })
-                }
-            }
-            // 右移的正是 stowWidth（列表露出的那 84%）。写 W - stowWidth 是
-            // 0.16 屏宽，只挪 62pt —— 会话列表仍然被盖住，看起来像没反应。
-            .offset(x: stowDocked && supportsStow ? stowWidth : swipeBackOffset)
-            // [T-swipe-back-interactive] 交互式右滑返回：整页跟着手指走，拖回
-            // 原位松手就取消，滑过大约三分之一屏宽或有足够速度才真的返回。
-            //
-            // 为什么自己做：iOS 15 那条自定义路由链上系统返回手势是断的；
-            // iOS 16 的 NavigationStack 里 path 是计算 Binding，手势 pop 与它
-            // 互相覆盖，时灵时不灵。这里不依赖路由栈内部状态，dismiss() 在
-            // push 栈里就是 pop。
-            //
-            // 任意起点都能横滑，方向由第一次位移决定：横向压过纵向 1.2 倍才
-            // 接管，否则把这次手势让给正文的纵向滚动。
-            .simultaneousGesture(swipeBackGesture)
-            // 停靠态下再右滑 → 完全收回；左滑 → 回全屏。用一次轻扫判定，
-            // 不跟手（页面已经在停靠位，再跟手等于重复一遍第一阶段）。
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 24, coordinateSpace: .global)
-                    .onEnded { value in
-                        // 只看停靠态本身：offset 在跟手过程中可能被别的
-                        // 手势改过，不能拿它当「我在停靠位」的证据。
-                        guard ChatStowState.shared.stowed else { return }
-                        guard abs(value.translation.width) > 40 else { return }
-                        guard abs(value.translation.height) < abs(value.translation.width) * 0.8 else { return }
-                        let width = UIScreen.main.bounds.width
-                        if value.translation.width > 0 {
-                            // [T-stow-release] 同上：dismiss 前主动释放停靠。
-                            ChatStowState.shared.setStowed(false, width: 0)
-                            withAnimation(.easeIn(duration: 0.18)) {
-                                stowDocked = false
-                                swipeBackOffset = width
-                            }
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { dismiss() }
-                        } else {
-                            exitStow()
-                        }
-                    }
-            )
-            // 每次回到这一页都从零偏移开始：dismiss() 之后 offset 停在半路，
-            // 若路由没真的 pop（或被别的路径拉回来），下次进来会带着偏移。
-            .onAppear {
-                swipeBackOffset = 0
-                swipeBackLocked = false
-                stowDocked = false
-            }
-            .onDisappear {
-                swipeBackOffset = 0
-                swipeBackLocked = false
-                stowDocked = false
-                ChatStowState.shared.setStowed(false, width: 0)
-            }
-    }
-
-    private var swipeBackGesture: some Gesture {
-        DragGesture(minimumDistance: 12, coordinateSpace: .global)
-            .onChanged { value in
-                // [T-stow-tier2] 停靠态（offset 停在停靠位）整段交给第二档手势。
-                // 不挡住的话第一档会把 offset 从 stopPoint 改成几像素 —— 页面
-                // 先跳回近全屏，随后它自己的 onEnded 判定「不足 1/4 屏宽」把
-                // offset 归零，第二档的 guard 也被这个脏值带偏，表现就是
-                // 「停靠之后再滑怎么都不收」。
-                guard !stowDocked else { return }
-                if !swipeBackLocked {
-                    let dx = abs(value.translation.width)
-                    let dy = abs(value.translation.height)
-                    guard dx > dy * 1.2 else { return }
-                    guard value.translation.width > 0 else { return }
-                    swipeBackLocked = true
-                }
-                guard swipeBackLocked else { return }
-                // 只跟右向，左向拉不动页面。
-                swipeBackOffset = max(0, value.translation.width)
-                // [T-stow-live-preview] 手指还在屏幕上就把列表让出来：否则拖动
-                // 期间 occupiedWidth 仍是 0，左边露出的只是 root 的边距 —— 看着
-                // 像空白。超过 40pt 才算「在往停靠位拖」。
-                let previewing = swipeBackOffset > 40
-                if ChatStowState.shared.stowed != previewing {
-                    ChatStowState.shared.setStowed(previewing,
-                                                   width: previewing ? occupiedByChat : 0)
-                }
-            }
-            .onEnded { value in
-                let wasLocked = swipeBackLocked
-                swipeBackLocked = false
-                guard wasLocked else { return }
-                let width = UIScreen.main.bounds.width
-                let stow = stowWidth
-                let dx = value.translation.width
-                let predicted = value.predictedEndTranslation.width
-
-                // 两档：
-                //   < 1/4 屏宽（且不是快扫）→ 回原位
-                //   其余                    → 停靠（左侧露出列表）
-                // 没有「直接 pop」这一档了 —— 会话里的右滑最多到停靠位。
-                // [T-stow-only-hop] 会话里右滑只到停靠位，不再直接 pop 回列表 ——
-                // 不管扫得多快多远。要离开会话，在停靠位再右滑一次（第二档），
-                // 或者直接点列表里的项。
-                if dx > width * 0.25 || predicted > width * 0.75 {
-                    // 停靠：露出左侧列表。偏移量记在 stowProgress 里给列表用。
-                    // stowDocked 让会话页同时收缩成 width - stow（真正的分屏）。
-                    withAnimation(.spring(response: 0.34, dampingFraction: 0.88)) {
-                        stowDocked = true
-                        swipeBackOffset = 0
-                    }
-                    ChatStowState.shared.setStowed(true, width: width - stow)
-                } else {
-                    ChatStowState.shared.setStowed(false, width: 0)
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
-                        swipeBackOffset = 0
-                    }
-                }
-            }
-    }
-}
-
-// MARK: - [T-chat-stow] 停靠态广播
-
-/// 会话页停靠（右侧留一条、露出会话列表）时，把「让出多少宽度」告诉列表。
-///
-/// 列表是 NavigationStack 的 root，一直全宽躺在下面；会话页右移后露出的其实
-/// 是它的右半部分被盖住的那一段。它需要知道让出多少，才能把底部那排圆钮和
-/// 右侧的操作挪进可见区域。
-final class ChatStowState: ObservableObject {
-    static let shared = ChatStowState()
-    @Published private(set) var stowed = false
-    /// 停靠时**会话页占住的宽度**（= 屏宽 - 列表露出的宽度）。
-    /// 列表用 `W - occupiedWidth` 收窄自己 —— 注意是整个 NavigationStack 收窄，
-    /// 这样它自己的导航栏（标题、右上按钮）才会一起变窄，不被会话页盖住。
-    @Published private(set) var occupiedWidth: CGFloat = 0
-
-    func setStowed(_ on: Bool, width: CGFloat) {
-        guard stowed != on || occupiedWidth != width else { return }
-        stowed = on
-        occupiedWidth = width
     }
 }

@@ -205,6 +205,13 @@ extension AIChatView {
             }
             return false
         }
+        // Docked means the user is reading the session list, and the chat is a
+        // 16%-wide strip. Raising the keyboard there would cover the list for a
+        // composer the user cannot even see in full.
+        guard !stowDocked else {
+            AppLogger(category: "InputBarLayout").info("delayed composer focus (\(source)) skipped — chat is docked")
+            return false
+        }
         return true
     }
 }

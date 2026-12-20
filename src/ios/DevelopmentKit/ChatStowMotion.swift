@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import Foundation
+
+/// Pure, width-independent state machine for the compact chat/list container.
+/// No UIKit, timers, singleton or page-lifecycle callbacks. A drag snapshots its
+/// origin once, so the first right swipe can never become a second-tier exit.
+struct ChatStowMotion: Equatable {
+    static let dockFraction = 0.84
+
+    enum Position: Equatable { case fullScreen, docked }
+    enum Effect: Equatable { case none, returnToList }
+    struct Drag: Equatable {
+        let token: UInt64
+        let startedDocked: Bool
+        let horizontal: Bool
+    }
+
+    private(set) var routeID: String?
+    private(set) var position: Position = .fullScreen
+    private(set) var revealFraction: Double = 0
+    private(set) var drag: Drag?
+    private var nextDragToken: UInt64 = 0
+
+    var isDocked: Bool { position == .docked }
+
+    mutating func activate(_ route: String?) {
+        guard routeID != route else { return }
+        routeID = route
+        settle(.fullScreen)
+    }
+
+    mutating func showChat(for route: String) {
+        guard routeID == route else { return }
+        settle(.fullScreen)
+    }
+
+    mutating func toggle(for route: String) {
+        guard routeID == route else { return }
+        settle(isDocked ? .fullScreen : .docked)
+    }
+
+    mutating func changeDrag(for route: String, x: Double, y: Double, width: Double) {
+        guard routeID == route, width.isFinite, width > 0,
+              x.isFinite, y.isFinite else { return }
+        if drag == nil {
+            nextDragToken &+= 1
+            drag = Drag(token: nextDragToken, startedDocked: isDocked,
+                        horizontal: abs(x) > abs(y) * 1.2 && (isDocked || x > 0))
+        }
+        guard let drag, drag.horizontal else { return }
+        let origin = drag.startedDocked ? Self.dockFraction : 0
+        // Even a fast/long first swipe is physically capped at the dock point.
+        revealFraction = min(Self.dockFraction, max(0, origin + x / width))
+    }
+
+    mutating func endDrag(for route: String, x: Double, y: Double,
+                          predictedX: Double, width: Double) -> Effect {
+        guard routeID == route else { return .none }
+        guard let started = drag else { return .none }
+        drag = nil
+        guard started.horizontal, width.isFinite, width > 0,
+              x.isFinite, y.isFinite, predictedX.isFinite else {
+            settle(position)
+            return .none
+        }
+        if started.startedDocked {
+            // Only a NEW drag that began in docked mode can return to the list.
+            if x > 40, abs(y) < abs(x) * 0.8 {
+                settle(.docked)
+                return .returnToList
+            }
+            settle(x < -40 && abs(y) < abs(x) * 0.8 ? .fullScreen : .docked)
+        } else {
+            settle(x > width * 0.25 || predictedX > width * 0.75 ? .docked : .fullScreen)
+        }
+        return .none
+    }
+
+    mutating func cancelDrag(for route: String, token: UInt64? = nil) {
+        guard routeID == route, let current = drag else { return }
+        if let token, token != current.token { return }
+        settle(position)
+    }
+
+    func reveal(for route: String?) -> Double {
+        guard let route, routeID == route else { return 0 }
+        return revealFraction
+    }
+
+    private mutating func settle(_ target: Position) {
+        position = target
+        revealFraction = target == .docked ? Self.dockFraction : 0
+        drag = nil
+    }
+}

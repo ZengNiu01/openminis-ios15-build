@@ -40,60 +40,78 @@ extension ContentView {
 
     // MARK: - Stack Layout (iPhone / narrow window)
 
+    /// Navigation stays in navigationPath for share/quick-action/background
+    /// routing. Rendering no longer pushes chat into the list's opaque host.
+    var compactChatRouteID: String? { navigationPath.values.last?.base as? String }
+
     var stackLayout: some View {
-        MinisNavigationStack(path: $navigationPath) {
-            sessionList(useNavigationLinks: true)
-                .minisNavigationDestination(for: String.self) { id in
-                    // `.id(id)` mirrors detailView (iPad): navigationDestination
-                    // views are identified by stack depth, not path value, so
-                    // replacing the top element in place (menu "New Chat" swaps
-                    // [current] → [draft]) would otherwise reuse the old view's
-                    // @StateObject vm and nothing visibly changes.
-                    if id.hasPrefix("remote:") {
-                        let parts = id.split(separator: ":", maxSplits: 2)
-                        if parts.count == 3 {
-                            AIChatView(sessionId: String(parts[2]), remoteDeviceId: String(parts[1]))
-                                .id(id)
-                        }
-                    } else {
-                        AIChatView(sessionId: Self.isNewSessionId(id) ? nil : id, draftId: Self.isNewSessionId(id) ? id : nil, initialGroupId: Self.extractGroupId(from: id))
-                            .id(id)
-                            .onAppear {
-                                if currentStackSessionId != id {
-                                    currentStackSessionId = id
-                                    // [T-ios-stacknav-transition-attributegraph-race]
-                                    // Keep the outgoing-id tracker in lockstep.
-                                    // This branch fires exactly when the two
-                                    // have DIVERGED — the "swallowed push left
-                                    // currentStackSessionId set to a target
-                                    // that never appeared" case documented on
-                                    // the .moveInputToSession handler — and it
-                                    // mounts a chat WITHOUT a navigationPath
-                                    // change, so the observer that normally
-                                    // maintains previousStackSessionId does not
-                                    // run. Left unsynced, the next real
-                                    // transition would suspend whichever id the
-                                    // last observer pass recorded instead of
-                                    // the vm actually on screen: the wrong vm
-                                    // stalls and the real outgoing one keeps
-                                    // publishing into its teardown.
-                                    previousStackSessionId = id
-                                }
-                                SessionBadgeStore.shared.remove(.unread, for: id)
-                                shareLog.info("🔄SESSION stackNav APPEAR id=\(id)")
-                                HangDetector.mark("chat appear")  // [T-main-stall-marks]
-                            }
-                            .onDisappear {
-                                shareLog.info("🔄SESSION stackNav DISAPPEAR id=\(id)")
-                                HangDetector.mark("chat disappear")  // [T-main-stall-marks]
-                            }
-                    }
+        CompactChatStowContainer(
+            routeID: compactChatRouteID,
+            state: stowState,
+            onReturnToList: { route in returnFromCompactChat(expectedRoute: route) },
+            listContent: MinisNavigationStack { sessionList(useNavigationLinks: true) },
+            chat: { id, docked, toggle in
+                MinisNavigationStack {
+                    compactChatContent(id: id, docked: docked, onToggle: toggle)
                 }
+                .id(id)
+                .onAppear {
+                    if currentStackSessionId != id {
+                        currentStackSessionId = id
+                        previousStackSessionId = id
+                    }
+                    SessionBadgeStore.shared.remove(.unread, for: id)
+                    shareLog.info("🔄SESSION stackNav APPEAR id=\(id)")
+                    HangDetector.mark("chat appear")
+                }
+                .onDisappear {
+                    shareLog.info("🔄SESSION stackNav DISAPPEAR id=\(id)")
+                    HangDetector.mark("chat disappear")
+                }
+            })
+    }
+
+    @ViewBuilder
+    private func compactChatContent(id: String, docked: Bool,
+                                    onToggle: @escaping () -> Void) -> some View {
+        if id.hasPrefix("remote:") {
+            let parts = id.split(separator: ":", maxSplits: 2)
+            if parts.count == 3 {
+                AIChatView(sessionId: String(parts[2]), remoteDeviceId: String(parts[1]),
+                           supportsStow: true, stowDocked: docked, onToggleStow: onToggle)
+                    .id(id)
+            } else {
+                Button("返回会话列表") { returnFromCompactChat(expectedRoute: id) }
+            }
+        } else {
+            AIChatView(sessionId: Self.isNewSessionId(id) ? nil : id,
+                       draftId: Self.isNewSessionId(id) ? id : nil,
+                       initialGroupId: Self.extractGroupId(from: id),
+                       supportsStow: true, stowDocked: docked, onToggleStow: onToggle)
+                .id(id)
         }
-        // [T-stow-split-sidebar] 不要在这里收窄整个 NavigationStack：
-        // 它的 root 是列表、push 的页面是会话，同一个栈。缩它就是连会话页
-        // 一起缩，会话页那套「缩到 16% 再右移」会算错基准。列表的收窄在
-        // sessionList 内部做，导航栏里的按钮各自往外让。
+    }
+
+    private func returnFromCompactChat(expectedRoute: String) {
+        // An outgoing gesture must not close a new chat or a deferred target.
+        guard compactChatRouteID == expectedRoute else { return }
+        pendingBackgroundNavigation = nil
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                          to: nil, from: nil, for: nil)
+        // A deeper path (launch / share / notification appends) steps back one
+        // level and shows the route underneath; only the top of a one-deep path
+        // returns to the list. The tracker follows the route that stays on
+        // screen, so the path observer's incoming/outgoing pair stays correct.
+        let stepsBack = navigationPath.count > 1
+        withAnimation(.easeInOut(duration: 0.22)) {
+            if stepsBack {
+                navigationPath.removeLast()
+                currentStackSessionId = compactChatRouteID
+            } else {
+                currentStackSessionId = nil
+                navigationPath = MinisNavigationPath()
+            }
+        }
     }
 
     // MARK: - Detail View

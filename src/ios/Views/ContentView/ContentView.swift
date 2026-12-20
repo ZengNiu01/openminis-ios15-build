@@ -458,8 +458,9 @@ struct ContentView: View {
     @State var isWideLayout = false
     /// Navigation path for stack (compact) layout.
     @State var navigationPath = MinisNavigationPath()
-    /// [T-chat-stow] 会话页停靠时的占用宽度（0 = 全屏）。列表据此让出右侧空间。
-    @ObservedObject var stowState = ChatStowState.shared
+    /// Window-scoped reference: the compact container observes drag updates;
+    /// the heavy ContentView/list is not invalidated on every drag pixel.
+    @State var stowState = ChatStowState()
     /// Tracks the session ID currently visible on the compact navigation stack.
     @State var currentStackSessionId: String?
     /// [T-ios-stacknav-transition-attributegraph-race] Compact-layout analogue
@@ -584,6 +585,9 @@ struct ContentView: View {
             .animation(.easeInOut(duration: 0.25), value: forceSyncToast)
             .onChange(of: wide) { newWide in
                 isWideLayout = newWide
+                // iPad width-mode switches never carry a compact drag/dock
+                // into the independent split sidebar/detail columns.
+                if newWide { stowState.activate(nil) }
             }
             .onAppear {
                 isWideLayout = wide
@@ -1252,7 +1256,8 @@ struct ContentView: View {
                 // same "what is actually on screen" test the outgoing-session
                 // tracker at line ~1879 uses.
                 if hadRecord {
-                    let foreground: String? = navigationPath.isEmpty ? nil : currentStackSessionId
+                    let foreground: String? = navigationPath.isEmpty ? nil
+                        : currentStackSessionId.flatMap { $0.hasPrefix("remote:") ? nil : $0 }
                     if let foreground {
                         // Already on screen — stamp it and navigate nowhere.
                         shareCoordinator.setBufferTarget(foreground)
@@ -1305,7 +1310,9 @@ struct ContentView: View {
             // list. If not loaded yet (cold launch with deep link), set
             // it now — the session-load path will pick it up once the
             // list refresh completes.
-            selectedSessionId = sid
+            // Route through switchToSession so the compact layout commits a
+            // navigationPath instead of writing a selection it never reads.
+            switchToSession(sid)
             deepLink.pendingSessionId = nil
         }
         .onChange(of: scenePhase) { phase in

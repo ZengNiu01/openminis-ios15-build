@@ -422,6 +422,13 @@ extension ContentView {
             return
         }
         searchFocused = false
+        if compactChatRouteID == id {
+            // The chat already on screen: expand it if docked, but never
+            // replace the path — a deeper path would collapse and the mounted
+            // chat's identity would be rebuilt for no navigation.
+            withAnimation(.easeInOut(duration: 0.28)) { stowState.showChat(for: id) }
+            return
+        }
         let animate = Self.shouldAnimateSessionPush(
             requested: animated,
             pathIsEmpty: navigationPath.isEmpty,

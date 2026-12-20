@@ -63,13 +63,8 @@ extension ContentView {
             let n = SoulStore.cachedMetadata.name
             soulName = n.isEmpty ? "Minis" : n
         }
-        // [T-stow-split-sidebar] 停靠时收窄列表内容（行、底部圆钮按新宽度
-        // 重排）。注意不能收缩外层 NavigationStack —— 那会连 push 的会话页
-        // 一起缩。导航栏里的按钮由 SidebarToolbar 自己往左让。
-        .frame(width: stowState.occupiedWidth > 0
-               ? max(0, UIScreen.main.bounds.width - stowState.occupiedWidth)
-               : nil,
-               alignment: .leading)
+        // The compact outer container sizes the entire navigation host,
+        // including its title and toolbar. No second content-only shrink here.
     }
 
     /// Plain List with NavigationLink for stack (iPhone) layout.

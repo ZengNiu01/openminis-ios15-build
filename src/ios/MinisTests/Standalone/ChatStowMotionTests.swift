@@ -1,0 +1,181 @@
+#!/usr/bin/env swift
+// [T-stow-single-state-machine] Regressions this pins, in order of the field
+// reports that produced them:
+//
+//  1. First right swipe jumped straight back to the session list. The chat
+//     page ran TWO simultaneous recognizers (12pt and 24pt); the first one's
+//     onChanged published stowed=true, so the 24pt one's onEnded saw "already
+//     docked" and dismissed the page.
+//  2. Dragging right left the list side blank. Nothing told the list to reveal
+//     before the finger lifted.
+//  3. "The icon turned blue but nothing moved." The page also tried to shrink
+//     its own frame; the hosting view's UIKit background and navigation bar do
+//     not follow a SwiftUI frame, so the list stayed covered.
+//  4. Rotation / window resize kept pixel offsets computed for the old width.
+//
+// The state machine below is pure: no UIKit, no timer, no singleton.
+// Run: swift ChatStowMotionTests.swift
+import Foundation
+
+var failures = 0
+func check(_ label: String, _ ok: Bool) {
+    if ok { print("  ✅ \(label)") } else { print("  ❌ \(label)"); failures += 1 }
+}
+func checkEq<T: Equatable>(_ label: String, _ a: T, _ b: T) {
+    if a == b { print("  ✅ \(label)") }
+    else { print("  ❌ \(label) — expected \(b), got \(a)"); failures += 1 }
+}
+func near(_ a: Double, _ b: Double, _ tol: Double = 0.0001) -> Bool { abs(a - b) <= tol }
+
+let W = 390.0
+let dock = ChatStowMotion.dockFraction          // 0.84
+let dockedX = -dock * W                          // chat sits WITH the offset, not against 62pt
+let capped = ChatStowMotion.Position.docked
+func motion(_ route: String = "S") -> ChatStowMotion {
+    var m = ChatStowMotion(); m.activate(route); return m
+}
+
+print("▶️  1. a first right swipe always lands on the dock, never past it")
+do {
+    var m = motion()
+    m.changeDrag(for: "S", x: 400, y: 0, width: W)
+    check("dragging past the dock point is capped at it", near(m.revealFraction, dock))
+    let effect = m.endDrag(for: "S", x: 300, y: 0, predictedX: 900, width: W)
+    checkEq("no exit effect on the first drag", effect, .none)
+    checkEq("position", m.position, .docked)
+}
+
+print("\n▶️  2. a fast/long swipe is not a second-tier exit")
+do {
+    var m = motion()
+    m.changeDrag(for: "S", x: 20, y: 0, width: W)
+    _ = m.endDrag(for: "S", x: 380, y: 0, predictedX: 1200, width: W)
+    checkEq("still only docked", m.position, .docked)
+    check("still showing the chat", m.isDocked)
+}
+
+print("\n▶️  3. small movement snaps back to full screen")
+do {
+    var m = motion()
+    m.changeDrag(for: "S", x: 40, y: 0, width: W)
+    check("list reveals during the drag", near(m.revealFraction, 40 / W))
+    _ = m.endDrag(for: "S", x: 40, y: 0, predictedX: 50, width: W)
+    checkEq("back to full screen", m.position, .fullScreen)
+    checkEq("nothing revealed", m.revealFraction, 0)
+}
+
+print("\n▶️  4. docked: a NEW right drag returns to the list; a left drag expands")
+do {
+    var m = motion()
+    m.changeDrag(for: "S", x: 400, y: 0, width: W)
+    _ = m.endDrag(for: "S", x: 400, y: 0, predictedX: 400, width: W)
+    checkEq("docked first", m.position, capped)
+
+    m.changeDrag(for: "S", x: 10, y: 0, width: W)
+    check("a docked drag starts from the dock point", m.revealFraction >= dock)
+    check("…and is still capped", m.revealFraction <= 1)
+    let effect = m.endDrag(for: "S", x: 60, y: 0, predictedX: 90, width: W)
+    checkEq("second right drag requests the list", effect, .returnToList)
+    checkEq("…and keeps the dock point while leaving", m.position, capped)
+
+    var m2 = motion()
+    m2.changeDrag(for: "S", x: 400, y: 0, width: W)
+    _ = m2.endDrag(for: "S", x: 400, y: 0, predictedX: 400, width: W)
+    m2.changeDrag(for: "S", x: -60, y: 0, width: W)
+    _ = m2.endDrag(for: "S", x: -60, y: 0, predictedX: -90, width: W)
+    checkEq("docked left drag expands", m2.position, .fullScreen)
+}
+
+print("\n▶️  5. taps: toggle, expand-from-dock, and route gating")
+do {
+    var m = motion()
+    m.toggle(for: "S"); checkEq("toggle docks", m.position, capped)
+    m.showChat(for: "S"); checkEq("tap expands", m.position, .fullScreen)
+    m.toggle(for: "S")
+    m.toggle(for: "S"); checkEq("toggle twice is full again", m.position, .fullScreen)
+    m.toggle(for: "OTHER")
+    checkEq("another route cannot dock this one", m.position, .fullScreen)
+    checkEq("…and reveals nothing for it", m.reveal(for: "OTHER"), 0)
+}
+
+print("\n▶️  6. switching routes cannot inherit the previous chat's dock")
+do {
+    var m = motion("A")
+    m.toggle(for: "A")
+    checkEq("A docked", m.position, capped)
+    m.activate("B")
+    checkEq("B opens full screen", m.position, .fullScreen)
+    m.activate(nil)
+    checkEq("back to the list", m.position, .fullScreen)
+}
+
+print("\n▶️  7. vertical drags never move the chat")
+do {
+    var m = motion()
+    m.changeDrag(for: "S", x: 20, y: 200, width: W)
+    checkEq("no reveal", m.revealFraction, 0)
+    let effect = m.endDrag(for: "S", x: 20, y: 200, predictedX: 20, width: W)
+    checkEq("no effect", effect, .none)
+    checkEq("still full screen", m.position, .fullScreen)
+}
+
+print("\n▶️  8. left drag on a full-screen chat is ignored (no negative reveal)")
+do {
+    var m = motion()
+    m.changeDrag(for: "S", x: -120, y: 0, width: W)
+    checkEq("clamped at zero", m.revealFraction, 0)
+}
+
+print("\n▶️  9. a cancelled drag restores the settled point, but a stale token cannot")
+do {
+    var m = motion()
+    m.toggle(for: "S")
+    m.changeDrag(for: "S", x: -100, y: 0, width: W)
+    let token = m.drag?.token
+    m.cancelDrag(for: "S", token: 999_999)
+    check("stale token is ignored", m.drag != nil)
+    m.cancelDrag(for: "S", token: token)
+    check("real token restores", m.drag == nil)
+    checkEq("…to the dock point", m.position, capped)
+}
+
+print("\n▶️  10. rotation: the geometry ratio survives a different width")
+do {
+    var m = motion()
+    m.changeDrag(for: "S", x: 800, y: 0, width: 844)   // landscape
+    check("capped by ratio, not by 844pt", near(m.revealFraction, dock))
+    _ = m.endDrag(for: "S", x: 800, y: 0, predictedX: 800, width: 844)
+    checkEq("docked in landscape too", m.position, capped)
+}
+
+print("\n▶️  11. degenerate geometry is refused")
+do {
+    var m = motion()
+    m.changeDrag(for: "S", x: 100, y: 0, width: 0)
+    checkEq("zero width", m.revealFraction, 0)
+    let effect = m.endDrag(for: "S", x: 100, y: 0, predictedX: 100, width: 0)
+    checkEq("endDrag with zero width", effect, .none)
+    checkEq("still settled", m.position, .fullScreen)
+}
+
+print("\n▶️  12. source guard: the chat page owns no offset/gesture machinery")
+do {
+    let here = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    let page = (try? String(contentsOf: here.appendingPathComponent(
+        "Views/Chat/AIChatView/AIChatView.swift"), encoding: .utf8)) ?? ""
+    let code = page.components(separatedBy: "\n")
+        .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+        .joined(separator: "\n")
+    check("no swipeBackOffset", !code.contains("swipeBackOffset"))
+    check("no per-page stow width", !code.contains("stowFraction"))
+    check("no ChatStowState singleton", !code.contains("ChatStowState.shared"))
+    check("no UIScreen width for stow", !code.contains("UIScreen.main.bounds.width"))
+    let container = (try? String(contentsOf: here.appendingPathComponent(
+        "DevelopmentKit/CompactChatStowContainer.swift"), encoding: .utf8)) ?? ""
+    check("container sizes the whole list host", container.contains("frame(width: listWidth"))
+    check("chat and list are siblings, not nested", container.contains("ZStack(alignment: .leading)"))
+}
+
+print("\n\(failures == 0 ? "✅ all checks passed" : "❌ \(failures) failure(s)")")
+exit(failures == 0 ? 0 : 1)
