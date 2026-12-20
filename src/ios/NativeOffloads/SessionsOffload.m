@@ -89,6 +89,13 @@ static NSString *const HELP_TEXT =
      "  --attach <path>          File path to attach. Repeat for multiple attachments.\n"
      "  --model <entry_id>       Override model (default: follows Agent Loop default)\n"
      "  --source <tag>           Session source tag written to DB (default: \"cli\")\n"
+     "  --projects               (list only) List every project --project accepts\n"
+     "  --project <ref>          Open the new session under another project, by\n"
+     "                           projectID or folder name (new session only; without\n"
+     "                           it the session joins the caller's own project)\n"
+     "  --title <text>           Title for the sidebar (new session only)\n"
+     "                           The reply carries project_id, project_name and a\n"
+     "                           minis://sessions/<id> link to hand to the user.\n"
      "  NOTE: Returns immediately with status \"Running\" once dispatched.\n"
      "        Poll with 'status --id <session_id>' to check for completion.\n"
      "\n"
@@ -200,6 +207,8 @@ static int cmd_send(int argc, char **argv, int stdout_fd, int stderr_fd,
     NSString *sessionId = noff_find_arg(argc, argv, "--session");
     NSString *modelEntryId = noff_find_arg(argc, argv, "--model");
     NSString *sourceTag = noff_find_arg(argc, argv, "--source");
+    NSString *projectRef = noff_find_arg(argc, argv, "--project");
+    NSString *title = noff_find_arg(argc, argv, "--title");
     if (!sourceTag || sourceTag.length == 0) sourceTag = @"cli";
     NSArray<NSString *> *attachments = parse_attachments(argc, argv);
 
@@ -208,6 +217,8 @@ static int cmd_send(int argc, char **argv, int stdout_fd, int stderr_fd,
                                                          attachmentPaths:attachments
                                                             modelEntryId:modelEntryId
                                                                   source:sourceTag
+                                                        projectReference:projectRef
+                                                                   title:title
                                                                fsContext:noff_current_fs_context()];
 
     NSDictionary *result = noff_json_envelope(TOOL_NAME, @"send", data);
@@ -298,6 +309,13 @@ static int cmd_open(int argc, char **argv, int stdout_fd, int stderr_fd,
 
 static int cmd_list(int argc, char **argv, int stdout_fd,
                     BOOL compact, BOOL quiet) {
+    // `list --projects`: the projects `send --project` accepts, so a model can
+    // name the destination before handing work to another one.
+    if (noff_find_arg(argc, argv, "--projects")) {
+        NSDictionary *data = [SessionsOffloadBridge listProjects];
+        noff_emit_json(stdout_fd, noff_json_envelope(TOOL_NAME, @"list", data), compact, quiet);
+        return NOFF_EXIT_SUCCESS;
+    }
     NSArray *ids = parse_ids(argc, argv);
     NSArray *keywords = parse_keywords(argc, argv);
     NSDate *startDate = parse_date_arg(argc, argv, "--start");

@@ -232,7 +232,7 @@ extension DevelopmentOperations {
         ["apelinTool": "apelin_git_remove_credential", "route": "gitCredentialRemove", "integration": "native_bridge", "notes": "apelin_native operation，遵守真实请求schema、原生权限、任务终态和当前项目约束。"],
         ["apelinTool": "apelin_git_create_repository", "route": "gitRepositoryCreate", "integration": "native_bridge", "notes": "apelin_native operation，遵守真实请求schema、原生权限、任务终态和当前项目约束。"],
         ["apelinTool": "apelin_git_create_issue", "route": "gitIssueCreate", "integration": "native_bridge", "notes": "apelin_native operation，遵守真实请求schema、原生权限、任务终态和当前项目约束。"],
-        ["apelinTool": "apelin_conversation_create", "route": "minis-sessions-cli send", "integration": "minis_equivalent_or_scoped_agent", "notes": "由Minis当前模型调用既有工具或原生typed执行能力；原生能力不要求模型账号。"],
+        ["apelinTool": "apelin_conversation_create", "route": "minis-sessions-cli send [--project <ref>] [--title <text>]", "integration": "minis_equivalent_or_scoped_agent", "notes": "在指定项目下新开一个会话，返回 session_id、project_id 与 minis://sessions/<id> 链接。--project 按 projectID 或文件夹名精确解析，省略时新会话加入发起者自己的项目。附件随 prompt 给出绝对路径（/var/minis/attachments 等共享区对方可直接读），不复制文件。"],
         ["apelinTool": "apelin_conversation_send", "route": "minis-sessions-cli send --session", "integration": "minis_equivalent_or_scoped_agent", "notes": "由Minis当前模型调用既有工具或原生typed执行能力；原生能力不要求模型账号。"],
         ["apelinTool": "apelin_conversation_list", "route": "minis-sessions-cli list/search", "integration": "minis_equivalent_or_scoped_agent", "notes": "由Minis当前模型调用既有工具或原生typed执行能力；原生能力不要求模型账号。"],
         ["apelinTool": "apelin_conversation_read", "route": "minis-sessions-cli messages", "integration": "minis_equivalent_or_scoped_agent", "notes": "由Minis当前模型调用既有工具或原生typed执行能力；原生能力不要求模型账号。"],

@@ -224,6 +224,44 @@ private let logger = AppLogger(category: "SessionsOffload")
     /// Resolve a binding source to a readable model display name.
     /// Returns nil when no matching entry is found.
     @MainActor
+    /// Every project `--project` would accept, for the model to pick from
+    /// before handing work to another one (`apelin_project_list`'s equivalent).
+    @objc public static func listProjects() -> NSDictionary {
+        let sem = DispatchSemaphore(value: 0)
+        var output: [String: Any] = [:]
+        Task { @MainActor in
+            let workspace = DevelopmentWorkspaceStore.shared
+            let listed: [[String: Any]] = workspace.projects.map { project in
+                [
+                    "project_id": project.id,
+                    "folder": project.name,
+                    "display_name": project.title,
+                    "category": project.category,
+                    "is_current": project.id == workspace.selectedProjectID,
+                ]
+            }
+            output = ["ok": true, "action": "projects", "count": listed.count, "projects": listed]
+            sem.signal()
+        }
+        sem.wait()
+        return output as NSDictionary
+    }
+
+    /// A project by its projectID first, then by folder name, then by the name
+    /// the sidebar shows — the same order `apelin_project_list` documents, so a
+    /// reference that works in one place works in the other. Exact match only:
+    /// a prefix match could hand the task to the wrong project.
+    private static func resolveProject(
+        _ reference: String, in workspace: DevelopmentWorkspaceStore
+    ) -> DevelopmentProject? {
+        let wanted = reference.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !wanted.isEmpty else { return nil }
+        let all = workspace.projects
+        if let byID = all.first(where: { $0.id == wanted }) { return byID }
+        if let byFolder = all.first(where: { $0.name == wanted }) { return byFolder }
+        return all.first(where: { $0.title == wanted })
+    }
+
     private static func resolveBindingModelName(_ binding: SessionModelBinding) -> String? {
         let store = ProviderConfigStore.shared
         switch binding.primarySource {
@@ -304,6 +342,8 @@ private let logger = AppLogger(category: "SessionsOffload")
         attachmentPaths: [String],
         modelEntryId: String?,
         source: String,
+        projectReference: String?,
+        title: String?,
         fsContext: UInt64
     ) -> NSDictionary {
         let sem = DispatchSemaphore(value: 0)
@@ -329,12 +369,35 @@ private let logger = AppLogger(category: "SessionsOffload")
                 if fresh { await vm.loadSession() }
                 isNew = false
             } else {
+                // An explicit --project wins over inheriting the issuer's
+                // project: that inheritance is the default, not the only rule.
+                // Resolution happens before the session exists so a typo fails
+                // fast instead of opening an unbound conversation.
+                var targetProject: DevelopmentProject?
+                if let projectReference, !projectReference.isEmpty {
+                    guard let resolved = Self.resolveProject(projectReference, in: workspace) else {
+                        output = [
+                            "ok": false,
+                            "error": "project_not_found",
+                            "project": projectReference,
+                            "hint": "minis-sessions-cli list --projects, or name the project by its folder name or projectID",
+                        ]
+                        sem.signal(); return
+                    }
+                    targetProject = resolved
+                }
                 vm = ViewModelCache.shared.createDraft()
                 vm.sessionSource = source.isEmpty ? "cli" : source
-                if let issuingSessionID, let projectID = workspace.projectID(for: issuingSessionID) {
-                    let sid = await vm.ensureSessionReturningId()
-                    workspace.bind(sessionID: sid, projectID: projectID)
-                } else { _ = await vm.ensureSessionReturningId() }
+                let inherited = issuingSessionID.flatMap { workspace.projectID(for: $0) }
+                let bindTo = targetProject?.id ?? inherited
+                let sid = await vm.ensureSessionReturningId()
+                if let bindTo {
+                    workspace.bind(sessionID: sid, projectID: bindTo)
+                }
+                if let title, !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    await ChatStore.shared.updateSessionTitle(
+                        sid, title: title.trimmingCharacters(in: .whitespacesAndNewlines), category: nil)
+                }
                 isNew = true
             }
 
@@ -392,6 +455,9 @@ private let logger = AppLogger(category: "SessionsOffload")
                     "queue_position": outcome == .queued ? vm.promptQueue.count : 0,
                     "prompt": prompt,
                     "response_text": "",
+                    "project_id": workspace.projectID(for: sid) ?? "",
+                    "project_name": workspace.project(for: sid)?.title ?? "",
+                    "link": "minis://sessions/" + sid,
                 ]
             case .rejected(let reason):
                 output = [
