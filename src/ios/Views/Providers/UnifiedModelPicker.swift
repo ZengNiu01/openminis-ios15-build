@@ -1139,6 +1139,14 @@ struct UnifiedModelPicker: View {
                         .font(.caption)
                         .buttonStyle(.plain)
                         .foregroundStyle(Color.accentColor)
+                } else if isMulti {
+                    // [T-combo-card-done] 卡片自己带一个「完成」：选中这条组合
+                    // 之后可以直接收面板，不用去右上角找。它跟右上角的 Done
+                    // 是同一个出口 —— dismiss 之后 onClose 统一记录勾选。
+                    Button("完成") { dismiss() }
+                        .font(.caption)
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Color.accentColor)
                 }
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) {
