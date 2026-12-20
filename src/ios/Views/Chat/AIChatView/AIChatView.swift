@@ -158,12 +158,14 @@ struct AIChatView: View {
     var remoteDeviceId: String? = nil
     /// Model group to bind when creating a new session (from long-press FAB).
     var initialGroupId: String? = nil
-    /// Compact mode only: the OUTER container owns movement and gestures.
-    /// iPad detail stays independent and supplies no toggle action.
-    var supportsStow: Bool = false
+    /// Compact mode only: the OUTER container owns movement and gestures and
+    /// hands over its window-scoped state plus this page's route key. Passing a
+    /// reference (not a closure) keeps the toggle escaping-clean and stops the
+    /// container from rebuilding a closure on every drag tick.
     var stowDocked: Bool = false
-    var onToggleStow: (() -> Void)?
-    private var canStow: Bool { supportsStow && onToggleStow != nil }
+    var stowState: ChatStowState? = nil
+    var stowRoute: String? = nil
+    private var canStow: Bool { stowState != nil && stowRoute != nil }
     @EnvironmentObject var shareCoordinator: ShareCoordinator
     @StateObject var cached: CachedViewModel
     /// [T-ios-crash-objectdestroy-composer-uaf] Relay for the composer's key
@@ -194,15 +196,15 @@ struct AIChatView: View {
     }
 
     init(sessionId: String? = nil, draftId: String? = nil, remoteDeviceId: String? = nil,
-         initialGroupId: String? = nil, supportsStow: Bool = false,
-         stowDocked: Bool = false, onToggleStow: (() -> Void)? = nil) {
+         initialGroupId: String? = nil, stowDocked: Bool = false,
+         stowState: ChatStowState? = nil, stowRoute: String? = nil) {
         self.sessionId = sessionId
         self.draftId = draftId
         self.remoteDeviceId = remoteDeviceId
         self.initialGroupId = initialGroupId
-        self.supportsStow = supportsStow
         self.stowDocked = stowDocked
-        self.onToggleStow = onToggleStow
+        self.stowState = stowState
+        self.stowRoute = stowRoute
         // [T-ios-aichatview-eager-cachedvm] Build the CachedViewModel INSIDE the
         // StateObject autoclosure so SwiftUI only constructs it the first time
         // this view's StateObject is created — NOT on every struct re-init.
@@ -858,7 +860,13 @@ struct AIChatView: View {
     @ViewBuilder
     private var stowSplitButton: some View {
         if canStow {
-            Button { onToggleStow?() } label: {
+            Button {
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                                  to: nil, from: nil, for: nil)
+                withAnimation(.easeInOut(duration: 0.28)) {
+                    stowState?.toggle(for: stowRoute ?? "")
+                }
+            } label: {
                 Image(systemName: "sidebar.left")
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(stowDocked ? Color.accentColor : Color.primary)

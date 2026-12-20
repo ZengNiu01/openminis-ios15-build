@@ -42,9 +42,9 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
     @ObservedObject var state: ChatStowState
     let onReturnToList: (String) -> Void
     let listContent: ListContent
-    // Function-type parameters are escaping by default; @escaping is only
-    // legal on a declaration's parameter list, not inside a closure type.
-    let chat: (String, Bool, () -> Void) -> ChatContent
+    /// The chat page receives the container's state reference plus its route
+    /// key instead of a closure, so nothing has to be @escaping here.
+    let chat: (String, Bool) -> ChatContent
     @Environment(\.scenePhase) private var scenePhase
     @Namespace private var dragSpace
     @GestureState private var gestureActive = false
@@ -112,11 +112,7 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
     private func chatSurface(route: String, docked: Bool, width: CGFloat, height: CGFloat) -> some View {
         // The closure passes only the settled flag and a route-checked action
         // into AIChatView; message rendering does not observe each drag tick.
-        chat(route, docked, {
-            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
-                                              to: nil, from: nil, for: nil)
-            withAnimation(.easeInOut(duration: 0.28)) { state.toggle(for: route) }
-        })
+        chat(route, docked)
         .frame(width: width, height: height)
         .allowsHitTesting(!docked)
         .accessibilityHidden(docked)

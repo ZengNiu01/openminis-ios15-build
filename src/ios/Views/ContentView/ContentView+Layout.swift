@@ -51,9 +51,9 @@ extension ContentView {
             state: stowState,
             onReturnToList: { route in returnFromCompactChat(expectedRoute: route) },
             listContent: MinisNavigationStack { sessionList(useNavigationLinks: true) },
-            chat: { id, docked, toggle in
+            chat: { id, docked in
                 MinisNavigationStack {
-                    compactChatContent(id: id, docked: docked, onToggle: toggle)
+                    compactChatContent(id: id, docked: docked)
                 }
                 .id(id)
                 .onAppear {
@@ -73,13 +73,12 @@ extension ContentView {
     }
 
     @ViewBuilder
-    private func compactChatContent(id: String, docked: Bool,
-                                    onToggle: @escaping () -> Void) -> some View {
+    private func compactChatContent(id: String, docked: Bool) -> some View {
         if id.hasPrefix("remote:") {
             let parts = id.split(separator: ":", maxSplits: 2)
             if parts.count == 3 {
                 AIChatView(sessionId: String(parts[2]), remoteDeviceId: String(parts[1]),
-                           supportsStow: true, stowDocked: docked, onToggleStow: onToggle)
+                           stowDocked: docked, stowState: stowState, stowRoute: id)
                     .id(id)
             } else {
                 Button("返回会话列表") { returnFromCompactChat(expectedRoute: id) }
@@ -88,7 +87,7 @@ extension ContentView {
             AIChatView(sessionId: Self.isNewSessionId(id) ? nil : id,
                        draftId: Self.isNewSessionId(id) ? id : nil,
                        initialGroupId: Self.extractGroupId(from: id),
-                       supportsStow: true, stowDocked: docked, onToggleStow: onToggle)
+                       stowDocked: docked, stowState: stowState, stowRoute: id)
                 .id(id)
         }
     }
@@ -126,9 +125,9 @@ extension ContentView {
             let effectiveId: String? = isDraft ? nil : id
             AIChatView(sessionId: effectiveId, draftId: isDraft ? id : nil,
                        initialGroupId: Self.extractGroupId(from: id),
-                       // [T-stow-split-only] iPad 分栏：列表已在左列，
-                       // 这一列不能再收缩成分屏，否则会话被挤成一条。
-                       supportsStow: false)
+                       // iPad 分栏：列表已在左列，这一列不参与停靠，
+                       // 所以不传 stowState/stowRoute（canStow 为 false）。
+                       stowDocked: false)
                 .id(id)
                 .onAppear {
                     draftLog.info("🔑DRAFT detailView APPEAR id=\(id) effectiveId=\(effectiveId ?? "nil") isDraft=\(isDraft)")
