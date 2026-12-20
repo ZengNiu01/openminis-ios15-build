@@ -105,7 +105,11 @@ extension ContentView {
             // on first send. The .id() ensures each draft gets its own View lifecycle.
             let isDraft = Self.isNewSessionId(id)
             let effectiveId: String? = isDraft ? nil : id
-            AIChatView(sessionId: effectiveId, draftId: isDraft ? id : nil, initialGroupId: Self.extractGroupId(from: id))
+            AIChatView(sessionId: effectiveId, draftId: isDraft ? id : nil,
+                       initialGroupId: Self.extractGroupId(from: id),
+                       // [T-stow-split-only] iPad 分栏：列表已在左列，
+                       // 这一列不能再收缩成分屏，否则会话被挤成一条。
+                       supportsStow: false)
                 .id(id)
                 .onAppear {
                     draftLog.info("🔑DRAFT detailView APPEAR id=\(id) effectiveId=\(effectiveId ?? "nil") isDraft=\(isDraft)")

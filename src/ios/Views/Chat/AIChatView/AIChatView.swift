@@ -158,6 +158,10 @@ struct AIChatView: View {
     var remoteDeviceId: String? = nil
     /// Model group to bind when creating a new session (from long-press FAB).
     var initialGroupId: String? = nil
+    /// [T-stow-split-only] 停靠（会话页收缩 + 左侧露出列表）只对 iPhone 的
+    /// 导航栈成立。iPad 是分栏布局，列表本来就在左列 —— 在 detail 列再收缩
+    /// 只会把会话内容挤成 16% 的一条。那里传 false。
+    var supportsStow: Bool = true
     @EnvironmentObject var shareCoordinator: ShareCoordinator
     @StateObject var cached: CachedViewModel
     /// [T-ios-crash-objectdestroy-composer-uaf] Relay for the composer's key
@@ -187,11 +191,13 @@ struct AIChatView: View {
         )
     }
 
-    init(sessionId: String? = nil, draftId: String? = nil, remoteDeviceId: String? = nil, initialGroupId: String? = nil) {
+    init(sessionId: String? = nil, draftId: String? = nil, remoteDeviceId: String? = nil,
+         initialGroupId: String? = nil, supportsStow: Bool = true) {
         self.sessionId = sessionId
         self.draftId = draftId
         self.remoteDeviceId = remoteDeviceId
         self.initialGroupId = initialGroupId
+        self.supportsStow = supportsStow
         // [T-ios-aichatview-eager-cachedvm] Build the CachedViewModel INSIDE the
         // StateObject autoclosure so SwiftUI only constructs it the first time
         // this view's StateObject is created — NOT on every struct re-init.
@@ -877,7 +883,7 @@ struct AIChatView: View {
 
     @ViewBuilder
     private var stowSplitButton: some View {
-        Button {
+        if supportsStow { Button {
             if stowDocked {
                 exitStow()
                 return
@@ -895,6 +901,9 @@ struct AIChatView: View {
                 .foregroundStyle(stowDocked ? Color.accentColor : Color.primary)
         }
         .accessibilityLabel(stowDocked ? "收起会话列表" : "并排显示会话列表")
+        } else {
+            EmptyView()
+        }
     }
 
     private var bodyStage2: AnyView {
@@ -2030,20 +2039,23 @@ struct AIChatView: View {
             //   2) 整块右移（W - stowWidth）→ 让出左侧，root 列表才露出来
             // 只收缩不移位时，push 页仍占满全屏位置，列表被整层盖住 ——
             // 表现就是「图标变蓝了但界面一点没动」。
-            .frame(width: stowDocked ? max(0, UIScreen.main.bounds.width - stowWidth) : nil,
+            .frame(width: stowDocked && supportsStow
+                   ? max(0, UIScreen.main.bounds.width - stowWidth) : nil,
                    alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             // [T-stow-tap-expand] 停靠时会话页只剩一条，点它任意位置就回全屏
             // （和往左拉同一个出口）。用 simultaneousGesture 的 TapGesture，
             // 不抢第二档的 DragGesture —— 点与拉互不干扰。
             .overlay {
-                if stowDocked {
+                if stowDocked && supportsStow {
                     Color.clear
                         .contentShape(Rectangle())
                         .simultaneousGesture(TapGesture().onEnded { exitStow() })
                 }
             }
-            .offset(x: stowDocked ? max(0, UIScreen.main.bounds.width - stowWidth) : swipeBackOffset)
+            .offset(x: stowDocked && supportsStow
+                    ? max(0, UIScreen.main.bounds.width - stowWidth)
+                    : swipeBackOffset)
             // [T-swipe-back-interactive] 交互式右滑返回：整页跟着手指走，拖回
             // 原位松手就取消，滑过大约三分之一屏宽或有足够速度才真的返回。
             //

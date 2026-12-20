@@ -70,7 +70,6 @@ extension ContentView {
                ? max(0, UIScreen.main.bounds.width - stowState.occupiedWidth)
                : nil,
                alignment: .leading)
-        .padding(.trailing, 0)
     }
 
     /// Plain List with NavigationLink for stack (iPhone) layout.
