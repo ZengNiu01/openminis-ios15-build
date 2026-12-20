@@ -2018,12 +2018,16 @@ struct AIChatView: View {
 
     var body: some View {
         bodyStage13
-            // [T-stow-split] 停靠要做成真正的分屏：会话页宽度收缩，输入框变窄、
-            // 气泡重新换行，而不是整块被推出屏幕。拖动期间不收缩（跟手是平移），
-            // 松手停靠时才收缩 —— 那一刻 offset 从 stopPoint 归零、宽度同步收窄，
-            // 左边缘位置不变，所以看不出跳变。
-            .frame(width: stowDocked ? max(0, UIScreen.main.bounds.width - stowWidth) : nil)
-            .frame(maxWidth: .infinity, alignment: .trailing)
+            // [T-stow-split] 停靠 = 真正分屏。拖动期间不收缩（跟手是平移），
+            // 松手停靠落定时宽度收缩 + 整块右移同步发生。
+            // 两件事必须同时做，缺一个都不成：
+            //   1) 宽度收缩到（W - stowWidth）→ 内容重排，不被裁
+            //   2) 整块右移（W - stowWidth）→ 让出左侧，root 列表才露出来
+            // 只收缩不移位时，push 页仍占满全屏位置，列表被整层盖住 ——
+            // 表现就是「图标变蓝了但界面一点没动」。
+            .frame(width: stowDocked ? max(0, UIScreen.main.bounds.width - stowWidth) : nil,
+                   alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
             // [T-stow-tap-expand] 停靠时会话页只剩一条，点它任意位置就回全屏
             // （和往左拉同一个出口）。用 simultaneousGesture 的 TapGesture，
             // 不抢第二档的 DragGesture —— 点与拉互不干扰。
@@ -2034,7 +2038,7 @@ struct AIChatView: View {
                         .simultaneousGesture(TapGesture().onEnded { exitStow() })
                 }
             }
-            .offset(x: stowDocked ? 0 : swipeBackOffset)
+            .offset(x: stowDocked ? max(0, UIScreen.main.bounds.width - stowWidth) : swipeBackOffset)
             // [T-swipe-back-interactive] 交互式右滑返回：整页跟着手指走，拖回
             // 原位松手就取消，滑过大约三分之一屏宽或有足够速度才真的返回。
             //
