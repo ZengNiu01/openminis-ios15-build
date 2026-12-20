@@ -958,7 +958,19 @@ struct UnifiedModelPicker: View {
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .navigationBarLeading) {
             if isMulti {
-                Button("Cancel") { dismiss() }
+                // [T-picker-cancel-vs-done] 取消 / 完成 两个出口：
+                // 完成 = 确认这次勾选并关闭（onDisappear 的 onClose 记录当前值）。
+                // 取消 = 放弃这次勾选：先把勾选恢复成「打开面板时」的样子再关，
+                // onClose 记录的仍是原来的值，等于什么都没改。
+                HStack(spacing: 14) {
+                    Button("Cancel") {
+                        selectedEntryIds = pinnedEntryIds
+                        selectionOrder = config.initialSelectionOrder ?? pinnedEntryIds.sorted()
+                        selectedComboId = nil
+                        dismiss()
+                    }
+                    Button("Done") { dismiss() }
+                }
             }
         }
         ToolbarItem(placement: .navigationBarTrailing) {
@@ -1136,14 +1148,6 @@ struct UnifiedModelPicker: View {
                 // 可点区时漏了这一步，按钮仍然点不动）。
                 if renamingComboId == combo.id {
                     Button("完成") { commitComboRename(combo.id) }
-                        .font(.caption)
-                        .buttonStyle(.plain)
-                        .foregroundStyle(Color.accentColor)
-                } else if isMulti {
-                    // [T-combo-card-done] 卡片自己带一个「完成」：选中这条组合
-                    // 之后可以直接收面板，不用去右上角找。它跟右上角的 Done
-                    // 是同一个出口 —— dismiss 之后 onClose 统一记录勾选。
-                    Button("完成") { dismiss() }
                         .font(.caption)
                         .buttonStyle(.plain)
                         .foregroundStyle(Color.accentColor)
