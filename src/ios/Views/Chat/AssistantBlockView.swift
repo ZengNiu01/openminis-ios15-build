@@ -1103,7 +1103,13 @@ struct ThinkingBlockView: View {
                         DragGesture(minimumDistance: 6)
                             .onEnded { value in
                                 lastThinkingDragAt = Date()
-                                if value.translation.height > 12 {
+                                // [T-thinking-follow-misfire] 只有内容真的超出
+                                // 可视高度（内部 ScrollView 可滚）时，「往下拖」
+                                // 才算「我要看前面的」。否则那只是会话列表在滚动
+                                // —— 之前 12pt 的阈值配合 simultaneousGesture，
+                                // 列表里任何一次向下滑动都会把跟随永久冻住。
+                                let scrollable = lastReportedBodyHeight > Self.bodyMaxHeight
+                                if value.translation.height > 30, scrollable {
                                     if !thinkingUserScrolledAway {
                                         thinkingUserScrolledAway = true
                                         frozenThinkingContent = displayContent

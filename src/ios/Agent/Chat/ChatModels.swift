@@ -550,10 +550,13 @@ final class AssistantBlock: Identifiable, ObservableObject {
     /// 时是「一秒一大块」，看着像抖动；现在 0.15 / 0.25 / 0.4，配合视图上的缓动
     /// 动画，出字是连续的。flush 本身只是字符串赋值，真正的开销在下游的 SwiftUI
     /// 更新，加密一档换来的是可感知的平滑，不是白烧 CPU。
+    /// [T-thinking-flush-not-too-fine] 1.15.29 把它加密到 0.15/0.25/0.40 之后，
+    /// 每批只有一小段，读起来像「一个字一个字往外挤」。这里放宽一档：每批更大、
+    /// 视觉上更接近「一段一段出来」，同时仍比最初 0.3/0.6/1.0 平滑。
     static let thinkingFlushTiers: [(maxLength: Int, interval: TimeInterval)] = [
-        (1_000, 0.15),
-        (3_000, 0.25),
-        (Int.max, 0.40),
+        (1_500, 0.25),
+        (4_000, 0.45),
+        (Int.max, 0.70),
     ]
 
     /// Flush interval for a thinking buffer of `length` chars (see tier table).
