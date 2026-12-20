@@ -323,6 +323,9 @@ struct UnifiedModelPicker: View {
     @State private var selectionOrder: [String] = []
     /// 打开面板那一刻已有的勾选。列表只按它置顶，勾选过程中不动。
     @State private var pinnedEntryIds: Set<String> = []
+    /// [T-picker-multi-memory] 多选开关上次的状态。关闭之后下次进来必须还是
+    /// 关闭 —— 之前只看「有没有回显勾选」就自动打开，用户关掉也不作数。
+    @AppStorage("modelPicker.multiSelectEnabled") private var multiSelectEnabled = false
     @State private var expandedGroupIds: Set<String> = []
     @State private var collapsedInstanceIds: Set<String> = []
     @State private var collapseSeeded = false
@@ -798,12 +801,16 @@ struct UnifiedModelPicker: View {
         .onAppear {
             // [T-picker-cache-first] Cache read is synchronous, so a warm open
             // already has its rows on this first frame; the rebuild is deferred.
-            if let seed = config.initialSelection, !seed.isEmpty, selectedEntryIds.isEmpty {
-                multiSelectToggle = true
-                selectedEntryIds = seed
-                selectionOrder = config.initialSelectionOrder ?? seed.sorted()
+            if let seed = config.initialSelection, !seed.isEmpty {
+                // 置顶与勾选是两件事：置顶永远按上次的勾选做，勾选只在
+                // 「上次是多选态」时才恢复。
                 pinnedEntryIds = seed
-                selectedComboId = inferredComboId(for: seed)
+                if multiSelectEnabled, selectedEntryIds.isEmpty {
+                    multiSelectToggle = true
+                    selectedEntryIds = seed
+                    selectionOrder = config.initialSelectionOrder ?? seed.sorted()
+                    selectedComboId = inferredComboId(for: seed)
+                }
             }
             loadSections()
             seedCollapse()
@@ -2000,6 +2007,8 @@ struct UnifiedModelPicker: View {
     /// - 打开：把当前模型带进来，列表不会以「一个都没勾」开场（最少勾一个）
     /// - 关闭：勾选回到打开多选前的那个模型，而不是清空成什么都没有
     private func applyMultiToggle(_ on: Bool) {
+        // [T-picker-multi-memory] 记下来：下次打开面板时按它恢复。
+        multiSelectEnabled = on
         // 当前模型可能已经不在 store 里（供应商被删、模型被移除）——
         // 那就退回列表第一个可用模型，别让勾选落空。
         let current: String? = {
