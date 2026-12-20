@@ -2053,9 +2053,9 @@ struct AIChatView: View {
                         .simultaneousGesture(TapGesture().onEnded { exitStow() })
                 }
             }
-            .offset(x: stowDocked && supportsStow
-                    ? max(0, UIScreen.main.bounds.width - stowWidth)
-                    : swipeBackOffset)
+            // 右移的正是 stowWidth（列表露出的那 84%）。写 W - stowWidth 是
+            // 0.16 屏宽，只挪 62pt —— 会话列表仍然被盖住，看起来像没反应。
+            .offset(x: stowDocked && supportsStow ? stowWidth : swipeBackOffset)
             // [T-swipe-back-interactive] 交互式右滑返回：整页跟着手指走，拖回
             // 原位松手就取消，滑过大约三分之一屏宽或有足够速度才真的返回。
             //
