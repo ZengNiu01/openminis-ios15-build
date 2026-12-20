@@ -423,11 +423,16 @@ extension ContentView {
         }
         searchFocused = false
         if compactChatRouteID == id {
-            // The chat already on screen: expand it if docked, but never
-            // replace the path — a deeper path would collapse and the mounted
-            // chat's identity would be rebuilt for no navigation.
-            withAnimation(.easeInOut(duration: 0.28)) { stowState.showChat(for: id) }
+            // Already the chat on screen. Docked: the row the user tapped is the
+            // one in the strip, so nothing at all changes (tapping the STRIP is
+            // what expands it). Full screen: also a no-op.
             return
+        }
+        // Docked session list works like a channel selector: replace the strip's
+        // chat and keep the mode. Declared BEFORE the path write so the container
+        // knows this route change is a swap, not a navigation into the chat.
+        if stowState.motion.isDocked {
+            stowState.expectDockedSwap(to: id)
         }
         let animate = Self.shouldAnimateSessionPush(
             requested: animated,

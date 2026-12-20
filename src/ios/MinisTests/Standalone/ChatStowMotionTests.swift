@@ -109,6 +109,27 @@ do {
     checkEq("back to the list", m.position, .fullScreen)
 }
 
+print("\n▶️  6b. docked channel change: the strip swaps, the mode stays")
+do {
+    var m = motion("A")
+    m.toggle(for: "A")
+    checkEq("A docked", m.position, capped)
+    m.activateKeepingPosition("B")
+    checkEq("B in the strip", m.routeID, "B")
+    checkEq("…still docked", m.position, capped)
+    check("…still revealing the list", near(m.revealFraction, dock))
+    m.activateKeepingPosition("C")
+    checkEq("swapping again keeps it", m.position, capped)
+    checkEq("…and carries the newer chat", m.routeID, "C")
+    // Tapping the row of the chat already in the strip changes nothing.
+    let before = m
+    m.activateKeepingPosition("C")
+    check("re-tapping the current row is idempotent", m == before)
+    // Leaving the mode is a separate, explicit action.
+    m.showChat(for: "C")
+    checkEq("tapping the strip expands", m.position, .fullScreen)
+}
+
 print("\n▶️  7. vertical drags never move the chat")
 do {
     var m = motion()
@@ -173,6 +194,21 @@ do {
     check("no UIScreen width for stow", !code.contains("UIScreen.main.bounds.width"))
     let container = (try? String(contentsOf: here.appendingPathComponent(
         "DevelopmentKit/CompactChatStowContainer.swift"), encoding: .utf8)) ?? ""
+    let content = (try? String(contentsOf: here.appendingPathComponent(
+        "Views/ContentView/ContentView.swift"), encoding: .utf8)) ?? ""
+    let navigation = (try? String(contentsOf: here.appendingPathComponent(
+        "Views/ContentView/ContentView+Navigation.swift"), encoding: .utf8)) ?? ""
+    check("docked row tap declares a swap first",
+          navigation.contains("expectDockedSwap(to: id)"))
+    check("re-tapping the current row does nothing",
+          navigation.contains("if compactChatRouteID == id {") && navigation.contains("return"))
+    check("a project switch restores the remembered chat",
+          content.contains("dockedChatForProject(newProject)"))
+    check("…and preserves the dock", content.contains("stowState.expectDockedSwap(to: target)"))
+    check("…with a first-session fallback",
+          content.contains("displaySessions.first"))
+    check("every route remembers itself per project",
+          content.contains("StowLastSessionMemory.remember(route,"))
     check("container sizes the whole list host", container.contains("frame(width: listWidth"))
     check("chat and list are siblings, not nested", container.contains("ZStack(alignment: .leading)"))
 }

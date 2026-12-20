@@ -26,6 +26,37 @@ final class ChatStowState: ObservableObject {
     func cancelDrag(for route: String, token: UInt64? = nil) {
         update { $0.cancelDrag(for: route, token: token) }
     }
+
+    // MARK: - Docked swap handshake
+    //
+    // A navigationPath write normally means "open this chat", which resets the
+    // container to full screen. Tapping a row while DOCKED means the opposite:
+    // keep the mode, replace the strip's content. The caller therefore declares
+    // the swap first; the container consumes the expectation when the route it
+    // expected actually arrives. Expiry keeps a deferred background write from
+    // poisoning an unrelated later navigation.
+    private var pendingSwapRoute: String?
+    private var pendingSwapAt = Date.distantPast
+
+    func expectDockedSwap(to route: String) {
+        pendingSwapRoute = route
+        pendingSwapAt = Date()
+    }
+
+    /// One-shot. Returns true only for the route that was announced within the
+    /// last 3 seconds.
+    func consumeDockedSwapExpectation(for route: String?) -> Bool {
+        guard let route, let expected = pendingSwapRoute,
+              expected == route,
+              Date().timeIntervalSince(pendingSwapAt) < 3 else {
+            if pendingSwapRoute != nil, Date().timeIntervalSince(pendingSwapAt) >= 3 {
+                pendingSwapRoute = nil
+            }
+            return false
+        }
+        pendingSwapRoute = nil
+        return true
+    }
     private func update(_ body: (inout ChatStowMotion) -> Void) {
         var next = motion
         body(&next)
@@ -86,7 +117,14 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
         .onAppear { state.activate(routeID) }
         .onChange(of: routeID) { route in
             suppressCurrentDrag = false
-            state.activate(route)
+            if state.consumeDockedSwapExpectation(for: route) {
+                // Docked "channel change": same mode, different chat in the strip.
+                withAnimation(.easeInOut(duration: 0.22)) {
+                    state.activateKeepingPosition(route)
+                }
+            } else {
+                state.activate(route)
+            }
         }
         .onChange(of: scenePhase) { phase in
             guard phase != .active else { return }

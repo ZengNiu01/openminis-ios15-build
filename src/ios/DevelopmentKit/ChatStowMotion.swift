@@ -34,6 +34,15 @@ struct ChatStowMotion: Equatable {
         settle(.fullScreen)
     }
 
+    /// Swap which chat the docked strip shows WITHOUT leaving the docked mode.
+    /// This is what tapping a different row in the list does while docked:
+    /// the mode is a place, the chat inside it is just its content.
+    mutating func activateKeepingPosition(_ route: String?) {
+        routeID = route
+        drag = nil
+        revealFraction = position == .docked ? Self.dockFraction : 0
+    }
+
     mutating func toggle(for route: String) {
         guard routeID == route else { return }
         settle(isDocked ? .fullScreen : .docked)

@@ -565,6 +565,21 @@ struct ContentView: View {
     /// override where the user just chose to be.
     static let pendingBackgroundNavigationTTL: TimeInterval = 90
 
+    /// Chat the docked strip should come back on after switching to `projectID`:
+    /// the one remembered for that project, or its first session. Remote and
+    /// child sessions are skipped — the strip binds a local, openable chat.
+    func dockedChatForProject(_ projectID: String?) -> String? {
+        let belongs: (String) -> Bool = { id in
+            !id.hasPrefix("remote:") && developmentWorkspace.projectID(for: id) == projectID
+        }
+        if let remembered = StowLastSessionMemory.recall(for: projectID, isKnown: belongs) {
+            return remembered
+        }
+        return displaySessions.first { session in
+            !session.isChild && !session.isRemote && belongs(session.id)
+        }?.id
+    }
+
     var body: some View {
         GeometryReader { geo in
             let wide = isIPad && geo.size.width >= compactThreshold
@@ -599,6 +614,14 @@ struct ContentView: View {
             // of them, as deleting from the sidebar does. Settings is a sheet, so
             // on iPhone that conversation can be open underneath it.
             .onReceive(NotificationCenter.default.publisher(for: .sessionsDeletedElsewhere), perform: handleSessionsDeletedElsewhere)
+            // [T-stow-last-session-memory] Whenever a chat becomes the compact
+            // route, remember it for the project it belongs to. Deletion is
+            // handled on read (the caller supplies `isKnown`), so a removed
+            // session just falls back to the project's first one.
+            .onChange(of: compactChatRouteID) { route in
+                guard let route, !route.hasPrefix("remote:") else { return }
+                StowLastSessionMemory.remember(route, for: developmentWorkspace.projectID(for: route))
+            }
         }
         .onReceive(
             NotificationCenter.default.publisher(for: .sessionDidCreate),
@@ -613,7 +636,7 @@ struct ContentView: View {
             isSelecting = false; selectedIds.removeAll()
             selectedSessionId = nil; currentStackSessionId = nil; navigationPath = MinisNavigationPath()
         }
-        .onChange(of: developmentWorkspace.selectedProjectID) { _ in
+        .onChange(of: developmentWorkspace.selectedProjectID) { newProject in
             if let target = SessionAttentionCenter.shared.navigatingSessionID,
                developmentWorkspace.matchesSelection(sessionID: target) {
                 // Notification navigation, unlike manual project selection,
@@ -623,7 +646,21 @@ struct ContentView: View {
             if let current = currentStackSessionId ?? selectedSessionId, Self.isNewSessionId(current), developmentWorkspace.matchesSelection(sessionID: current) { return }
             // Project switches do not cancel background agents or create empty chats.
             isSelecting = false; selectedIds.removeAll()
-            selectedSessionId = nil; currentStackSessionId = nil; navigationPath = MinisNavigationPath()
+            // [T-stow-dock-survives-project-switch] While DOCKED, a project
+            // switch keeps the mode: the strip comes back on the chat this
+            // project was last left on, or its first session. Docked is a place
+            // (browse the list on the left, preview on the right), so dropping
+            // out of it on a switch would throw the user out of that place.
+            if !isWideLayout, stowState.motion.isDocked,
+               let target = dockedChatForProject(newProject) {
+                stowState.expectDockedSwap(to: target)
+                selectedSessionId = nil
+                currentStackSessionId = target
+                navigationPath = MinisNavigationPath([target])
+            } else {
+                selectedSessionId = nil; currentStackSessionId = nil; navigationPath = MinisNavigationPath()
+                if stowState.motion.isDocked { stowState.activate(nil) }
+            }
             // Selecting an existing project lands on its session list; do not auto-open a chat.
             // Folders are project-scoped now, so the list must be rebuilt.
             let scope = developmentWorkspace.selectedProjectID
