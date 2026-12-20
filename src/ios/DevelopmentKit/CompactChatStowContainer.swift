@@ -27,6 +27,11 @@ final class ChatStowState: ObservableObject {
         update { $0.cancelDrag(for: route, token: token) }
     }
 
+    /// Docked channel change: swap the chat in the strip, keep the mode.
+    func activateKeepingPosition(_ route: String?) {
+        update { $0.activateKeepingPosition(route) }
+    }
+
     // MARK: - Docked swap handshake
     //
     // A navigationPath write normally means "open this chat", which resets the
