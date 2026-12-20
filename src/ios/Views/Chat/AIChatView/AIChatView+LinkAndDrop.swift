@@ -189,6 +189,17 @@ extension AIChatView {
             DeepLinkRouter.handle(url: url, shareCoordinator: shareCoordinator)
             return .handled
         }
+        // Session links: `minis://sessions/<id>` (canonical) and the legacy
+        // `minis://session/<id>`. Without this the tap fell through to the file
+        // resolver below, which looks for a FILE named after the session inside
+        // this chat's own folder — so a handed-off session link surfaced as
+        // "file not found" instead of opening the conversation it names.
+        if url.host == "session" || url.host == "sessions" {
+            let target = url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            guard !target.isEmpty else { return .handled }
+            DeepLinkRouter.handle(url: url, shareCoordinator: shareCoordinator)
+            return .handled
+        }
         // [T-minisurl-wrong-active-session] Scope to THIS chat's session: the
         // tapped link lives in this view's message list, so its owner is
         // vm.sessionId regardless of what any concurrent background session

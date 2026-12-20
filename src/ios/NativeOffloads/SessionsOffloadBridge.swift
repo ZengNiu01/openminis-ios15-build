@@ -10,6 +10,12 @@ import Foundation
 
 private let logger = AppLogger(category: "SessionsOffload")
 
+/// The one scheme the OS registers for this app (`zengniu-minis`). A
+/// `minis://sessions/<id>` link is accepted by the in-app router but is not what
+/// an external tap or a Markdown link can resolve, so every session link the CLI
+/// prints has to use this prefix.
+private let sessionLinkPrefix = "zengniu-minis://sessions/"
+
 @objc public class SessionsOffloadBridge: NSObject {
 
     // MARK: - List / Search Sessions
@@ -53,7 +59,7 @@ private let logger = AppLogger(category: "SessionsOffload")
                     "message_count": m.messageCount,
                 ]
                 if let project = projects[m.id] { dict["project_id"] = project }
-                dict["session_url"] = "zengniu-minis://sessions/" + m.id
+                dict["session_url"] = sessionLinkPrefix + m.id
                 if let t = m.title { dict["title"] = t }
                 if let p = m.preview { dict["preview"] = p }
                 if let s = m.source { dict["source"] = s }
@@ -221,16 +227,40 @@ private let logger = AppLogger(category: "SessionsOffload")
 
     // MARK: - Shared helpers
 
-    /// Resolve a binding source to a readable model display name.
-    /// Returns nil when no matching entry is found.
-    @MainActor
     /// Every project `--project` would accept, for the model to pick from
     /// before handing work to another one (`apelin_project_list`'s equivalent).
     @objc public static func listProjects() -> NSDictionary {
+        // Every call comes from the iSH guest thread. Blocking the main thread
+        // here would wait on the MainActor task below forever, so a call from
+        // main is refused instead of deadlocking.
+        guard !Thread.isMainThread else {
+            return [
+                "ok": false,
+                "error": "main_thread_call",
+                "hint": "listProjects must not be called on the main thread",
+            ] as NSDictionary
+        }
         let sem = DispatchSemaphore(value: 0)
         var output: [String: Any] = [:]
         Task { @MainActor in
             let workspace = DevelopmentWorkspaceStore.shared
+            // The list lives in memory and is only filled by the development
+            // screen's own refresh. A CLI call early in a launch (or after the
+            // host restarted) would otherwise answer `projects: []` and every
+            // `--project` would look nonexistent. Ask the host once when it is
+            // empty; a refresh failure is reported, not silently answered with
+            // an empty list.
+            if workspace.projects.isEmpty {
+                await workspace.reload()
+                if workspace.projects.isEmpty {
+                    output = [
+                        "ok": false,
+                        "error": "project_list_unavailable",
+                        "hint": workspace.error ?? "the development host returned no projects",
+                    ]
+                    sem.signal(); return
+                }
+            }
             let listed: [[String: Any]] = workspace.projects.map { project in
                 [
                     "project_id": project.id,
@@ -247,21 +277,42 @@ private let logger = AppLogger(category: "SessionsOffload")
         return output as NSDictionary
     }
 
+    /// How `--project` resolved, including the case that used to be answered
+    /// wrongly: two projects can share a display name, and picking the first
+    /// one would hand the task to a project the caller did not mean.
+    enum ProjectLookup {
+        case found(DevelopmentProject)
+        /// Two or more projects matched the reference equally well.
+        case ambiguous([String])
+        case notFound
+    }
+
     /// A project by its projectID first, then by folder name, then by the name
     /// the sidebar shows — the same order `apelin_project_list` documents, so a
     /// reference that works in one place works in the other. Exact match only:
-    /// a prefix match could hand the task to the wrong project.
-    private static func resolveProject(
+    /// a prefix match could hand the task to the wrong project. When several
+    /// projects match at the same level the answer is ambiguous, never "the
+    /// first one".
+    @MainActor
+    static func resolveProject(
         _ reference: String, in workspace: DevelopmentWorkspaceStore
-    ) -> DevelopmentProject? {
+    ) -> ProjectLookup {
         let wanted = reference.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !wanted.isEmpty else { return nil }
+        guard !wanted.isEmpty else { return .notFound }
         let all = workspace.projects
-        if let byID = all.first(where: { $0.id == wanted }) { return byID }
-        if let byFolder = all.first(where: { $0.name == wanted }) { return byFolder }
-        return all.first(where: { $0.title == wanted })
+        if let byID = all.first(where: { $0.id == wanted }) { return .found(byID) }
+        let byFolder = all.filter { $0.name == wanted }
+        if byFolder.count == 1 { return .found(byFolder[0]) }
+        if byFolder.count > 1 { return .ambiguous(byFolder.map(\.id)) }
+        let byTitle = all.filter { $0.title == wanted }
+        if byTitle.count == 1 { return .found(byTitle[0]) }
+        if byTitle.count > 1 { return .ambiguous(byTitle.map(\.id)) }
+        return .notFound
     }
 
+    /// Resolve a binding source to a readable model display name.
+    /// Returns nil when no matching entry is found.
+    @MainActor
     private static func resolveBindingModelName(_ binding: SessionModelBinding) -> String? {
         let store = ProviderConfigStore.shared
         switch binding.primarySource {
@@ -296,19 +347,29 @@ private let logger = AppLogger(category: "SessionsOffload")
 
     /// Load attachment files from disk and stage them on the VM.
     /// Returns the number of attachments successfully added.
+    /// Stages attachments onto the target vm. `dropped` names every path whose
+    /// bytes could not be read, so the caller reports them instead of the
+    /// prompt looking delivered while its files silently vanished. A path that
+    /// only exists inside another chat's guest filesystem is exactly such a
+    /// case: this reads host paths, and per-chat guest roots are not aliases of
+    /// one another.
     @MainActor
-    private static func stageAttachments(paths: [String], on vm: AIChatViewModel) -> Int {
+    private static func stageAttachments(
+        paths: [String], on vm: AIChatViewModel
+    ) -> (added: Int, dropped: [String]) {
         var added = 0
+        var dropped: [String] = []
         for path in paths {
             guard let data = FileManager.default.contents(atPath: path), !data.isEmpty else {
                 logger.info("attachment file unreadable or empty: \(path)")
+                dropped.append(path)
                 continue
             }
             let name = (path as NSString).lastPathComponent
             vm.addDataAttachment(data: data, fileName: name)
             added += 1
         }
-        return added
+        return (added, dropped)
     }
 
     // MARK: - Send Prompt
@@ -346,6 +407,15 @@ private let logger = AppLogger(category: "SessionsOffload")
         title: String?,
         fsContext: UInt64
     ) -> NSDictionary {
+        // Called from the iSH guest thread; blocking the main thread here would
+        // wait on the MainActor task below forever.
+        guard !Thread.isMainThread else {
+            return [
+                "ok": false,
+                "error": "main_thread_call",
+                "hint": "sendPrompt must not be called on the main thread",
+            ] as NSDictionary
+        }
         let sem = DispatchSemaphore(value: 0)
         var output: [String: Any] = [:]
 
@@ -375,16 +445,31 @@ private let logger = AppLogger(category: "SessionsOffload")
                 // fast instead of opening an unbound conversation.
                 var targetProject: DevelopmentProject?
                 if let projectReference, !projectReference.isEmpty {
-                    guard let resolved = Self.resolveProject(projectReference, in: workspace) else {
+                    // The project list is memory-only (filled by the
+                    // development screen). Reading an empty cache as "no such
+                    // project" was a false negative; ask the host first.
+                    if workspace.projects.isEmpty { await workspace.reload() }
+                    switch Self.resolveProject(projectReference, in: workspace) {
+                    case .found(let resolved):
+                        targetProject = resolved
+                    case .ambiguous(let ids):
                         output = [
                             "ok": false,
-                            "error": "project_not_found",
+                            "error": "project_ambiguous",
+                            "project": projectReference,
+                            "candidates": ids,
+                            "hint": "the display name matches more than one project — pass the projectID from list --projects",
+                        ]
+                        sem.signal(); return
+                    case .notFound:
+                        output = [
+                            "ok": false,
+                            "error": workspace.projects.isEmpty ? "project_list_unavailable" : "project_not_found",
                             "project": projectReference,
                             "hint": "minis-sessions-cli list --projects, or name the project by its folder name or projectID",
                         ]
                         sem.signal(); return
                     }
-                    targetProject = resolved
                 }
                 vm = ViewModelCache.shared.createDraft()
                 vm.sessionSource = source.isEmpty ? "cli" : source
@@ -394,6 +479,11 @@ private let logger = AppLogger(category: "SessionsOffload")
                 if let bindTo {
                     workspace.bind(sessionID: sid, projectID: bindTo)
                 }
+                // Same registration `list` does for every session it reports:
+                // the Markdown renderer only turns a bare UUID into a link for
+                // ids it knows, and session creation registers it on a later
+                // main-actor hop that this reply must not depend on.
+                DevelopmentSessionLinks.register(sid)
                 if let title, !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     await ChatStore.shared.updateSessionTitle(
                         sid, title: title.trimmingCharacters(in: .whitespacesAndNewlines), category: nil)
@@ -429,8 +519,9 @@ private let logger = AppLogger(category: "SessionsOffload")
                 store.setBinding(binding, for: sid)
             }
 
-            // Attachments.
-            _ = stageAttachments(paths: attachmentPaths, on: vm)
+            // Attachments. Reported, never assumed: a path this process
+            // cannot read is listed as dropped in the reply.
+            let staging = stageAttachments(paths: attachmentPaths, on: vm)
 
             // Send through the one programmatic channel.
             let outcome = vm.submitProgrammaticPrompt(prompt, origin: .cli, silent: true)
@@ -455,9 +546,15 @@ private let logger = AppLogger(category: "SessionsOffload")
                     "queue_position": outcome == .queued ? vm.promptQueue.count : 0,
                     "prompt": prompt,
                     "response_text": "",
+                    "attachments_staged": staging.added,
+                    "attachments_dropped": staging.dropped,
                     "project_id": workspace.projectID(for: sid) ?? "",
                     "project_name": workspace.project(for: sid)?.title ?? "",
-                    "link": "minis://sessions/" + sid,
+                    // Same scheme `list` hands back in session_url, and the one
+                    // the OS actually registers — a `minis://` link only works
+                    // inside the app's own router, so a link the model passes to
+                    // the user has to use this one.
+                    "link": sessionLinkPrefix + sid,
                 ]
             case .rejected(let reason):
                 output = [

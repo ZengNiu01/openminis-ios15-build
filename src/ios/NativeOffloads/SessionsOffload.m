@@ -41,7 +41,10 @@
                                    attachmentPaths:(NSArray<NSString *> * _Nonnull)attachmentPaths
                                       modelEntryId:(NSString * _Nullable)modelEntryId
                                             source:(NSString * _Nonnull)source
+                                 projectReference:(NSString * _Nullable)projectReference
+                                             title:(NSString * _Nullable)title
                                          fsContext:(uint64_t)fsContext;
++ (NSDictionary * _Nonnull)listProjects;
 + (NSDictionary * _Nonnull)retryMessageWithSessionId:(NSString * _Nonnull)sessionId
                                            messageId:(NSString * _Nullable)messageId
                                      attachmentPaths:(NSArray<NSString *> * _Nonnull)attachmentPaths;
@@ -189,19 +192,98 @@ static NSString *first_positional(int argc, char **argv) {
     return positional.firstObject;
 }
 
+// ── Option validation & failure reporting ──
+
+static int emit_arg_error(int stdout_fd, BOOL compact, BOOL quiet,
+                          NSString *action, NSString *message) {
+    noff_emit_json(stdout_fd, noff_json_error(TOOL_NAME, action,
+                                              NOFF_ERR_INVALID_ARGS, message),
+                   compact, quiet);
+    return NOFF_EXIT_INVALID_ARGS;
+}
+
+/// Options `send` understands. Anything else is a typo — and a typo of
+/// `--project` (say `--porject`) used to be ignored, which silently sent the
+/// task to the caller's own project instead of the intended one.
+static int reject_unknown_send_options(int argc, char **argv, int stdout_fd,
+                                       BOOL compact, BOOL quiet) {
+    NSSet<NSString *> *known = [NSSet setWithArray:@[
+        @"--session", @"--model", @"--source", @"--project", @"--title",
+        @"--attach", @"--compact", @"--quiet", @"--help", @"-q", @"-h"
+    ]];
+    for (int i = 1; i < argc; i++) {
+        if (argv[i][0] != '-') continue;
+        NSString *option = [NSString stringWithUTF8String:argv[i]];
+        if (option.length == 0 || [known containsObject:option]) continue;
+        NSString *message = [NSString stringWithFormat:
+                             @"Unknown option %@ for send. Run --help for the accepted options.", option];
+        return emit_arg_error(stdout_fd, compact, quiet, @"send", message);
+    }
+    return NOFF_EXIT_SUCCESS;
+}
+
+/// YES when `name` is present but carries no usable value: it is the last
+/// token, or the next token is another option. `noff_find_arg` cannot tell
+/// that apart from "not given" — which is how `send "task" --project` used to
+/// fall back to the caller's own project instead of reporting a bad argument.
+static BOOL option_lacks_value(int argc, char **argv, NSString *name) {
+    const char *wanted = name.UTF8String;
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], wanted) != 0) continue;
+        if (i + 1 >= argc) return YES;
+        if (argv[i + 1][0] == '-') return YES;
+        return NO;
+    }
+    return NO;
+}
+
+/// The bridge reports failures as `ok:false` inside its payload, while the
+/// envelope printed below stayed `ok:true` and exited 0 — a caller checking
+/// the top-level result or the exit status read a failed hand-off as success.
+static BOOL bridge_payload_failed(NSDictionary *data) {
+    id ok = data[@"ok"];
+    return [ok isKindOfClass:[NSNumber class]] && ![(NSNumber *)ok boolValue];
+}
+
+static int emit_payload_failure(int stdout_fd, BOOL compact, BOOL quiet,
+                                NSString *action, NSDictionary *data) {
+    NSString *code = @"internal_error";
+    for (NSString *key in @[@"error", @"code"]) {
+        id value = data[key];
+        if ([value isKindOfClass:[NSString class]] && [(NSString *)value length] > 0) {
+            code = value;
+            break;
+        }
+    }
+    NSString *message = @"operation failed";
+    for (NSString *key in @[@"hint", @"reason", @"error"]) {
+        id value = data[key];
+        if ([value isKindOfClass:[NSString class]] && [(NSString *)value length] > 0) {
+            message = value;
+            break;
+        }
+    }
+    noff_emit_json(stdout_fd, noff_json_error(TOOL_NAME, action, code, message),
+                   compact, quiet);
+    return NOFF_EXIT_ERROR;
+}
+
 // ── Subcommand: send ──
 
 static int cmd_send(int argc, char **argv, int stdout_fd, int stderr_fd,
                     BOOL compact, BOOL quiet) {
+    // Validation runs before anything is sent: an unknown option, a missing
+    // value or a contradictory pair has to fail here instead of reaching a
+    // session as a silently different instruction.
+    int unknown = reject_unknown_send_options(argc, argv, stdout_fd, compact, quiet);
+    if (unknown != NOFF_EXIT_SUCCESS) return unknown;
+
     NSString *prompt = first_positional(argc, argv);
     if (!prompt || prompt.length == 0) {
         noff_emit_help(stderr_fd, HELP_TEXT);
-        NSDictionary *err = noff_json_error(TOOL_NAME, @"send",
-                                             NOFF_ERR_INVALID_ARGS,
-                                             @"send requires a prompt argument. "
-                                              "Example: minis-sessions-cli send \"hello\"");
-        noff_emit_json(stdout_fd, err, compact, quiet);
-        return NOFF_EXIT_INVALID_ARGS;
+        return emit_arg_error(stdout_fd, compact, quiet, @"send",
+                              @"send requires a prompt argument. "
+                               "Example: minis-sessions-cli send \"hello\"");
     }
 
     NSString *sessionId = noff_find_arg(argc, argv, "--session");
@@ -209,6 +291,28 @@ static int cmd_send(int argc, char **argv, int stdout_fd, int stderr_fd,
     NSString *sourceTag = noff_find_arg(argc, argv, "--source");
     NSString *projectRef = noff_find_arg(argc, argv, "--project");
     NSString *title = noff_find_arg(argc, argv, "--title");
+    BOOL hasSession = sessionId.length > 0;
+
+    if (noff_has_flag(argc, argv, "--project")
+        && (option_lacks_value(argc, argv, @"--project") || projectRef.length == 0)) {
+        return emit_arg_error(stdout_fd, compact, quiet, @"send",
+                              @"--project needs a value: a projectID or folder name "
+                               "from 'list --projects'.");
+    }
+    if (noff_has_flag(argc, argv, "--title")
+        && (option_lacks_value(argc, argv, @"--title") || title.length == 0)) {
+        return emit_arg_error(stdout_fd, compact, quiet, @"send", @"--title needs a text value.");
+    }
+    if (projectRef.length > 0 && hasSession) {
+        return emit_arg_error(stdout_fd, compact, quiet, @"send",
+                              @"--project picks the project of a NEW session and cannot be "
+                               "combined with --session. Drop --session to open a new one.");
+    }
+    if (title.length > 0 && hasSession) {
+        return emit_arg_error(stdout_fd, compact, quiet, @"send",
+                              @"--title applies to a NEW session and cannot be combined with --session.");
+    }
+
     if (!sourceTag || sourceTag.length == 0) sourceTag = @"cli";
     NSArray<NSString *> *attachments = parse_attachments(argc, argv);
 
@@ -221,6 +325,9 @@ static int cmd_send(int argc, char **argv, int stdout_fd, int stderr_fd,
                                                                    title:title
                                                                fsContext:noff_current_fs_context()];
 
+    if (bridge_payload_failed(data)) {
+        return emit_payload_failure(stdout_fd, compact, quiet, @"send", data);
+    }
     NSDictionary *result = noff_json_envelope(TOOL_NAME, @"send", data);
     noff_emit_json(stdout_fd, result, compact, quiet);
     return NOFF_EXIT_SUCCESS;
@@ -248,6 +355,9 @@ static int cmd_retry(int argc, char **argv, int stdout_fd, int stderr_fd,
                                                                 messageId:messageId
                                                           attachmentPaths:attachments];
 
+    if (bridge_payload_failed(data)) {
+        return emit_payload_failure(stdout_fd, compact, quiet, @"retry", data);
+    }
     NSDictionary *result = noff_json_envelope(TOOL_NAME, @"retry", data);
     noff_emit_json(stdout_fd, result, compact, quiet);
     return NOFF_EXIT_SUCCESS;
@@ -268,6 +378,9 @@ static int cmd_status(int argc, char **argv, int stdout_fd, int stderr_fd,
     }
 
     NSDictionary *data = [SessionsOffloadBridge getSessionStatusWithSessionId:sessionId];
+    if (bridge_payload_failed(data)) {
+        return emit_payload_failure(stdout_fd, compact, quiet, @"status", data);
+    }
     NSDictionary *result = noff_json_envelope(TOOL_NAME, @"status", data);
     noff_emit_json(stdout_fd, result, compact, quiet);
     return NOFF_EXIT_SUCCESS;
@@ -317,6 +430,9 @@ static int cmd_list(int argc, char **argv, int stdout_fd,
     // this is; noff_has_flag scans every argv and takes no value.
     if (noff_has_flag(argc, argv, "--projects")) {
         NSDictionary *data = [SessionsOffloadBridge listProjects];
+        if (bridge_payload_failed(data)) {
+            return emit_payload_failure(stdout_fd, compact, quiet, @"list", data);
+        }
         noff_emit_json(stdout_fd, noff_json_envelope(TOOL_NAME, @"list", data), compact, quiet);
         return NOFF_EXIT_SUCCESS;
     }
