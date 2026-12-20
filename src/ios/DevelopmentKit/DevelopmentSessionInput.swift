@@ -26,18 +26,23 @@ struct DevelopmentProjectGrantKey: Hashable, Sendable {
 }
 
 /// The app's own cross-session storage and the folders the user mounted:
-/// `/var/minis/shared`, `/var/minis/memory`, `/var/minis/skills` and one entry
-/// per active `/var/minis/mounts/<name>`. These are READ-ONLY by contract.
-/// Nothing here is another chat's private data (the four per-chat buckets stay
-/// behind DevelopmentSessionInput.open), nothing here is ever created,
-/// truncated, renamed or deleted, no file is copied, and the only operation
-/// that may take one of these paths is nativeFileRead's descriptor paging.
+/// `/var/minis/shared`, `/var/minis/memory`, `/var/minis/skills`,
+/// `/var/minis/transfers` and one entry per active `/var/minis/mounts/<name>`.
+/// These are READ-ONLY by contract. Nothing here is another chat's private data
+/// (the four per-chat buckets stay behind DevelopmentSessionInput.open) and
+/// nothing here is ever created, truncated, renamed or deleted, no file is
+/// copied, and the only operation that may take one of these paths is
+/// nativeFileRead's descriptor paging. `/var/minis/transfers` holds files a
+/// chat explicitly published for another one to read — the receiving chat is
+/// meant to read them, which is exactly why it is on this list rather than in
+/// the per-chat buckets.
 enum DevelopmentReadOnlyRoots {
     /// Guest prefixes a caller may name. `/var/minis/mounts` is matched per
     /// mount below, against that mount's own app-resolved host directory, so a
     /// mount name is never resolved through the fakefs symlink.
     static let guestPrefixes = [AIChatViewModel.minisSharedLinuxDir, AIChatViewModel.minisMemoryLinuxDir,
-                                AIChatViewModel.minisSkillsLinuxDir, AIChatViewModel.minisMountsLinuxDir]
+                                AIChatViewModel.minisSkillsLinuxDir, AIChatViewModel.minisMountsLinuxDir,
+                                AIChatViewModel.minisTransfersLinuxDir]
 
     /// A 2 GiB shared file is readable page by page; it is refused above that
     /// rather than copied anywhere. The page itself is capped at 256 KiB by
@@ -64,6 +69,7 @@ enum DevelopmentReadOnlyRoots {
             (AIChatViewModel.minisSharedLinuxDir, AIChatViewModel.minisSharedPersistentDir),
             (AIChatViewModel.minisMemoryLinuxDir, AIChatViewModel.minisMemoryPersistentDir),
             (AIChatViewModel.minisSkillsLinuxDir, AIChatViewModel.minisSkillsPersistentDir),
+            (AIChatViewModel.minisTransfersLinuxDir, DevelopmentTransferStore.baseURL),
         ]
         let mounts = AIChatViewModel.minisMountsLinuxDir
         guard path.hasPrefix(mounts + "/") else { return roots }

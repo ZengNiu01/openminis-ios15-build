@@ -940,6 +940,25 @@ final class MarkdownNSRenderer {
             var linkAttrs = attrs
             if let url = normalizedLinkURL(from: destination) {
                 linkAttrs[.link] = url
+                // A session hand-off is a jump button, not a reference: it is
+                // drawn as a filled chip (arrow + label, no underline, no URL
+                // shown) so the reader sees something to tap that opens the
+                // other conversation.
+                if Self.isSessionJumpURL(url) {
+                    linkAttrs[.foregroundColor] = theme.linkColor
+                    linkAttrs[.underlineStyle] = 0
+                    linkAttrs[.backgroundColor] = theme.linkColor.withAlphaComponent(0.14)
+                    if let font = attrs[.font] as? UIFont {
+                        let descriptor = font.fontDescriptor.addingAttributes([
+                            .traits: [UIFontDescriptor.TraitKey.weight: UIFont.Weight.semibold]
+                        ])
+                        linkAttrs[.font] = UIFont(descriptor: descriptor, size: font.pointSize)
+                    }
+                    let chip = NSMutableAttributedString(string: "\u{2192} ", attributes: linkAttrs)
+                    chip.append(renderInlines(children, baseAttributes: linkAttrs))
+                    chip.append(NSAttributedString(string: " ", attributes: linkAttrs))
+                    return chip
+                }
             }
             linkAttrs[.foregroundColor] = theme.linkColor
             linkAttrs[.underlineStyle] = NSUnderlineStyle.single.rawValue
@@ -977,6 +996,17 @@ final class MarkdownNSRenderer {
     }
 
     // MARK: Helpers
+
+    /// True for a link that names another conversation:
+    /// `zengniu-minis://sessions/<id>` (the scheme the OS registers) and
+    /// `minis://sessions/<id>` (the in-app alias). Used to draw it as a jump
+    /// chip instead of an underlined reference.
+    static func isSessionJumpURL(_ url: URL) -> Bool {
+        guard let scheme = url.scheme?.lowercased(),
+              scheme == "zengniu-minis" || scheme == "minis",
+              let host = url.host, host == "session" || host == "sessions" else { return false }
+        return !url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")).isEmpty
+    }
 
     /// Per-depth indent: 3pt bar + 10pt leading padding (matches minisChat blockquote padding)
     private static let quoteIndentPerLevel: CGFloat = 13

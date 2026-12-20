@@ -161,6 +161,16 @@ extension AIChatView {
             withAnimation { safariURL = canonicalURL }
             return .handled
         }
+        // `zengniu-minis://` is the scheme the OS registers. Navigating it here
+        // keeps a session chip from bouncing through the system handler (which
+        // would ask the user to reopen the app for a link tapped inside it).
+        if canonicalURL.scheme?.lowercased() == "zengniu-minis" {
+            if canonicalURL.host == "session" || canonicalURL.host == "sessions" {
+                DeepLinkRouter.handle(url: canonicalURL, shareCoordinator: shareCoordinator)
+                return .handled
+            }
+            return .systemAction
+        }
         guard canonicalURL.scheme?.lowercased() == "minis" else { return .systemAction }
         let url = canonicalURL
 

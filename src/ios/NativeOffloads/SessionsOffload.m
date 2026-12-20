@@ -39,6 +39,7 @@
 + (NSDictionary * _Nonnull)sendPromptWithSessionId:(NSString * _Nullable)sessionId
                                             prompt:(NSString * _Nonnull)prompt
                                    attachmentPaths:(NSArray<NSString *> * _Nonnull)attachmentPaths
+                                       sharedPaths:(NSArray<NSString *> * _Nonnull)sharedPaths
                                       modelEntryId:(NSString * _Nullable)modelEntryId
                                             source:(NSString * _Nonnull)source
                                  projectReference:(NSString * _Nullable)projectReference
@@ -97,6 +98,10 @@ static NSString *const HELP_TEXT =
      "                           projectID or folder name (new session only; without\n"
      "                           it the session joins the caller's own project)\n"
      "  --title <text>           Title for the sidebar (new session only)\n"
+     "  --share <path>           Publish a file this chat can read so the other chat\n"
+     "                           can read it too, without copying it. Repeatable.\n"
+     "                           Each reply lists the /var/minis/transfers/... path\n"
+     "                           the target chat opens directly.\n"
      "                           The reply carries project_id, project_name and a\n"
      "                           minis://sessions/<id> link to hand to the user.\n"
      "  NOTE: Returns immediately with status \"Running\" once dispatched.\n"
@@ -186,6 +191,19 @@ static NSArray<NSString *> *parse_attachments(int argc, char **argv) {
     return out;
 }
 
+/// Collect every `--<name> <value>` occurrence. Returns an empty array when
+/// none is found.
+static NSArray<NSString *> *parse_values(int argc, char **argv, const char *name) {
+    NSMutableArray<NSString *> *out = [NSMutableArray array];
+    for (int i = 1; i < argc - 1; i++) {
+        if (strcmp(argv[i], name) != 0) continue;
+        NSString *value = [NSString stringWithUTF8String:argv[i + 1]];
+        if (value.length > 0) [out addObject:value];
+        i++;
+    }
+    return out;
+}
+
 /// First positional arg after the subcommand (for `send "<prompt>"`).
 static NSString *first_positional(int argc, char **argv) {
     NSArray<NSString *> *positional = noff_positional_args(argc, argv);
@@ -209,7 +227,7 @@ static int reject_unknown_send_options(int argc, char **argv, int stdout_fd,
                                        BOOL compact, BOOL quiet) {
     NSSet<NSString *> *known = [NSSet setWithArray:@[
         @"--session", @"--model", @"--source", @"--project", @"--title",
-        @"--attach", @"--compact", @"--quiet", @"--help", @"-q", @"-h"
+        @"--attach", @"--share", @"--compact", @"--quiet", @"--help", @"-q", @"-h"
     ]];
     for (int i = 1; i < argc; i++) {
         if (argv[i][0] != '-') continue;
@@ -313,12 +331,19 @@ static int cmd_send(int argc, char **argv, int stdout_fd, int stderr_fd,
                               @"--title applies to a NEW session and cannot be combined with --session.");
     }
 
+    if (noff_has_flag(argc, argv, "--share") && option_lacks_value(argc, argv, @"--share")) {
+        return emit_arg_error(stdout_fd, compact, quiet, @"send",
+                              @"--share needs a file path this chat can read.");
+    }
+
     if (!sourceTag || sourceTag.length == 0) sourceTag = @"cli";
     NSArray<NSString *> *attachments = parse_attachments(argc, argv);
+    NSArray<NSString *> *sharedPaths = parse_values(argc, argv, "--share");
 
     NSDictionary *data = [SessionsOffloadBridge sendPromptWithSessionId:sessionId
                                                                   prompt:prompt
                                                          attachmentPaths:attachments
+                                                             sharedPaths:sharedPaths
                                                             modelEntryId:modelEntryId
                                                                   source:sourceTag
                                                         projectReference:projectRef

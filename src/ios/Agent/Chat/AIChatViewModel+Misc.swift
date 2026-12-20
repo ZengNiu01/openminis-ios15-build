@@ -181,6 +181,9 @@ extension AIChatViewModel {
     nonisolated static let minisMemoryLinuxDir = "/var/minis/memory"
     nonisolated static let minisSkillsLinuxDir = "/var/minis/skills"
     nonisolated static let minisSharedLinuxDir = "/var/minis/shared"
+    /// Files a chat published for another chat to read. Global (not per
+    /// session) and read-only by contract; see DevelopmentTransferStore.
+    nonisolated static let minisTransfersLinuxDir = "/var/minis/transfers"
     nonisolated static let minisMcpServersLinuxDir = "/var/minis/mcp-servers"
     nonisolated static let minisMountsLinuxDir = "/var/minis/mounts"
 

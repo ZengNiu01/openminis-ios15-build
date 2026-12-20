@@ -81,6 +81,10 @@ final class MinisFsRouter: @unchecked Sendable {
     /// The hook itself. Called on iSH worker threads, on the fakefs hot path.
     /// MUST stay non-blocking — only a hash lookup + a few string ops.
     private func translate(guestPath: String, fsContext: UInt64) -> String? {
+        // Published hand-offs are addressed by capability, not by session, so
+        // they resolve the same way in every chat. Checked first because the
+        // prefix is global by contract.
+        if let transfer = transferHostPath(forGuest: guestPath) { return transfer }
         guard fsContext != 0, let sid = sid(for: fsContext) else { return nil }
         return hostPath(forGuest: guestPath, sid: sid)
     }
@@ -96,6 +100,7 @@ final class MinisFsRouter: @unchecked Sendable {
     }
 
     private func hostPath(forGuest guestPath: String, sid: String) -> String? {
+        if let transfer = transferHostPath(forGuest: guestPath) { return transfer }
         for bucket in perSessionBuckets {
             let prefix = bucket.linuxPrefix
             guard guestPath.hasPrefix(prefix) else { continue }
@@ -112,6 +117,23 @@ final class MinisFsRouter: @unchecked Sendable {
         return nil
     }
 
+    /// A file another chat published for this one. `<base>/transfers/<cap>/<tail>`
+    /// needs no session id — that is the whole point of publishing it — so this
+    /// answers for every caller, including the guest hook.
+    private func transferHostPath(forGuest guestPath: String) -> String? {
+        let prefix = AIChatViewModel.minisTransfersLinuxDir
+        guard guestPath.hasPrefix(prefix) else { return nil }
+        let prefixEnd = guestPath.index(guestPath.startIndex, offsetBy: prefix.count)
+        if prefixEnd != guestPath.endIndex && guestPath[prefixEnd] != "/" { return nil }
+        let tail = String(guestPath[prefixEnd...])
+        // The hook is on the fakefs hot path; refuse a traversing tail outright
+        // instead of normalizing it here.
+        if tail.contains("..") { return nil }
+        return minisBaseURL
+            .appendingPathComponent("transfers", isDirectory: true)
+            .path + tail
+    }
+
     /// Reverse hook: given a host APFS path under <minisBaseURL>/<sid>/<bucket>,
     /// return the canonical guest path /var/minis/<bucket>/<tail>.
     /// Returns nil if the path doesn't live under any per-session bucket
@@ -123,6 +145,10 @@ final class MinisFsRouter: @unchecked Sendable {
         var stripped = hostPath
         if hostPath.hasPrefix("/private/var/") && basePath.hasPrefix("/var/") {
             stripped = String(hostPath.dropFirst("/private".count))
+        }
+        let transfersPrefix = basePath + "/transfers/"
+        if stripped.hasPrefix(transfersPrefix) {
+            return AIChatViewModel.minisTransfersLinuxDir + "/" + stripped.dropFirst(transfersPrefix.count)
         }
         guard stripped.hasPrefix(basePath + "/") else { return nil }
         let rest = stripped.dropFirst(basePath.count + 1)  // "<sid>/<bucket>[/tail]"

@@ -401,6 +401,7 @@ private let sessionLinkPrefix = "zengniu-minis://sessions/"
         sessionId: String?,
         prompt: String,
         attachmentPaths: [String],
+        sharedPaths: [String],
         modelEntryId: String?,
         source: String,
         projectReference: String?,
@@ -523,8 +524,32 @@ private let sessionLinkPrefix = "zengniu-minis://sessions/"
             // cannot read is listed as dropped in the reply.
             let staging = stageAttachments(paths: attachmentPaths, on: vm)
 
+            // Files this chat publishes so the receiving chat can read them.
+            // The published guest path travels in the prompt because that is
+            // where the other chat's model looks for it. Nothing is copied: the
+            // publish is a hard link, and the path keeps working after this
+            // chat is deleted.
+            var delivered = prompt
+            var published: [String] = []
+            if !sharedPaths.isEmpty {
+                do {
+                    let grants = try DevelopmentTransferStore.shared.publish(
+                        guestPaths: sharedPaths, sourceSID: issuingSessionID ?? "")
+                    published = grants.map(\.guestPath)
+                    let listing = published.map { "- \($0)" }.joined(separator: "\n")
+                    delivered += "\n\n[handoff] These files were published for this chat and can be read as-is:\n" + listing
+                } catch {
+                    output = [
+                        "ok": false,
+                        "error": "share_unavailable",
+                        "detail": error.localizedDescription,
+                    ]
+                    sem.signal(); return
+                }
+            }
+
             // Send through the one programmatic channel.
-            let outcome = vm.submitProgrammaticPrompt(prompt, origin: .cli, silent: true)
+            let outcome = vm.submitProgrammaticPrompt(delivered, origin: .cli, silent: true)
 
             // Resolve model name for the response.
             var modelName = vm.selectedModel.displayName
@@ -532,6 +557,18 @@ private let sessionLinkPrefix = "zengniu-minis://sessions/"
                let resolved = resolveBindingModelName(binding) {
                 modelName = resolved
             }
+
+            // A ready-made jump button for the reply. The reader sees a tappable
+            // chip, not a URL (see MarkdownNSRenderer.isSessionJumpURL), so the
+            // model only has to paste this field instead of assembling a link.
+            let projectTitle = workspace.project(for: sid)?.title ?? ""
+            let sessionTitle = (title?.trimmingCharacters(in: .whitespacesAndNewlines))
+                .flatMap { $0.isEmpty ? nil : $0 }
+                ?? (await ChatStore.shared.getSession(sid))?.title
+                ?? sid
+            let buttonLabel = projectTitle.isEmpty ? sessionTitle : projectTitle + " / " + sessionTitle
+            let buttonMarkdown = "[\u{2192} \u{8f6c}\u{5230}\u{300c}" + buttonLabel
+                + "\u{300d}](" + sessionLinkPrefix + sid + ")"
 
             switch outcome {
             case .sent, .queued:
@@ -544,10 +581,11 @@ private let sessionLinkPrefix = "zengniu-minis://sessions/"
                     "status": outcome == .sent ? "Running" : "Queued",
                     "queued": outcome == .queued,
                     "queue_position": outcome == .queued ? vm.promptQueue.count : 0,
-                    "prompt": prompt,
+                    "prompt": delivered,
                     "response_text": "",
                     "attachments_staged": staging.added,
                     "attachments_dropped": staging.dropped,
+                    "shared": published,
                     "project_id": workspace.projectID(for: sid) ?? "",
                     "project_name": workspace.project(for: sid)?.title ?? "",
                     // Same scheme `list` hands back in session_url, and the one
@@ -555,6 +593,7 @@ private let sessionLinkPrefix = "zengniu-minis://sessions/"
                     // inside the app's own router, so a link the model passes to
                     // the user has to use this one.
                     "link": sessionLinkPrefix + sid,
+                    "button_markdown": buttonMarkdown,
                 ]
             case .rejected(let reason):
                 output = [
@@ -565,7 +604,7 @@ private let sessionLinkPrefix = "zengniu-minis://sessions/"
                     "model_name": modelName,
                     "error": "send_rejected",
                     "reason": reason,
-                    "prompt": prompt,
+                    "prompt": delivered,
                 ]
             }
             sem.signal()
