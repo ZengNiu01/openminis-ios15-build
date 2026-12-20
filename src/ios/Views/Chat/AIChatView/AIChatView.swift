@@ -2032,17 +2032,17 @@ struct AIChatView: View {
 
     var body: some View {
         bodyStage13
-            // [T-stow-split] 停靠 = 真正分屏。拖动期间不收缩（跟手是平移），
-            // 松手停靠落定时宽度收缩 + 整块右移同步发生。
-            // 两件事必须同时做，缺一个都不成：
-            //   1) 宽度收缩到（W - stowWidth）→ 内容重排，不被裁
-            //   2) 整块右移（W - stowWidth）→ 让出左侧，root 列表才露出来
-            // 只收缩不移位时，push 页仍占满全屏位置，列表被整层盖住 ——
-            // 表现就是「图标变蓝了但界面一点没动」。
-            .frame(width: stowDocked && supportsStow
-                   ? max(0, UIScreen.main.bounds.width - stowWidth) : nil,
-                   alignment: .leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // [T-stow-offset-only] 停靠只做整块右移，不收缩宽度。
+            //
+            // 为什么不能收缩：MinisNavigationStack 底下是 UINavigationController，
+            // push 页的导航栏由 UIKit 管，不跟 SwiftUI 的 frame/offset 走。收缩
+            // 之后内容是 16% 了，导航栏仍全宽居中，而 controller 自己的白底把
+            // 左侧 84% 盖住 —— 表现就是「会话列表看不见、像错误页面」。
+            //
+            // 整块（含 hosting view 的背景）右移才是唯一能让 root 露出来的做法：
+            // 左侧 84% 露出列表，代价是会话内容不重排、宽度仍按全宽排版后被
+            // 屏幕裁掉一部分。要真正的分屏得先改导航架构（自定义容器而不是
+            // UINavigationController）。
             // [T-stow-tap-expand] 停靠时会话页只剩一条，点它任意位置就回全屏
             // （和往左拉同一个出口）。用 simultaneousGesture 的 TapGesture，
             // 不抢第二档的 DragGesture —— 点与拉互不干扰。
