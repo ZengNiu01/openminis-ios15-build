@@ -1687,19 +1687,6 @@ struct AIChatView: View {
 
     private var bodyStage13: AnyView {
         AnyView(bodyStage12
-        // [T-stow-inputbar-rearm] Docking shifts the composer horizontally by
-        // 84% of the window, which used to make every height sample look
-        // "offscreen" and be dropped (see AIChatView+InputBar's guard). Even
-        // with that bypassed, re-arm the leading-edge seed on every mode change
-        // so the message list's bottom inset is corrected SYNCHRONOUSLY rather
-        // than after the 380ms debounce — otherwise the newest message sits
-        // under the status strip for a beat right after toggling.
-        .onChange(of: stowDocked) { _ in
-            didSeedInputBarHeight = false
-            inputBarHeightDebounce?.cancel()
-            inputBarHeightDebounce = nil
-            AppLogger(category: "InputBarLayout").info("inputBarHeight re-arm seed on dock change (docked=\(stowDocked) was \(inputBarHeight))")
-        }
         .onDisappear {
             if SessionAttentionCenter.shared.visibleSessionID == (vm.sessionId ?? sessionId ?? vm.draftId) {
                 SessionAttentionCenter.shared.visibleSessionID = nil

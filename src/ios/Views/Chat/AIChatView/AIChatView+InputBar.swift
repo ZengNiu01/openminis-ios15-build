@@ -227,23 +227,8 @@ extension AIChatView {
                 let hostWindow = inputBarWindowBounds()
                 let paneW = frame.width > 1 ? frame.width : hostWindow.width
                 let tolerance = paneW * 0.25
-                // [T-stow-inputbar-offscreen] Docked is NOT an offscreen slide.
-                //
-                // The compact dock moves the whole chat host by 84% of the
-                // window width, so the composer's frame ends up at ~(0.84W …
-                // 1.84W) — outside the window plus 25% tolerance. Every height
-                // sample was therefore discarded as "offscreen", inputBarHeight
-                // froze at its old value, and the message list's bottom inset
-                // (inputBarHeight + floatingBarHeight + 8) came up short: the
-                // newest message sat under the status strip and composer.
-                //
-                // A docked page is a settled position, not a mid-slide frame,
-                // and the dock never animates a horizontal slide (a channel
-                // change swaps content in place), so the guard has nothing to
-                // protect against while docked.
-                let onscreen = stowDocked
-                    || (frame.minX >= hostWindow.minX - tolerance
-                        && frame.maxX <= hostWindow.maxX + tolerance)
+                let onscreen = frame.minX >= hostWindow.minX - tolerance
+                    && frame.maxX <= hostWindow.maxX + tolerance
 
                 // [T-voice-inputbar-stale-height] Leading-edge first write,
                 // trailing-edge thereafter. The FIRST non-zero height (session
