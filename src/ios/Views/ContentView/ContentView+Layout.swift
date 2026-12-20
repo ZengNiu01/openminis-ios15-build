@@ -10,6 +10,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 private let shareLog = AppLogger(category: "Share")
 private let draftLog = AppLogger(category: "DraftSession")

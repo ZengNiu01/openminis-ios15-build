@@ -4,7 +4,9 @@ import UIKit
 
 /// One instance per ContentView/window. Only this container observes drag ticks;
 /// ContentView keeps the reference in @State, not a process-wide singleton.
-@MainActor
+// Not @MainActor: this is created in a View's stored-property initializer,
+// which is not a MainActor context. All mutation arrives from SwiftUI body /
+// gesture callbacks on the main thread anyway, and the model is plain values.
 final class ChatStowState: ObservableObject {
     @Published private(set) var motion = ChatStowMotion()
 
@@ -40,7 +42,9 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
     @ObservedObject var state: ChatStowState
     let onReturnToList: (String) -> Void
     let listContent: ListContent
-    let chat: (String, Bool, @escaping () -> Void) -> ChatContent
+    // Function-type parameters are escaping by default; @escaping is only
+    // legal on a declaration's parameter list, not inside a closure type.
+    let chat: (String, Bool, () -> Void) -> ChatContent
     @Environment(\.scenePhase) private var scenePhase
     @Namespace private var dragSpace
     @GestureState private var gestureActive = false
