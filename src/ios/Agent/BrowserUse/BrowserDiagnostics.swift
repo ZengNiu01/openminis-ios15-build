@@ -168,7 +168,10 @@ enum BrowserDiagnostics {
             return "引导 \(bootstrapText()) · 无 .jbroot 前缀 · 系统诊断目录\(systemReadable ? "可读" : "不可读")"
         }
         let component = bundle[marker.lowerBound...].split(separator: "/").first.map(String.init) ?? ".jbroot"
-        let root = String(bundle[..<marker.lowerBound]) + component
+        // `marker` is the "/.jbroot-..." range, so the prefix excludes the
+        // separator and the component starts with it. 1.15.43 printed
+        // "Application.jbroot-<hex>" for that reason.
+        let root = String(bundle[..<marker.lowerBound]) + "/" + component
         let altDir = root + "/var/mobile/Library/Logs/DiagnosticReports"
         let alt: String
         if let names = try? fm.contentsOfDirectory(atPath: altDir) {
