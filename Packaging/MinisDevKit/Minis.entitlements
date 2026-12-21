@@ -148,13 +148,15 @@
 	<array>
 		<string>com.zengniu.minis.app</string>
 	</array>
-	<!-- platform-application：没有它时，依赖平台身份校验的设备会拒绝启动本应用
-	     （装完一打开就异常）。
-	     通知分工：本应用只带 aps-environment，让 usernotificationsd 接受它自己的
-	     授权请求并出现在“设置 → 通知”；com.apple.private.usernotifications.
-	     bundle-identifiers 只给 devkitd（它代表本应用投递）。本应用若也带上该私有
-	     权益，会被当作系统应用而从通知设置里消失，授权与投递一起失效。 -->
-	<key>platform-application</key>
-	<true/>
+	<!-- [T-ios16-webcontent] 1.15.45 对照实验：这里原本声明 platform-application。
+	     它会让系统按“平台/系统应用”对待本应用，而 iOS 16.1.1 的实测是：浏览器面板
+	     显示后 7 毫秒即收到 WebContent 终止回调，之后每个新建 WebView 只活 0.002–
+	     0.019 秒；进程池换到第 7 代、数据存储换成仅内存、com.apple.private.WebKit
+	     移除，全部无效。iOS 15 上同一个包正常，因此怀疑是 WebKit 在 iOS 16 上按
+	     系统应用路径派生内容进程，而本应用并不具备那套配置。
+	     临时移除该键以做单变量验证；若装完一打开即异常（历史注释警告过这一点），
+	     装回 1.15.44 即可恢复。通知分工不受影响：本应用只带 aps-environment 让
+	     usernotificationsd 接受自己的授权请求，com.apple.private.usernotifications.
+	     bundle-identifiers 仍只给 devkitd。 -->
 </dict>
 </plist>
