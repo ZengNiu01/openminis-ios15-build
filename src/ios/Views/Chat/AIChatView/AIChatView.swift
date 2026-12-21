@@ -222,6 +222,13 @@ struct AIChatView: View {
         // logs its own creation (🔑DRAFT), so the redundant per-init [SessionLoad]
         // line is dropped.
         _cached = StateObject(wrappedValue: CachedViewModel(sessionId: sessionId, initialGroupId: initialGroupId))
+        // Seed the bottom inset from the last height this process measured.
+        // A fresh page (dock → full list → open a chat) otherwise starts at 0,
+        // its first layout reserves only `floatingBarHeight + 8`, and the list
+        // pins to that fake bottom — the last message sits under the composer
+        // until a later geometry callback lands, which is exactly the reported
+        // "bottom message is covered, scrolling cannot lift it" symptom.
+        _inputBarHeight = State(initialValue: Self.lastCommittedComposerHeight)
         AIChatViewModel.onAppearTimestamp = CFAbsoluteTimeGetCurrent()
     }
     @StateObject private var oauth = ClaudeOAuthManager.shared
@@ -253,7 +260,7 @@ struct AIChatView: View {
     /// text's inner scroll or to swipe-to-send. Starts `true` because an empty
     /// composer has nothing to scroll.
     @State var inputAtScrollBottom: Bool = true
-    @State var inputBarHeight: CGFloat = 0
+    @State var inputBarHeight: CGFloat
     @State var inputBarHeightDebounce: Task<Void, Never>?
     /// [T-voice-inputbar-anim-tail] The most recent ON-SCREEN composer height
     /// reported by onGeometryChange. The debounced commit reads THIS instead of
@@ -269,6 +276,19 @@ struct AIChatView: View {
     /// reappears or the dock/full-screen mode changes, guaranteeing a fresh
     /// measurement callback even if geometry itself did not change.
     @State var inputBarGeometryGeneration: UInt64 = 0
+    /// The last composer height this process committed. A newly created page
+    /// seeds `inputBarHeight` from it (see init) so its first layout already
+    /// reserves the composer's space instead of pinning the list to a fake
+    /// bottom for a frame or more.
+    /// `nonisolated(unsafe)` matches the file's other process-wide probes: it
+    /// is only written from the composer's main-thread geometry callback and
+    /// read in init, so the race the compiler worries about cannot happen.
+    nonisolated(unsafe) static var lastCommittedComposerHeight: CGFloat = 0
+    /// One post-layout verification per appearance/mode change. The seed is a
+    /// mid-layout sample; re-arming once gives it a second, settled chance.
+    /// Without this latch that re-arm would re-enter the seed path and request
+    /// the next sample straight away, forever.
+    @State var didSeedVerifyComposerHeight = false
     /// [T-send-composer-shrink-absorb] The same measurement, handed to the
     /// message list the moment it is made (a reference box: writing it does not
     /// re-evaluate this body). See `ComposerShrinkAbsorption`.

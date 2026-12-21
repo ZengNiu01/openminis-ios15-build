@@ -44,6 +44,7 @@ extension AIChatView {
         inputBarHeightDebounce?.cancel()
         inputBarHeightDebounce = nil
         inputBarGeometryGeneration &+= 1
+        didSeedVerifyComposerHeight = false
         AppLogger(category: "InputBarLayout").info(
             "inputBarHeight re-arm reason=\(reason) generation=\(inputBarGeometryGeneration) current=\(inputBarHeight) docked=\(stowDocked) route=\(stowRoute ?? "nil")")
     }
@@ -298,6 +299,7 @@ extension AIChatView {
                     didSeedInputBarHeight = true
                     inputBarHeightDebounce?.cancel()
                     inputBarHeight = newH
+                    Self.lastCommittedComposerHeight = newH
                     AppLogger(category: "InputBarLayout").info("inputBarHeight seeded=\(newH) x=\(Int(frame.minX))")
                     // [T-inputbar-stale-across-reentry] The seed is applied
                     // SYNCHRONOUSLY (the message list needs a bottom inset on its
@@ -316,7 +318,23 @@ extension AIChatView {
                         let settled = latestInputBarFrameH
                         if settled > 0, abs(settled - newH) > 0.5 {
                             inputBarHeight = settled
+                            Self.lastCommittedComposerHeight = settled
                             AppLogger(category: "InputBarLayout").info("inputBarHeight SEED-CORRECTED \(newH)→\(settled) — seed had caught an animation frame")
+                        }
+                        // The seed is a MID-LAYOUT sample. If the composer had
+                        // not settled yet AND its frame never changes again,
+                        // no further callback fires and the wrong height stays
+                        // forever — the reported "open a chat after the docked
+                        // list and the last message is covered, scrolling can
+                        // not lift it". Re-arming once more after the seam
+                        // guarantees a second, post-layout sample; when the
+                        // first one was already right this simply re-seeds the
+                        // same number. One extra delivery per appearance.
+                        if !didSeedVerifyComposerHeight {
+                            didSeedVerifyComposerHeight = true
+                            inputBarGeometryGeneration &+= 1
+                            didSeedInputBarHeight = false
+                            AppLogger(category: "InputBarLayout").info("inputBarHeight seed-verify re-arm generation=\(inputBarGeometryGeneration) height=\(inputBarHeight)")
                         }
                     }
                     return
@@ -357,6 +375,7 @@ extension AIChatView {
                     // Commit the LATEST height, not the one that armed the timer.
                     let committed = latestInputBarFrameH > 0 ? latestInputBarFrameH : newH
                     inputBarHeight = committed
+                    Self.lastCommittedComposerHeight = committed
                     let armed = newH
                     AppLogger(category: "InputBarLayout").info("inputBarHeight settled=\(committed) x=\(Int(frame.minX))\(abs(committed - armed) > 0.5 ? " (armedWith=\(armed), used latest)" : "")")
 
@@ -375,6 +394,7 @@ extension AIChatView {
                     let settled = latestInputBarFrameH
                     if settled > 0, abs(settled - committed) > 0.5 {
                         inputBarHeight = settled
+                        Self.lastCommittedComposerHeight = settled
                         AppLogger(category: "InputBarLayout").info("inputBarHeight CORRECTED \(committed)→\(settled) — commit had caught an animation-tail frame")
                     }
                 }
