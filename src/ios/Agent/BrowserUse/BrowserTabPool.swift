@@ -603,6 +603,7 @@ final class BrowserTabPool: ObservableObject {
         let tab = Tab(id: nextId, manager: manager, inUse: false)
         tabs.append(tab)
         selectedTabId = nextId
+        manager.recordWindowOpenRequest(url)
         logger.info("Created popup tab \(nextId) via window.open, total: \(self.tabs.count)")
         return manager.webView
     }

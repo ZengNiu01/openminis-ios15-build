@@ -1,6 +1,39 @@
 import Foundation
 import UIKit
 
+/// Snapshot of the failing WKWebView captured BEFORE recovery mutates its
+/// process pool or data store. This distinction is critical: the old report
+/// described the post-failure fallback store, not the store the dead process
+/// actually used.
+struct WebContentTerminationContext {
+    let tabID: Int?
+    let managerID: String
+    let webViewGeneration: UInt64
+    let webViewAgeSeconds: TimeInterval
+    let creationReason: String
+    let processPoolGeneration: Int
+    let processPoolObjectID: String
+    let actualStorePersistent: Bool
+    let managerStorePersistent: Bool
+    let storePersistentAtWebViewCreation: Bool
+    let memoryFallbackAlreadyActive: Bool
+    let isLoading: Bool
+    let requestedURL: URL?
+    let currentURL: URL?
+    let loadRequestAgeSeconds: TimeInterval?
+    let sawProvisionalStart: Bool
+    let sawCommit: Bool
+    let sawFinish: Bool
+    let lastEvent: String
+    let lastEventAgeSeconds: TimeInterval
+    let userAgentProfile: String
+    let hasCustomUserAgent: Bool
+    let javaScriptAllowed: Bool
+    let userScriptCount: Int
+    let lastNavigationError: String?
+    let recentEvents: [String]
+}
+
 /// Structured environment report attached to a -3001 termination.
 ///
 /// The one-line version answered "is this memory?" and nothing else. This one
@@ -20,94 +53,88 @@ import UIKit
 ///     record; a refused start writes nothing).
 enum BrowserDiagnostics {
 
-    /// One multi-line block, grouped so a glance is enough. Values that cannot
-    /// be read say so instead of being omitted: a missing line reads as "fine".
+    /// Report the failing WebView state captured before automatic recovery.
     static func terminationReport(
         attempts: Int,
         interval: TimeInterval?,
-        usesMemoryStore: Bool,
         poolRotated: Bool,
         snapshot: BrowserResourceMonitor.Snapshot,
-        sawProvisionalStart: Bool,
-        sawCommit: Bool
+        context: WebContentTerminationContext,
+        firstContext: WebContentTerminationContext?
     ) -> String {
         let os = ProcessInfo.processInfo.operatingSystemVersion
         let device = UIDevice.current
-
         var lines: [String] = []
-
-        lines.append("【系统】iOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)"
-            + " · \(device.model) · 机身温度 \(thermalText(snapshot.thermalState))"
-            + " · 低电量模式 \(snapshot.lowPowerMode ? "开" : "关")")
-
-        lines.append("【进程】第 \(attempts) 次终止 · 距上次 "
-            + (interval.map { String(format: "%.2f 秒", $0) } ?? "未知")
-            + " · 数据存储 \(usesMemoryStore ? "仅内存" : "持久化")"
-            + " · 网页进程池 \(poolRotated ? "已重建" : "未重建")")
-
-        lines.append("【内存】本应用 \(snapshot.appMemoryMB) MB"
-            + " · 还可分配 \(snapshot.appAvailableMemoryMB) MB"
-            + " · CPU \(String(format: "%.0f", snapshot.appCPUPercent))%")
-
-        // Sandbox evidence by file access. The app's own bundle is the honest
-        // probe: on a roothide install the bundle sits under
-        // .jbroot-<hash>/Applications, so a hardcoded /Applications check
-        // answers false for a perfectly installed app and reports "sandboxed"
-        // when it is not — exactly what the 1.15.22 report printed.
-        let ownBundleReadable = FileManager.default.isReadableFile(
-            atPath: Bundle.main.bundlePath + "/Info.plist")
-        let applicationsReadable = FileManager.default.isReadableFile(
-            atPath: "/Applications/ZengniuMinis.app/Info.plist")
-        let globalPrefsReadable = FileManager.default.isReadableFile(
-            atPath: "/private/var/mobile/Library/Preferences/.GlobalPreferences.plist")
-        let containerWritable = isContainerWritable()
-        lines.append("【沙盒】自身包 \(ownBundleReadable ? "可读" : "不可读")"
-            + " · /Applications \(applicationsReadable ? "可读" : "不可读")"
-            + " · 系统偏好 \(globalPrefsReadable ? "可读" : "不可读")"
-            + " · 数据容器 \(containerWritable ? "可写" : "不可写")"
-            + " → \(ownBundleReadable && globalPrefsReadable ? "无沙盒已生效" : "无沙盒未生效")")
-
-        // The signature's own view of the same question. Disagreement with the
-        // line above means the kernel and the signature are not saying the same
-        // thing, which is worth knowing before changing anything.
-        let noSandbox = entitlementPresent("com.apple.private.security.no-sandbox")
-        let platform = entitlementPresent("platform-application")
-        let webkitClient = entitlementPresent("com.apple.private.WebKit")
-        func mark(_ value: Bool?) -> String {
-            switch value {
-            case .some(true): return "有"
-            case .some(false): return "无"
-            case .none: return "读取失败"
-            }
+        lines.append("【系统】iOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion) · \(device.model) · 温度 \(thermalText(snapshot.thermalState)) · 低电量 \(snapshot.lowPowerMode ? "开" : "关")")
+        lines.append("【终止回调】第 \(attempts) 次 · 间隔 \(interval.map { String(format: "%.3f 秒", $0) } ?? "未知") · tab=\(context.tabID.map(String.init) ?? "unknown") · manager=\(context.managerID) · webViewGeneration=\(context.webViewGeneration) · WebView存活 \(String(format: "%.3f 秒", context.webViewAgeSeconds))")
+        lines.append("【失败前数据存储】实际WKWebView=\(context.actualStorePersistent ? "持久化" : "仅内存") · manager=\(context.managerStorePersistent ? "持久化" : "仅内存") · 本WebView创建时=\(context.storePersistentAtWebViewCreation ? "持久化" : "仅内存") · 内存回退此前已启用=\(context.memoryFallbackAlreadyActive ? "是" : "否")")
+        if let firstContext {
+            lines.append("【本轮首次失败快照】第1次实际存储=\(firstContext.actualStorePersistent ? "持久化" : "仅内存") · 创建存储=\(firstContext.storePersistentAtWebViewCreation ? "持久化" : "仅内存") · 页面阶段=\(firstContext.sawFinish ? "finished" : firstContext.sawCommit ? "committed" : firstContext.sawProvisionalStart ? "provisional" : "无导航回调") · URL=\(urlSummary(firstContext.currentURL ?? firstContext.requestedURL)) · WebView代次=\(firstContext.webViewGeneration)")
         }
-        lines.append("【权益】无沙盒 \(mark(noSandbox))"
-            + " · platform-application \(mark(platform))"
-            + " · WebKit 客户端 \(mark(webkitClient))")
-
-        let profile = Bundle.main.bundlePath + "/embedded.mobileprovision"
-        lines.append("【签名】包名 \(Bundle.main.bundleIdentifier ?? "未知")"
-            + " · 路径 \(Bundle.main.bundlePath)"
-            + " · 描述文件 \(FileManager.default.fileExists(atPath: profile) ? "有" : "无")"
-            + " · 主程序可执行 \(Bundle.main.executablePath.map { FileManager.default.isExecutableFile(atPath: $0) ? "是" : "否" } ?? "未知")")
-
-        // Which bootstrap is in play changes where files live and which sandbox
-        // rules apply, so it is worth stating rather than inferring later.
-        lines.append("【环境】引导 \(bootstrapText()) · WebKit 版本 \(webkitVersion())")
-
-        // The load's progress at the moment of death.
+        lines.append("【失败前加载】isLoading=\(context.isLoading) · 请求URL=\(urlSummary(context.requestedURL)) · WebViewURL=\(urlSummary(context.currentURL)) · 请求时间=\(context.loadRequestAgeSeconds.map { String(format: "%.3f 秒前", $0) } ?? "无")")
         let stage: String
-        if sawCommit {
-            stage = "已提交渲染（进程起来过）"
-        } else if sawProvisionalStart {
-            stage = "已开始加载，未渲染"
-        } else {
-            stage = "尚未开始加载（进程未响应）"
-        }
+        if context.sawFinish { stage = "didFinish 已到达（页面完整加载过）" }
+        else if context.sawCommit { stage = "didCommit 已到达（已提交渲染）" }
+        else if context.sawProvisionalStart { stage = "didStartProvisionalNavigation 已到达（开始但未提交）" }
+        else { stage = "没有导航回调（空白新页也会如此，不能单凭此断定进程从未启动）" }
         lines.append("【页面阶段】\(stage)")
-
-        lines.append("【系统日志】" + recentJetsamText())
-
+        lines.append("【最后WebKit事件】\(context.lastEvent) · \(String(format: "%.3f", context.lastEventAgeSeconds)) 秒前 · 创建原因=\(context.creationReason)")
+        lines.append("【WKWebView配置】JS=\(context.javaScriptAllowed ? "启用" : "关闭") · userScripts=\(context.userScriptCount) · UA配置=\(context.userAgentProfile) · customUA=\(context.hasCustomUserAgent ? "是" : "否") · processPoolGeneration=\(context.processPoolGeneration) · poolObject=\(context.processPoolObjectID) · recoveryPoolRotated=\(poolRotated ? "是" : "否")")
+        lines.append("【宿主资源】appMemory=\(snapshot.appMemoryMB) MB · appHeadroom=\(snapshot.appAvailableMemoryMB) MB · CPU=\(String(format: "%.0f", snapshot.appCPUPercent))%（不含独立WebContent进程）")
+        let ownBundleReadable = FileManager.default.isReadableFile(atPath: Bundle.main.bundlePath + "/Info.plist")
+        let applicationsReadable = FileManager.default.isReadableFile(atPath: "/Applications/ZengniuMinis.app/Info.plist")
+        let globalPrefsReadable = FileManager.default.isReadableFile(atPath: "/private/var/mobile/Library/Preferences/.GlobalPreferences.plist")
+        lines.append("【宿主沙盒探针】自身包=\(ownBundleReadable ? "可读" : "不可读") · /Applications=\(applicationsReadable ? "可读" : "不可读") · 系统偏好=\(globalPrefsReadable ? "可读" : "不可读") · 数据容器=\(isContainerWritable() ? "可写" : "不可写")")
+        func mark(_ value: Bool?) -> String { value.map { $0 ? "有" : "无" } ?? "读取失败" }
+        lines.append("【实际生效权益】no-sandbox=\(mark(entitlementPresent("com.apple.private.security.no-sandbox"))) · platform-application=\(mark(entitlementPresent("platform-application"))) · private.WebKit=\(mark(entitlementPresent("com.apple.private.WebKit"))) · application-identifier=\(mark(entitlementPresent("application-identifier"))) · com.apple.application-identifier=\(mark(entitlementPresent("com.apple.application-identifier")))")
+        let profile = Bundle.main.bundlePath + "/embedded.mobileprovision"
+        lines.append("【安装身份】bundleID=\(Bundle.main.bundleIdentifier ?? "未知") · appPath=\(Bundle.main.bundlePath) · 描述文件=\(FileManager.default.fileExists(atPath: profile) ? "有" : "无/ldid包") · 主程序可执行=\(Bundle.main.executablePath.map { FileManager.default.isExecutableFile(atPath: $0) ? "是" : "否" } ?? "未知")")
+        lines.append("【环境】\(bootstrapLine()) · WebKit版本=\(webkitVersion())")
+        lines.append("【最近导航NSError】\(context.lastNavigationError ?? "无（WebContent终止回调本身不提供NSError）")")
+        if !context.recentEvents.isEmpty {
+            lines.append("【最近WebKit事件（新→旧）】")
+            lines.append(contentsOf: context.recentEvents.reversed().map { "  · \($0)" })
+        }
+        lines.append("【系统Jetsam】" + recentJetsamText())
+        lines.append("【判断限制】WebKit不公开子进程PID/退出码；无导航回调不能单独证明进程未创建。")
         return lines.joined(separator: "\n")
+    }
+
+    /// Keep origin, omit path/query/fragment/user-info which may contain secrets.
+    static func urlSummary(_ url: URL?) -> String {
+        guard let url else { return "无" }
+        guard let c = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return "有URL（无法解析）" }
+        let origin = [c.scheme, c.host].compactMap { $0 }.joined(separator: "://")
+        let query = c.query == nil ? "" : " · query已省略"
+        let fragment = c.fragment == nil ? "" : " · fragment已省略"
+        return (origin.isEmpty ? "有URL" : origin) + query + fragment
+    }
+
+    /// Preserve NSError domain/code/reason and userInfo key names; omit arbitrary
+    /// values because they may include URLs, credentials, or request contents.
+    static func errorSummary(_ error: Error) -> String {
+        let ns = error as NSError
+        let keys = ns.userInfo.keys.map { String(describing: $0) }.sorted().joined(separator: ",")
+        var result = "domain=\(ns.domain) code=\(ns.code) description=\(clean(ns.localizedDescription))"
+        if let reason = ns.localizedFailureReason, !reason.isEmpty { result += " reason=\(clean(reason))" }
+        if let suggestion = ns.localizedRecoverySuggestion, !suggestion.isEmpty { result += " recovery=\(clean(suggestion))" }
+        if let url = ns.userInfo[NSURLErrorFailingURLErrorKey] as? URL { result += " failingURL=\(urlSummary(url))" }
+        if let nested = ns.userInfo[NSUnderlyingErrorKey] as? NSError { result += " underlying=\(nested.domain)(\(nested.code)): \(clean(nested.localizedDescription))" }
+        result += " userInfoKeys=[\(keys)]"
+        return String(result.prefix(1_200))
+    }
+
+    private static func clean(_ value: String) -> String {
+        let flattened = value.replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "\r", with: " ")
+        let pattern = #"([A-Za-z][A-Za-z0-9+.-]*://[^\s?"<>]+)\?[^\s"<>]*"#
+        let redacted: String
+        if let regex = try? NSRegularExpression(pattern: pattern) {
+            let range = NSRange(flattened.startIndex..<flattened.endIndex, in: flattened)
+            redacted = regex.stringByReplacingMatches(in: flattened, range: range, withTemplate: "$1?[redacted]")
+        } else {
+            redacted = flattened
+        }
+        return String(redacted.prefix(320))
     }
 
     // MARK: - Environment probes

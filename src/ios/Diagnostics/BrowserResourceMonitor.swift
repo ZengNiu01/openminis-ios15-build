@@ -443,6 +443,16 @@ final class BrowserResourceMonitor {
         return String(decoding: data.suffix(maxBytes), as: UTF8.self)
     }
 
+    /// Persist one lifecycle event from the owning manager. URLs passed here
+    /// must already be reduced to origin-only summaries; no page contents,
+    /// query strings, cookies, or request bodies are recorded.
+    func recordLifecycleEvent(_ event: String) {
+        let timestamp = ISO8601DateFormatter().string(from: Date())
+        let safe = String(event.prefix(900)).replacingOccurrences(of: "\\n", with: " ")
+        appendBrowserDiagnostic("time=\\(timestamp) event=webkit-lifecycle \\(safe)\\n")
+        CrashBreadcrumbs.record("browser.webkit", detail: String(safe.prefix(180)))
+    }
+
     private func appendBrowserDiagnostic(_ line: String) {
         do {
             let fm = FileManager.default

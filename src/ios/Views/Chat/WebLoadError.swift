@@ -13,6 +13,7 @@
 
 import Foundation
 import SwiftUI
+import UIKit
 import WebKit
 
 /// A normalized, user-facing description of a web navigation failure.
@@ -138,6 +139,21 @@ struct WebLoadingOverlay: View {
 struct WebLoadErrorOverlay: View {
     let error: WebLoadError
     let onRetry: () -> Void
+    @State private var copiedDetail = false
+
+    /// Everything the user sees plus the report block, so a pasted message is
+    /// self-describing without the screenshot around it.
+    private func fullReport(_ diagnostic: String) -> String {
+        var out = "Minis 网页错误\n"
+        out += "标题：\(error.title)\n"
+        out += "说明：\(error.message)\n"
+        if let url = error.failedURL { out += "网址：\(url.absoluteString)\n" }
+        out += "版本：\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")"
+        out += " (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"))\n"
+        out += String(repeating: "=", count: 48) + "\n"
+        out += diagnostic
+        return out
+    }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -154,18 +170,36 @@ struct WebLoadErrorOverlay: View {
                 .fixedSize(horizontal: false, vertical: true)
             if let diagnostic = error.diagnostic {
                 DisclosureGroup("错误详情") {
-                    // Several lines now (system / process / memory / sandbox /
-                    // signature). Without a scroll view the later ones fall off
-                    // the screen, which is exactly the half that answers the
-                    // question.
-                    ScrollView {
-                        Text(diagnostic)
-                            .font(.caption.monospaced())
-                            .textSelection(.enabled)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 8) {
+                        // The overlay is the only place this text exists. It used
+                        // to be selectable-only, so reporting it meant retyping
+                        // dozens of lines by hand; one tap now hands over the
+                        // whole block, title and message included, ready to send.
+                        Button {
+                            UIPasteboard.general.string = fullReport(diagnostic)
+                            copiedDetail = true
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { copiedDetail = false }
+                        } label: {
+                            Label(copiedDetail ? "已复制" : "复制全部详情",
+                                  systemImage: copiedDetail ? "checkmark.circle.fill" : "doc.on.doc")
+                                .font(.caption.weight(.medium))
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+
+                        // Several lines now (system / process / memory / sandbox /
+                        // signature). Without a scroll view the later ones fall off
+                        // the screen, which is exactly the half that answers the
+                        // question.
+                        ScrollView {
+                            Text(diagnostic)
+                                .font(.caption.monospaced())
+                                .textSelection(.enabled)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .frame(maxHeight: 320)
                     }
-                    .frame(maxHeight: 220)
                 }
             }
             Button(action: onRetry) {

@@ -229,6 +229,7 @@ struct BrowserSheetView: View {
                     pool.ensureTabForUI()
                 }
                 addressText = manager?.currentURL ?? ""
+                manager?.recordSheetVisible()
             }
             .onDisappear {
                 // The sheet stretched each tab's offscreen WKWebView to the
@@ -249,6 +250,7 @@ struct BrowserSheetView: View {
             }
             .onChange(of: pool.selectedTabId) { _ in
                 addressText = manager?.currentURL ?? ""
+                manager?.recordSheetVisible()
             }
         }
     }

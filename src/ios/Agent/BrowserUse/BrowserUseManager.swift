@@ -21,9 +21,28 @@ final class BrowserUseManager: NSObject, ObservableObject {
     /// Last URL handed to `navigate()`, so the error overlay's Retry and the
     /// WebLoadError copy can reference the exact address that failed.
     private var lastRequestedURL: URL?
+    private var loadRequestAt: Date?
     @Published var canGoBack: Bool = false
     @Published var canGoForward: Bool = false
     @Published var lastScreenshot: UIImage?
+
+    // MARK: - WebContent diagnostics
+
+    /// A per-manager opaque label; no process path or PID is inferred.
+    private let diagnosticsManagerID = String(UUID().uuidString.prefix(8))
+    private var webViewCreatedAt = Date()
+    private var webViewCreationReason = "initial"
+    private var processPoolGeneration = 0
+    private var webViewStorePersistentAtCreation = false
+    private var lastDiagnosticEvent = "manager-created"
+    private var lastDiagnosticEventAt = Date()
+    private var diagnosticEvents: [String] = []
+    private var lastNavigationErrorSummary: String?
+    private var sawFinish = false
+    /// Preserve the very first snapshot through automatic recovery so the final
+    /// error report can distinguish the original persistent-store failure from
+    /// later retries which may already be using the memory-only fallback.
+    private var firstWebContentTerminationContext: WebContentTerminationContext?
 
     // MARK: - Internal
 
@@ -104,6 +123,72 @@ final class BrowserUseManager: NSObject, ObservableObject {
     /// so WebContent-process death can be attributed to a tab. [BrowserToolDiag]
     var tabIdProvider: (() -> Int?)?
 
+    /// Called when the browser sheet presents this tab. Unlike a WKNavigation
+    /// callback, this records the empty-new-tab case too.
+    func recordSheetVisible() {
+        recordLifecycleEvent("sheet-visible", detail: "currentURL=\(BrowserDiagnostics.urlSummary(webView.url)) isLoading=\(isLoading)")
+    }
+
+    /// `window.open` starts navigation as part of WebKit's hand-off, not via
+    /// `loadURL`; record its target before the new view is returned to WebKit.
+    func recordWindowOpenRequest(_ url: URL?) {
+        if let url {
+            beginNavigationDiagnostics(to: url, source: "window-open")
+        } else {
+            recordLifecycleEvent("window-open-without-url")
+        }
+    }
+
+    private func recordLifecycleEvent(_ event: String, detail: String = "") {
+        let now = Date()
+        lastDiagnosticEvent = event
+        lastDiagnosticEventAt = now
+        let tab = tabIdProvider?().map { String($0) } ?? "unknown"
+        let age = String(format: "%.3f", now.timeIntervalSince(webViewCreatedAt))
+        let line = "manager=\(diagnosticsManagerID) tab=\(tab) webViewGeneration=\(webViewGeneration) poolGeneration=\(processPoolGeneration) event=\(event) age=\(age)s loading=\(isLoading) requested=\(BrowserDiagnostics.urlSummary(lastRequestedURL)) current=\(BrowserDiagnostics.urlSummary(webView.url)) \(detail)"
+        diagnosticEvents.append(String(line.prefix(700)))
+        if diagnosticEvents.count > 12 { diagnosticEvents.removeFirst(diagnosticEvents.count - 12) }
+        BrowserResourceMonitor.shared.recordLifecycleEvent(line)
+    }
+
+    private func beginNavigationDiagnostics(to url: URL, source: String, preserveTerminationEpisode: Bool = false) {
+        lastRequestedURL = url
+        loadRequestAt = Date()
+        sawProvisionalStart = false
+        sawCommit = false
+        sawFinish = false
+        lastNavigationErrorSummary = nil
+        if !preserveTerminationEpisode { firstWebContentTerminationContext = nil }
+        recordLifecycleEvent("load-request-\(source)", detail: "url=\(BrowserDiagnostics.urlSummary(url))")
+    }
+
+    private func terminationContext(for view: WKWebView) -> WebContentTerminationContext {
+        let now = Date()
+        return WebContentTerminationContext(
+            tabID: tabIdProvider?(), managerID: diagnosticsManagerID,
+            webViewGeneration: webViewGeneration,
+            webViewAgeSeconds: now.timeIntervalSince(webViewCreatedAt),
+            creationReason: webViewCreationReason,
+            processPoolGeneration: processPoolGeneration,
+            processPoolObjectID: String(describing: ObjectIdentifier(view.configuration.processPool)),
+            actualStorePersistent: view.configuration.websiteDataStore.isPersistent,
+            managerStorePersistent: websiteDataStore.isPersistent,
+            storePersistentAtWebViewCreation: webViewStorePersistentAtCreation,
+            memoryFallbackAlreadyActive: degradedToMemoryStore,
+            isLoading: isLoading, requestedURL: lastRequestedURL,
+            currentURL: view.url,
+            loadRequestAgeSeconds: loadRequestAt.map { now.timeIntervalSince($0) },
+            sawProvisionalStart: sawProvisionalStart, sawCommit: sawCommit,
+            sawFinish: sawFinish, lastEvent: lastDiagnosticEvent,
+            lastEventAgeSeconds: now.timeIntervalSince(lastDiagnosticEventAt),
+            userAgentProfile: currentProfile.rawValue,
+            hasCustomUserAgent: !(view.customUserAgent ?? "").isEmpty,
+            javaScriptAllowed: view.configuration.defaultWebpagePreferences.allowsContentJavaScript,
+            userScriptCount: view.configuration.userContentController.userScripts.count,
+            lastNavigationError: lastNavigationErrorSummary,
+            recentEvents: diagnosticEvents)
+    }
+
     /// [T-ios-js-dialogs-256] JS dialogs this tab intercepted but did not show.
     /// Drained into the next tool result so the model learns the page tried to
     /// open one. Per-tab because the manager is per-tab; in-memory only, like
@@ -173,6 +258,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         self.currentProfile = profile
         self.processPool = Self.sharedProcessPool
         self.websiteDataStore = .default()
+        self.webViewStorePersistentAtCreation = self.websiteDataStore.isPersistent
         let vp = Self.resolveViewport(profile: profile, width: viewportWidth, height: viewportHeight)
         self.currentViewport = vp
         self.webView = Self.makeWebView(profile: profile, customString: customString,
@@ -181,6 +267,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         webView.navigationDelegate = self
         webView.uiDelegate = self
         registerPrintHandler(on: webView)
+        recordLifecycleEvent("webview-created", detail: "reason=initial store=\(webView.configuration.websiteDataStore.isPersistent ? "persistent" : "memory") js=\(webView.configuration.defaultWebpagePreferences.allowsContentJavaScript) scripts=\(webView.configuration.userContentController.userScripts.count)")
     }
 
     /// The user-agent string this tab's page requests are sent with. Lets the
@@ -193,6 +280,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         self.currentProfile = profile
         self.processPool = configuration.processPool
         self.websiteDataStore = configuration.websiteDataStore
+        self.webViewStorePersistentAtCreation = configuration.websiteDataStore.isPersistent
         self.additionalUserScripts = configuration.userContentController.userScripts
         let vp = Self.resolveViewport(profile: profile, width: viewportWidth, height: viewportHeight)
         self.currentViewport = vp
@@ -204,6 +292,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         webView.navigationDelegate = self
         webView.uiDelegate = self
         registerPrintHandler(on: webView)
+        recordLifecycleEvent("webview-created", detail: "reason=window-open-popup store=\(webView.configuration.websiteDataStore.isPersistent ? "persistent" : "memory") js=\(webView.configuration.defaultWebpagePreferences.allowsContentJavaScript) scripts=\(webView.configuration.userContentController.userScripts.count)")
     }
 
     private static func resolveViewport(profile: UserAgentProfile,
@@ -846,7 +935,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         }
 
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: Self.navigationTimeout)
-        lastRequestedURL = url          // [T-ios-webview-error-ui]
+        beginNavigationDiagnostics(to: url, source: "agent")
         loadError = nil                 // clear any prior failure overlay
         webView.load(request)
         isLoading = true
@@ -1930,7 +2019,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         let vp = currentViewport
         // If there's a current URL, reload in the new webview.
         let oldURL = webView.url ?? URL(string: currentURL)
-        replaceWebView(profile: newProfile, customString: customString, url: oldURL)
+        replaceWebView(profile: newProfile, customString: customString, url: oldURL, reason: "user-agent-change")
 
         return BrowserActionResult(text: "Switched to \(newProfile.rawValue) (\(vp.width)x\(vp.height))")
     }
@@ -1945,7 +2034,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         currentViewport = (width, height)
 
         let oldURL = webView.url ?? URL(string: currentURL)
-        replaceWebView(profile: profile, customString: customUA, url: oldURL)
+        replaceWebView(profile: profile, customString: customUA, url: oldURL, reason: "viewport-change")
     }
 
     /// Replace only the WebView object; the logical tab, URL state, cookies,
@@ -1953,13 +2042,18 @@ final class BrowserUseManager: NSObject, ObservableObject {
     /// same manager. Late callbacks from the old instance are ignored by the
     /// identity guards in the navigation delegate.
     private func replaceWebView(profile: UserAgentProfile, customString: String?, url: URL?,
-                                autoLoad: Bool = true) {
+                                autoLoad: Bool = true, reason: String = "replace") {
         // A pending backoff rebuild is about to be superseded by this one.
         recoveryTask?.cancel()
         recoveryTask = nil
         // Milestones belong to the page in the old view.
         sawProvisionalStart = false
         sawCommit = false
+        sawFinish = false
+        lastNavigationErrorSummary = nil
+        webViewCreatedAt = Date()
+        webViewCreationReason = reason
+        webViewStorePersistentAtCreation = websiteDataStore.isPersistent
         let oldView = webView
         oldView.navigationDelegate = nil
         oldView.uiDelegate = nil
@@ -1977,8 +2071,10 @@ final class BrowserUseManager: NSObject, ObservableObject {
         webView = newView
         webViewGeneration &+= 1
         isLoading = false
+        loadRequestAt = nil
+        recordLifecycleEvent("webview-created", detail: "reason=\(reason) store=\(newView.configuration.websiteDataStore.isPersistent ? "persistent" : "memory") js=\(newView.configuration.defaultWebpagePreferences.allowsContentJavaScript) scripts=\(newView.configuration.userContentController.userScripts.count)")
         if autoLoad, let url {
-            lastRequestedURL = url
+            beginNavigationDiagnostics(to: url, source: reason, preserveTerminationEpisode: reason == "webcontent-auto-recovery")
             loadError = nil
             newView.load(URLRequest(url: url,
                                     cachePolicy: .reloadIgnoringLocalCacheData,
@@ -2084,7 +2180,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         }
         guard let url = URL(string: normalized) else { return }
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: Self.navigationTimeout)
-        lastRequestedURL = url          // [T-ios-webview-error-ui]
+        beginNavigationDiagnostics(to: url, source: "address-bar")
         loadError = nil
         // A typed address is a fresh attempt: clear the give-up state so the
         // new page gets its own recovery budget.
@@ -2112,7 +2208,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
             isLoading = true
             return
         }
-        lastRequestedURL = url
+        beginNavigationDiagnostics(to: url, source: "retry")
         webView.load(URLRequest(url: url,
                                 cachePolicy: .reloadIgnoringLocalCacheData,
                                 timeoutInterval: Self.navigationTimeout))
@@ -2452,6 +2548,7 @@ extension BrowserUseManager: WKNavigationDelegate {
         MainActor.assumeIsolated {
             guard webView === self.webView else { return }
             self.sawProvisionalStart = true
+            self.recordLifecycleEvent("didStartProvisionalNavigation")
         }
     }
 
@@ -2459,6 +2556,7 @@ extension BrowserUseManager: WKNavigationDelegate {
         MainActor.assumeIsolated {
             guard webView === self.webView else { return }
             self.sawCommit = true
+            self.recordLifecycleEvent("didCommit")
         }
     }
 
@@ -2466,6 +2564,8 @@ extension BrowserUseManager: WKNavigationDelegate {
         Task { @MainActor in
             guard webView === self.webView else { return }
             self.isLoading = false
+            self.sawFinish = true
+            self.recordLifecycleEvent("didFinish")
             // Refund the recovery budget only when the page has actually stayed
             // up. A WebContent that finishes loading and dies seconds later has
             // to keep spending that budget — clearing it unconditionally here is
@@ -2474,6 +2574,7 @@ extension BrowserUseManager: WKNavigationDelegate {
             if stayedUp {
                 self.terminationRecoveryAttempts = 0
                 self.lastTerminationAt = nil
+                self.firstWebContentTerminationContext = nil
             }
             self.autoRetryCount = 0
             self.loadError = nil  // [T-ios-webview-error-ui]
@@ -2496,6 +2597,8 @@ extension BrowserUseManager: WKNavigationDelegate {
         Task { @MainActor in
             guard webView === self.webView else { return }
             self.isLoading = false
+            self.lastNavigationErrorSummary = BrowserDiagnostics.errorSummary(error)
+            self.recordLifecycleEvent("didFail", detail: "error=\(self.lastNavigationErrorSummary ?? "unknown")")
             // [T-ios-webview-error-ui] Show a Safari-style overlay in the
             // browser sheet instead of a blank page. Still thrown to the agent.
             self.loadError = WebLoadError(error: error, failedURL: self.lastRequestedURL)
@@ -2512,6 +2615,8 @@ extension BrowserUseManager: WKNavigationDelegate {
         Task { @MainActor in
             guard webView === self.webView else { return }
             self.isLoading = false
+            self.lastNavigationErrorSummary = BrowserDiagnostics.errorSummary(error)
+            self.recordLifecycleEvent("didFailProvisionalNavigation", detail: "error=\(self.lastNavigationErrorSummary ?? "unknown")")
             // A transient network failure gets ONE quiet retry. The user's
             // report was a browser stuck in retry loops; this keeps a single
             // bounded retry and then shows the real error, never a loop.
@@ -2658,7 +2763,15 @@ extension BrowserUseManager: WKNavigationDelegate {
             let now = Date()
             let previousAt = self.lastTerminationAt
             let interval = previousAt.map { now.timeIntervalSince($0) }
+            if let previousAt, now.timeIntervalSince(previousAt) > Self.terminationWindow {
+                self.firstWebContentTerminationContext = nil
+            }
             let poolWasRotated = self.terminationRecoveryAttempts >= 1
+            self.recordLifecycleEvent("webcontent-termination-callback")
+            let failingContext = self.terminationContext(for: webView)
+            if self.firstWebContentTerminationContext == nil {
+                self.firstWebContentTerminationContext = failingContext
+            }
             // A death long after the previous one is a fresh episode, not a
             // continuation: start the budget over so a page that worked for a
             // while still gets its automatic recoveries.
@@ -2684,9 +2797,12 @@ extension BrowserUseManager: WKNavigationDelegate {
             // gated on iOS 16 and still happens at most once per tab.
             if self.terminationRecoveryAttempts >= 1 {
                 self.processPool = WKProcessPool()
+                self.processPoolGeneration &+= 1
+                self.recordLifecycleEvent("process-pool-rotated", detail: "generation=\(self.processPoolGeneration)")
                 if #available(iOS 16, *), !self.degradedToMemoryStore {
                     self.websiteDataStore = .nonPersistent()
                     self.degradedToMemoryStore = true
+                    self.recordLifecycleEvent("website-data-store-switched", detail: "persistent→memory after termination")
                     logger.warning("[WebContent] switched to a memory-only data store after the first termination")
                 }
             }
@@ -2708,13 +2824,13 @@ extension BrowserUseManager: WKNavigationDelegate {
                 self.recoveryTask?.cancel()
                 if attempt == 1 {
                     self.replaceWebView(profile: self.currentProfile, customString: webView.customUserAgent,
-                                        url: target, autoLoad: true)
+                                        url: target, autoLoad: true, reason: "webcontent-auto-recovery")
                 } else {
                     self.recoveryTask = Task { @MainActor [weak self] in
                         try? await Task.sleep(nanoseconds: UInt64(Self.recoveryBackoff * 1_000_000_000))
                         guard let self, !Task.isCancelled, self.webView === webView else { return }
                         self.replaceWebView(profile: self.currentProfile, customString: webView.customUserAgent,
-                                            url: target, autoLoad: true)
+                                            url: target, autoLoad: true, reason: "webcontent-auto-recovery")
                     }
                 }
                 return
@@ -2729,7 +2845,8 @@ extension BrowserUseManager: WKNavigationDelegate {
             let error = NSError(domain: "BrowserUse", code: -3001, userInfo: [NSLocalizedDescriptionKey: "网页内容进程已终止；第\(attempt)次退出。\(message)"])
             self.lastRequestedURL = target
             self.currentURL = target?.absoluteString ?? ""
-            self.replaceWebView(profile: self.currentProfile, customString: webView.customUserAgent, url: target, autoLoad: false)
+            self.replaceWebView(profile: self.currentProfile, customString: webView.customUserAgent,
+                                url: target, autoLoad: false, reason: "error-card-replacement")
             let snapshot = BrowserResourceMonitor.shared.snapshot()
             // iOS version goes in the record because the same package behaves
             // differently across versions (15 vs 16 was the difference between
@@ -2738,10 +2855,9 @@ extension BrowserUseManager: WKNavigationDelegate {
             // every other cause without a system log.
             let diagnostic = BrowserDiagnostics.terminationReport(
                 attempts: attempt, interval: interval,
-                usesMemoryStore: self.degradedToMemoryStore,
                 poolRotated: poolWasRotated, snapshot: snapshot,
-                sawProvisionalStart: self.sawProvisionalStart,
-                sawCommit: self.sawCommit)
+                context: failingContext,
+                firstContext: self.firstWebContentTerminationContext)
             self.loadError = WebLoadError(title: "网页进程已终止", message: message, systemImage: "exclamationmark.triangle", failedURL: target, diagnostic: diagnostic)
             if let cont = self.navigationContinuation {
                 self.navigationContinuation = nil
