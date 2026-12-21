@@ -265,6 +265,10 @@ struct AIChatView: View {
     /// callback here and committing the freshest one makes the debounce a
     /// genuine trailing edge.
     @State var latestInputBarFrameH: CGFloat = 0
+    /// Included in InputBarGeometrySample equality. Bumped whenever this view
+    /// reappears or the dock/full-screen mode changes, guaranteeing a fresh
+    /// measurement callback even if geometry itself did not change.
+    @State var inputBarGeometryGeneration: UInt64 = 0
     /// [T-send-composer-shrink-absorb] The same measurement, handed to the
     /// message list the moment it is made (a reference box: writing it does not
     /// re-evaluate this body). See `ComposerShrinkAbsorption`.
@@ -1480,10 +1484,7 @@ struct AIChatView: View {
             // callback either, so nothing ever reconciles it: a too-tall height
             // survives indefinitely across re-renders. Clearing the flag makes
             // the next (guaranteed) geometry callback re-seed authoritatively.
-            didSeedInputBarHeight = false
-            inputBarHeightDebounce?.cancel()
-            inputBarHeightDebounce = nil
-            AppLogger(category: "InputBarLayout").info("inputBarHeight re-arm seed on appear (was \(inputBarHeight))")
+            rearmInputBarHeightMeasurement(reason: "appear")
             vm.sessionId = sessionId
             vm.draftId = draftId
             vm.remoteDeviceId = remoteDeviceId
@@ -1687,6 +1688,13 @@ struct AIChatView: View {
 
     private var bodyStage13: AnyView {
         AnyView(bodyStage12
+        // A dock/full-screen mode change changes the composer’s global X without
+        // necessarily changing its height. Re-arm and bump the geometry sample
+        // generation so the list gets a synchronous, authoritative bottom inset
+        // on the first callback in the new mode.
+        .onChange(of: stowDocked) { _ in
+            rearmInputBarHeightMeasurement(reason: "stow-mode")
+        }
         .onDisappear {
             if SessionAttentionCenter.shared.visibleSessionID == (vm.sessionId ?? sessionId ?? vm.draftId) {
                 SessionAttentionCenter.shared.visibleSessionID = nil

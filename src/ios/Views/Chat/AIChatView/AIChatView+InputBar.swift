@@ -23,7 +23,31 @@ import UIKit
 import UniformTypeIdentifiers
 import WebKit
 
+/// A generation participates in equality so a re-entered composer gets a fresh
+/// geometry delivery even if its global frame is byte-for-byte unchanged. The
+/// callback normally emits on frame changes; resetting only didSeed onAppear
+/// could otherwise leave it false forever when the cached view reappears at the
+/// same size/position.
+private struct InputBarGeometrySample: Equatable {
+    let frame: CGRect
+    let generation: UInt64
+}
+
 extension AIChatView {
+    /// Re-arm the synchronous leading-edge seed and force one geometry delivery
+    /// for this appearance/mode. A bare `didSeed = false` was insufficient: a
+    /// cached view can reappear at the exact same frame, in which case the
+    /// geometry observer emits nothing and the message list keeps the stale
+    /// bottom inset. The generation changes the observed value itself.
+    func rearmInputBarHeightMeasurement(reason: String) {
+        didSeedInputBarHeight = false
+        inputBarHeightDebounce?.cancel()
+        inputBarHeightDebounce = nil
+        inputBarGeometryGeneration &+= 1
+        AppLogger(category: "InputBarLayout").info(
+            "inputBarHeight re-arm reason=\(reason) generation=\(inputBarGeometryGeneration) current=\(inputBarHeight) docked=\(stowDocked) route=\(stowRoute ?? "nil")")
+    }
+
     // MARK: - Input keyboard handlers (extracted to avoid inflating the
     // generic type of `inputBar` past what Swift can demangle at runtime).
 
@@ -186,9 +210,16 @@ extension AIChatView {
             // floating-bar site). Fires with the initial value too, so the
             // old onAppear seeding AND its diagnostic log are preserved as
             // a single unified line.
-            .minisOnGeometryChange(for: CGRect.self) { proxy in
-                proxy.frame(in: .global)
-            } action: { frame in
+            .minisOnGeometryChange(for: InputBarGeometrySample.self) { proxy in
+                InputBarGeometrySample(frame: proxy.frame(in: .global),
+                                       generation: inputBarGeometryGeneration)
+            } action: { sample in
+                guard sample.generation == inputBarGeometryGeneration else {
+                    AppLogger(category: "InputBarLayout").info(
+                        "inputBarHeight discarded stale sample generation=\(sample.generation) current=\(inputBarGeometryGeneration)")
+                    return
+                }
+                let frame = sample.frame
                 let newH = frame.size.height
                 // [voice-inputbar-padding-zero] Guard against transient 0.
                 guard newH > 0 else { return }
@@ -227,8 +258,18 @@ extension AIChatView {
                 let hostWindow = inputBarWindowBounds()
                 let paneW = frame.width > 1 ? frame.width : hostWindow.width
                 let tolerance = paneW * 0.25
-                let onscreen = frame.minX >= hostWindow.minX - tolerance
-                    && frame.maxX <= hostWindow.maxX + tolerance
+                // A docked chat is horizontally outside the window by design:
+                // the whole navigation host is offset by 84% of its width. It is
+                // still the current composer and its vertical height is valid.
+                // Do NOT apply this exception to a stale outgoing view during a
+                // docked channel swap — the state machine's route is switched
+                // synchronously before the old view disappears, which gives us a
+                // precise identity check for that callback.
+                let stableDockedRoute = stowDocked && stowRoute != nil
+                    && stowState?.motion.routeID == stowRoute
+                let onscreen = stableDockedRoute
+                    || (frame.minX >= hostWindow.minX - tolerance
+                        && frame.maxX <= hostWindow.maxX + tolerance)
 
                 // [T-voice-inputbar-stale-height] Leading-edge first write,
                 // trailing-edge thereafter. The FIRST non-zero height (session
