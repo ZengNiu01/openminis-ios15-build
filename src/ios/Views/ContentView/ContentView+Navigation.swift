@@ -417,6 +417,7 @@ extension ContentView {
     func switchToSession(_ id: String, animated: Bool = false,
                          file: String = #fileID, line: Int = #line) {
         if Self.isNewSessionId(id) { DevelopmentWorkspaceStore.shared.freezeDraft(id) }
+        alignListProjectWithSession(id)
         if isWideLayout {
             openSession(id)
             return
@@ -452,8 +453,32 @@ extension ContentView {
     }
 
     /// Opens a session in the appropriate layout mode.
+    /// A chat can belong to a project other than the one the sidebar is showing:
+    /// a hand-off from another project, a search hit, a notification or a deep
+    /// link. Opening it without moving the selection leaves the user reading a
+    /// conversation whose project's session list does not contain it.
+    ///
+    /// `navigatingSessionID` is what lets the project switch carry a navigation
+    /// instead of cancelling it: both the `selectedProjectID` observer and the
+    /// `.developmentProjectListRequested` receiver check it and leave the route
+    /// alone for this one pass.
+    func alignListProjectWithSession(_ id: String) {
+        guard !id.hasPrefix("remote:") else { return }
+        guard let projectID = developmentWorkspace.projectID(for: id),
+              projectID != developmentWorkspace.selectedProjectID else { return }
+        projectSwitchKeepsRouteUntil = Date().addingTimeInterval(0.6)
+        developmentWorkspace.select(projectID)
+        // Folders are project-scoped, and the switch's usual rebuild is skipped
+        // along with the route reset — do it here so the sidebar is complete.
+        Task { @MainActor in
+            let all = await ChatStore.shared.listFolders()
+            folders = all.filter { $0.scope == nil || $0.scope == projectID }
+        }
+    }
+
     func openSession(_ id: String, file: String = #fileID, line: Int = #line) {
         if Self.isNewSessionId(id) { DevelopmentWorkspaceStore.shared.freezeDraft(id) }
+        alignListProjectWithSession(id)
         draftLog.info("🔑DRAFT openSession id=\(id) isWide=\(isWideLayout) prevSel=\(selectedSessionId ?? "nil") prevReal=\(newSessionRealId ?? "nil") prevDraft=\(activeDraftId ?? "nil")")
         // Dismiss keyboard when navigating to a session
         searchFocused = false

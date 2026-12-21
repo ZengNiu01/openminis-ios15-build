@@ -385,6 +385,13 @@ struct ContentView: View {
     // Multi-select
     @State var isSelecting = false
     @State var selectedIds: Set<String> = []
+    /// Until when a project switch must leave the navigation route alone: set
+    /// by a session jump that had to move the selection with it. A time window,
+    /// not a one-shot flag, because the two handlers for the switch — the
+    /// `selectedProjectID` observer and the `.developmentProjectListRequested`
+    /// receiver — run on different turns and the late one must still see it.
+    /// The window is short and expires by itself, so it can never stay stuck.
+    @State var projectSwitchKeepsRouteUntil: Date = .distantPast
     /// Transient banner shown after a Force Sync action runs against
     /// a selection. Cleared after a few seconds via DispatchQueue.
     @State var forceSyncToast: String? = nil
@@ -677,9 +684,18 @@ struct ContentView: View {
             activeToolSheet = nil
             pendingBackgroundNavigation = nil
             pendingNewChatAfterPop = false; pendingNewChatTargetId = nil
+            // A cross-project session jump selects the project BECAUSE the chat
+            // it is opening lives there; wiping the route here would throw that
+            // navigation away and leave the user on the list instead.
+            if Date() < projectSwitchKeepsRouteUntil {
+                isSelecting = false
+                selectedIds.removeAll()
+                return
+            }
             applyProjectSwitch()
         }
         .onChange(of: developmentWorkspace.selectedProjectID) { newProject in
+            if Date() < projectSwitchKeepsRouteUntil { return }
             if let target = SessionAttentionCenter.shared.navigatingSessionID,
                developmentWorkspace.matchesSelection(sessionID: target) {
                 // Notification navigation, unlike manual project selection,
