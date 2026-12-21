@@ -88,6 +88,9 @@ extension ContentView {
         withAnimation {
             sessions.removeAll { $0.id == session.id }
         }
+        // The deleted chat may be the one the docked strip shows (or the one
+        // pushed full screen) — the path still carries its id.
+        pruneDeletedRoutes([session.id])
         Task { @MainActor in
             await Self.tearDownForDeletion([session.id])
             await ChatStore.shared.deleteSession(session.id)
@@ -108,11 +111,10 @@ extension ContentView {
             if ids.contains(where: { isSessionHighlighted($0) }) {
                 selectedSessionId = nil
             }
-            if !isWideLayout, let current = currentStackSessionId, ids.contains(current) {
-                navigationPath = MinisNavigationPath()
-                currentStackSessionId = nil
-            }
             sessions.removeAll { ids.contains($0.id) }
+            // Also handles the docked strip: another session of the project if
+            // there is one, otherwise back to the full list.
+            pruneDeletedRoutes(ids)
             refreshSessionList()
         }
     }
@@ -148,6 +150,7 @@ extension ContentView {
         withAnimation {
             sessions.removeAll { ids.contains($0.id) }
         }
+        pruneDeletedRoutes(ids)
         // Clear deleteInfo to signal onDismiss that deletion occurred;
         // isSelecting and selectedIds are reset in sheet's onDismiss to avoid animation conflicts.
         deleteInfo = nil

@@ -29,6 +29,17 @@ struct ChatStowMotion: Equatable {
         settle(.fullScreen)
     }
 
+    /// Unconditional landing on the full-screen list.
+    ///
+    /// `activate(nil)` is guarded by "the route actually changed", which is right
+    /// for navigation but wrong here: when the path was cleared first the machine
+    /// already holds `routeID == nil` while still being docked, and the guard
+    /// would leave it there forever.
+    mutating func resetToFullScreen() {
+        routeID = nil
+        settle(.fullScreen)
+    }
+
     mutating func showChat(for route: String) {
         guard routeID == route else { return }
         settle(.fullScreen)

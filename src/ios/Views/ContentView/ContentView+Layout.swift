@@ -45,6 +45,54 @@ extension ContentView {
     /// routing. Rendering no longer pushes chat into the list's opaque host.
     var compactChatRouteID: String? { navigationPath.values.last?.base as? String }
 
+    /// Leave the docked mode and land on the full-screen session list.
+    ///
+    /// This is the "there is no chat to dock" landing: the strip is a place for
+    /// a chat, so with no chat left the place itself goes away. Clearing the
+    /// path and settling the machine together keeps the routing and the visual
+    /// state from disagreeing for a frame.
+    func exitDockToFullList() {
+        currentStackSessionId = nil
+        selectedSessionId = nil
+        navigationPath = MinisNavigationPath()
+        stowState.resetToFullScreen()
+    }
+
+    /// After sessions were removed: if the compact route is one of them, both the
+    /// docked strip and the pushed chat are pointing at a chat that no longer
+    /// exists.
+    ///
+    /// A delete from the sidebar never touched `navigationPath` — only the
+    /// selection — so deleting the chat that happened to be docked left the
+    /// strip rendering a session id the list no longer had (the reported
+    /// "残留已经删除的会话"). The same hole applied to the open full-screen
+    /// chat, whose detail pane kept a dead route behind a cleared selection.
+    ///
+    /// While docked, prefer another session of the same project: the mode is a
+    /// place and a deletion elsewhere should not evict the user from it. Only
+    /// when the project has nothing left does the dock close and the full list
+    /// come back.
+    func pruneDeletedRoutes(_ ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        let route = compactChatRouteID ?? currentStackSessionId
+        guard let route, ids.contains(route) else { return }
+        if !isWideLayout, stowState.motion.isDocked {
+            if let next = dockedChatForProject(developmentWorkspace.selectedProjectID) {
+                stowState.expectDockedSwap(to: next)
+                stowState.activateKeepingPosition(next)
+                currentStackSessionId = next
+                navigationPath = MinisNavigationPath([next])
+                return
+            }
+            exitDockToFullList()
+            return
+        }
+        currentStackSessionId = nil
+        selectedSessionId = nil
+        navigationPath = MinisNavigationPath()
+        if stowState.motion.isDocked { stowState.activate(nil) }
+    }
+
     var stackLayout: some View {
         CompactChatStowContainer(
             routeID: compactChatRouteID,

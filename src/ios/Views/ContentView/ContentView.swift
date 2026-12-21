@@ -550,6 +550,14 @@ struct ContentView: View {
     /// than flushed — see `pendingBackgroundNavigationTTL`.
     @State var pendingBackgroundNavigation: (path: MinisNavigationPath, deferredAt: Date)?
 
+    /// Whether the current compact route has actually been seen in `sessions`.
+    ///
+    /// A route that was present and then disappears was DELETED; a route that
+    /// was never present is just a list that has not loaded yet (cold start).
+    /// Without the distinction a launch would evict the user from the docked
+    /// mode before the first refresh landed.
+    @State var compactRouteSeenInSessions = false
+
     /// [T-ios-bg-nav-push-watchdog] How long a deferred push stays valid.
     ///
     /// The gate above answers "don't push while backgrounded"; this answers
@@ -597,11 +605,10 @@ struct ContentView: View {
     /// element, so clearing the path closes the strip).
     ///
     /// While docked the mode is kept: the strip is re-pointed at that project's
-    /// remembered chat, or its first one. When the project has no local session
-    /// yet (brand new project, or the list has not reloaded), the CURRENT docked
-    /// state is left untouched rather than dropping the user out of docked mode —
-    /// "keep the dock" is the promise, and an empty strip is a smaller lie than
-    /// a mode change nobody asked for.
+    /// remembered chat, or its first one. A project with no local session has
+    /// nothing to put in the strip, so the dock closes and the full-screen list
+    /// takes over — a strip that can never show a chat is a dead end, and the
+    /// user asked for the list in exactly that case.
     func applyProjectSwitch() {
         isSelecting = false
         selectedIds.removeAll()
@@ -613,8 +620,9 @@ struct ContentView: View {
             return
         }
         guard let target = dockedChatForProject(developmentWorkspace.selectedProjectID) else {
-            // Nothing to show in the strip yet — stay docked, keep what is there.
-            selectedSessionId = nil
+            // No chat left to dock in this project: leave the mode instead of
+            // leaving an empty strip behind.
+            exitDockToFullList()
             return
         }
         // Already the chat in the strip: nothing to navigate, keep the mode.
@@ -670,6 +678,19 @@ struct ContentView: View {
             .onChange(of: compactChatRouteID) { route in
                 guard let route, !route.hasPrefix("remote:") else { return }
                 StowLastSessionMemory.remember(route, for: developmentWorkspace.projectID(for: route))
+                compactRouteSeenInSessions = sessions.contains { $0.id == route }
+            }
+            // Safety net for deletions that never post `.sessionsDeletedElsewhere`
+            // (iCloud tombstones, a peer device). Only a route that was actually
+            // seen in the list can be declared deleted here.
+            .onChange(of: sessions.count) { _ in
+                guard !sessions.isEmpty, let route = compactChatRouteID else { return }
+                if sessions.contains(where: { $0.id == route }) {
+                    compactRouteSeenInSessions = true
+                } else if compactRouteSeenInSessions {
+                    compactRouteSeenInSessions = false
+                    pruneDeletedRoutes([route])
+                }
             }
         }
         .onReceive(

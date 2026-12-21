@@ -221,10 +221,30 @@ do {
     check("a project switch restores the remembered chat",
           content.contains("dockedChatForProject(developmentWorkspace.selectedProjectID)"))
     check("…and preserves the dock", content.contains("stowState.expectDockedSwap(to: target)"))
+    // 1.15.36 moved the fallback off `displaySessions` (which is filtered by the
+    // CURRENT project and can be empty mid-switch) onto the full `sessions`.
     check("…with a first-session fallback",
-          content.contains("displaySessions.first"))
+          content.contains("sessions.first { session in"))
     check("every route remembers itself per project",
           content.contains("StowLastSessionMemory.remember(route,"))
+    // A project with no session at all has nothing to dock.
+    check("an empty project leaves the docked mode",
+          content.contains("exitDockToFullList()"))
+
+    let layout = (try? String(contentsOf: here.appendingPathComponent(
+        "Views/ContentView/ContentView+Layout.swift"), encoding: .utf8)) ?? ""
+    let actions = (try? String(contentsOf: here.appendingPathComponent(
+        "Views/ContentView/ContentView+SessionActions.swift"), encoding: .utf8)) ?? ""
+    check("a deleted route is pruned from the path", layout.contains("func pruneDeletedRoutes("))
+    check("no chat left → full-screen list", layout.contains("func exitDockToFullList()"))
+    check("pruning is unconditional about the dock",
+          layout.contains("stowState.resetToFullScreen()"))
+    check("deleting the docked chat prunes its route",
+          actions.contains("pruneDeletedRoutes([session.id])"))
+    check("bulk delete prunes every removed route",
+          actions.contains("pruneDeletedRoutes(ids)"))
+    check("deleted elsewhere prunes as well",
+          actions.components(separatedBy: "pruneDeletedRoutes(ids)").count >= 2)
     check("container sizes the whole list host", container.contains("frame(width: listWidth"))
     check("chat and list are siblings, not nested", container.contains("ZStack(alignment: .leading)"))
 }

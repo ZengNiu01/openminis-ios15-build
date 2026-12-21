@@ -11,6 +11,10 @@ final class ChatStowState: ObservableObject {
     @Published private(set) var motion = ChatStowMotion()
 
     func activate(_ route: String?) { update { $0.activate(route) } }
+
+    /// Leave the docked mode regardless of the machine's current route — see
+    /// `ChatStowMotion.resetToFullScreen`.
+    func resetToFullScreen() { update { $0.resetToFullScreen() } }
     func showChat(for route: String) { update { $0.showChat(for: route) } }
     func toggle(for route: String) { update { $0.toggle(for: route) } }
     func changeDrag(for route: String, x: Double, y: Double, width: Double) {
