@@ -110,6 +110,21 @@ final class BrowserDiagnosticsModel: ObservableObject {
             r.lines.append(contentsOf: lines)
         }
 
+        // The monitor writes its own termination/blank-page record inside the
+        // app container. That file is readable even where the system
+        // DiagnosticReports directory is not, so it is appended verbatim rather
+        // than through the app-log search above.
+        let browserLog = BrowserResourceMonitor.shared.recentBrowserLog()
+        r.lines.append("浏览器自身记录："
+            + (browserLog.isEmpty ? "空（尚无终止或空白页探测）" : "\(browserLog.split(separator: "\n").count) 行，附于下方"))
+        if !browserLog.isEmpty {
+            r.lines.append(contentsOf: browserLog.split(separator: "\n").suffix(80).map(String.init))
+        }
+        r.lines.append("")
+        r.lines.append("— 宿主路径与虚拟根 —")
+        r.lines.append("bundle 路径：\(Bundle.main.bundlePath)")
+        r.lines.append(BrowserDiagnostics.bootstrapLine())
+
         r.json = [
             "appState": snap.appState,
             "appMemoryMB": snap.appMemoryMB,

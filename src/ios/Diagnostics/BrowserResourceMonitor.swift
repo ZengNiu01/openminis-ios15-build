@@ -431,6 +431,18 @@ final class BrowserResourceMonitor {
         appendBrowserDiagnostic("time=\(ISO8601DateFormatter().string(from: now)) event=page-state-blank-probe tab=\(key) has_url=false has_title=false interpretation=weak_signal_not_proof \(snap.logLine) webcontent_memory=unavailable_via_public_api\n")
     }
 
+    /// The browser's own termination log, newest last.
+    ///
+    /// Settings › Browser diagnostics used to read only the two most recent app
+    /// log files, so it printed "最近日志中没有浏览器相关记录" while this file —
+    /// written by this monitor on every termination and every blank-page probe —
+    /// held the evidence. It lives in the app container, so it stays readable
+    /// even where the system DiagnosticReports directory is not.
+    func recentBrowserLog(maxBytes: Int = 24_000) -> String {
+        guard let data = try? Data(contentsOf: terminationLogURL), !data.isEmpty else { return "" }
+        return String(decoding: data.suffix(maxBytes), as: UTF8.self)
+    }
+
     private func appendBrowserDiagnostic(_ line: String) {
         do {
             let fm = FileManager.default

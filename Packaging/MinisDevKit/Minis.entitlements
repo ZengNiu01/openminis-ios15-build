@@ -4,6 +4,12 @@
 <dict>
 	<key>application-identifier</key>
 	<string>com.zengniu.minis.app</string>
+	<!-- [T-ios16-webcontent] 与 platform-application 配套的系统应用身份键。
+	     带 platform-application 的进程会被系统当作平台应用来校验，只写
+	     application-identifier 时这类校验缺少另一半；WebKit 为网页进程建沙箱
+	     扩展时读的就是这一组。值与应用包名一致，不引入新的容器。 -->
+	<key>com.apple.application-identifier</key>
+	<string>com.zengniu.minis.app</string>
 	<key>com.apple.CommCenter.fine-grained</key>
 	<array>
 		<string>spi</string>

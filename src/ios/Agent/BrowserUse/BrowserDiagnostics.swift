@@ -123,6 +123,37 @@ enum BrowserDiagnostics {
         }
     }
 
+    /// Which bootstrap the app runs under, plus where its REAL diagnostics
+    /// directory lives.
+    ///
+    /// roothide keeps an app under a randomized `.jbroot-<hex>` root, so the
+    /// system path the app prints (`/var/mobile/Library/Logs/…`) can be a
+    /// vroot view of a directory that exists somewhere else — the 1.15.40
+    /// report answered "诊断报告目录不可读（沙盒限制）" while the app was in fact
+    /// unsandboxed. Printing both the root and whether its copy is readable
+    /// stops that line from being read as "sandboxed" when it is not.
+    static func bootstrapLine() -> String {
+        let fm = FileManager.default
+        let systemDir = "/var/mobile/Library/Logs/DiagnosticReports"
+        let systemReadable = fm.isReadableFile(atPath: systemDir)
+        let bundle = Bundle.main.bundlePath
+        guard let marker = bundle.range(of: "/.jbroot-") else {
+            return "引导 \(bootstrapText()) · 无 .jbroot 前缀 · 系统诊断目录\(systemReadable ? "可读" : "不可读")"
+        }
+        let component = bundle[marker.lowerBound...].split(separator: "/").first.map(String.init) ?? ".jbroot"
+        let root = String(bundle[..<marker.lowerBound]) + component
+        let altDir = root + "/var/mobile/Library/Logs/DiagnosticReports"
+        let alt: String
+        if let names = try? fm.contentsOfDirectory(atPath: altDir) {
+            alt = "可读，JetsamEvent \(names.filter { $0.hasPrefix("JetsamEvent") }.count) 份"
+        } else {
+            alt = "不可读"
+        }
+        return "引导 \(bootstrapText()) · 虚拟根 \(root)"
+            + " · 系统诊断目录\(systemReadable ? "可读" : "不可读")"
+            + " · 虚拟根诊断目录\(alt)"
+    }
+
     private static func bootstrapText() -> String {
         let fm = FileManager.default
         if fm.fileExists(atPath: "/var/jb") { return "rootless（/var/jb）" }
