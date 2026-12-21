@@ -147,7 +147,11 @@ struct WebLoadErrorOverlay: View {
         var out = "Minis 网页错误\n"
         out += "标题：\(error.title)\n"
         out += "说明：\(error.message)\n"
-        if let url = error.failedURL { out += "网址：\(url.absoluteString)\n" }
+        if let url = error.failedURL {
+            let c = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            let origin = [c?.scheme, c?.host].compactMap { $0 }.joined(separator: "://")
+            out += "网址来源：\(origin.isEmpty ? "未解析" : origin)（路径与参数已省略）\n"
+        }
         out += "版本：\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")"
         out += " (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"))\n"
         out += String(repeating: "=", count: 48) + "\n"
