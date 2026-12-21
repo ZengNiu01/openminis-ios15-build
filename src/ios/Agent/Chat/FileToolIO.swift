@@ -296,9 +296,38 @@ enum FileToolIO {
 
     // MARK: - Operations
 
+    /// [T-attachment-icloud-direct] Read a cloud file straight off disk when its
+    /// bytes are already local.
+    ///
+    /// This build carries `com.apple.private.security.no-sandbox` and
+    /// `platform-application` (see Packaging/MinisDevKit/Minis.entitlements), so
+    /// the provider's storage is an ordinary readable directory — no security
+    /// scope, no provider hand-off, nothing to activate.
+    ///
+    /// `NSFileCoordinator`, by contrast, ASKS THE FILE PROVIDER DAEMON to hand
+    /// the item over. On a jailbroken device that daemon can be absent, limited
+    /// or wedged, and the coordinated call then sits there until the runner
+    /// times out — reporting a download failure for a file that is sitting on
+    /// disk, which is exactly the reported "已下载到手机却显示下载失败".
+    ///
+    /// The status check keeps the coordinated path for genuinely un-materialised
+    /// items (and `.icloud` placeholders), where the provider is the only party
+    /// that can fetch the bytes.
+    private static func directLocalRead(_ url: URL) -> Data? {
+        guard isCloudBacked(url) else { return nil }
+        if url.lastPathComponent.hasSuffix(".icloud") { return nil }
+        if let status = cloudValues(url)?.ubiquitousItemDownloadingStatus,
+           status != .current, status != .downloaded {
+            return nil
+        }
+        guard let data = try? Data(contentsOf: url), !data.isEmpty else { return nil }
+        return data
+    }
+
     /// file_read: the whole file's bytes.
     static func readData(_ url: URL, cancellation: Cancellation) throws -> Data {
-        try coordinatedRead(url, cancellation: cancellation) { try Data(contentsOf: $0) }
+        if let local = directLocalRead(url) { return local }
+        return try coordinatedRead(url, cancellation: cancellation) { try Data(contentsOf: $0) }
     }
 
     /// file_write: write or append `data`, creating the parent directory if
