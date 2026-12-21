@@ -1453,19 +1453,23 @@ struct AIChatView: View {
 
     private var bodyStage10: AnyView {
         AnyView(bodyStage9
-        .fileImporter(
-            isPresented: $showDocumentPicker,
-            allowedContentTypes: [.image, .pdf, .plainText, .json, .sourceCode, .presentation, .spreadsheet, .data],
-            allowsMultipleSelection: true
-        ) { result in
-            switch result {
-            case .success(let urls):
-                for url in urls {
-                    vm.addFileAttachment(from: url)
-                }
-            case .failure(let error):
-                minisLogger.error("File import failed: \(error.localizedDescription)")
-            }
+        // [T-attachment-icloud-copy] Copy mode, not `.fileImporter`:
+        // the picker itself materialises iCloud items into this app's
+        // container, so importing a cloud file is a read of a local file
+        // instead of a security-scoped read of the provider's original
+        // location. That original-location read is what used to report
+        // "下载失败" for files already downloaded to the device.
+        .sheet(isPresented: $showDocumentPicker) {
+            DocumentPickerAsCopy(
+                contentTypes: [.image, .pdf, .plainText, .json, .sourceCode, .presentation, .spreadsheet, .data],
+                onPick: { urls in
+                    showDocumentPicker = false
+                    for url in urls {
+                        vm.addFileAttachment(from: url)
+                    }
+                },
+                onCancel: { showDocumentPicker = false }
+            )
         }
         // [T-minisurl-wrong-active-session] A draft opened from the UI has
         // sessionId nil at onAppear; when send() creates the real session,

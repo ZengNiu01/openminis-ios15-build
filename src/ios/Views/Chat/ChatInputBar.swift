@@ -330,11 +330,15 @@ private struct AttachmentChip: View {
                         .font(.system(size: 9, weight: .medium))
                         .foregroundStyle(ChatColors.secondaryText)
                         .multilineTextAlignment(.center)
+                    // [T-attachment-icloud-copy] The cause is the only thing that
+                    // tells a slow download apart from a denied access or a
+                    // provider error — and every one of them used to read as the
+                    // generic "下载失败" above. Small still, but readable now.
                     if let reason = attachment.loadError, !reason.isEmpty {
                         Text(reason)
-                            .font(.system(size: 7))
-                            .foregroundStyle(ChatColors.secondaryText.opacity(0.85))
-                            .lineLimit(2)
+                            .font(.system(size: 8))
+                            .foregroundStyle(ChatColors.secondaryText.opacity(0.9))
+                            .lineLimit(3)
                             .multilineTextAlignment(.center)
                     }
                 }
