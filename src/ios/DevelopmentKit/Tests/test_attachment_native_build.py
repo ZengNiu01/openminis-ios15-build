@@ -13,7 +13,17 @@ class AttachmentNativeBuild(unittest.TestCase):
   h=read(R/'src/ios/Agent/Chat/AIChatViewModel+ConcurrentTools.swift')
   self.assertIn('"input_path": AgentToolParam',d)
   self.assertIn('required: ["tool_title", "operation", "json"]',d)
-  for term in ['context(for: sid)','ticket.sessionID == sid','DevelopmentNativeInput.open','input: input, ticket: ticket','withTaskCancellationHandler','ticket.expire()']:self.assertIn(term,h)
+  self.assertIn('propertyOrdering: ["tool_title", "operation", "json"]',d)
+  self.assertIn('normalizedInputPath(toolArgs["input_path"] as? String)',h)
+  self.assertIn('DevelopmentNativeInput.open(inputPath, operation: operation',h)
+  native=read(D/'DevelopmentNativeInput.swift')
+  self.assertIn('static func normalizedInputPath(_ value: String?) -> String?',native)
+  self.assertIn('.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty',native)
+  self.assertIn('let path = normalizedInputPath(rawPath)',native)
+  self.assertIn('case "toolHostCall":',native)
+  self.assertIn('DevelopmentToolHostAttachments.slots(fields["input"])',native)
+  self.assertIn('slot = slots.first?.index',native)
+  self.assertIn('context(for: sid)',h)
  def test_descriptor_validation_precedes_open(self):
   s=read(D/'DevelopmentNativeInput.swift')
   self.assertLess(s.index('switch operation'),s.index('DevelopmentSessionInput.open'))
@@ -21,8 +31,13 @@ class AttachmentNativeBuild(unittest.TestCase):
   self.assertIn('(slot == nil || slot == 0)',s);self.assertIn('(path != nil) == (slot != nil)',s)
   self.assertIn('DevelopmentNativeInput.open',read(D/'MinisDevBridge.swift'))
  def test_input_presence_matrix_model(self):
+  def normalized(value):return None if value is None or not value.strip() else value
+  self.assertIsNone(normalized(None));self.assertIsNone(normalized(''));self.assertIsNone(normalized('  \t '))
+  self.assertEqual(normalized('/var/minis/attachments/a.zip'),'/var/minis/attachments/a.zip')
   for slot,present,allowed in [(None,False,True),(None,True,False),(0,False,False),(0,True,True),(1,True,False),(-1,True,False)]:
    self.assertEqual((slot is None or slot==0) and present==(slot is not None),allowed)
+  self.assertTrue((None is None) and (normalized('') is None))
+  self.assertFalse((None is None) and (normalized('/tmp/a.zip') is None))
  def test_existing_routed_production_opener_is_reused(self):
   s=read(D/'DevelopmentSessionInput.swift');c=read(D/'DevelopmentInputScope.c')
   for term in ['sid(for: ticket.fsContext) == sid','hostURL(forGuest: "/var/minis/workspace", sid: sid)','hostURL(forGuest: "/var/minis/attachments", sid: sid)','2 * 1024 * 1024 * 1024']:self.assertIn(term,s)

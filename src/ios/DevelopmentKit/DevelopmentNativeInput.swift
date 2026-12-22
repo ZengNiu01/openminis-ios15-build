@@ -12,7 +12,18 @@ import ApelinProtocol
 enum DevelopmentNativeInput {
     static let operations: Set<String> = ["toolchainSetup", "sdkImport", "transferInspect", "transferImport", "sourceArchiveImport", "nativeRunStart", "nativeFileRead", "installPackage", "toolHostCall"]
 
-    static func open(_ path: String?, operation: String, json: String, ticket: MinisDevRequest) throws -> OwnedDescriptor? {
+    /// Tool adapters sometimes materialize an optional string parameter as
+    /// `""` even though the caller omitted it. Treat only an empty/whitespace
+    /// value as absent; a nonempty path remains exact and is never trimmed or
+    /// rewritten. Descriptor-bearing operations still fail below when their
+    /// schema references index 0 but no real path was supplied.
+    static func normalizedInputPath(_ value: String?) -> String? {
+        guard let value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return value
+    }
+
+    static func open(_ rawPath: String?, operation: String, json: String, ticket: MinisDevRequest) throws -> OwnedDescriptor? {
+        let path = normalizedInputPath(rawPath)
         guard json.utf8.count <= 2 * 1024 * 1024 else {
             throw MinisDevFailure(code: "request_too_large", message: "JSON request exceeds 2 MiB.")
         }
@@ -70,6 +81,15 @@ enum DevelopmentNativeInput {
                 throw MinisDevFailure(code: "bad_request", message: "offset must be nonnegative and length must be 1...262144 without overflow")
             }
             slot = read.input.index
+        case "toolHostCall":
+            // Dynamic tools declare input attachments as [{index: 0}] on the
+            // outer operation. This is the schema authority for whether this
+            // call actually needs the optional input_path.
+            let slots = try DevelopmentToolHostAttachments.slots(fields["input"])
+            guard slots.count <= 1 else {
+                throw MinisDevFailure(code: "bad_request", message: "一次toolHostCall最多接受一个input_path（descriptor index 0）。")
+            }
+            slot = slots.first?.index
         default: break
         }
         guard (slot == nil || slot == 0), (path != nil) == (slot != nil) else {

@@ -273,8 +273,8 @@ extension AIChatViewModel {
                     "tool_title": AgentToolParam(type: .string, description: "本次操作的简短中文说明。"),
                     "operation": AgentToolParam(type: .string, description: "schema返回的真实operation名。"),
                     "json": AgentToolParam(type: .string, description: "按schema编码的JSON对象字符串；schema/attachmentList初次调用传{}。"),
-                    "input_path": AgentToolParam(type: .string, description: "可选：现有Minis文件原路径，优先本会话用户附件metadata path；支持nativeFileRead、nativeRunStart、installPackage及SDK/归档描述符输入。不先复制；字段按schema引用descriptor index 0。URL/inbox/catalog来源不携带。")
-                ], required: ["tool_title", "operation", "json"], propertyOrdering: ["tool_title", "operation", "json", "input_path"]))
+                    "input_path": AgentToolParam(type: .string, description: "可选：现有Minis文件原路径。只有所选operation的schema明确引用descriptor index 0时才提供；schema、projectList等非附件操作必须省略此字段，不要传空字符串。仅本会话允许的原文件路径可用；URL/inbox/catalog来源不携带。")
+                ], required: ["tool_title", "operation", "json"], propertyOrdering: ["tool_title", "operation", "json"]))
         }
         return tools
     }

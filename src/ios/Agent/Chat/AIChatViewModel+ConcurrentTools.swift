@@ -493,13 +493,14 @@ extension AIChatViewModel {
                   toolArgs["input_path"] == nil || toolArgs["input_path"] is String else {
                 throw MinisDevFailure(code: "bad_request", message: "原生工具需要当前助手会话、operation、JSON对象字符串和可选input_path字符串。")
             }
+            let inputPath = DevelopmentNativeInput.normalizedInputPath(toolArgs["input_path"] as? String)
             SessionConnectionHealth.shared.nativePhase(sid, operation: NativeOperationExperience.activity(operation))
             let context = MinisFsRouter.shared.context(for: sid)
             let ticket = MinisDevRequest(cli: true, fsContext: context)
             guard ticket.sessionID == sid else { throw MinisDevFailure(code: "unscoped_caller", message: "聊天SID与原生请求身份不匹配。") }
             if operation == "attachmentList" {
                 try ticket.check()
-                guard toolArgs["input_path"] == nil,
+                guard inputPath == nil,
                       let object = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any], object.isEmpty else {
                     throw MinisDevFailure(code: "bad_request", message: "attachmentList仅接受json={}，不接受路径或过滤。")
                 }
@@ -518,7 +519,7 @@ extension AIChatViewModel {
                 toolOutput = String(decoding: try JSONSerialization.data(withJSONObject: ["ok": true, "operation": operation, "data": ["attachments": rows, "order": "newest_user_message_first", "limit": 200]], options: [.sortedKeys]), as: UTF8.self)
                 toolSuccess = true
             } else {
-                let input = try DevelopmentNativeInput.open(toolArgs["input_path"] as? String, operation: operation, json: json, ticket: ticket)
+                let input = try DevelopmentNativeInput.open(inputPath, operation: operation, json: json, ticket: ticket)
                 DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + ticket.lifetimeSeconds) { ticket.expireAttempt() }
                 let envelope = await withTaskCancellationHandler {
                     await DevelopmentRuntime.shared.executeRecovering(operation: operation, json: json, input: input, ticket: ticket)
