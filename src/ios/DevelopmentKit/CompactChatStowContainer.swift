@@ -124,12 +124,21 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
             // While entering/exiting, keep the list's target layout stable;
             // the moving chat reveals it progressively rather than reflowing it
             // at every pixel. The outer host, not a list row, owns this width.
-            // [T-stow-drag-jank] Threshold, not `reveal > 0`: collapsing on the
-            // first drag tick reflowed the whole list for one frame, which read as
-            // a hitch right as the swipe began.
-            let collapsed = docked || reveal > 0.35
-            let listWidth = effectiveRoute != nil && collapsed
-                ? width * CGFloat(ChatStowMotion.dockFraction) : width
+            // [T-stow-drag-jank] While a finger is down the width must not change
+            // at all — a single flip reflows the whole list, and on a left-pull
+            // (0.84 → 0) the old `reveal > 0.35` test fired exactly mid-gesture,
+            // when 35% of the list was still visible. Freeze it to the drag's own
+            // origin (it started docked or it did not) so neither direction
+            // reflows while dragging; the one width change then happens after
+            // release, when the chat covers the list.
+            let collapsed: Bool = {
+                guard effectiveRoute != nil else { return false }
+                if let drag = state.motion.drag {
+                    return docked || drag.startedDocked
+                }
+                return docked || reveal > 0.35
+            }()
+            let listWidth = collapsed ? width * CGFloat(ChatStowMotion.dockFraction) : width
             ZStack(alignment: .leading) {
                 listContent
                     .frame(width: listWidth, height: height, alignment: .leading)
