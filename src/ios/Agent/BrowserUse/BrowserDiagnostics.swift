@@ -85,6 +85,12 @@ enum BrowserDiagnostics {
         let applicationsReadable = FileManager.default.isReadableFile(atPath: "/Applications/ZengniuMinis.app/Info.plist")
         let globalPrefsReadable = FileManager.default.isReadableFile(atPath: "/private/var/mobile/Library/Preferences/.GlobalPreferences.plist")
         lines.append("【宿主沙盒探针】自身包=\(ownBundleReadable ? "可读" : "不可读") · /Applications=\(applicationsReadable ? "可读" : "不可读") · 系统偏好=\(globalPrefsReadable ? "可读" : "不可读") · 数据容器=\(isContainerWritable() ? "可写" : "不可写")")
+        // [T-ios16-webcontent-jbroot] WebContent 存活仅 7ms 说明子进程在建立沙箱那一步
+        // 就退出，而不是页面/内存/脚本问题。iOS 16 每个 WebContent 都要按
+        // com.apple.WebKit.WebContent.sb 起沙箱；这里直接报告该 profile 的可读性与
+        // 沙盒目录可枚举性，并暴露宿主可执行文件的真实路径 —— roothide 的 .jbroot
+        // 重定向会让 profile 解析落到不存在的位置，那会和 7ms 立即退出完全吻合。
+        lines.append("【WebKit沙盒探针】\(webKitSandboxProbe())")
         func mark(_ value: Bool?) -> String { value.map { $0 ? "有" : "无" } ?? "读取失败" }
         lines.append("【实际生效权益】no-sandbox=\(mark(entitlementPresent("com.apple.private.security.no-sandbox"))) · platform-application=\(mark(entitlementPresent("platform-application"))) · private.WebKit=\(mark(entitlementPresent("com.apple.private.WebKit"))) · application-identifier=\(mark(entitlementPresent("application-identifier"))) · com.apple.application-identifier=\(mark(entitlementPresent("com.apple.application-identifier")))")
         let profile = Bundle.main.bundlePath + "/embedded.mobileprovision"
@@ -98,6 +104,36 @@ enum BrowserDiagnostics {
         lines.append("【系统Jetsam】" + recentJetsamText())
         lines.append("【判断限制】WebKit不公开子进程PID/退出码；无导航回调不能单独证明进程未创建。")
         return lines.joined(separator: "\n")
+    }
+
+    /// [T-ios16-webcontent-jbroot] 报告 WebKit 子进程沙箱所依赖的文件是否可达。
+    /// 只读探测，不改任何状态；失败全部以文字表达，不抛错。
+    static func webKitSandboxProbe() -> String {
+        let fm = FileManager.default
+        func probeFile(_ path: String) -> String {
+            guard fm.fileExists(atPath: path) else { return "不存在" }
+            guard fm.isReadableFile(atPath: path) else { return "存在但不可读" }
+            guard let handle = try? FileHandle(forReadingFrom: URL(fileURLWithPath: path)) else {
+                return "可读但打不开"
+            }
+            defer { try? handle.close() }
+            // 用非 throwing 的 readData，避免 try? 对 Optional 返回值的展平歧义。
+            let count = handle.readData(ofLength: 64).count
+            return count > 0 ? "可读(\(count)B)" : "可读但为空"
+        }
+        let webContent = probeFile("/System/Library/Sandbox/Profiles/com.apple.WebKit.WebContent.sb")
+        let networking = probeFile("/System/Library/Sandbox/Profiles/com.apple.WebKit.Networking.sb")
+        var profilesDir = "不可枚举"
+        if let items = try? fm.contentsOfDirectory(atPath: "/System/Library/Sandbox/Profiles") {
+            profilesDir = "\(items.count)项"
+        }
+        let executable = Bundle.main.executablePath ?? "未知"
+        let resolved = executable == "未知"
+            ? "未知"
+            : URL(fileURLWithPath: executable).resolvingSymlinksInPath().path
+        let shortened = resolved.count > 80 ? "…" + String(resolved.suffix(72)) : resolved
+        let inJbroot = Bundle.main.bundlePath.contains(".jbroot-") || resolved.contains(".jbroot-")
+        return "WebContent.sb=\(webContent) · Networking.sb=\(networking) · Profiles目录=\(profilesDir) · 宿主在jbroot=\(inJbroot ? "是" : "否") · exeReal=\(shortened)"
     }
 
     /// Keep origin, omit path/query/fragment/user-info which may contain secrets.
