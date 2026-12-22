@@ -210,10 +210,13 @@ do {
         "Views/ContentView/ContentView.swift"), encoding: .utf8)) ?? ""
     let navigation = (try? String(contentsOf: here.appendingPathComponent(
         "Views/ContentView/ContentView+Navigation.swift"), encoding: .utf8)) ?? ""
-    // [T-stow-docked-swap] 停靠态点另一个会话 = 换台并保持停靠，不再弹成全屏。
-    check("a docked row tap swaps the strip instead of expanding",
+    // [T-stow-docked-swap] 停靠态点另一个会话：先在窄条里换台，再自动展开成全屏。
+    check("a docked row tap swaps the strip first",
           navigation.contains("stowState.expectDockedSwap(to: id)")
           && navigation.contains("func expandDockedChat("))
+    check("…then expands automatically once the swap has landed",
+          navigation.contains("func autoExpandAfterDockedSwap(")
+          && navigation.contains("stowState.motion.routeID == id"))
     check("…by settling the docked chat to full screen",
           navigation.contains("stowState.showChat(for: id)"))
     check("re-tapping the current row does nothing",

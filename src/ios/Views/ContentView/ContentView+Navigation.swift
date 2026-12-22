@@ -430,15 +430,13 @@ extension ContentView {
             if stowState.motion.isDocked { expandDockedChat(id) }
             return
         }
-        // [T-stow-docked-swap] 停靠态点另一个会话 = 换台，不是展开。
+        // [T-stow-docked-swap] 停靠态点另一个会话 = 先在窄条里换台，再自动展开。
         //
-        // 用户口径：右边露出的窄条就是"当前会话"，点列表里别的会话应该就在
-        // 这个窄条里换过去，位置不动、保持停靠；要全屏得自己往左拉。
-        // 直接 resetToFullScreen() 会把窄条瞬间弹成全屏，非常突兀。
+        // 用户口径（2026-12-22）：点会话后先在右边露出的那条里把内容切好，
+        // 然后自动往左拉出转全屏 —— 不是让用户自己拉，也不是一步弹成全屏。
         //
-        // 路径仍由 navigationPath 驱动（chat 内容取自 compactChatRouteID），
-        // 所以这里必须先声明"这是换台"，容器在 onChange(routeID) 消费它，
-        // 走 activateKeepingPosition —— 只换 route，不动 revealFraction。
+        // 两段式的关键是位移先不动：窄条位置保持 0.84，用户能看见"换成了这个
+        // 会话"；等换台落定再动画展开，因果清楚，不会突兀。
         if stowState.motion.isDocked {
             prewarmChat(for: id)
             stowState.expectDockedSwap(to: id)
@@ -446,6 +444,7 @@ extension ContentView {
                                  target: id, file: file, line: line)
             currentStackSessionId = id
             previousStackSessionId = id
+            autoExpandAfterDockedSwap(id)
             return
         }
         let animate = Self.shouldAnimateSessionPush(
@@ -457,6 +456,21 @@ extension ContentView {
         prewarmChat(for: id)
         commitNavigationPath(MinisNavigationPath([id]), animated: animate, target: id, file: file, line: line)
         currentStackSessionId = id
+    }
+
+    /// 换台落定后自动展开成全屏。
+    ///
+    /// [T-stow-docked-swap] 延迟是刻意的：位移先停在 0.84，让用户看清窄条里换成了
+    /// 哪个会话，再动画展开。太早会退回"一步弹全屏"的观感。
+    /// 期间若已经切到别的会话、或已经离开停靠态，这次展开作废，不抢用户后来的操作。
+    private func autoExpandAfterDockedSwap(_ id: String) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.24) {
+            guard stowState.motion.isDocked,
+                  stowState.motion.routeID == id else { return }
+            withAnimation(.easeInOut(duration: 0.30)) {
+                stowState.showChat(for: id)
+            }
+        }
     }
 
     /// Expand the docked chat to full screen without changing the route.

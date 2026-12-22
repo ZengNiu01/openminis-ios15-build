@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "packageID": "com.zengniu.minis.app",
-  "version": "1.15.52",
+  "version": "1.15.53",
   "appBundle": "ZengniuMinis.app",
   "appExecutable": "ZengniuMinis",
   "appBundleIdentifier": "com.zengniu.minis.app",
