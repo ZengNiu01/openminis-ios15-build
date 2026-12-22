@@ -430,16 +430,23 @@ extension ContentView {
             if stowState.motion.isDocked { expandDockedChat(id) }
             return
         }
-        // [T-stow-row-tap-expands] While docked, tapping a session row opens it
-        // FULL SCREEN, exactly like a tap in the full-screen list. The strip
-        // used to behave as a channel selector (swap the chat, stay docked),
-        // which left the user staring at a sliver of the chat they picked.
-        // Leaving the docked mode is now the single meaning of a row tap; the
-        // strip itself still expands on a direct tap, and a delete still keeps
-        // the mode when another chat remains.
+        // [T-stow-docked-swap] 停靠态点另一个会话 = 换台，不是展开。
+        //
+        // 用户口径：右边露出的窄条就是"当前会话"，点列表里别的会话应该就在
+        // 这个窄条里换过去，位置不动、保持停靠；要全屏得自己往左拉。
+        // 直接 resetToFullScreen() 会把窄条瞬间弹成全屏，非常突兀。
+        //
+        // 路径仍由 navigationPath 驱动（chat 内容取自 compactChatRouteID），
+        // 所以这里必须先声明"这是换台"，容器在 onChange(routeID) 消费它，
+        // 走 activateKeepingPosition —— 只换 route，不动 revealFraction。
         if stowState.motion.isDocked {
-            stowState.resetToFullScreen()
-            currentStackSessionId = nil
+            prewarmChat(for: id)
+            stowState.expectDockedSwap(to: id)
+            commitNavigationPath(MinisNavigationPath([id]), animated: false,
+                                 target: id, file: file, line: line)
+            currentStackSessionId = id
+            previousStackSessionId = id
+            return
         }
         let animate = Self.shouldAnimateSessionPush(
             requested: animated,

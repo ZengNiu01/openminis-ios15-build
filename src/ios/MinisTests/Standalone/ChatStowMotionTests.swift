@@ -210,8 +210,9 @@ do {
         "Views/ContentView/ContentView.swift"), encoding: .utf8)) ?? ""
     let navigation = (try? String(contentsOf: here.appendingPathComponent(
         "Views/ContentView/ContentView+Navigation.swift"), encoding: .utf8)) ?? ""
-    check("a docked row tap expands that chat",
-          navigation.contains("stowState.resetToFullScreen()")
+    // [T-stow-docked-swap] 停靠态点另一个会话 = 换台并保持停靠，不再弹成全屏。
+    check("a docked row tap swaps the strip instead of expanding",
+          navigation.contains("stowState.expectDockedSwap(to: id)")
           && navigation.contains("func expandDockedChat("))
     check("…by settling the docked chat to full screen",
           navigation.contains("stowState.showChat(for: id)"))
