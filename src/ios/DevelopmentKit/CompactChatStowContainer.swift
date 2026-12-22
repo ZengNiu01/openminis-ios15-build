@@ -2,6 +2,16 @@
 import SwiftUI
 import UIKit
 
+extension Animation {
+    /// [T-stow-spring] 停靠位移统一使用的阻尼弹簧。
+    ///
+    /// 停靠/展开/换台后自动展开/拖动松手吸附，全部走这一条曲线：
+    /// 起步缓（用户能感知内容已换）、中段快（不让用户等）、收尾干脆且不过冲。
+    /// 用 easeInOut 时起止是匀速的，看起来会"顿一下再冲出去"；弹簧自带阻尼，
+    /// 视觉上更自然，同一动作的总时长也比"0.24 秒停顿 + 0.30 秒动画"短得多。
+    static let stowDamped = Animation.spring(response: 0.34, dampingFraction: 0.86)
+}
+
 /// One instance per ContentView/window. Only this container observes drag ticks;
 /// ContentView keeps the reference in @State, not a process-wide singleton.
 // Not @MainActor: this is created in a View's stored-property initializer,
@@ -161,7 +171,7 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
             if exitingRoute != nil, route == nil { return }
             if state.consumeDockedSwapExpectation(for: route) {
                 // Docked "channel change": same mode, different chat in the strip.
-                withAnimation(.easeInOut(duration: 0.22)) {
+                withAnimation(.stowDamped) {
                     state.activateKeepingPosition(route)
                 }
             } else {
@@ -182,7 +192,7 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
             // token; cancellation restores the settled point. A later gesture
             // or route cannot be cancelled by this old token.
             DispatchQueue.main.async {
-                withAnimation(.easeOut(duration: 0.2)) {
+                withAnimation(.spring(response: 0.30, dampingFraction: 0.90)) {
                     state.cancelDrag(for: route, token: token)
                 }
             }
@@ -201,7 +211,7 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
                 // A genuine button consumes touches: the narrow strip must
                 // expand, never edit/send/tap a link in the covered chat UI.
                 Button {
-                    withAnimation(.easeInOut(duration: 0.28)) { state.showChat(for: route) }
+                    withAnimation(.stowDamped) { state.showChat(for: route) }
                 } label: {
                     Color.clear.contentShape(Rectangle())
                 }
@@ -233,7 +243,7 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
                     return
                 }
                 var effect = ChatStowMotion.Effect.none
-                withAnimation(.easeInOut(duration: 0.28)) {
+                withAnimation(.stowDamped) {
                     effect = state.endDrag(for: route, x: Double(value.translation.width),
                                            y: Double(value.translation.height),
                                            predictedX: Double(value.predictedEndTranslation.width),
@@ -255,13 +265,13 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
     /// 期间 `exitingRoute` 维持列表的停靠宽度，避免同帧跳到全宽。
     private func exitToFullList(route: String) {
         exitingRoute = route
-        withAnimation(.easeOut(duration: exitDuration)) {
+        withAnimation(.spring(response: 0.26, dampingFraction: 0.95)) {
             state.pushFullyOffscreen(for: route)
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + exitDuration + 0.04) {
             // 期间用户可能已经切到别的路由，只用自己发起的这一次收尾。
             guard exitingRoute == route else { return }
-            withAnimation(.easeOut(duration: 0.14)) { exitingRoute = nil }
+            withAnimation(.spring(response: 0.24, dampingFraction: 0.95)) { exitingRoute = nil }
             onReturnToList(route)
         }
     }

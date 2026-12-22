@@ -460,14 +460,16 @@ extension ContentView {
 
     /// 换台落定后自动展开成全屏。
     ///
-    /// [T-stow-docked-swap] 延迟是刻意的：位移先停在 0.84，让用户看清窄条里换成了
-    /// 哪个会话，再动画展开。太早会退回"一步弹全屏"的观感。
-    /// 期间若已经切到别的会话、或已经离开停靠态，这次展开作废，不抢用户后来的操作。
+    /// [T-stow-docked-swap] 不留硬延迟：位移从 0.84 直接起程，用阻尼弹簧自身的
+    /// 缓入代替"先停一下给你看"。弹簧前几十毫秒位移极小，用户仍能看清窄条里换成
+    /// 了哪个会话，但不会被人为停顿拖住 —— 一气呵成比两段式更不突兀。
+    /// 期间若已经切到别的会话、或已经离开停靠态，这次展开作废。
     private func autoExpandAfterDockedSwap(_ id: String) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.24) {
+        // 只让出一个主线程轮次，保证换台路径先落到宿主，再起动画。
+        DispatchQueue.main.async {
             guard stowState.motion.isDocked,
                   stowState.motion.routeID == id else { return }
-            withAnimation(.easeInOut(duration: 0.30)) {
+            withAnimation(.stowDamped) {
                 stowState.showChat(for: id)
             }
         }
@@ -475,7 +477,11 @@ extension ContentView {
 
     /// Expand the docked chat to full screen without changing the route.
     private func expandDockedChat(_ id: String) {
-        stowState.showChat(for: id)
+        // 同一个弹簧，保证"点当前行"和"换台后自动展开"手感一致；
+        // 之前这里没有 withAnimation，位移是硬跳的。
+        withAnimation(.stowDamped) {
+            stowState.showChat(for: id)
+        }
     }
 
     /// [T-chat-open-blank] 进入会话前先把它的 ViewModel 读库动作发出去。
