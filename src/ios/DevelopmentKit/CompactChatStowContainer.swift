@@ -124,7 +124,11 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
             // While entering/exiting, keep the list's target layout stable;
             // the moving chat reveals it progressively rather than reflowing it
             // at every pixel. The outer host, not a list row, owns this width.
-            let listWidth = effectiveRoute != nil && (docked || reveal > 0)
+            // [T-stow-drag-jank] Threshold, not `reveal > 0`: collapsing on the
+            // first drag tick reflowed the whole list for one frame, which read as
+            // a hitch right as the swipe began.
+            let collapsed = docked || reveal > 0.35
+            let listWidth = effectiveRoute != nil && collapsed
                 ? width * CGFloat(ChatStowMotion.dockFraction) : width
             ZStack(alignment: .leading) {
                 listContent
@@ -137,16 +141,23 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
                     // 整棵代表 UIKit 的树。每帧重新构造并 diff 它，60fps 必然掉帧。
                     // StowChatLayer 的 Equatable 只比较真正影响内容的 route/docked/尺寸，
                     // 位移交给外层 offset，所以拖动期间 content 完全不求值。
+                    // [T-stow-drag-jank] Drag ticks must not reflow the list. Collapse it only once
+                    // the chat has already covered most of the screen; before that the
+                    // list keeps its full width, so a right-swipe never triggers a
+                    // whole-list relayout on its first frame (that was a visible hitch).
+                    // Expanding back goes through the same threshold while the list is
+                    // still covered, so the restore is invisible.
                     StowChatLayer(
                         route: route,
                         docked: docked || exiting,
                         width: width,
-                        height: height,
-                        content: chatSurface(route: route,
-                                             docked: docked || exiting,
-                                             width: width,
-                                             height: height)
-                    )
+                        height: height
+                    ) {
+                        chatSurface(route: route,
+                                    docked: docked || exiting,
+                                    width: width,
+                                    height: height)
+                    }
                     .equatable()
                     .offset(x: width * CGFloat(reveal))
                     .zIndex(1)
@@ -280,17 +291,23 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
 /// [T-stow-drag-jank] Only re-evaluate the chat content when something that
 /// actually changes it changes. The drag offset lives outside this view, so a
 /// 60fps flick never rebuilds the navigation host or the message list.
+///
+/// `build` is a closure on purpose: taking the content as a parameter meant the
+/// container's per-frame body re-evaluation still *constructed* it — a new
+/// MinisNavigationStack plus two lifecycle closure objects allocated every
+/// frame. With a builder, those allocations only happen when `==` says the
+/// content really changed.
 private struct StowChatLayer<Content: View>: View, Equatable {
     let route: String
     let docked: Bool
     let width: CGFloat
     let height: CGFloat
-    let content: Content
+    let build: () -> Content
 
     static func == (lhs: StowChatLayer<Content>, rhs: StowChatLayer<Content>) -> Bool {
         lhs.route == rhs.route && lhs.docked == rhs.docked
             && lhs.width == rhs.width && lhs.height == rhs.height
     }
 
-    var body: some View { content }
+    var body: some View { build() }
 }
