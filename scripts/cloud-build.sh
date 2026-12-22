@@ -181,11 +181,14 @@ import hashlib, subprocess
 from pathlib import Path
 root = Path.cwd()
 h = hashlib.sha256()
-# 只对引擎真正吃进去的输入取哈希：Apelin 源码与它自己的打包配置。刻意不
-# 包含 cloud-build.sh 本身 —— 改版本号、调 CI 参数都会让它变，那等于每次都
-# 白白重编一次引擎。脚本逻辑真变了，靠 ENGINE_MODEL 手动击穿。
+# 只对引擎真正吃进去的输入取哈希：Apelin 源码。刻意不包含 cloud-build.sh
+# 本身 —— 改版本号、调 CI 参数都会让它变，那等于每次都白白重编一次引擎。
+# [T-engine-cache-hit] 也不再包含 Packaging/MinisDevKit：那是主应用自己的
+# entitlement / profiles.json，引擎（MinisDevKitEngine）根本不读；1.15.45
+# 就是因为「只改了主应用 entitlements 和版本号」而击穿 stamp，白等 25 分钟
+# 重编引擎。脚本逻辑真变了，靠 ENGINE_MODEL 手动击穿。
 files = []
-for base in (root / 'DevKit/Apelin', root / 'Packaging/MinisDevKit'):
+for base in (root / 'DevKit/Apelin',):
     files.extend(p for p in base.rglob('*')
                  if p.is_file() and '.build' not in p.parts and 'derivedData' not in p.parts)
 for path in sorted(files):
