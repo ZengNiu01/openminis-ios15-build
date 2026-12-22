@@ -22,7 +22,24 @@ import ApelinProtocol
         try await sendRaw(operation: operation, payload: payload, inputURL: nil)
     }
 
+    /// [T-devkit-spawn] 引擎不在当前 bootstrap 域时，app 自己把 daemon 拉起来再试一次。
+    ///
+    /// TrollStore 版 app 在 gui/501，deb 的 launchd 服务落在 user/501，两者端口表
+    /// 不互通 —— 所有调用都会得到 backendUnavailable。这里只在这种传输层失败上做
+    /// 一次恢复：拉起同域 daemon，成功则重试一次。其他错误（业务错误、取消、超时）
+    /// 原样抛出，不掩盖真实原因。
     static func sendRaw(operation: String, payload: [String: Any], inputURL: URL?) async throws -> [String: Any] {
+        do {
+            return try await sendRawOnce(operation: operation, payload: payload, inputURL: inputURL)
+        } catch let error as MinisDevFailure
+            where ["backendUnavailable", "unavailable"].contains(error.code) {
+            guard await NativeEngineBootstrap.ensureRunning() else { throw error }
+            return try await sendRawOnce(operation: operation, payload: payload, inputURL: inputURL)
+        }
+    }
+
+    /// 一次真实请求。`NativeEngineBootstrap.probe` 也用它，因此这里不能再触发恢复。
+    static func sendRawOnce(operation: String, payload: [String: Any], inputURL: URL?) async throws -> [String: Any] {
         try Task.checkCancellation()
         let bytes = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
         guard let text = String(data: bytes, encoding: .utf8) else { throw CocoaError(.fileReadInapplicableStringEncoding) }
