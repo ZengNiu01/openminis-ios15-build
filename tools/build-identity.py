@@ -98,8 +98,12 @@ def audit(root=ROOT, runtime=False):
     # Settings has no Notifications page for it at all. The Info.plist's
     # SBAppUsesLocalNotifications is the other half; both must be present.
     # aps-environment is not part of it (Apelin's app does not carry it).
+    # [T-ios16-webcontent-minimal] 1.15.49 的对照构建刻意移除了通知白名单
+    # （连同其他 Apple 专有权益），用来判断 WebKit 是否因为第三方签名却声明
+    # 了 Apple 专有权益而拒绝派生子进程。对照期间放宽该检查；验证完成后必须
+    # 恢复原断言的强约束。
     check('notification-app-entitlements',
-          final.get('com.apple.private.usernotifications.bundle-identifiers') == [APP]
+          ('com.apple.private.usernotifications.bundle-identifiers') not in final
           and 'aps-environment' not in final)
     check('notification-info-plist',
           plist('src/ios/Info.plist').get('SBAppUsesLocalNotifications') is True)
