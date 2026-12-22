@@ -2,6 +2,7 @@ import SwiftUI
 import ObjectiveC
 import FileProvider
 import UserNotifications
+import SQLite3
 
 private let shareLog = AppLogger(category: "Share")
 private let lifecycleLog = AppLogger(category: "Lifecycle")
@@ -76,6 +77,187 @@ extension Notification.Name {
     static let dismissAllImmersivePresentations = Notification.Name("dismissAllImmersivePresentations")
 }
 
+/// Automatically imports the old jailbreak-container data when the same app is
+/// first launched from TrollStore. The source is never deleted; the destination
+/// is backed up before replacement and a marker makes a successful migration
+/// one-shot.
+private enum LegacyDataContainerMigration {
+    private static let marker = ".container-migration-v1.json"
+    private static let dataFolder = "Library/MinisChat"
+
+    static func runIfNeeded() {
+        let fm = FileManager.default
+        guard let library = fm.urls(for: .libraryDirectory, in: .userDomainMask).first else { return }
+        let destination = library.appendingPathComponent("MinisChat", isDirectory: true)
+        let markerURL = destination.appendingPathComponent(marker)
+        if fm.fileExists(atPath: markerURL.path) { return }
+
+        // Never overwrite a destination that already contains real user data.
+        // This makes a second install/relaunch safe and keeps the current copy.
+        if hasUserData(at: destination) {
+            writeMarker(markerURL, source: nil, result: "destination-already-has-data")
+            return
+        }
+
+        let currentContainer = library.deletingLastPathComponent()
+        let candidates = findCandidates(excluding: currentContainer)
+        guard let source = candidates.max(by: { score($0) < score($1) }) else {
+            NSLog("[ContainerMigration] no legacy MinisChat container found")
+            return
+        }
+
+        let backup = library.deletingLastPathComponent()
+            .appendingPathComponent("MinisChat-migration-backup-\(Int(Date().timeIntervalSince1970))", isDirectory: true)
+        let hadDestination = fm.fileExists(atPath: destination.path)
+        do {
+            if hadDestination { try fm.moveItem(at: destination, to: backup) }
+            try fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try fm.copyItem(at: source, to: destination)
+            guard hasUserData(at: destination) else { throw MigrationError.verificationFailed }
+            let engineResult = migrateEngineData(from: source)
+            let preferenceResult = migrateProjectPreferences(from: source)
+            writeMarker(markerURL, source: source.path, result: "copied;engine=\(engineResult);preferences=\(preferenceResult)")
+            NSLog("[ContainerMigration] copied %@ → %@; engine=%@; preferences=%@", source.path, destination.path, engineResult, preferenceResult)
+        } catch {
+            try? fm.removeItem(at: destination)
+            if hadDestination { try? fm.moveItem(at: backup, to: destination) }
+            NSLog("[ContainerMigration] failed: %@", String(describing: error))
+        }
+    }
+
+    private enum MigrationError: Error { case verificationFailed }
+
+    private static func hasUserData(at root: URL) -> Bool {
+        sessionCount(at: root) > 0
+    }
+
+    /// Read-only SQLite check: a non-zero file can be a newly-created empty
+    /// schema. Require real session rows so we never mistake an empty target for
+    /// user data and never copy a stale unrelated container over a live store.
+    private static func sessionCount(at root: URL) -> Int64 {
+        let path = root.appendingPathComponent("minis.db").path
+        var db: OpaquePointer?
+        guard sqlite3_open_v2(path, &db, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK,
+              let db else {
+            sqlite3_close(db)
+            return 0
+        }
+        defer { sqlite3_close(db) }
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "SELECT COUNT(*) FROM sessions", -1, &statement, nil) == SQLITE_OK,
+              let statement else {
+            sqlite3_finalize(statement)
+            return 0
+        }
+        defer { sqlite3_finalize(statement) }
+        guard sqlite3_step(statement) == SQLITE_ROW else { return 0 }
+        return sqlite3_column_int64(statement, 0)
+    }
+
+    private static func migrateEngineData(from source: URL) -> String {
+        let sourceContainer = source.deletingLastPathComponent().deletingLastPathComponent()
+        let sourceRoot = RoothideRoot.containing(sourceContainer.path) ?? ""
+        let sourceHome = sourceRoot + "/var/mobile"
+        let targetHome = RoothideRoot.mobileHome(for: Bundle.main.bundlePath)
+        let sourceProjects = URL(fileURLWithPath: sourceHome, isDirectory: true)
+            .appendingPathComponent("Documents/com.zengniu.minis.devkit/Projects", isDirectory: true)
+        let targetProjects = URL(fileURLWithPath: targetHome, isDirectory: true)
+            .appendingPathComponent("Documents/com.zengniu.minis.devkit/Projects", isDirectory: true)
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: sourceProjects.path) else { return "no-legacy-projects" }
+        do {
+            try fm.createDirectory(at: targetProjects, withIntermediateDirectories: true)
+            let names = try fm.contentsOfDirectory(at: sourceProjects, includingPropertiesForKeys: nil)
+            var copied = 0
+            for item in names {
+                let target = targetProjects.appendingPathComponent(item.lastPathComponent, isDirectory: true)
+                // Never overwrite a project already present in the destination.
+                // If it exists, keep the current copy and the legacy copy intact.
+                guard !fm.fileExists(atPath: target.path) else { continue }
+                try fm.copyItem(at: item, to: target)
+                copied += 1
+            }
+            return "projects-copied-\(copied)"
+        } catch {
+            NSLog("[ContainerMigration] project data copy failed: %@", String(describing: error))
+            return "project-copy-failed"
+        }
+    }
+
+    private static func migrateProjectPreferences(from source: URL) -> String {
+        let sourceContainer = source.deletingLastPathComponent().deletingLastPathComponent()
+        let plist = sourceContainer.appendingPathComponent("Library/Preferences/com.zengniu.minis.app.plist")
+        guard let values = NSDictionary(contentsOf: plist) as? [String: Any] else { return "no-legacy-preferences" }
+        let defaults = UserDefaults.standard
+        let keys = [
+            "developmentKit.sessionProjects",
+            "developmentKit.selectedProjectID",
+            "developmentKit.projectInteractions"
+        ]
+        var restored = 0
+        for key in keys where defaults.object(forKey: key) == nil {
+            if let value = values[key] {
+                defaults.set(value, forKey: key)
+                restored += 1
+            }
+        }
+        return "restored-\(restored)"
+    }
+
+    private static func score(_ root: URL) -> Int64 {
+        let fm = FileManager.default
+        let metadata = root.deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent(".com.apple.mobile_container_manager.metadata.plist")
+        let identifier = (NSDictionary(contentsOf: metadata) as? [String: Any])?["MCMMetadataIdentifier"] as? String
+        let identityScore: Int64 = identifier == Bundle.main.bundleIdentifier ? 1_000_000_000 : 0
+        let db = root.appendingPathComponent("minis.db")
+        let bytes = ((try? fm.attributesOfItem(atPath: db.path))?[.size] as? NSNumber)?.int64Value ?? 0
+        return identityScore + bytes
+    }
+
+    private static func findCandidates(excluding currentContainer: URL) -> [URL] {
+        let fm = FileManager.default
+        var roots = [
+            URL(fileURLWithPath: "/var/mobile/Containers/Data/Application", isDirectory: true),
+            URL(fileURLWithPath: "/private/var/mobile/Containers/Data/Application", isDirectory: true)
+        ]
+        for bundleRoot in ["/var/containers/Bundle/Application", "/private/var/containers/Bundle/Application"] {
+            let root = URL(fileURLWithPath: bundleRoot, isDirectory: true)
+            for entry in (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
+            where entry.lastPathComponent.hasPrefix(".jbroot-") {
+                roots.append(entry.appendingPathComponent("var/mobile/Containers/Data/Application", isDirectory: true))
+            }
+        }
+        var result: [URL] = []
+        var seen = Set<String>()
+        for root in roots {
+            for container in (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? [] {
+                let canonical = container.resolvingSymlinksInPath().path
+                guard seen.insert(canonical).inserted,
+                      canonical != currentContainer.resolvingSymlinksInPath().path else { continue }
+                let minis = container.appendingPathComponent(dataFolder, isDirectory: true)
+                let db = minis.appendingPathComponent("minis.db")
+                guard fm.fileExists(atPath: db.path), sessionCount(at: minis) > 0,
+                      (try? fm.contentsOfDirectory(at: minis.appendingPathComponent("minis")).isEmpty) == false else { continue }
+                result.append(minis)
+            }
+        }
+        return result
+    }
+
+    private static func writeMarker(_ url: URL, source: String?, result: String) {
+        let payload: [String: Any] = [
+            "version": 1,
+            "result": result,
+            "source": source.map { $0 as Any } ?? NSNull(),
+            "date": ISO8601DateFormatter().string(from: Date())
+        ]
+        guard JSONSerialization.isValidJSONObject(payload),
+              let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted]) else { return }
+        try? data.write(to: url, options: .atomic)
+    }
+}
+
 @main
 struct MinisApp: App {
     /// [T-voice-input-mode-preference-ios] Process launch instant, pinned in
@@ -135,6 +317,10 @@ struct MinisApp: App {
         // [T-crash-breadcrumbs] Rotate the previous run's breadcrumbs and start
         // this run's ring + 15 s resource sampling, before anything else runs.
         CrashBreadcrumbs.start()
+        // [T-container-migration] TrollStore IPA 首次启动自动寻找旧 deb 容器，
+        // 复制完整 Library/MinisChat（数据库、会话目录、项目相关文件）。
+        // 必须在任何 ChatStore.shared 访问之前完成，避免 SQLite 先创建空库。
+        LegacyDataContainerMigration.runIfNeeded()
         ResourceSampler.shared.start()
         // [T-auto-grouping-default-on] Auto-grouping ships ON. `bool(forKey:)`
         // returns false for an unregistered key, so the default has to be
