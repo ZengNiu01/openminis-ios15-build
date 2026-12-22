@@ -238,7 +238,7 @@ private enum LegacyDataContainerMigration {
                 let minis = container.appendingPathComponent(dataFolder, isDirectory: true)
                 let db = minis.appendingPathComponent("minis.db")
                 guard fm.fileExists(atPath: db.path), sessionCount(at: minis) > 0,
-                      (try? fm.contentsOfDirectory(at: minis.appendingPathComponent("minis")).isEmpty) == false else { continue }
+                      (try? fm.contentsOfDirectory(atPath: minis.appendingPathComponent("minis").path).isEmpty) == false else { continue }
                 result.append(minis)
             }
         }
