@@ -12,12 +12,22 @@
 	<string>com.zengniu.minis.app</string>
 	<key>com.apple.private.security.container-required</key>
 	<false/>
-	<!-- [T-ios16-webcontent-baseline] 1.15.49 恢复 no-sandbox 为 1.15.47 基线值。
-	     1.15.48 单独移除此键后，用户实测浏览器仍失败；因此本版保留它，避免
-	     “no-sandbox 是否缺失”成为精简其他 Apple 专有权益实验的混杂变量。
-	     这不是对该键无影响的证明，只是让 1.15.49 专注测试其余权益。 -->
+	<!-- [T-ios16-webcontent-minimal] 1.15.49 对照：只移除截图点名的 Apple 专有
+	     权益（CommCenter / healthkit / homekit / nfc / weatherkit / ubiquity /
+	     icloud / storage.iCloudDrive / storage.CloudDocsDB）。
+	     以下两项不属于云盘路径，按保留处理：AppBundles / AppDataContainers。 -->
+	<key>com.apple.private.security.storage.AppBundles</key>
+	<true/>
+	<key>com.apple.private.security.storage.AppDataContainers</key>
+	<true/>
+	<!-- [T-ios16-webcontent-baseline] no-sandbox 恢复为 1.15.47 基线值，避免
+	     “是否缺少 no-sandbox”成为本版精简其他权益实验的混杂变量。 -->
 	<key>com.apple.private.security.no-sandbox</key>
 	<true/>
+	<key>com.apple.private.usernotifications.bundle-identifiers</key>
+	<array>
+		<string>com.zengniu.minis.app</string>
+	</array>
 	<!-- [T-attachment-icloud-direct] iCloud Drive 的文件直接读：no-sandbox 已经
 	     让这些目录可读，这两条把 provider 侧的存储也显式放行（与 TrollFools 的
 	     私有权益同一组键），避免越狱环境下沙箱补丁按 entitlement 判定时被拦。 -->
