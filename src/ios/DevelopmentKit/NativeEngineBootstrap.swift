@@ -30,7 +30,7 @@ enum NativeEngineBootstrap {
 
     /// 一次 `hello`。用 `sendRawOnce` 避开 sendRaw 的自动恢复，避免递归。
     private static func probe() async -> Bool {
-        (try? await DevelopmentAPI.sendRawOnce(operation: "hello", payload: [:])) != nil
+        (try? await DevelopmentAPI.sendRawOnce(operation: "hello", payload: [:], inputURL: nil)) != nil
     }
 
     private static func waitForService() async -> Bool {
