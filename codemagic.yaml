@@ -41,6 +41,20 @@ workflows:
         # but small on disk, so caching them is worthwhile.
         - $CM_BUILD_DIR/cloud-output/work/swift-runtime-arm64
         - $CM_BUILD_DIR/cloud-output/work/vad-cache
+        # [T-native-cache] native 依赖（LAME / FFmpeg / iSH AOT / Rclone）的产物
+        # 与 stamp。cloud-build.sh 只有在 native-stamp 匹配、且
+        # deps/libs/libish_aot.a 与 deps/frameworks/FFmpeg.framework/FFmpeg 都在时
+        # 才打印 "Reusing verified native dependencies" 并整段跳过 cloud-native.sh。
+        # 而 stamp 与产物都落在 cloud-output/work 下 —— 之前 cache_paths 里没有它们，
+        # 那条判断永远不成立，每轮都全量重编 FFmpeg（1.15.56 日志里成片
+        # "CC libavfilter/vf_*.o"），白烧 10 分钟以上。
+        #
+        # 只缓存产物目录，不缓存 deps/build（rclone 中间件）与 deps/lame-build，
+        # 那两块是编译中间态，体积大且命中时会整段跳过根本用不到。
+        - $CM_BUILD_DIR/cloud-output/work/native-stamp
+        - $CM_BUILD_DIR/cloud-output/work/source/deps/libs
+        - $CM_BUILD_DIR/cloud-output/work/source/deps/frameworks
+        - $CM_BUILD_DIR/cloud-output/work/source/deps/include
     scripts:
       - name: Install build tools
         script: |
