@@ -46,8 +46,12 @@ struct ChatStowMotion: Equatable {
     }
 
     /// Swap which chat the docked strip shows WITHOUT leaving the docked mode.
-    /// This is what tapping a different row in the list does while docked:
-    /// the mode is a place, the chat inside it is just its content.
+    ///
+    /// [T-stow-row-tap-expands] A row tap no longer uses this: tapping a session
+    /// while docked opens it full screen, like any list tap. The remaining
+    /// callers are recovery paths that must keep the mode — a project switch
+    /// restoring that project's remembered chat, and a deletion re-pointing the
+    /// strip at another chat of the same project.
     mutating func activateKeepingPosition(_ route: String?) {
         routeID = route
         drag = nil

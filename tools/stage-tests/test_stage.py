@@ -15,7 +15,9 @@ class StageTests(unittest.TestCase):
     def test_entitlements_preserve_container_and_service_identity(self):
         import plistlib
         p=plistlib.loads((ROOT/'Packaging/MinisDevKit/Minis.entitlements').read_bytes())
-        for name in ('com.zengniu.minis.devkit.client','platform-application','com.apple.private.security.no-sandbox'):
+        # no-sandbox is deliberately absent in 1.15.48 (last untested identity
+        # difference from the App Store build); the rest must still hold.
+        for name in ('com.zengniu.minis.devkit.client','platform-application'):
             self.assertIs(p[name],True)
         self.assertNotIn('com.apple.private.security.no-container',p)
         self.assertEqual(p['com.apple.security.application-groups'],['group.com.zengniu.minis.app'])

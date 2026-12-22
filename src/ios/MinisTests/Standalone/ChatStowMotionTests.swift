@@ -109,11 +109,13 @@ do {
     checkEq("back to the list", m.position, .fullScreen)
 }
 
-print("\n▶️  6b. docked channel change: the strip swaps, the mode stays")
+print("\n▶️  6b. docked recovery still swaps in place (a row tap now expands)")
 do {
     var m = motion("A")
     m.toggle(for: "A")
     checkEq("A docked", m.position, capped)
+    // [T-stow-row-tap-expands] This helper is no longer a row-tap path; it is
+    // what a project switch and a deletion use to keep the mode.
     m.activateKeepingPosition("B")
     checkEq("B in the strip", m.routeID, "B")
     checkEq("…still docked", m.position, capped)
@@ -121,13 +123,12 @@ do {
     m.activateKeepingPosition("C")
     checkEq("swapping again keeps it", m.position, capped)
     checkEq("…and carries the newer chat", m.routeID, "C")
-    // Tapping the row of the chat already in the strip changes nothing.
     let before = m
     m.activateKeepingPosition("C")
-    check("re-tapping the current row is idempotent", m == before)
-    // Leaving the mode is a separate, explicit action.
+    check("re-applying the same route is idempotent", m == before)
+    // A row tap expands the docked chat — the same thing tapping the strip does.
     m.showChat(for: "C")
-    checkEq("tapping the strip expands", m.position, .fullScreen)
+    checkEq("opening the docked chat expands it", m.position, .fullScreen)
 
     // The offset belongs to the MODE. A route the machine has not seen yet must
     // still render at the dock point, or the swap flashes full screen.
@@ -209,8 +210,11 @@ do {
         "Views/ContentView/ContentView.swift"), encoding: .utf8)) ?? ""
     let navigation = (try? String(contentsOf: here.appendingPathComponent(
         "Views/ContentView/ContentView+Navigation.swift"), encoding: .utf8)) ?? ""
-    check("docked row tap declares a swap first",
-          navigation.contains("expectDockedSwap(to: id)"))
+    check("a docked row tap expands that chat",
+          navigation.contains("stowState.resetToFullScreen()")
+          && navigation.contains("func expandDockedChat("))
+    check("…by settling the docked chat to full screen",
+          navigation.contains("stowState.showChat(for: id)"))
     check("re-tapping the current row does nothing",
           navigation.contains("if compactChatRouteID == id {") && navigation.contains("return"))
     check("one project-switch path shared by both entry points",

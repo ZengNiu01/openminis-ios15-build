@@ -424,32 +424,35 @@ extension ContentView {
         }
         searchFocused = false
         if compactChatRouteID == id {
-            // Already the chat on screen. Docked: the row the user tapped is the
-            // one in the strip, so nothing at all changes (tapping the STRIP is
-            // what expands it). Full screen: also a no-op.
+            // Already the chat on screen. Full screen: nothing changes. Docked:
+            // the strip is a collapsed chat, so tapping its row opens that chat
+            // full screen — expanding the strip is what "select this chat" means.
+            if stowState.motion.isDocked { expandDockedChat(id) }
             return
         }
-        // Docked session list works like a channel selector: replace the strip's
-        // chat and keep the mode. Declared BEFORE the path write so the container
-        // knows this route change is a swap, not a navigation into the chat.
-        let dockedSwap = stowState.motion.isDocked
-        if dockedSwap {
-            stowState.expectDockedSwap(to: id)
-            // Catch the machine up NOW instead of waiting for the container's
-            // onChange: the container re-renders with the new route on the very
-            // next pass, and until this machine knows it the strip would be laid
-            // out at a stale position (the visible "enters the chat, then hops
-            // back into the dock" flash).
-            stowState.activateKeepingPosition(id)
+        // [T-stow-row-tap-expands] While docked, tapping a session row opens it
+        // FULL SCREEN, exactly like a tap in the full-screen list. The strip
+        // used to behave as a channel selector (swap the chat, stay docked),
+        // which left the user staring at a sliver of the chat they picked.
+        // Leaving the docked mode is now the single meaning of a row tap; the
+        // strip itself still expands on a direct tap, and a delete still keeps
+        // the mode when another chat remains.
+        if stowState.motion.isDocked {
+            stowState.resetToFullScreen()
+            currentStackSessionId = nil
         }
-        // A channel change is not a push; keep the transition transaction still.
-        let animate = !dockedSwap && Self.shouldAnimateSessionPush(
+        let animate = Self.shouldAnimateSessionPush(
             requested: animated,
             pathIsEmpty: navigationPath.isEmpty,
             hasPendingBackgroundNavigation: pendingBackgroundNavigation != nil,
             appIsActive: UIApplication.shared.applicationState == .active)
         commitNavigationPath(MinisNavigationPath([id]), animated: animate, target: id, file: file, line: line)
         currentStackSessionId = id
+    }
+
+    /// Expand the docked chat to full screen without changing the route.
+    private func expandDockedChat(_ id: String) {
+        stowState.showChat(for: id)
     }
 
     /// Opens a session in the appropriate layout mode.
