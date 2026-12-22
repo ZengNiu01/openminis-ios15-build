@@ -446,6 +446,8 @@ extension ContentView {
             pathIsEmpty: navigationPath.isEmpty,
             hasPendingBackgroundNavigation: pendingBackgroundNavigation != nil,
             appIsActive: UIApplication.shared.applicationState == .active)
+        // [T-chat-open-blank] 先让目标会话开始读库，再提交导航。
+        prewarmChat(for: id)
         commitNavigationPath(MinisNavigationPath([id]), animated: animate, target: id, file: file, line: line)
         currentStackSessionId = id
     }
@@ -453,6 +455,28 @@ extension ContentView {
     /// Expand the docked chat to full screen without changing the route.
     private func expandDockedChat(_ id: String) {
         stowState.showChat(for: id)
+    }
+
+    /// [T-chat-open-blank] 进入会话前先把它的 ViewModel 读库动作发出去。
+    ///
+    /// 以前每次点进会话都是同一条链：新建 VM（messages 为空）→ 页面先按空列表
+    /// 渲染 → onAppear 里才 Task → loadSession → 两次 await 往返 SQLite（
+    /// memoryEnabled + loadMessages）→ 消息才出现。这段时间用户看到的就是空白。
+    ///
+    /// 这里在导航提交之前就用同一个缓存实例发起 loadSession（ViewModelCache
+    /// 是进程级单例，AIChatView 随后拿到的是同一个 vm），页面出现时消息通常已经
+    /// 落进 messages，AIChatView 的 onAppear 直接走"复用已加载 VM"分支。
+    /// 若预取还没回来，onAppear 原有的等待/重试逻辑仍然兜底。
+    func prewarmChat(for id: String) {
+        guard !id.hasPrefix("remote:") else { return }
+        guard !Self.isNewSessionId(id) else { return }
+        let (vm, isNew) = ViewModelCache.shared.getOrCreate(for: id)
+        // 已有内容或已经在加载：没有可提前做的事，也不要重复发起。
+        guard isNew || vm.messages.isEmpty else { return }
+        guard !vm.isLoadingSession else { return }
+        Task { @MainActor in
+            await vm.loadSession()
+        }
     }
 
     /// Opens a session in the appropriate layout mode.
@@ -482,6 +506,8 @@ extension ContentView {
     func openSession(_ id: String, file: String = #fileID, line: Int = #line) {
         if Self.isNewSessionId(id) { DevelopmentWorkspaceStore.shared.freezeDraft(id) }
         alignListProjectWithSession(id)
+        // [T-chat-open-blank] 宽屏与窄屏两条分支都在这里汇合，先发起读库。
+        prewarmChat(for: id)
         draftLog.info("🔑DRAFT openSession id=\(id) isWide=\(isWideLayout) prevSel=\(selectedSessionId ?? "nil") prevReal=\(newSessionRealId ?? "nil") prevDraft=\(activeDraftId ?? "nil")")
         // Dismiss keyboard when navigating to a session
         searchFocused = false

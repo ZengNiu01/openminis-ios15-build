@@ -36,6 +36,11 @@ final class ChatStowState: ObservableObject {
         update { $0.activateKeepingPosition(route) }
     }
 
+    /// 退出到列表前的最后一格位移（整块出屏），见 `ChatStowMotion.pushFullyOffscreen`.
+    func pushFullyOffscreen(for route: String) {
+        update { $0.pushFullyOffscreen(for: route) }
+    }
+
     // MARK: - Docked swap handshake
     //
     // A navigationPath write normally means "open this chat", which resets the
@@ -89,32 +94,52 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
     @Namespace private var dragSpace
     @GestureState private var gestureActive = false
     @State private var suppressCurrentDrag = false
+    /// [T-stow-exit-gap] 退出过渡：路由已（或即将）清空，但会话还要先整块滑出屏幕。
+    /// 此状态存在期间，列表宽度与位移都按停靠位维持，避免同帧跳变。
+    @State private var exitingRoute: String?
+    private let exitDuration: Double = 0.18
 
     var body: some View {
         GeometryReader { geometry in
             let width = max(0, geometry.size.width)
             let height = max(0, geometry.size.height)
-            let reveal = state.motion.reveal(for: routeID)
+            let effectiveRoute = routeID ?? exitingRoute
+            let reveal = state.motion.reveal(for: routeID ?? exitingRoute)
             // Same reason as reveal(for:): the mode, not the route identity,
             // decides whether the strip is docked. Otherwise the frame between
             // the path write and the machine's catch-up sizes the list to full
             // width and lets touches through to the covered chat.
-            let docked = routeID != nil && state.motion.isDocked
+            let docked = effectiveRoute != nil && state.motion.isDocked
+            let exiting = exitingRoute != nil
             // While entering/exiting, keep the list's target layout stable;
             // the moving chat reveals it progressively rather than reflowing it
             // at every pixel. The outer host, not a list row, owns this width.
-            let listWidth = routeID != nil && (docked || reveal > 0)
+            let listWidth = effectiveRoute != nil && (docked || reveal > 0)
                 ? width * CGFloat(ChatStowMotion.dockFraction) : width
             ZStack(alignment: .leading) {
                 listContent
                     .frame(width: listWidth, height: height, alignment: .leading)
                     .allowsHitTesting(routeID == nil || docked)
                     .accessibilityHidden(routeID != nil && !docked)
-                if let route = routeID {
-                    chatSurface(route: route, docked: docked, width: width, height: height)
-                        .offset(x: width * CGFloat(reveal))
-                        .transition(.move(edge: .trailing))
-                        .zIndex(1)
+                if let route = effectiveRoute {
+                    // [T-stow-drag-jank] 拖动每帧都会改 revealFraction，容器 body 因此
+                    // 每帧重算。这里的 content 是 MinisNavigationStack{AIChatView} ——
+                    // 整棵代表 UIKit 的树。每帧重新构造并 diff 它，60fps 必然掉帧。
+                    // StowChatLayer 的 Equatable 只比较真正影响内容的 route/docked/尺寸，
+                    // 位移交给外层 offset，所以拖动期间 content 完全不求值。
+                    StowChatLayer(
+                        route: route,
+                        docked: docked || exiting,
+                        width: width,
+                        height: height,
+                        content: chatSurface(route: route,
+                                             docked: docked || exiting,
+                                             width: width,
+                                             height: height)
+                    )
+                    .equatable()
+                    .offset(x: width * CGFloat(reveal))
+                    .zIndex(1)
                 }
             }
             .frame(width: width, height: height, alignment: .leading)
@@ -130,6 +155,10 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
         .onAppear { state.activate(routeID) }
         .onChange(of: routeID) { route in
             suppressCurrentDrag = false
+            // [T-stow-exit-gap] 退出过渡期间由 exitToFullList 收尾，这里不能再
+            // activate —— activate(nil) 会 settle(.fullScreen) 把位移清零，
+            // 正在滑出的会话会被拉回屏内。
+            if exitingRoute != nil, route == nil { return }
             if state.consumeDockedSwapExpectation(for: route) {
                 // Docked "channel change": same mode, different chat in the strip.
                 withAnimation(.easeInOut(duration: 0.22)) {
@@ -215,10 +244,43 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
                                                       to: nil, from: nil, for: nil)
                 }
                 if effect == .returnToList {
-                    // Path-driven removal + .transition; no delayed dismiss()
-                    // which could pop a different session 180ms later.
-                    onReturnToList(route)
+                    // [T-stow-exit-gap] 先把会话整块推出屏幕再移除路由；直接清
+                    // path 会让停靠位残留的 16% 窄条凭空消失。
+                    exitToFullList(route: route)
                 }
             }
     }
+
+    /// 退出到全屏列表：动画把位移推到 1.0，等它走完再清路由。
+    /// 期间 `exitingRoute` 维持列表的停靠宽度，避免同帧跳到全宽。
+    private func exitToFullList(route: String) {
+        exitingRoute = route
+        withAnimation(.easeOut(duration: exitDuration)) {
+            state.pushFullyOffscreen(for: route)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + exitDuration + 0.04) {
+            // 期间用户可能已经切到别的路由，只用自己发起的这一次收尾。
+            guard exitingRoute == route else { return }
+            withAnimation(.easeOut(duration: 0.14)) { exitingRoute = nil }
+            onReturnToList(route)
+        }
+    }
+}
+
+/// [T-stow-drag-jank] Only re-evaluate the chat content when something that
+/// actually changes it changes. The drag offset lives outside this view, so a
+/// 60fps flick never rebuilds the navigation host or the message list.
+private struct StowChatLayer<Content: View>: View, Equatable {
+    let route: String
+    let docked: Bool
+    let width: CGFloat
+    let height: CGFloat
+    let content: Content
+
+    static func == (lhs: StowChatLayer<Content>, rhs: StowChatLayer<Content>) -> Bool {
+        lhs.route == rhs.route && lhs.docked == rhs.docked
+            && lhs.width == rhs.width && lhs.height == rhs.height
+    }
+
+    var body: some View { content }
 }

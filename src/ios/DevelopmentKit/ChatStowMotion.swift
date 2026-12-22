@@ -106,6 +106,17 @@ struct ChatStowMotion: Equatable {
         settle(position)
     }
 
+    /// [T-stow-exit-gap] 退出到列表前的最后一格。
+    ///
+    /// 停靠位只把会话推出屏宽的 84%，还剩 16% 露在右侧当窄条。如果路由移除和
+    /// 位移一起发生，那 16% 会跟着视图一起凭空消失，看起来就是"闪一下"。
+    /// 这里先把位移推到 1.0（整块出屏），调用方等动画结束后再真正移除路由。
+    /// 只改位移，不动 position —— 模式仍由 settle/cancelDrag 决定。
+    mutating func pushFullyOffscreen(for route: String) {
+        guard routeID == route || routeID == nil else { return }
+        revealFraction = 1
+    }
+
     func reveal(for route: String?) -> Double {
         // DOCKED IS A MODE, NOT A ROUTE. A channel change writes a new route
         // into the container one frame before this machine hears about it; if
