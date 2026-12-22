@@ -3233,10 +3233,38 @@ struct SessionAttentionBanners: View {
     @ObservedObject private var center = SessionAttentionCenter.shared
     @ObservedObject private var lock = SessionLockStore.shared
     @Environment(\.scenePhase) private var phase
+    // [T-attention-banner-style] 外观设置里选形态；未知值一律回落到默认卡片。
+    @AppStorage(AttentionBannerStyle.key) private var styleRaw = AttentionBannerStyle.card.rawValue
+
+    private var style: AttentionBannerStyle {
+        AttentionBannerStyle(rawValue: styleRaw) ?? .card
+    }
+
+    /// 同一套门控：离开 App、锁屏时不显示任何提示。
+    private var shown: [SessionAttentionCenter.Event] {
+        guard !BackgroundKeepAliveManager.shared.userIsAway, !lock.appIsLocked else { return [] }
+        return center.visible
+    }
+
     var body: some View {
-        VStack(spacing: 8) {
-            if !BackgroundKeepAliveManager.shared.userIsAway && !lock.appIsLocked {
-                ForEach(center.visible) { event in
+        content
+            .animation(.spring(response: 0.42, dampingFraction: 0.82, blendDuration: 0.1),
+                       value: center.visible.map(\.id))
+            .modifier(BannerAutoDismiss(events: style == .card ? [] : shown))
+            .task(id: shown.map(\.id)) {
+                guard style != .card, let first = shown.first else { return }
+                if first.kind != "connection" && first.kind != "nativeRun" {
+                    MinisCue.banner(first.id, kind: first.family.cue)
+                }
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch style {
+        case .card:
+            VStack(spacing: 8) {
+                ForEach(shown) { event in
                     SessionAttentionCard(event: event)
                         .background(GeometryReader { geometry in
                             Color.clear.preference(key: AttentionCardFrames.self,
@@ -3244,16 +3272,94 @@ struct SessionAttentionBanners: View {
                         })
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            .padding(.horizontal, 12).padding(.top, 8)
+            .frame(maxWidth: 560).frame(maxWidth: .infinity, alignment: .top)
+            .onPreferenceChange(AttentionCardFrames.self) { frames in center.bannerFrames = frames }
+
+        case .capsule:
+            VStack {
+                Spacer(minLength: 0)
+                if let first = shown.first {
+                    AttentionCapsuleBar(
+                        events: shown,
+                        onOpen: { center.open($0) },
+                        onDismiss: { id in center.dismiss(id) }
+                    )
+                    .padding(.horizontal, 10)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .padding(.bottom, 86)
+            .frame(maxWidth: 560).frame(maxWidth: .infinity, alignment: .bottom)
+
+        case .thread:
+            VStack(spacing: 0) {
+                if !shown.isEmpty {
+                    AttentionThreadLine(events: shown, onOpen: { center.open($0) })
+                        .transition(.opacity)
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, alignment: .top)
+
+        case .compact:
+            VStack {
+                Spacer(minLength: 0)
+                VStack(spacing: 5) {
+                    ForEach(shown.prefix(2)) { event in
+                        AttentionCompactCard(
+                            event: event,
+                            extraCount: event.id == shown.prefix(2).last?.id ? max(0, shown.count - 2) : 0,
+                            onOpen: { center.open($0) },
+                            onDismiss: { id in center.dismiss(id) }
+                        )
+                    }
+                }
+                .padding(.horizontal, 10)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+            .padding(.bottom, 86)
+            .frame(maxWidth: 560).frame(maxWidth: .infinity, alignment: .bottom)
+
+        case .cornerHub:
+            VStack {
+                Spacer(minLength: 0)
+                if !shown.isEmpty {
+                    AttentionCornerHub(
+                        events: shown,
+                        onOpen: { center.open($0) },
+                        onDismiss: { id in center.dismiss(id) }
+                    )
+                    .padding(.trailing, 14)
+                    .padding(.bottom, 90)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .transition(.scale(scale: 0.8).combined(with: .opacity))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .bottomTrailing)
         }
-        .padding(.horizontal, 12).padding(.top, 8)
-        .frame(maxWidth: 560).frame(maxWidth: .infinity, alignment: .top)
-        .onPreferenceChange(AttentionCardFrames.self) { frames in center.bannerFrames = frames }
-        // A spring instead of a 0.2 s ease-out: the card settles into place the
-        // way a native notification banner does, instead of snapping in and out.
-        .animation(.spring(response: 0.42, dampingFraction: 0.82, blendDuration: 0.1),
-                   value: center.visible.map(\.id))
+    }
+}
+
+/// 非卡片样式共用的自动收起：到点就隐藏，门控与卡片版一致。
+private struct BannerAutoDismiss: ViewModifier {
+    let events: [SessionAttentionCenter.Event]
+
+    func body(content: Content) -> some View {
+        content.background {
+            ForEach(events) { event in
+                Color.clear.task(id: event.id) {
+                    let seconds = event.bannerDuration ?? 7
+                    do { try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)) } catch { return }
+                    guard !Task.isCancelled,
+                          !BackgroundKeepAliveManager.shared.userIsAway,
+                          !SessionLockStore.shared.appIsLocked else { return }
+                    SessionAttentionCenter.shared.hideBanner(event.id)
+                }
+            }
+        }
     }
 }
 

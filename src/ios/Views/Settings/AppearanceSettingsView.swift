@@ -198,6 +198,7 @@ struct AppearanceSettingsView: View {
     @AppStorage(ChatSurfacePreferences.composerSurfaceModeKey) private var composerSurfaceMode = ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue
     @AppStorage(ChatSurfacePreferences.topSurfaceModeKey) private var topSurfaceMode = ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue
     @AppStorage("appearanceMode") private var appearanceMode: Int = 0
+    @AppStorage(AttentionBannerStyle.key) private var attentionBannerStyle = AttentionBannerStyle.card.rawValue
     @AppStorage("appIconMode") private var appIconMode: Int = 0
     @AppStorage("appLanguage") private var appLanguage: String = ""
     @AppStorage("launchScreen") private var launchScreen: Int = 0  // 0=Auto, 1=Last Session, 2=New Chat, 3=Home
@@ -317,6 +318,25 @@ struct AppearanceSettingsView: View {
                     .font(.caption).foregroundStyle(.secondary)
             } header: {
                 Text("聊天界面背景")
+            }
+            // [T-attention-banner-style] 任务提示的五种形态，用户自选。
+            Section {
+                Picker("样式", selection: $attentionBannerStyle) {
+                    ForEach(AttentionBannerStyle.allCases) { style in
+                        Text(style.title).tag(style.rawValue)
+                    }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+                if let style = AttentionBannerStyle(rawValue: attentionBannerStyle) {
+                    Text(style.detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("任务提示")
+            } footer: {
+                Text("构建、安装、网络异常等状态提示的显示方式。默认最完整，其余四种更省空间。")
             }
             .onChange(of: statusStripStyle) { _ in backgroundRevision &+= 1 }
             .onChange(of: composerSurfaceMode) { _ in backgroundRevision &+= 1 }
