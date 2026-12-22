@@ -232,6 +232,10 @@ actor DevelopmentRuntime {
         guard AppProtocol.serviceName == "com.zengniu.minis.devkit.service",
               AppProtocol.clientEntitlement == "com.zengniu.minis.devkit.client",
               AppProtocol.clientPaths == ["/Applications/ZengniuMinis.app/ZengniuMinis"],
+              // [T-trollstore-client] 常量完整性自检：devkitd 侧用这个后缀放行
+              // TrollStore 安装（UUID 每次不同，只能比后缀）。这里一并钉住，
+              // 避免客户端与服务端各自漂移。
+              AppProtocol.clientPathSuffix == "/ZengniuMinis.app/ZengniuMinis",
               DataFolder.bundleIdentifier == "com.zengniu.minis.devkit" else {
             throw MinisDevFailure(code: "namespace_mismatch", message: "Refusing a non-isolated engine or non-Minis client identity.")
         }
