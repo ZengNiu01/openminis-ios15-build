@@ -1358,6 +1358,10 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     @Published var isCompacting = false
     /// [T-compact-seamless] 后台压缩已排队但尚未开始/结束，阻止同批次重复排。
     var seamlessCompactionScheduled = false
+    /// [T-compact-entry-lock] 压缩入口的同步互斥：`isCompacting` 要等到若干 await
+    /// 之后才置位，两个入口（后台无感 + 手动/容量压缩）可能同时通过检查，
+    /// 生成两份摘要和两个标记。
+    var compactEntryLocked = false
     /// Counts this pass's unsummarized history entries, never previously folded raw history.
     @Published var compactSummaryCharacters = 0
     @Published var compactSummaryStreaming = false

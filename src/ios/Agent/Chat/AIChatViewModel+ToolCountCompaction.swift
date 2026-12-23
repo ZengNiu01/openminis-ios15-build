@@ -140,6 +140,17 @@ extension AIChatViewModel {
     /// 都还没有时用固定占位，保证同一个未保存会话内部一致。
     var automationScope: String { sessionId ?? draftId ?? "unsaved" }
 
+    /// [T-compact-context-trigger] 上下文是否已达到该模型的压缩阈值。
+    /// 独立于轮次设置：模型窗口是硬限制，用户把轮次设得很高也必须在这里压。
+    func contextNearCompactionThreshold() -> Bool {
+        guard let entry = resolveCurrentEntry() else { return false }
+        let resolved = resolvedContextWindow(for: entry.model)
+        guard resolved.window > 0 else { return false }
+        let policy = ContextPolicy(contextWindow: resolved.window, isUserCap: resolved.isUserCap)
+        guard policy.compactThreshold > 0, !policy.exhaustedOnly else { return false }
+        return measureOutboundContextTokens() >= policy.compactThreshold
+    }
+
     /// [T-compact-seamless] 无感压缩：后台生成摘要，会话照常进行。
     ///
     /// 刻意不等它：摘要落库后 `cachedLatestMarker` 更新，下一轮请求自然改用
@@ -147,7 +158,9 @@ extension AIChatViewModel {
     func startSeamlessCompaction(anchor: UUID) {
         guard !isCompacting, !seamlessCompactionScheduled else { return }
         seamlessCompactionScheduled = true
-        Task { @MainActor [weak self] in
+        // [T-compact-seamless] 挂到 compactTask，Stop/切会话的取消逻辑才找得到它；
+        // 否则用户按停止后后台摘要仍会继续调用模型。
+        let task = Task { @MainActor [weak self] in
             guard let self else { return }
             defer { self.seamlessCompactionScheduled = false }
             await self.compactBefore(anchor, allowDuringProcessing: true, seamless: true)
@@ -161,8 +174,17 @@ extension AIChatViewModel {
                     "后台无感压缩未完成，已暂停本会话的自动压缩。可手动压缩，或重新选择自动模式后重试。\n\n诊断详情：\n"
                     + (self.lastCompactAttemptDiagnostic ?? "摘要标记未更新。")
                 self.preserveToolCountCompactionDiagnostic()
+                // [T-compact-seamless] 横幅可能已自动消失，补一条应用内提示，
+                // 否则用户不知道自动压缩已经停了。
+                self.transientNotice = "后台压缩未完成，本会话已暂停自动压缩；可手动压缩后恢复。"
+                // [T-compact-seamless] 横幅会自动消失，在会话列表行上留一个标记，
+                // 让用户稍后回来也能看出这个会话的自动压缩已停。
+                if let sid = self.sessionId {
+                    SessionBadgeStore.shared.pushFront(.paused, for: sid)
+                }
             }
         }
+        compactTask = task
     }
 
     func setToolAutomationMode(_ mode: ToolCountAutomationMode) {
@@ -200,9 +222,14 @@ extension AIChatViewModel {
         // 使用被钳制后的安全值（85），否则服务端会先停会话。
         let codexLimit = resolveCurrentEntry().map(Self.isCodexLimitedModel) ?? false
         let threshold = toolAutomationMode.effectiveThreshold(scope: automationScope, codexTurnLimitApplies: codexLimit)
+        let automaticAllowed = !toolCountAutomaticCompactionSuppressed
+        let turnThresholdHit = threshold.map { serverTurnCount >= $0 } ?? false
+        // [T-compact-context-trigger] 第二个阈值：上下文接近模型窗口时也要压。
+        // 轮次是用户设的软限制，窗口是硬限制，两者取先到者。
+        let contextNearFull = automaticAllowed && contextNearCompactionThreshold()
         guard !isCompacting, !seamlessCompactionScheduled, !toolContinuationBusy, !isHelper,
               toolCountManualCompactPending || toolContinuationPending
-                || (!toolCountAutomaticCompactionSuppressed && (threshold.map { serverTurnCount >= $0 } ?? false))
+                || (automaticAllowed && (turnThresholdHit || contextNearFull))
         else { return false }
         try Task.checkCancellation()
         if userDidCancel { throw CancellationError() }
@@ -219,8 +246,11 @@ extension AIChatViewModel {
 
         // [T-compact-seamless] 自动档且不续接：压缩放到后台跑，循环立刻继续。
         // 只有手动压缩、或需要新会话续接时才等它完成（这两种本来就要等结果）。
+        // [T-compact-seamless] 只有前台才走无感：后台切走时仍用默认（阻塞）压缩。
+        // 此刻已开始的阻塞压缩不会因为切回前台而改成无感，下次触发才重新判断。
         if wasAutomatic, !continueAfter,
-           ToolCountAutomationMode.seamless(scope: automationScope) {
+           ToolCountAutomationMode.seamless(scope: automationScope),
+           UIApplication.shared.applicationState == .active {
             startSeamlessCompaction(anchor: anchor)
             return false
         }

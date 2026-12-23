@@ -3,6 +3,28 @@ import Foundation
 private let logger = AppLogger(category: "AIChatVM")
 
 // MARK: - Context Compaction
+/// [T-compact-serialize] 进程内压缩串行化。
+///
+/// 每个会话一个 ViewModel，各自独立发起摘要会同时打同一个模型，容易撞 429
+/// 并互相抢额度。压缩是低频操作，串行等待几乎无感，却能避免并发。
+@MainActor enum CompactionGate {
+    private static var busy = false
+
+    /// 等到轮次；超过 `timeoutSeconds` 放弃（返回 false），避免无限等待。
+    static func waitTurn(timeoutSeconds: Double = 120) async -> Bool {
+        let deadline = Date().addingTimeInterval(timeoutSeconds)
+        while busy {
+            if Date() >= deadline { return false }
+            try? await Task.sleep(nanoseconds: 150_000_000)
+            if Task.isCancelled { return false }
+        }
+        busy = true
+        return true
+    }
+
+    static func release() { busy = false }
+}
+
 
 extension AIChatViewModel {
 
@@ -604,6 +626,12 @@ extension AIChatViewModel {
         origin: CompactOrigin,
         _ body: @escaping @MainActor () async -> Void
     ) -> Task<Void, Never> {
+        // [T-compact-seamless] 已有压缩（含后台无感）占用时不要静默返回，
+        // 否则用户点「手动压缩」会觉得没反应。会话本身会继续跑。
+        if compactTask != nil || isCompacting {
+            transientNotice = "本会话正在压缩，完成后会自动继续当前任务。"
+            return Task {}
+        }
         let task = Task { @MainActor [weak self] in
             await body()
             // Clear the origin only if this task still owns the slot; a newer
@@ -1041,8 +1069,23 @@ extension AIChatViewModel {
         }
         guard !isCompacting else {
             logger.info("[Compact] Compaction already in progress")
+            // [T-compact-seamless] 手动入口要给出反馈，否则点了没反应。
+            if !seamless { transientNotice = "本会话正在压缩，完成后会自动继续。" }
             return
         }
+        guard !compactEntryLocked else {
+            logger.info("[Compact] Another compaction is entering — refusing to start a second one")
+            return
+        }
+        compactEntryLocked = true
+        defer { compactEntryLocked = false }
+        // [T-compact-serialize] 进程级串行：等别的会话压缩结束再开始。
+        guard await CompactionGate.waitTurn() else {
+            logger.info("[Compact] timed out waiting for another session's compaction")
+            transientNotice = "另一个会话正在压缩，本次跳过；下个批次会再试。"
+            return
+        }
+        defer { CompactionGate.release() }
         lastCompactAttemptDiagnostic = "压缩未提交：没有可压缩的有效边界或持久化历史。"
         lastCompactAttemptWasCancelled = false
         guard let sessionId else { return }
@@ -1505,10 +1548,31 @@ extension AIChatViewModel {
         rebaseTurnCount()
 
         if seamless {
-            // 无感压缩：只落库并让下一轮请求改用摘要，不动消息列表、不改滚动、
-            // 不在此刻做 offload —— 这些都可能在流式过程中打断阅读。
+            // 无感压缩：只落库并让下一轮请求改用摘要。
+            //
+            // [T-compact-seamless-counts] 仍然要把锚点之前的消息标记为已压缩：
+            // 工具计数（toolPreviewBlocks 过滤 !isCompactedHistory）与列表观感
+            // 都靠这个标记归零，否则"刷新成新会话一样"做不到。但不插分隔线、
+            // 不强制滚动、不在流式过程中做 offload。
+            let anchorUIIdx: Int
+            if let lcmRaw = rawByID[lastCompactedMessageId],
+               let uiIdx = messages.firstIndex(where: { $0.sourceSortOrder == lcmRaw.sortOrder }) {
+                anchorUIIdx = uiIdx + 1
+            } else if let bIdx = messages.firstIndex(where: { $0.id == chatMessageId }) {
+                anchorUIIdx = bIdx + 1
+            } else {
+                anchorUIIdx = messages.count
+            }
+            let upper = min(anchorUIIdx, messages.count)
+            var grayedCount = 0
+            for i in 0 ..< upper where messages[i].role != .compactDivider && messages[i].role != .systemInfo {
+                if !messages[i].isCompactedHistory { grayedCount += 1 }
+                messages[i].isCompactedHistory = true
+            }
             compactProgressPhase = "压缩已完成"
-            logger.info("[Compact] seamless: marker \(marker.id.prefix(8)) 已提交，界面保持不变")
+            // 用量条与上下文提示要立刻反映"已压缩后"的实际大小。
+            announceContextUsageAfterCompaction()
+            logger.info("[Compact] seamless: marker \(marker.id.prefix(8)) 已提交，静默标记 \(grayedCount) 条历史，未插分隔线")
             return
         }
 
