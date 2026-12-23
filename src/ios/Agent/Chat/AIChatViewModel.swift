@@ -1356,6 +1356,8 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     @Published var slashMenuSelectedIndex = -1
     /// Whether a compaction is in progress.
     @Published var isCompacting = false
+    /// [T-compact-seamless] 后台压缩已排队但尚未开始/结束，阻止同批次重复排。
+    var seamlessCompactionScheduled = false
     /// Counts this pass's unsummarized history entries, never previously folded raw history.
     @Published var compactSummaryCharacters = 0
     @Published var compactSummaryStreaming = false

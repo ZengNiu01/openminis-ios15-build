@@ -21,16 +21,29 @@ extension AIChatViewModel {
     /// 「模型回复轮次」统计并在第 100 轮直接停会话；工具块数与它不是同一口径，
     /// 会导致本地阈值永远晚于服务端上限。
     ///
-    /// 只数最近一次压缩分隔线之后的轮次：压缩后旧回复仍留在会话里（请求侧由
-    /// 摘要替代），而服务端也因为摘要成为新的首条用户消息、会话标识变化而
-    /// 归零。两边口径一致，压缩后不会立刻又满。
+    /// [T-compact-seamless] 归零靠「成功压缩时记下的基线」，不靠 UI 分隔线：
+    /// 无感压缩刻意不插分隔线、不动界面，若用分隔线计数就会一直满足阈值、
+    /// 反复压缩。基线随会话持久化，重启后仍然正确。
+    var assistantTotalCount: Int {
+        messages.reduce(0) { $0 + ($1.role == .assistant ? 1 : 0) }
+    }
+
     var modelReplyTurnCount: Int {
+        let baseline = ToolCountAutomationMode.turnBaseline(scope: automationScope)
+        let sinceBaseline = assistantTotalCount - baseline
+        if sinceBaseline >= 0, baseline > 0 { return sinceBaseline }
+        // 老会话没有基线：退回按最后一次压缩分隔线计数。
         var start = messages.startIndex
         if let divider = messages.lastIndex(where: { $0.role == .compactDivider }) {
             start = messages.index(after: divider)
         }
         guard start < messages.endIndex else { return 0 }
         return messages[start...].reduce(0) { $0 + ($1.role == .assistant ? 1 : 0) }
+    }
+
+    /// 成功压缩后把基线推到当前总条数，等于把这一段轮次归零。
+    func rebaseTurnCount() {
+        ToolCountAutomationMode.setTurnBaseline(assistantTotalCount, scope: automationScope)
     }
     /// 被压缩进历史、界面上已折叠的轮次仍计入服务端统计，所以上面不再排除
     /// `isCompactedHistory`。这里显式保留一个带说明的别名，避免调用方误用
@@ -127,6 +140,31 @@ extension AIChatViewModel {
     /// 都还没有时用固定占位，保证同一个未保存会话内部一致。
     var automationScope: String { sessionId ?? draftId ?? "unsaved" }
 
+    /// [T-compact-seamless] 无感压缩：后台生成摘要，会话照常进行。
+    ///
+    /// 刻意不等它：摘要落库后 `cachedLatestMarker` 更新，下一轮请求自然改用
+    /// 摘要；这期间循环继续，横幅照常显示本次压缩的用时与预计剩余时间。
+    func startSeamlessCompaction(anchor: UUID) {
+        guard !isCompacting, !seamlessCompactionScheduled else { return }
+        seamlessCompactionScheduled = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer { self.seamlessCompactionScheduled = false }
+            await self.compactBefore(anchor, allowDuringProcessing: true, seamless: true)
+            // [T-compact-seamless] 失败要与阻塞路径一致：抑制本会话后续自动压缩，
+            // 否则计数仍满足阈值，每个批次都会重试一次失败摘要。
+            if self.compactProgressCommitted {
+                self.resetToolCountCompactionSuppression()
+            } else if !self.lastCompactAttemptWasCancelled {
+                self.toolCountAutomaticCompactionSuppressed = true
+                self.toolCountCompactionSkipNotice =
+                    "后台无感压缩未完成，已暂停本会话的自动压缩。可手动压缩，或重新选择自动模式后重试。\n\n诊断详情：\n"
+                    + (self.lastCompactAttemptDiagnostic ?? "摘要标记未更新。")
+                self.preserveToolCountCompactionDiagnostic()
+            }
+        }
+    }
+
     func setToolAutomationMode(_ mode: ToolCountAutomationMode) {
         resetToolCountCompactionSuppression()
         toolAutomationMode = mode
@@ -162,7 +200,7 @@ extension AIChatViewModel {
         // 使用被钳制后的安全值（85），否则服务端会先停会话。
         let codexLimit = resolveCurrentEntry().map(Self.isCodexLimitedModel) ?? false
         let threshold = toolAutomationMode.effectiveThreshold(scope: automationScope, codexTurnLimitApplies: codexLimit)
-        guard !isCompacting, !toolContinuationBusy, !isHelper,
+        guard !isCompacting, !seamlessCompactionScheduled, !toolContinuationBusy, !isHelper,
               toolCountManualCompactPending || toolContinuationPending
                 || (!toolCountAutomaticCompactionSuppressed && (threshold.map { serverTurnCount >= $0 } ?? false))
         else { return false }
@@ -173,10 +211,20 @@ extension AIChatViewModel {
         })?.id else { return false }
         let continueAfter = !toolCountManualCompactPending && (toolContinuationPending || toolAutomationMode.continuesInNewSession)
         let mode = toolAutomationMode
+        let wasAutomatic = !toolCountManualCompactPending && !toolContinuationPending
         toolCountManualCompactPending = false
         toolContinuationPending = false
         toolContinuationBusy = continueAfter
         defer { toolContinuationBusy = false }
+
+        // [T-compact-seamless] 自动档且不续接：压缩放到后台跑，循环立刻继续。
+        // 只有手动压缩、或需要新会话续接时才等它完成（这两种本来就要等结果）。
+        if wasAutomatic, !continueAfter,
+           ToolCountAutomationMode.seamless(scope: automationScope) {
+            startSeamlessCompaction(anchor: anchor)
+            return false
+        }
+
         let before = cachedLatestMarker?.id
         await compactBefore(anchor, allowDuringProcessing: true)
         try Task.checkCancellation()
@@ -232,6 +280,8 @@ extension AIChatViewModel {
     @FocusState private var customFocused: Bool
     /// [T-compact-auto-execute] 橙色提示里的「自动执行」确认。
     @State private var confirmingAutoExecute = false
+    /// [T-compact-seamless] 无感压缩开关。默认关闭＝现有行为。
+    @State private var seamlessEnabled = false
 
     var body: some View {
         List {
@@ -239,6 +289,19 @@ extension AIChatViewModel {
                 row(.off)
             }
             Section("当前会话自动压缩") {
+                Toggle(isOn: $seamlessEnabled) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("无感压缩")
+                        Text(seamlessEnabled
+                             ? "到阈值后在后台压缩：会话照常继续，顶部横幅显示用时与预计剩余。"
+                             : "关闭时为现有行为：等压缩完成再继续。")
+                            .font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .onChange(of: seamlessEnabled) { value in
+                    ToolCountAutomationMode.setSeamless(value, scope: vm.automationScope)
+                }
                 customRow
                 ForEach(ToolCountAutomationMode.allCases.filter {
                     !$0.continuesInNewSession && $0 != .off && $0 != .custom
@@ -270,7 +333,10 @@ extension AIChatViewModel {
         }
         .navigationTitle("自动压缩与续接")
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("完成") { dismiss() } } }
-        .onAppear { customText = "\(ToolCountAutomationMode.customThreshold(scope: vm.automationScope))" }
+        .onAppear {
+            customText = "\(ToolCountAutomationMode.customThreshold(scope: vm.automationScope))"
+            seamlessEnabled = ToolCountAutomationMode.seamless(scope: vm.automationScope)
+        }
         .onChange(of: customText) { text in sanitize(text) }
         .alert("是否自动帮你执行？", isPresented: $confirmingAutoExecute) {
             Button("自动执行") {

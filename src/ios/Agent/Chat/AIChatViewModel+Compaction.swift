@@ -1032,7 +1032,8 @@ extension AIChatViewModel {
     ///   effectiveAgentHistory() on its next API call — so no special resume
     ///   handoff is needed.
     func compactBefore(_ chatMessageId: UUID, includesBoundary: Bool = false,
-                        allowDuringProcessing: Bool = false) async {
+                        allowDuringProcessing: Bool = false,
+                        seamless: Bool = false) async {
         guard allowDuringProcessing || !isProcessing else {
             logger.info("[Compact] Cannot compact while processing")
             appendSystemInfo("Cannot compact while processing.", icon: "arrow.down.right.and.arrow.up.left")
@@ -1244,11 +1245,12 @@ extension AIChatViewModel {
         // later only when this attempt succeeds.
         clearCompactStatusRows()
 
-        // Insert a systemInfo loading message
+        // [T-compact-seamless] 无感模式不往消息列表插 loading 行：压缩在后台跑，
+        // 会话照常进行，进度只体现在顶部横幅里。
         let statusMsg = ChatMessage(role: .systemInfo, content: "Compacting conversation...")
         statusMsg.systemIcon = "arrow.down.right.and.arrow.up.left"
         statusMsg.isCompactLoading = true
-        messages.append(statusMsg)
+        if !seamless { messages.append(statusMsg) }
 
         defer {
             compactTimer.cancel()
@@ -1499,6 +1501,17 @@ extension AIChatViewModel {
         //
         // Old dividers from earlier compact passes are removed unconditionally —
         // a session shows at most one compact divider (the latest marker).
+        // [T-compact-seamless] 基线归零：下一轮计数从 0 开始，避免阈值仍满足而反复触发。
+        rebaseTurnCount()
+
+        if seamless {
+            // 无感压缩：只落库并让下一轮请求改用摘要，不动消息列表、不改滚动、
+            // 不在此刻做 offload —— 这些都可能在流式过程中打断阅读。
+            compactProgressPhase = "压缩已完成"
+            logger.info("[Compact] seamless: marker \(marker.id.prefix(8)) 已提交，界面保持不变")
+            return
+        }
+
         messages.removeAll { $0.id == statusMsg.id }
         let dividersBefore = messages.filter { $0.role == .compactDivider }.count
         messages.removeAll { $0.role == .compactDivider }

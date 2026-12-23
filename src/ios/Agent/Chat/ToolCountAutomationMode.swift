@@ -19,6 +19,32 @@ enum ToolCountAutomationMode: String, CaseIterable {
 
     static func modeKey(scope: String) -> String { "toolAutomation.mode.\(scope)" }
     static func customThresholdKey(scope: String) -> String { "toolAutomation.customThreshold.\(scope)" }
+    /// [T-compact-seamless] 每次成功压缩时记下「当时已有的 assistant 总条数」作为基线。
+    /// 之后的轮次 = 当前总条数 - 基线。这样即使无感压缩不插入分隔线、不改 UI，
+    /// 计数也会立刻归零，不会因为阈值仍满足而反复触发。
+    static func turnBaselineKey(scope: String) -> String { "toolAutomation.turnBase.\(scope)" }
+
+    /// [T-compact-seamless] 无感压缩开关，按会话存，**默认关闭**：
+    /// 关闭时就是现在的行为（等压缩完成再继续）；只有显式打开才后台压缩。
+    static func seamlessKey(scope: String) -> String { "toolAutomation.seamless.\(scope)" }
+
+    static func seamless(scope: String) -> Bool {
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: seamlessKey(scope: scope)) != nil else { return false }
+        return defaults.bool(forKey: seamlessKey(scope: scope))
+    }
+
+    static func setSeamless(_ value: Bool, scope: String) {
+        UserDefaults.standard.set(value, forKey: seamlessKey(scope: scope))
+    }
+
+    static func turnBaseline(scope: String) -> Int {
+        UserDefaults.standard.integer(forKey: turnBaselineKey(scope: scope))
+    }
+
+    static func setTurnBaseline(_ value: Int, scope: String) {
+        UserDefaults.standard.set(max(0, value), forKey: turnBaselineKey(scope: scope))
+    }
 
     /// 该会话的自定义轮数；未设置过时用默认 85。
     static func customThreshold(scope: String) -> Int {
