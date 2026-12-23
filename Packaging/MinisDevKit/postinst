@@ -29,6 +29,24 @@ do
         fi
     done
 done
+# WebKit 自带的 .sb 也可能在 framework 里（XPC service bundle 内）。
+# 按真实根的同一相对路径补进 jbroot，root 身份执行，失败不阻塞安装。
+if [ -n "$real_root" ] && [ -d "$real_root/System" ]; then
+    for fw_rel in \
+        '/System/Library/Frameworks/WebKit.framework' \
+        '/System/Cryptexes/App/System/Library/Frameworks/WebKit.framework' \
+        '/System/Cryptexes/OS/System/Library/Frameworks/WebKit.framework'
+    do
+        [ -d "$real_root$fw_rel" ] || continue
+        ( cd "$real_root" && find "$fw_rel" -name '*.sb' 2>/dev/null ) | while read -r sb_rel; do
+            [ -n "$sb_rel" ] || continue
+            sb_dst="$prefix$sb_rel"
+            [ -e "$sb_dst" ] && continue
+            mkdir -p "$(dirname "$sb_dst")" 2>/dev/null || true
+            cp "$real_root$sb_rel" "$sb_dst" 2>/dev/null || true
+        done
+    done
+fi
 app="$prefix/Applications/ZengniuMinis.app"
 plist="$prefix/Library/LaunchDaemons/$label.plist"
 resolve_tool() {
