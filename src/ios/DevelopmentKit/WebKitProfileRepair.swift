@@ -159,7 +159,8 @@ enum WebKitProfileRepair {
             guard let path = firstExistingFile(rel, jbroot: jbroot),
                   FileManager.default.isReadableFile(atPath: path),
                   let data = FileManager.default.contents(atPath: path),
-                  let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+                  let raw = try? PropertyListSerialization.propertyList(from: data, format: nil),
+                  let plist = raw as? [String: Any]
             else { continue }
             let keys = plist.keys.sorted().joined(separator: ",")
             var sandboxBits: [String] = []
