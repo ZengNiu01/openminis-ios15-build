@@ -314,6 +314,9 @@ struct MinisApp: App {
         //
         // `install` is idempotent, so the later onAppLaunch() call is a no-op.
         CrashSignalHandler.install()
+        // [T-webkit-clean-env] 让 WebKit 派生的 WebContent 不再继承越狱注入环境。
+        // 本进程的注入早已完成，清变量只影响之后 spawn 的子进程。
+        WebKitEnvironmentSanitizer.apply()
         // [T-crash-breadcrumbs] Rotate the previous run's breadcrumbs and start
         // this run's ring + 15 s resource sampling, before anything else runs.
         CrashBreadcrumbs.start()

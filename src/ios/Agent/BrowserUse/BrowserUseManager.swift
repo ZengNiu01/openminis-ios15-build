@@ -284,6 +284,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         self.additionalUserScripts = configuration.userContentController.userScripts
         let vp = Self.resolveViewport(profile: profile, width: viewportWidth, height: viewportHeight)
         self.currentViewport = vp
+        WebKitEnvironmentSanitizer.apply()
         let wv = WKWebView(frame: CGRect(x: 0, y: 0, width: vp.width, height: vp.height), configuration: configuration)
         wv.customUserAgent = Self.resolveUA(profile: profile, customString: customString)
         wv.allowsBackForwardNavigationGestures = true
@@ -325,6 +326,9 @@ final class BrowserUseManager: NSObject, ObservableObject {
                                     processPool: WKProcessPool = sharedProcessPool,
                                     websiteDataStore: WKWebsiteDataStore? = nil,
                                     additionalUserScripts: [WKUserScript] = []) -> WKWebView {
+        // [T-webkit-clean-env] WebContent 在创建时继承本进程环境：清掉越狱注入变量，
+        // 否则子进程会在沙箱里加载 jbroot 的 dylib，19ms 退出。幂等。
+        WebKitEnvironmentSanitizer.apply()
         let config = WKWebViewConfiguration()
         config.processPool = processPool
         config.websiteDataStore = websiteDataStore ?? .default()
