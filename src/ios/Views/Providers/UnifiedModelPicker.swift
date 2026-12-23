@@ -1308,10 +1308,26 @@ struct UnifiedModelPicker: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
+            // [T-multi-group-toggle] 多选里分组是可勾选的一项：
+            // - 已勾 → 取消勾选，同时清掉模型勾选，等于这次什么都没选；
+            //   收起面板会走 onClose([])，按「没有选择模型」的默认逻辑处理。
+            // - 未勾 → 勾选，并清掉具体模型的勾选（分组和模型二选一）。
+            if isMulti {
+                if isSelected {
+                    selectedEntryIds = []
+                    selectionOrder = []
+                    selectedComboId = nil
+                    config.onClearGroup?()
+                } else {
+                    selectedEntryIds = []
+                    selectionOrder = []
+                    selectedComboId = nil
+                    config.onSelectGroup?(group)
+                }
+                return
+            }
             config.onSelectGroup?(group)
-            // [T-multi-picks-model-clears-group] 多选模式下勾分组只是勾选，
-            // 面板保持打开，直到点「完成」或用户自己收起。
-            if !isMulti { dismissIfNeeded() }
+            dismissIfNeeded()
         }
         .contextMenu {
             Button {
