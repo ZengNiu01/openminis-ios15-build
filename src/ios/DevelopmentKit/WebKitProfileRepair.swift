@@ -24,12 +24,54 @@ enum WebKitProfileRepair {
     private static let sentinel = "com.apple.WebKit.WebContent.sb"
     private static let marker = "Library/Logs/WebKitProfileRepair.txt"
 
-    /// 相对路径候选。每一个都会在 jbroot 里补一份同路径的副本。
-    private static let profilePaths = [
-        "/System/Library/Sandbox/Profiles",
-        "/System/Cryptexes/OS/System/Library/Sandbox/Profiles",
-        "/private/preboot/Cryptexes/OS/System/Library/Sandbox/Profiles",
-    ]
+    /// 相对路径：先给已知的固定位置，再在 Cryptex 里现场发现。
+    ///
+    /// 实测 iOS 16.1.1 上 `/System/Cryptexes/OS/System/Library` 存在但没有
+    /// `Sandbox`：WebKit 属于 App cryptex，profile 不一定在 OS cryptex 下。
+    /// 与其猜，不如把 Cryptex 的子目录列一遍，找真正含 `WebContent.sb` 的那处。
+    private static func profileRelativePaths(jbroot: String) -> [String] {
+        var out: [String] = [
+            "/System/Library/Sandbox/Profiles",
+            "/System/Cryptexes/OS/System/Library/Sandbox/Profiles",
+            "/System/Cryptexes/App/System/Library/Sandbox/Profiles",
+            "/private/preboot/Cryptexes/OS/System/Library/Sandbox/Profiles",
+            "/private/preboot/Cryptexes/App/System/Library/Sandbox/Profiles",
+        ]
+        // Cryptexes 下面实际有哪些条目（App / OS / 新名字），拼出各自的 Sandbox 路径。
+        for base in ["/System/Cryptexes", "/private/preboot/Cryptexes", "/private/preboot"] {
+            for name in entries(ofRelative: base, jbroot: jbroot) {
+                out.append("\(base)/\(name)/System/Library/Sandbox/Profiles")
+                for sub in entries(ofRelative: "\(base)/\(name)/System/Library", jbroot: jbroot)
+                where sub.lowercased().hasPrefix("sandbox") {
+                    out.append("\(base)/\(name)/System/Library/\(sub)/Profiles")
+                }
+            }
+        }
+        // 真实根的 /System/Library 下若还有 Sandbox* 目录，也一并试。
+        for sub in entries(ofRelative: "/System/Library", jbroot: jbroot)
+        where sub.lowercased().hasPrefix("sandbox") {
+            out.append("/System/Library/\(sub)/Profiles")
+        }
+        var seen = Set<String>()
+        return out.filter { seen.insert($0).inserted }
+    }
+
+    /// 用一个可读的视角列某个真实目录（穿越优先）。
+    private static func entries(ofRelative rel: String, jbroot: String) -> [String] {
+        guard let path = firstReadableDirectory(rel, jbroot: jbroot) else { return [] }
+        return (try? FileManager.default.contentsOfDirectory(atPath: path)) ?? []
+    }
+
+    private static func firstReadableDirectory(_ rel: String, jbroot: String) -> String? {
+        for candidate in sourceCandidates(rel: rel, jbroot: jbroot) {
+            var isDirectory: ObjCBool = false
+            if FileManager.default.fileExists(atPath: candidate, isDirectory: &isDirectory),
+               isDirectory.boolValue {
+                return candidate
+            }
+        }
+        return nil
+    }
 
     /// 最近一次尝试的结论，诊断页直接读它。
     private(set) static var lastResult = "尚未执行"
@@ -50,7 +92,7 @@ enum WebKitProfileRepair {
             return "非 jbroot 安装，无需修复"
         }
         var lines: [String] = []
-        for rel in profilePaths {
+        for rel in profileRelativePaths(jbroot: jbroot) {
             let destination = jbroot + rel
             if isSentinelReadable(in: destination) {
                 lines.append("\(rel)：已存在")
@@ -67,7 +109,13 @@ enum WebKitProfileRepair {
                 lines.append("\(rel)：复制失败（源 \(source)）")
             }
         }
-        return lines.joined(separator: "\n")
+        // 诊断页是一行展示：只留成功的条目；全失败时给出尝试条数与前两条，
+        // 既能看出"补上了没有"，也不会把整页撑满。
+        let successes = lines.filter { $0.contains("已存在") || $0.contains("补齐") }
+        if !successes.isEmpty {
+            return successes.joined(separator: " · ")
+        }
+        return "未找到 profile（尝试 \(lines.count) 条）：" + lines.prefix(2).joined(separator: " · ")
     }
 
     /// 目标在宿主视图里可读（存在且非空）。只用非 throwing 的读，避免误判。
