@@ -321,6 +321,13 @@ struct MinisApp: App {
         // 复制完整 Library/MinisChat（数据库、会话目录、项目相关文件）。
         // 必须在任何 ChatStore.shared 访问之前完成，避免 SQLite 先创建空库。
         LegacyDataContainerMigration.runIfNeeded()
+        // [T-webkit-profile-repair] jbroot 版（deb 安装）：iOS 16 的 WebContent
+        // 按路径读沙箱 profile，而 roothide 把宿主根视图重定向进 jbroot。
+        // 把真实根的 Profiles 补进 jbroot，浏览器才能像 iOS 15.1 那样起子进程。
+        // 放到后台：只复制缺失项，正常情况下几毫秒返回"已存在"。
+        DispatchQueue.global(qos: .utility).async {
+            WebKitProfileRepair.runIfNeeded()
+        }
         ResourceSampler.shared.start()
         // [T-auto-grouping-default-on] Auto-grouping ships ON. `bool(forKey:)`
         // returns false for an unregistered key, so the default has to be

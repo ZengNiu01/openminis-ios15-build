@@ -3,6 +3,23 @@ set -eu
 # Source template; @PREFIX@ is replaced only by tools/minis-stage.py.
 prefix='@PREFIX@'
 label='com.zengniu.minis.devkitd'
+# [T-webkit-profile-repair] iOS 16 的每个 WebContent 子进程都要由宿主按路径读
+# /System/Library/Sandbox/Profiles/com.apple.WebKit.WebContent.sb。roothide 把宿主
+# 的根视图重定向进 jbroot，这一步在 jbroot 里找不到文件，子进程 19 毫秒退出。
+# 把真实根的整目录补进 jbroot（未规范化穿越路径绕开重定向），就等于还原
+# iOS 15.1 上浏览器能跑的前提。全程 best-effort，失败不影响安装。
+profiles_rel='/System/Library/Sandbox/Profiles'
+profiles_dst="$prefix$profiles_rel"
+if [ ! -r "$profiles_dst/com.apple.WebKit.WebContent.sb" ]; then
+    real_root=$(cd "$prefix/../../../../.." 2>/dev/null && pwd) || real_root=''
+    for src in "$real_root$profiles_rel" "$prefix/../../../../../$profiles_rel"; do
+        if [ -n "$src" ] && [ -r "$src/com.apple.WebKit.WebContent.sb" ]; then
+            mkdir -p "$profiles_dst" 2>/dev/null || true
+            cp -R "$src/." "$profiles_dst/" 2>/dev/null || true
+            break
+        fi
+    done
+fi
 app="$prefix/Applications/ZengniuMinis.app"
 plist="$prefix/Library/LaunchDaemons/$label.plist"
 resolve_tool() {
