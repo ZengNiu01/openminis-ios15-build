@@ -21,6 +21,7 @@ do
     fi
 done
 rm -rf "$prefix/Applications/ZengniuMinis.app.jbroot-keep" 2>/dev/null || true
+rm -rf "$prefix/var/mobile/Documents/com.zengniu.minis.devkit/app-keep" 2>/dev/null || true
 for tool in "$prefix/usr/bin/uicache" /usr/bin/uicache; do
     if [ -x "$tool" ]; then
         "$tool" -a >/dev/null 2>&1 || true

@@ -143,8 +143,12 @@ if [ -n "$real_containers" ] && [ -d "$app_src" ]; then
         chmod 0755 "$dest_app/ZengniuMinis" 2>/dev/null || true
         app_real="$dest_app"
         log_real "copy ok $dest_app"
-        # jbroot 里那份会让桌面出现第二个图标；改名留着，卸载时再清。
-        mv "$app_src" "$app_src.jbroot-keep" 2>/dev/null || true
+        # jbroot 里那份会让桌面出现第二个图标。挪出 Applications/ 而不是原地改名：
+        # uikittools 的 dpkg trigger 会扫 /Applications（RootHide 指向 jbroot），
+        # 留在那儿会被当成 app 去注册并报 "Unable to register …jbroot-keep"。
+        keep_root="$prefix/var/mobile/Documents/com.zengniu.minis.devkit/app-keep"
+        mkdir -p "$keep_root" 2>/dev/null || true
+        mv "$app_src" "$keep_root/ZengniuMinis.app" 2>/dev/null || true
     else
         log_real "copy FAILED $dest_app"
     fi
