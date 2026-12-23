@@ -8,18 +8,27 @@ label='com.zengniu.minis.devkitd'
 # 的根视图重定向进 jbroot，这一步在 jbroot 里找不到文件，子进程 19 毫秒退出。
 # 把真实根的整目录补进 jbroot（未规范化穿越路径绕开重定向），就等于还原
 # iOS 15.1 上浏览器能跑的前提。全程 best-effort，失败不影响安装。
-profiles_rel='/System/Library/Sandbox/Profiles'
-profiles_dst="$prefix$profiles_rel"
-if [ ! -r "$profiles_dst/com.apple.WebKit.WebContent.sb" ]; then
-    real_root=$(cd "$prefix/../../../../.." 2>/dev/null && pwd) || real_root=''
-    for src in "$real_root$profiles_rel" "$prefix/../../../../../$profiles_rel"; do
+# iOS 16 把 WebKit 的一部分放进 Cryptex，profile 可能在 /System/Cryptexes/OS
+# 或 /private/preboot/Cryptexes/OS 下，而不是老的 /System/Library。三条都试。
+real_root=$(cd "$prefix/../../../../.." 2>/dev/null && pwd) || real_root=''
+for profiles_rel in \
+    '/System/Library/Sandbox/Profiles' \
+    '/System/Cryptexes/OS/System/Library/Sandbox/Profiles' \
+    '/private/preboot/Cryptexes/OS/System/Library/Sandbox/Profiles'
+do
+    profiles_dst="$prefix$profiles_rel"
+    if [ -r "$profiles_dst/com.apple.WebKit.WebContent.sb" ]; then continue; fi
+    for src in "$real_root$profiles_rel" \
+               "$prefix/../../../../../$profiles_rel" \
+               "/var/jb/../../../../../${profiles_rel#/}"
+    do
         if [ -n "$src" ] && [ -r "$src/com.apple.WebKit.WebContent.sb" ]; then
             mkdir -p "$profiles_dst" 2>/dev/null || true
             cp -R "$src/." "$profiles_dst/" 2>/dev/null || true
             break
         fi
     done
-fi
+done
 app="$prefix/Applications/ZengniuMinis.app"
 plist="$prefix/Library/LaunchDaemons/$label.plist"
 resolve_tool() {

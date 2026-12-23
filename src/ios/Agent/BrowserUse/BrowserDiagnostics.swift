@@ -133,7 +133,7 @@ enum BrowserDiagnostics {
             : URL(fileURLWithPath: executable).resolvingSymlinksInPath().path
         let shortened = resolved.count > 80 ? "…" + String(resolved.suffix(72)) : resolved
         let inJbroot = Bundle.main.bundlePath.contains(".jbroot-") || resolved.contains(".jbroot-")
-        return "WebContent.sb=\(webContent) · Networking.sb=\(networking) · Profiles目录=\(profilesDir) · 宿主在jbroot=\(inJbroot ? "是" : "否") · 修复=\(WebKitProfileRepair.lastResult) · exeReal=\(shortened)"
+        return "WebContent.sb=\(webContent) · Networking.sb=\(networking) · Profiles目录=\(profilesDir) · 宿主在jbroot=\(inJbroot ? "是" : "否") · 修复=\(WebKitProfileRepair.lastResult.replacingOccurrences(of: "\n", with: " · ")) · exeReal=\(shortened)"
     }
 
     /// Keep origin, omit path/query/fragment/user-info which may contain secrets.

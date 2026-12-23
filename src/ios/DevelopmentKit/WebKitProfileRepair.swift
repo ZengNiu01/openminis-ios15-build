@@ -4,24 +4,32 @@ import Foundation
 /// [T-webkit-profile-repair] 把 iOS 15 的前提条件还给 jbroot 版。
 ///
 /// iOS 16 起，每个 WebContent 子进程都要由宿主演它自己的沙箱 profile：
-/// WebKit 打开 `/System/Library/Sandbox/Profiles/com.apple.WebKit.WebContent.sb`，
+/// WebKit 打开系统里的 `Sandbox/Profiles/com.apple.WebKit.WebContent.sb`，
 /// 把内容交给子进程去 `sandbox_init`。profile 打不开，WebContent 就 19 毫秒退出，
 /// 表现成"白页 / 一打开就终止"。
 ///
 /// roothide 把宿主装进 `/var/containers/Bundle/Application/.jbroot-<id>/`，并把
-/// 宿主的根视图重定向到 jbroot。于是上面这个**真实存在的**路径在宿主眼里落到
-/// jbroot 内，那里没有 `System/Library/Sandbox/Profiles` —— 文件"不见了"。
+/// 宿主的根视图重定向到 jbroot。于是那些**真实存在**的路径在宿主眼里落到 jbroot
+/// 内，那里是空的 —— 文件"不见了"。
 ///
 /// 同一份 deb 在 iOS 15.1 上浏览器正常，是因为那一代 WebKit 不依赖这条按路径
-/// 加载的流程。把真实根的 profile 目录补进 jbroot，就等于把 15.1 的条件搬回来：
-/// WebKit 打开的是同一份内容，沙箱编译的也不是同一个进程，语义不变。
+/// 加载的流程。把真实根的 profile 目录按同样的相对路径补进 jbroot，就等于把
+/// 15.1 的条件搬回来：WebKit 打开的是同一份内容，沙箱也不是同一个进程，语义不变。
 ///
-/// 只在"目标缺失"时动作，已存在（TrollStore 安装、非 jbroot 环境）直接不动。
+/// 路径要试两组：iOS 16 把 WebKit 及一部分系统组件放进了 Cryptex，
+/// `Sandbox/Profiles` 可能落在 `/System/Cryptexes/OS/...` 或
+/// `/private/preboot/Cryptexes/OS/...` 下，而不是老的 `/System/Library/...`。
 enum WebKitProfileRepair {
     private static let log = AppLogger(category: "WebKitRepair")
-    private static let profiles = "/System/Library/Sandbox/Profiles"
     private static let sentinel = "com.apple.WebKit.WebContent.sb"
     private static let marker = "Library/Logs/WebKitProfileRepair.txt"
+
+    /// 相对路径候选。每一个都会在 jbroot 里补一份同路径的副本。
+    private static let profilePaths = [
+        "/System/Library/Sandbox/Profiles",
+        "/System/Cryptexes/OS/System/Library/Sandbox/Profiles",
+        "/private/preboot/Cryptexes/OS/System/Library/Sandbox/Profiles",
+    ]
 
     /// 最近一次尝试的结论，诊断页直接读它。
     private(set) static var lastResult = "尚未执行"
@@ -30,7 +38,7 @@ enum WebKitProfileRepair {
     static func runIfNeeded() -> String {
         let result = perform()
         lastResult = result
-        if result != "已存在，无需修复" {
+        if result.hasPrefix("已存在") == false, result != "非 jbroot 安装，无需修复" {
             log.info("[WebKitRepair] \(result)")
         }
         writeMarker(result)
@@ -38,64 +46,67 @@ enum WebKitProfileRepair {
     }
 
     private static func perform() -> String {
-        let fm = FileManager.default
-        if isSentinelReadable(in: profiles) {
-            return "已存在，无需修复"
+        guard let jbroot = jbrootPrefix else {
+            return "非 jbroot 安装，无需修复"
         }
-        let sources = sourceCandidates()
-        for source in sources where source != profiles {
-            guard isSentinelReadable(in: source) else { continue }
-            guard let names = try? fm.contentsOfDirectory(atPath: source), !names.isEmpty else { continue }
-            do {
-                try fm.createDirectory(atPath: profiles, withIntermediateDirectories: true)
-            } catch {
-                return "目标目录创建失败：\(error.localizedDescription)"
+        var lines: [String] = []
+        for rel in profilePaths {
+            let destination = jbroot + rel
+            if isSentinelReadable(in: destination) {
+                lines.append("\(rel)：已存在")
+                continue
             }
-            var copied = 0
-            var failed = 0
-            for name in names {
-                let target = profiles + "/" + name
-                if fm.fileExists(atPath: target) { continue }
-                if (try? fm.copyItem(atPath: source + "/" + name, toPath: target)) != nil {
-                    copied += 1
-                } else {
-                    failed += 1
-                }
+            let sources = sourceCandidates(rel: rel, jbroot: jbroot)
+            guard let source = sources.first(where: { isSentinelReadable(in: $0) }) else {
+                lines.append("\(rel)：没有可用的源")
+                continue
             }
-            if isSentinelReadable(in: profiles) {
-                return "已从 \(source) 补齐 \(copied) 项（失败 \(failed)）"
+            if copyAll(from: source, to: destination) {
+                lines.append("\(rel)：从 \(source) 补齐")
+            } else {
+                lines.append("\(rel)：复制失败（源 \(source)）")
             }
-            return "从 \(source) 复制 \(copied) 项后仍不可读（失败 \(failed)）"
         }
-        return "找不到可用的 profile 源。已尝试：\n" + sources.joined(separator: "\n")
+        return lines.joined(separator: "\n")
     }
 
     /// 目标在宿主视图里可读（存在且非空）。只用非 throwing 的读，避免误判。
     private static func isSentinelReadable(in directory: String) -> Bool {
-        let path = directory + "/" + sentinel
-        guard let handle = FileHandle(forReadingAtPath: path) else { return false }
+        guard let handle = FileHandle(forReadingAtPath: directory + "/" + sentinel) else { return false }
         defer { try? handle.close() }
         return handle.readData(ofLength: 16).count > 0
     }
 
-    /// 源候选：先真实根（未重定向的进程视角），再从未规范化的穿越路径绕回真实根。
+    /// 源候选：先真实路径（未重定向的进程视角），再从未规范化的穿越路径绕回真实根。
     ///
     /// 穿越路径用的是 `.jbroot-<id>` 容器自身的位置：向上五级就是 `/`，内核按
     /// `..` 解析到真实 inode；字符串不以 `/System` 开头，roothide 的路径重写
-    /// 不会把它折回 jbroot。两条都试，哪条能读到 `.sb` 就用哪条。
-    private static func sourceCandidates() -> [String] {
-        var out: [String] = [profiles]
-        if let jbroot = jbrootPrefix {
-            for up in 5 ... 7 {
-                let dots = Array(repeating: "..", count: up).joined(separator: "/")
-                out.append(jbroot + "/" + dots + profiles)
+    /// 不会把它折回 jbroot。哪条能读到 `.sb` 就用哪条。
+    private static func sourceCandidates(rel: String, jbroot: String) -> [String] {
+        var out: [String] = [rel]
+        for up in 5 ... 7 {
+            let dots = Array(repeating: "..", count: up).joined(separator: "/")
+            out.append(jbroot + "/" + dots + rel)
+        }
+        out.append("/var/jb/../../../../../" + String(rel.dropFirst()))
+        return out
+    }
+
+    private static func copyAll(from source: String, to destination: String) -> Bool {
+        let fm = FileManager.default
+        try? fm.createDirectory(atPath: destination, withIntermediateDirectories: true)
+        guard let names = try? fm.contentsOfDirectory(atPath: source), !names.isEmpty else {
+            return false
+        }
+        var copied = 0
+        for name in names {
+            let target = destination + "/" + name
+            if fm.fileExists(atPath: target) { continue }
+            if (try? fm.copyItem(atPath: source + "/" + name, toPath: target)) != nil {
+                copied += 1
             }
         }
-        if let real = realRootThroughContainer() {
-            out.append(real + profiles)
-        }
-        out.append("/var/jb/../../../../../" + String(profiles.dropFirst()))
-        return out
+        return copied > 0 || isSentinelReadable(in: destination)
     }
 
     /// 从自身的 bundle 路径截出 `.jbroot-<id>`（roothide 容器）。
@@ -107,14 +118,6 @@ enum WebKitProfileRepair {
             end = bundle.index(after: end)
         }
         return String(bundle[bundle.startIndex ..< end])
-    }
-
-    /// `.jbroot-<id>` 之前的那一段（`/private/var/containers/Bundle/Application`），
-    /// 它本身也在真实文件系统上；把它作为锚点向上回到 `/`。
-    private static func realRootThroughContainer() -> String? {
-        guard let jbroot = jbrootPrefix,
-              let range = jbroot.range(of: "/.jbroot-") else { return nil }
-        return String(jbroot[jbroot.startIndex ..< range.lowerBound])
     }
 
     private static func writeMarker(_ text: String) {
