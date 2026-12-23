@@ -118,6 +118,21 @@ enum CrashDiagnostics {
         if let log = LoggingManager.shared.logFiles().filter({ $0.type == "running" }).max(by: { $0.date < $1.date }) {
             sources.append(.init(kind: .log, path: "logs/\(log.name)") { CrashDiagnosticsExport.tail(of: log.url) })
         }
+        // [T-engine-diag] 引擎自启动的完整记录与 daemon 自己的输出：只靠
+        // running 日志分不清「没找到 daemon」「起来就退」「活着但服务没注册」。
+        let engineLog = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("Logs/NativeEngineBootstrap.log")
+        if let engineLog, FileManager.default.fileExists(atPath: engineLog.path) {
+            sources.append(.init(kind: .log, path: "logs/NativeEngineBootstrap.log") {
+                CrashDiagnosticsExport.tail(of: engineLog)
+            })
+        }
+        let spawnOut = NativeEngineBootstrap.spawnLogURL()
+        if FileManager.default.fileExists(atPath: spawnOut.path) {
+            sources.append(.init(kind: .log, path: "logs/devkitd-spawn.out") {
+                CrashDiagnosticsExport.tail(of: spawnOut)
+            })
+        }
         let info = Bundle.main.infoDictionary
         let header = "Minis crash diagnostics\nApp \(info?["CFBundleShortVersionString"] ?? "?") (\(info?["CFBundleVersion"] ?? "?"))"
             + "\nSystem \(UIDevice.current.systemName) \(UIDevice.current.systemVersion)\nExported \(stamp)"
