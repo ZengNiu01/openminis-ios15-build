@@ -181,13 +181,20 @@ extension AIChatViewModel {
 @MainActor private struct ToolAutomationModeSheet: View {
     @ObservedObject var vm: AIChatViewModel
     @Environment(\.dismiss) private var dismiss
+    // [T-tool-compact-custom] 自定义轮数的输入状态。
+    @State private var customText = ""
+    @FocusState private var customFocused: Bool
+
     var body: some View {
         List {
             Section {
                 row(.off)
             }
             Section("当前会话自动压缩") {
-                ForEach(ToolCountAutomationMode.allCases.filter { !$0.continuesInNewSession && $0 != .off }, id: \.rawValue) { row($0) }
+                customRow
+                ForEach(ToolCountAutomationMode.allCases.filter {
+                    !$0.continuesInNewSession && $0 != .off && $0 != .custom
+                }, id: \.rawValue) { row($0) }
             }
             Section("长任务续接") {
                 ForEach(ToolCountAutomationMode.allCases.filter { $0.continuesInNewSession }, id: \.rawValue) { row($0) }
@@ -202,6 +209,60 @@ extension AIChatViewModel {
         }
         .navigationTitle("自动压缩与续接")
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("完成") { dismiss() } } }
+        .onAppear { customText = "\(ToolCountAutomationMode.customThreshold)" }
+        .onChange(of: customText) { text in sanitize(text) }
+        .onChange(of: customFocused) { focused in
+            guard !focused else { return }
+            // 失焦时把越界或空值收回到合法区间，避免留下"5"这种半截输入。
+            let value = Int(customText) ?? ToolCountAutomationMode.customDefault
+            let clamped = min(ToolCountAutomationMode.customRange.upperBound,
+                              max(ToolCountAutomationMode.customRange.lowerBound, value))
+            ToolCountAutomationMode.customThreshold = clamped
+            customText = "\(clamped)"
+        }
+    }
+
+    /// 只能输数字、最多三位，超范围立刻夹回；输入即写入，不用按确认。
+    private func sanitize(_ text: String) {
+        let digits = String(text.filter(\.isNumber).prefix(3))
+        if digits != text { customText = digits }
+        guard let value = Int(digits) else { return }
+        let clamped = min(ToolCountAutomationMode.customRange.upperBound,
+                          max(ToolCountAutomationMode.customRange.lowerBound, value))
+        if clamped != value { customText = "\(clamped)" }
+        ToolCountAutomationMode.customThreshold = clamped
+    }
+
+    /// 点这一行会把当前会话切到自定义档，再展开键盘。
+    private var customRow: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Text("自定义轮数").font(.body)
+                Spacer(minLength: 8)
+                TextField("\(ToolCountAutomationMode.customDefault)", text: $customText)
+                    .keyboardType(.numberPad)
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: 64)
+                    .textFieldStyle(.roundedBorder)
+                    .focused($customFocused)
+                Text("轮").font(.callout).foregroundStyle(.secondary)
+                if vm.toolAutomationMode == .custom {
+                    Image(systemName: "checkmark").foregroundColor(.accentColor)
+                }
+            }
+            Text(vm.toolAutomationMode == .custom
+                 ? "当前生效：每 \(ToolCountAutomationMode.customThreshold) 次自动压缩"
+                 : "输入数字即可切到自定义（\(ToolCountAutomationMode.customRange.lowerBound)–\(ToolCountAutomationMode.customRange.upperBound)）")
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if vm.toolAutomationMode != .custom { vm.setToolAutomationMode(.custom) }
+            customFocused = true
+        }
+        .disabled(vm.isCompacting || vm.toolContinuationBusy)
     }
     private func row(_ mode: ToolCountAutomationMode) -> some View {
         Button {
