@@ -128,6 +128,9 @@ struct ModelPickerConfig {
 
     var onSelect: (@MainActor (ModelEntry) -> Void)?
     var onSelectGroup: (@MainActor (ModelGroup) -> Void)?
+    /// [T-multi-picks-model-clears-group] 多选模式下勾了任意具体模型时回调：
+    /// 调用方把当前的分组勾选取消掉（模型为准），分组之后仍可手动再勾。
+    var onClearGroup: (@MainActor () -> Void)?
     /// Tap on a member row inside an expanded group. Receives the parent group so
     /// the caller can keep the group binding (pin the entry within the group's
     /// strategy) instead of downgrading to a direct-entry binding. Falls back to
@@ -1306,7 +1309,9 @@ struct UnifiedModelPicker: View {
         .contentShape(Rectangle())
         .onTapGesture {
             config.onSelectGroup?(group)
-            dismissIfNeeded()
+            // [T-multi-picks-model-clears-group] 多选模式下勾分组只是勾选，
+            // 面板保持打开，直到点「完成」或用户自己收起。
+            if !isMulti { dismissIfNeeded() }
         }
         .contextMenu {
             Button {
@@ -2042,6 +2047,11 @@ struct UnifiedModelPicker: View {
         } else {
             selectedEntryIds.insert(entryId)
             selectionOrder.append(entryId)
+            // [T-multi-picks-model-clears-group] 多选里勾具体模型 = 以模型为准，
+            // 「模型分组」里已勾的分组全部取消（不关闭面板，可再手动勾回）。
+            if isMulti, config.currentGroupId?() != nil {
+                config.onClearGroup?()
+            }
         }
         // [T-combo-untick-on-edit] 用户手动增删任何一项，就说明这条组合已经
         // 不是他刚选的那条了 —— 直接取消组合的勾，不去猜「现在像不像另一条

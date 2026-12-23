@@ -76,6 +76,7 @@ struct SessionModelPicker: View {
             currentGroupId: { [self] in currentGroupId },
             onSelect: { entry in handleEntryTap(entry) },
             onSelectGroup: { group in handleGroupTap(group) },
+            onClearGroup: { [self] in clearGroupSelection() },
             onSelectInGroup: { entry, group in handleEntryTap(entry, inGroup: group) },
             onAddMulti: { ids in handleMultiAdd(ids) },
             initialSelection: seedSelection,
@@ -199,6 +200,34 @@ struct SessionModelPicker: View {
     private func resolveSessionId() async -> String? {
         if let sid = sessionId { return sid }
         return await ensureSessionId?()
+    }
+
+    /// [T-multi-picks-model-clears-group] 多选模式下勾了具体模型，就把「模型分组」
+    /// 的勾选取消：会话不再走分组路由，但保留分组此刻解析出的那个模型当当前模型，
+    /// 所以界面上的"当前模型"不会跳。
+    private func clearGroupSelection() {
+        guard let sid = sessionId else { return }
+        if var binding = store.binding(for: sid) {
+            guard case .group(_, let resolved) = binding.primarySource else { return }
+            let entryId = resolved.isEmpty
+                ? (binding.temporaryEntries?.first ?? currentEntryId ?? "")
+                : resolved
+            guard !entryId.isEmpty else { return }
+            binding.primarySource = .directEntry(modelEntryId: entryId, compositeKey: nil)
+            store.setBinding(binding, for: sid)
+            return
+        }
+        // 没有 binding：界面上的勾选来自「默认分组」。把它此刻解析出的模型落成
+        // directEntry —— 模型不变，只是不再挂在这个分组上。
+        guard let groupId = store.defaultPrimaryGroupId,
+              let group = store.group(for: groupId),
+              let entryId = ModelGroupRouter.resolve(group: group, sessionId: sid, store: store),
+              !entryId.isEmpty else { return }
+        let binding = SessionModelBinding(
+            sessionId: sid,
+            primarySource: .directEntry(modelEntryId: entryId, compositeKey: nil)
+        )
+        store.setBinding(binding, for: sid)
     }
 
     private func bindToGroup(_ group: ModelGroup) {
