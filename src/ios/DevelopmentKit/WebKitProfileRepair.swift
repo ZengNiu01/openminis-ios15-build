@@ -64,24 +64,41 @@ enum WebKitProfileRepair {
         }
         var copied: [String] = []
         var skipped = 0
+        var failed: [String] = []
+        var detail: [String] = []
         for rel in files {
             let destination = jbroot + rel
             if fm.fileExists(atPath: destination) {
                 skipped += 1
+                detail.append("已存在 \(rel)")
                 continue
             }
-            guard let source = firstExistingFile(rel, jbroot: jbroot) else { continue }
+            guard let source = firstExistingFile(rel, jbroot: jbroot) else {
+                failed.append(rel)
+                detail.append("无源 \(rel)")
+                continue
+            }
             let parent = (destination as NSString).deletingLastPathComponent
-            try? fm.createDirectory(atPath: parent, withIntermediateDirectories: true)
-            if (try? fm.copyItem(atPath: source, toPath: destination)) != nil {
+            do {
+                try fm.createDirectory(atPath: parent, withIntermediateDirectories: true)
+                try fm.copyItem(atPath: source, toPath: destination)
                 copied.append(rel)
+                detail.append("已补 \(rel) ← \(source)")
+            } catch {
+                failed.append(rel)
+                let ns = error as NSError
+                let posix = (ns.userInfo[NSUnderlyingErrorKey] as? NSError)?.code ?? ns.code
+                detail.append("失败 \(rel) errno=\(posix) \(error.localizedDescription)")
             }
         }
-        if copied.isEmpty {
-            return "发现 \(files.count) 个 .sb，已全部存在（跳过 \(skipped)）"
+        // 完整明细写进 Library/Logs/WebKitProfileRepair.txt，诊断包会带上；
+        // 探针那一行只留摘要，够判断"补没补上、卡在哪一步"。
+        writeDetail(detail.joined(separator: "\n"))
+        let summary = "候选 \(files.count) · 已存在 \(skipped) · 已补 \(copied.count) · 失败 \(failed.count)"
+        if copied.isEmpty, skipped == 0, let first = failed.first {
+            return summary + "（首个：\(first)）"
         }
-        let shown = copied.prefix(2).joined(separator: "、")
-        return "补齐 \(copied.count)/\(files.count) 个 .sb（\(shown)\(copied.count > 2 ? "…" : "")）"
+        return summary
     }
 
     /// 现场找出真实存在的 `.sb`，用相对真实根的路径表示。
@@ -197,6 +214,27 @@ enum WebKitProfileRepair {
             end = bundle.index(after: end)
         }
         return String(bundle[bundle.startIndex ..< end])
+    }
+
+    private static var detailURL: URL? {
+        FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("Logs/WebKitProfileRepair-detail.txt")
+    }
+
+    private static func writeDetail(_ text: String) {
+        guard let url = detailURL else { return }
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
+                                                 withIntermediateDirectories: true)
+        let stamp = ISO8601DateFormatter().string(from: Date())
+        let body = "== \(stamp)\n\(text)\n\n"
+        if !FileManager.default.fileExists(atPath: url.path) {
+            FileManager.default.createFile(atPath: url.path, contents: nil)
+        }
+        if let handle = try? FileHandle(forWritingTo: url) {
+            defer { try? handle.close() }
+            try? handle.seekToEnd()
+            try? handle.write(contentsOf: Data(body.utf8))
+        }
     }
 
     private static func writeMarker(_ text: String) {

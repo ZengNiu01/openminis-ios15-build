@@ -127,6 +127,21 @@ enum CrashDiagnostics {
                 CrashDiagnosticsExport.tail(of: engineLog)
             })
         }
+        // [T-wallpaper-light-dark] 不需要；以下是 jbroot 沙箱补旧的结论记录。
+        let repairLog = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("Logs/WebKitProfileRepair.txt")
+        if let repairLog, FileManager.default.fileExists(atPath: repairLog.path) {
+            sources.append(.init(kind: .log, path: "logs/WebKitProfileRepair.txt") {
+                CrashDiagnosticsExport.tail(of: repairLog)
+            })
+        }
+        let repairDetail = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("Logs/WebKitProfileRepair-detail.txt")
+        if let repairDetail, FileManager.default.fileExists(atPath: repairDetail.path) {
+            sources.append(.init(kind: .log, path: "logs/WebKitProfileRepair-detail.txt") {
+                CrashDiagnosticsExport.tail(of: repairDetail)
+            })
+        }
         let spawnOut = NativeEngineBootstrap.spawnLogURL()
         if FileManager.default.fileExists(atPath: spawnOut.path) {
             sources.append(.init(kind: .log, path: "logs/devkitd-spawn.out") {

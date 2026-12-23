@@ -36,12 +36,19 @@ enum WebKitEnvironmentSanitizer {
     /// 启动时是否带着注入变量（只记第一次，之后清理掉也能说清"本来有没有"）。
     private(set) static var hadInjectionAtLaunch: Bool?
 
+    /// 只有 jbroot（deb 安装）才需要这层清理：TrollStore 版没有越狱注入，
+    /// 动它的环境只会带来风险，所以直接不碰。
+    static var isJailbreakHost: Bool {
+        Bundle.main.bundlePath.contains(".jbroot-")
+    }
+
     /// 清掉注入变量。返回是否真的动过。
     @discardableResult
     static func apply() -> Bool {
         if hadInjectionAtLaunch == nil {
-            hadInjectionAtLaunch = hasInjectedEnvironment
+            hadInjectionAtLaunch = isJailbreakHost && hasInjectedEnvironment
         }
+        guard isJailbreakHost else { return false }
         var changed = false
         for key in injectedKeys where getenv(key) != nil {
             unsetenv(key)
