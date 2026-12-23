@@ -265,8 +265,23 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
         if dockEnabled {
             surface.simultaneousGesture(dragGesture(route: route, width: width))
         } else {
-            surface
+            // [T-stow-dock-toggle] 停靠关掉也要保留"右滑回会话列表"：只认向右的
+            // 明显横划，斜着滑/纵向滚动不拦。手势只做退出，不再把会话推进窄条。
+            surface.simultaneousGesture(backToListGesture(route: route))
         }
+    }
+
+    /// 停靠关闭时的右滑返回：一次性的退出判定，没有中途位移。
+    private func backToListGesture(route: String) -> some Gesture {
+        DragGesture(minimumDistance: 24, coordinateSpace: .named(dragSpace))
+            .onEnded { value in
+                let dx = value.translation.width
+                let dy = value.translation.height
+                guard dx > 90, abs(dy) < abs(dx) * 0.75 else { return }
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                                to: nil, from: nil, for: nil)
+                onReturnToList(route)
+            }
     }
 
     private func dragGesture(route: String, width: CGFloat) -> some Gesture {

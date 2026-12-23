@@ -170,6 +170,8 @@ struct AIChatView: View {
     @AppStorage(StowPreferences.enabledKey) private var dockEnabled = true
     private var canStow: Bool { stowState != nil && stowRoute != nil && dockEnabled }
     @EnvironmentObject var shareCoordinator: ShareCoordinator
+    /// [T-stow-dock-toggle] 停靠关闭后这个位置是返回箭头，靠它 pop 回会话列表。
+    @Environment(\.dismiss) private var dismissChat
     @StateObject var cached: CachedViewModel
     /// [T-ios-crash-objectdestroy-composer-uaf] Relay for the composer's key
     /// callbacks. See `ComposerActionChannel`.
@@ -846,7 +848,7 @@ struct AIChatView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         // Only the compact outer container replaces Back with a sidebar toggle.
-        .navigationBarBackButtonHidden(canStow)
+        .navigationBarBackButtonHidden(stowState != nil && stowRoute != nil)
         // [T-ios-navbar-toolbar-host] The ENTIRE toolbar now lives inside an
         // equatable-gated host child. Root cause of the mid-streaming "..."
         // menu refresh (4th attempt, this one from instrumentation): with
@@ -918,6 +920,19 @@ struct AIChatView: View {
                     .foregroundStyle(stowDocked ? Color.accentColor : Color.primary)
             }
             .accessibilityLabel(stowDocked ? "收起会话列表" : "并排显示会话列表")
+        } else if stowState != nil, stowRoute != nil {
+            // [T-stow-dock-toggle] 停靠关了就没有并排按钮，但这个位置必须留一条
+            // 回列表的路：系统返回箭头已被隐藏（导航栏由我们托管），所以自己补。
+            Button {
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                                  to: nil, from: nil, for: nil)
+                dismissChat()
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Color.primary)
+            }
+            .accessibilityLabel("返回会话列表")
         }
     }
 
