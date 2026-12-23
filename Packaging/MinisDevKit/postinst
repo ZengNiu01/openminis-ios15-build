@@ -86,10 +86,35 @@ uicache_bin=$(resolve_tool uicache) || { printf '%s\n' 'uicache missing' >&2; ex
 app_src="$prefix/Applications/ZengniuMinis.app"
 app_real=''
 real_containers=''
+# 每一步都记一行，装完在 Filza 里看这份日志就知道卡在哪。
+real_log="$prefix/var/mobile/Documents/com.zengniu.minis.devkit/real-container.log"
+mkdir -p "$(dirname "$real_log")" 2>/dev/null || true
+: >> "$real_log" 2>/dev/null || true
+alt_log='/var/mobile/Documents/com.zengniu.minis.devkit/real-container.log'
+if [ "$alt_log" != "$real_log" ]; then
+    mkdir -p "$(dirname "$alt_log")" 2>/dev/null || true
+    : >> "$alt_log" 2>/dev/null || true
+fi
+log_real() {
+    printf '%s\n' "$*" >> "$real_log" 2>/dev/null || true
+    if [ "$alt_log" != "$real_log" ]; then
+        printf '%s\n' "$*" >> "$alt_log" 2>/dev/null || true
+    fi
+}
+log_real "== install start prefix=$prefix"
+# RootHide 会把绝对路径重写进 jbroot，所以除了正向路径，再试 /private 前缀与
+# 不含 /var/containers 前缀的穿越路径；命中后还要证明里面确实有别的 app。
 for candidate in /var/containers/Bundle/Application \
-                 "$prefix/../../../../../var/containers/Bundle/Application"
+                 /private/var/containers/Bundle/Application \
+                 "$prefix/../../../../../var/containers/Bundle/Application" \
+                 "$prefix/../../../../../private/var/containers/Bundle/Application" \
+                 "$prefix/../../../../../../var/containers/Bundle/Application"
 do
-    [ -d "$candidate" ] || continue
+    if [ ! -d "$candidate" ]; then
+        log_real "miss $candidate"
+        continue
+    fi
+    log_real "hit  $candidate"
     for entry in "$candidate"/*; do
         [ -d "$entry" ] || continue
         case "$(basename "$entry")" in
@@ -100,25 +125,35 @@ do
     done
     [ -n "$real_containers" ] && break
 done
+log_real "container=${real_containers:-none}"
 if [ -n "$real_containers" ] && [ -d "$app_src" ]; then
     bundle_dir="$real_containers/7A1E5C2B-9F3D-4E8A-9B6C-1D2E3F4A5B6C"
     dest_app="$bundle_dir/ZengniuMinis.app"
     killall ZengniuMinis 2>/dev/null || true
     rm -rf "$bundle_dir" 2>/dev/null || true
     rm -rf "$app_src.jbroot-keep" 2>/dev/null || true
-    if mkdir -p "$bundle_dir" 2>/dev/null && cp -R "$app_src" "$dest_app" 2>/dev/null; then
+    if mkdir -p "$bundle_dir" 2>/dev/null; then
+        log_real "mkdir ok $bundle_dir"
+    else
+        log_real "mkdir FAILED $bundle_dir"
+    fi
+    if cp -R "$app_src" "$dest_app" 2>/dev/null; then
         chown -R 501:501 "$bundle_dir" 2>/dev/null || true
         chmod -R a+rX "$bundle_dir" 2>/dev/null || true
         chmod 0755 "$dest_app/ZengniuMinis" 2>/dev/null || true
         app_real="$dest_app"
+        log_real "copy ok $dest_app"
         # jbroot 里那份会让桌面出现第二个图标；改名留着，卸载时再清。
         mv "$app_src" "$app_src.jbroot-keep" 2>/dev/null || true
+    else
+        log_real "copy FAILED $dest_app"
     fi
 fi
+log_real "app_real=${app_real:-none}"
 if [ -n "$app_real" ]; then
-    "$uicache_bin" -p "$app_real"
+    "$uicache_bin" -p "$app_real" && log_real "uicache ok $app_real" || log_real "uicache FAILED"
 else
-    "$uicache_bin" -p "$app"
+    "$uicache_bin" -p "$app" || true
 fi
 loaded() {
     for domain in system user/501 gui/501; do
