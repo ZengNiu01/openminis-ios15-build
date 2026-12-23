@@ -199,6 +199,8 @@ struct AppearanceSettingsView: View {
     @AppStorage(ChatSurfacePreferences.topSurfaceModeKey) private var topSurfaceMode = ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue
     @AppStorage("appearanceMode") private var appearanceMode: Int = 0
     @AppStorage(AttentionBannerStyle.key) private var attentionBannerStyle = AttentionBannerStyle.card.rawValue
+    /// [T-stow-dock-toggle] 停靠总开关，默认开启。
+    @AppStorage(StowPreferences.enabledKey) private var dockEnabled = true
     @AppStorage("appIconMode") private var appIconMode: Int = 0
     @AppStorage("appLanguage") private var appLanguage: String = ""
     @AppStorage("launchScreen") private var launchScreen: Int = 0  // 0=Auto, 1=Last Session, 2=New Chat, 3=Home
@@ -341,6 +343,15 @@ struct AppearanceSettingsView: View {
             .onChange(of: statusStripStyle) { _ in backgroundRevision &+= 1 }
             .onChange(of: composerSurfaceMode) { _ in backgroundRevision &+= 1 }
             .onChange(of: topSurfaceMode) { _ in backgroundRevision &+= 1 }
+            // [T-stow-dock-toggle] 停靠总开关，默认开启。关闭后回到整页会话：
+            // 点列表直接全屏进入，会话页不再有并排窄条与右滑收边。
+            Section {
+                Toggle("会话停靠", isOn: $dockEnabled)
+            } header: {
+                Text("会话停靠")
+            } footer: {
+                Text("开启时，会话可以往左滑出窄条、与会话列表并排，导航栏左上角出现并排按钮。关闭后回到整页会话：点列表里的会话直接全屏进入，左上角恢复系统返回箭头，不再出现窄条。")
+            }
             Section {
                 Picker("Theme", selection: $appearanceMode) {
                     Text("System").tag(0)

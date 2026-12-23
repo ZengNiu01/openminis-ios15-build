@@ -165,7 +165,10 @@ struct AIChatView: View {
     var stowDocked: Bool = false
     var stowState: ChatStowState? = nil
     var stowRoute: String? = nil
-    private var canStow: Bool { stowState != nil && stowRoute != nil }
+    /// [T-stow-dock-toggle] 外观设置里的停靠总开关；关闭时连并排按钮都不出现，
+    /// 行为退回"点列表直接全屏"的旧逻辑。
+    @AppStorage(StowPreferences.enabledKey) private var dockEnabled = true
+    private var canStow: Bool { stowState != nil && stowRoute != nil && dockEnabled }
     @EnvironmentObject var shareCoordinator: ShareCoordinator
     @StateObject var cached: CachedViewModel
     /// [T-ios-crash-objectdestroy-composer-uaf] Relay for the composer's key
@@ -879,6 +882,26 @@ struct AIChatView: View {
         )
     }
 
+    /// [T-attachment-picker-present] Present the document picker for real.
+    ///
+    /// `showDocumentPicker` stays true for the whole modal so `hasOverlayPresented`
+    /// keeps auto-focus from raising the keyboard underneath it; the callbacks
+    /// clear it once the picker is gone.
+    private func presentDocumentPicker() {
+        DocumentPickerPresenter.present(
+            contentTypes: [.image, .pdf, .plainText, .json, .sourceCode,
+                           .presentation, .spreadsheet, .data],
+            allowsMultipleSelection: true,
+            onPick: { urls in
+                showDocumentPicker = false
+                for url in urls {
+                    vm.addFileAttachment(from: url)
+                }
+            },
+            onCancel: { showDocumentPicker = false }
+        )
+    }
+
     /// Compact chat movement lives outside its navigation host. This button
     /// only requests a route-checked toggle; it owns no offset or gesture state.
     @ViewBuilder
@@ -1459,17 +1482,12 @@ struct AIChatView: View {
         // instead of a security-scoped read of the provider's original
         // location. That original-location read is what used to report
         // "下载失败" for files already downloaded to the device.
-        .sheet(isPresented: $showDocumentPicker) {
-            DocumentPickerAsCopy(
-                contentTypes: [.image, .pdf, .plainText, .json, .sourceCode, .presentation, .spreadsheet, .data],
-                onPick: { urls in
-                    showDocumentPicker = false
-                    for url in urls {
-                        vm.addFileAttachment(from: url)
-                    }
-                },
-                onCancel: { showDocumentPicker = false }
-            )
+        // [T-attachment-picker-present] Presented by UIKit from the top-most
+        // controller — inside a SwiftUI sheet the picker's confirm button has
+        // no presentation context of its own and the tap is swallowed.
+        .onChange(of: showDocumentPicker) { wanted in
+            guard wanted else { return }
+            presentDocumentPicker()
         }
         // [T-minisurl-wrong-active-session] A draft opened from the UI has
         // sessionId nil at onAppear; when send() creates the real session,

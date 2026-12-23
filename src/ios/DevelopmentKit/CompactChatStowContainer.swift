@@ -104,6 +104,9 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
     @Namespace private var dragSpace
     @GestureState private var gestureActive = false
     @State private var suppressCurrentDrag = false
+    /// [T-stow-dock-toggle] 外观设置里的开关。关掉时容器只做"整页会话 + 列表"
+    /// 的承载，不再有窄条、不再有拖动手势。
+    @AppStorage(StowPreferences.enabledKey) private var dockEnabled = true
     /// [T-stow-exit-gap] 退出过渡：路由已（或即将）清空，但会话还要先整块滑出屏幕。
     /// 此状态存在期间，列表宽度与位移都按停靠位维持，避免同帧跳变。
     @State private var exitingRoute: String?
@@ -114,12 +117,12 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
             let width = max(0, geometry.size.width)
             let height = max(0, geometry.size.height)
             let effectiveRoute = routeID ?? exitingRoute
-            let reveal = state.motion.reveal(for: routeID ?? exitingRoute)
+            let reveal = dockEnabled ? state.motion.reveal(for: routeID ?? exitingRoute) : 0
             // Same reason as reveal(for:): the mode, not the route identity,
             // decides whether the strip is docked. Otherwise the frame between
             // the path write and the machine's catch-up sizes the list to full
             // width and lets touches through to the covered chat.
-            let docked = effectiveRoute != nil && state.motion.isDocked
+            let docked = dockEnabled && effectiveRoute != nil && state.motion.isDocked
             let exiting = exitingRoute != nil
             // While entering/exiting, keep the list's target layout stable;
             // the moving chat reveals it progressively rather than reflowing it
@@ -132,7 +135,7 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
             // reflows while dragging; the one width change then happens after
             // release, when the chat covers the list.
             let collapsed: Bool = {
-                guard effectiveRoute != nil else { return false }
+                guard dockEnabled, effectiveRoute != nil else { return false }
                 if let drag = state.motion.drag {
                     return docked || drag.startedDocked
                 }
@@ -182,7 +185,11 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
                 if let route = routeID { state.cancelDrag(for: route) }
             }
         }
-        .onAppear { state.activate(routeID) }
+        .onAppear {
+            state.activate(routeID)
+            // 开关本来就是关的话，motion 里可能还留着别的窗口/上次会话的停靠态。
+            if !dockEnabled { state.resetToFullScreen() }
+        }
         .onChange(of: routeID) { route in
             suppressCurrentDrag = false
             // [T-stow-exit-gap] 退出过渡期间由 exitToFullList 收尾，这里不能再
@@ -196,6 +203,17 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
                 }
             } else {
                 state.activate(route)
+            }
+        }
+        .onChange(of: dockEnabled) { on in
+            // [T-stow-dock-toggle] 关掉开关时如果正停着，立刻收回整页；
+            // motion 里残留的 0.84 位移不清会留在屏幕上。重新打开时要把
+            // 路由接回 motion，否则拖动会因为 routeID 不匹配而失效。
+            suppressCurrentDrag = false
+            if on {
+                state.activate(routeID)
+            } else {
+                state.resetToFullScreen()
             }
         }
         .onChange(of: scenePhase) { phase in
@@ -219,10 +237,11 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
         }
     }
 
+    @ViewBuilder
     private func chatSurface(route: String, docked: Bool, width: CGFloat, height: CGFloat) -> some View {
         // The closure passes only the settled flag and a route-checked action
         // into AIChatView; message rendering does not observe each drag tick.
-        chat(route, docked)
+        let surface = chat(route, docked)
         .frame(width: width, height: height)
         .allowsHitTesting(!docked)
         .accessibilityHidden(docked)
@@ -241,13 +260,20 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
         }
         // One recognizer, one origin snapshot; none of this is attached to the
         // iPad detail column. Children keep their normal vertical scrolling.
-        .simultaneousGesture(dragGesture(route: route, width: width))
+        // [T-stow-dock-toggle] 关闭停靠时不挂这个手势：它既要让位给系统的
+        // 右滑返回，也不该把会话推进一个用不到的窄条状态。
+        if dockEnabled {
+            surface.simultaneousGesture(dragGesture(route: route, width: width))
+        } else {
+            surface
+        }
     }
 
     private func dragGesture(route: String, width: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 12, coordinateSpace: .named(dragSpace))
             .updating($gestureActive) { _, active, _ in active = true }
             .onChanged { value in
+                guard dockEnabled else { return }
                 guard !suppressCurrentDrag else { return }
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
@@ -257,6 +283,10 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
                 }
             }
             .onEnded { value in
+                guard dockEnabled else {
+                    state.cancelDrag(for: route)
+                    return
+                }
                 if suppressCurrentDrag {
                     suppressCurrentDrag = false
                     state.cancelDrag(for: route)

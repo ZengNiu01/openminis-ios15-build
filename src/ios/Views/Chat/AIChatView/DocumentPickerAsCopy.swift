@@ -8,72 +8,163 @@
 //  Reported: picking a file from iCloud Drive in the composer still showed
 //  "下载失败" even though that file was already downloaded to the device.
 //
-//  Why the old path could fail there: SwiftUI's `.fileImporter` opens the
-//  document picker in IN-PLACE mode. The URL it hands back is the file's
-//  original location inside `com~apple~CloudDocs`, reachable only through a
-//  security-scoped grant that the app must activate itself and then read
-//  through `NSFileCoordinator`. Every one of those steps can fail on a cloud
-//  file — a grant that does not stick in an async task, provider metadata that
-//  still says "not downloaded", a coordinated read that never materializes —
-//  and the chip reports all of them with the same "下载失败" text, so a working
-//  file looks broken.
-//
 //  `asCopy: true` removes the whole class of failures: the picker copies the
 //  selection into the app's own container, and for an iCloud item iOS
 //  downloads it first, showing its own progress in the picker. What the
 //  delegate receives is a plain local file the app already owns — no security
 //  scope, no provider metadata, no coordination, nothing to time out.
 //
-//  (Reference: TrollFools, which injects dylibs picked from iCloud Drive, uses
-//  the same SwiftUI `.fileImporter`. What actually makes its cloud reads work
-//  is the `com.apple.private.security.storage.iCloudDrive` entitlement —
-//  a TrollStore-only privilege this app cannot carry. Copying through the
-//  picker is the public-API equivalent.)
+//  [T-attachment-picker-present] The picker must be PRESENTED, not embedded.
+//
+//  The first cut wrapped `UIDocumentPickerViewController` in a
+//  `UIViewControllerRepresentable` and put it inside SwiftUI's `.sheet`. iOS
+//  showed the browsing UI and the bottom "打开" button, but tapping that button
+//  did nothing at all — for local files as well as cloud ones.
+//
+//  Reason: the picker's confirm button runs its commit through the controller's
+//  own presentation context (`presentingViewController`). Embedded as a sheet's
+//  content view controller, that property is nil, so the commit path has
+//  nowhere to go and the tap is swallowed. Presenting the picker the normal way
+//  (a real modal from a live host) restores it.
+//
+//  So this file no longer exposes a representable. It presents the controller
+//  itself from the top-most window controller, with a short retry because the
+//  trigger is a SwiftUI `Menu` / `confirmationDialog` whose dismissal still
+//  owns the presentation stack for a few frames.
 //
 
-import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
-/// `UIDocumentPickerViewController` in copy mode, as a SwiftUI sheet.
-///
-/// The picker is presented inside `.sheet`, so `onPick` / `onCancel` both run
-/// while the picker is still up; the caller dismisses by clearing the binding.
-struct DocumentPickerAsCopy: UIViewControllerRepresentable {
-    let contentTypes: [UTType]
-    var allowsMultipleSelection: Bool = true
-    let onPick: ([URL]) -> Void
-    let onCancel: () -> Void
+private let pickerLog = AppLogger(category: "Picker")
 
-    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
-        // `asCopy: true` is the entire point of this wrapper — see the file
-        // header. `forOpeningContentTypes:asCopy:` is iOS 14+.
-        let controller = UIDocumentPickerViewController(
-            forOpeningContentTypes: contentTypes,
-            asCopy: true
-        )
-        controller.allowsMultipleSelection = allowsMultipleSelection
-        controller.delegate = context.coordinator
-        return controller
+final class DocumentPickerCoordinator: NSObject, UIDocumentPickerDelegate {
+    private var onPick: (([URL]) -> Void)?
+    private var onCancel: (() -> Void)?
+
+    init(onPick: @escaping ([URL]) -> Void, onCancel: @escaping () -> Void) {
+        self.onPick = onPick
+        self.onCancel = onCancel
+        super.init()
     }
 
-    func updateUIViewController(_ controller: UIDocumentPickerViewController, context: Context) {
-        // The selection set is fixed for the lifetime of one presentation.
+    func documentPicker(_ controller: UIDocumentPickerViewController,
+                        didPickDocumentsAt urls: [URL]) {
+        let handler = onPick
+        onPick = nil
+        onCancel = nil
+        DocumentPickerPresenter.release()
+        pickerLog.info("[Picker] picked \(urls.count) item(s)")
+        handler?(urls)
     }
 
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
+    /// Presentation never landed (no window, or a modal that never cleared).
+    /// Report it as a cancel so the caller's sheet flag cannot stay stuck true.
+    func abort() {
+        let handler = onCancel
+        onPick = nil
+        onCancel = nil
+        handler?()
+    }
 
-    final class Coordinator: NSObject, UIDocumentPickerDelegate {
-        private let parent: DocumentPickerAsCopy
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        let handler = onCancel
+        onPick = nil
+        onCancel = nil
+        controller.presentingViewController?.dismiss(animated: true)
+        DocumentPickerPresenter.release()
+        pickerLog.info("[Picker] cancelled")
+        handler?()
+    }
+}
 
-        init(_ parent: DocumentPickerAsCopy) { self.parent = parent }
+enum DocumentPickerPresenter {
+    /// Strong reference: `UIDocumentPickerDelegate` is weak, and the picker
+    /// outlives the SwiftUI view that asked for it.
+    private static var coordinator: DocumentPickerCoordinator?
 
-        func documentPicker(_ controller: UIDocumentPickerViewController,
-                            didPickDocumentsAt urls: [URL]) {
-            parent.onPick(urls)
+    static func present(contentTypes: [UTType],
+                        allowsMultipleSelection: Bool = true,
+                        onPick: @escaping ([URL]) -> Void,
+                        onCancel: @escaping () -> Void) {
+        guard coordinator == nil else {
+            pickerLog.error("[Picker] present ignored: a picker is already up")
+            return
         }
+        let coord = DocumentPickerCoordinator(onPick: onPick, onCancel: onCancel)
+        coordinator = coord
+        attemptPresent(coord,
+                       contentTypes: contentTypes,
+                       allowsMultipleSelection: allowsMultipleSelection,
+                       attempt: 0)
+    }
 
-        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
-            parent.onCancel()
+    static func release() {
+        coordinator = nil
+    }
+
+    private static func attemptPresent(_ coord: DocumentPickerCoordinator,
+                                       contentTypes: [UTType],
+                                       allowsMultipleSelection: Bool,
+                                       attempt: Int) {
+        guard coordinator === coord else { return }
+        guard attempt < 24 else {
+            pickerLog.error("[Picker] gave up: no host accepted the presentation")
+            coordinator = nil
+            coord.abort()
+            return
         }
+        guard let host = topPresentableHost() else {
+            // The trigger menu / action sheet is still on its way out.
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                attemptPresent(coord, contentTypes: contentTypes,
+                               allowsMultipleSelection: allowsMultipleSelection,
+                               attempt: attempt + 1)
+            }
+            return
+        }
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: contentTypes,
+                                                    asCopy: true)
+        picker.allowsMultipleSelection = allowsMultipleSelection
+        picker.delegate = coord
+        // Full screen avoids the iPad popover geometry and gives the picker the
+        // whole window, exactly like Files does.
+        picker.modalPresentationStyle = .fullScreen
+        host.present(picker, animated: true)
+
+        // UIKit refuses silently when the host is already presenting; verify
+        // the modal really landed and retry on the next turn if it did not.
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            guard coordinator === coord else { return }
+            if picker.presentingViewController == nil, picker.view.window == nil {
+                attemptPresent(coord, contentTypes: contentTypes,
+                               allowsMultipleSelection: allowsMultipleSelection,
+                               attempt: attempt + 1)
+            }
+        }
+    }
+
+    /// Top-most controller that can actually take a modal. An alert (a SwiftUI
+    /// `confirmationDialog` is one) means a dismissal is in flight: report
+    /// "not ready" and let the caller retry instead of fighting it.
+    private static func topPresentableHost() -> UIViewController? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        var window = scenes.first(where: { $0.activationState == .foregroundActive })?
+            .windows.first(where: { $0.isKeyWindow })
+        if window == nil {
+            window = scenes.flatMap { $0.windows }.first(where: { $0.isKeyWindow })
+        }
+        if window == nil {
+            window = scenes.flatMap { $0.windows }.first
+        }
+        guard var top = window?.rootViewController else { return nil }
+        while let presented = top.presentedViewController {
+            if presented is UIAlertController { return nil }
+            if presented is UIDocumentPickerViewController { return nil }
+            top = presented
+        }
+        return top
     }
 }

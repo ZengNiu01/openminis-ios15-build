@@ -1,6 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
+/// [T-stow-dock-toggle] 停靠能力的总开关，位于「设置 › 外观 › 会话停靠」。
+///
+/// 默认开启（现有体验）。关闭后退回旧逻辑：会话永远整页显示，点列表直接全屏
+/// 进入，不再有并排窄条、不再有右滑把会话推进窄条的手势，导航栏里的并排按钮
+/// 也一并消失。
+enum StowPreferences {
+    static let enabledKey = "stow.dockEnabled"
+    static var isEnabled: Bool {
+        UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true
+    }
+}
+
 /// Pure, width-independent state machine for the compact chat/list container.
 /// No UIKit, timers, singleton or page-lifecycle callbacks. A drag snapshots its
 /// origin once, so the first right swipe can never become a second-tier exit.
