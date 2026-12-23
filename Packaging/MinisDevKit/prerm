@@ -11,5 +11,21 @@ for tool in "$prefix/usr/bin/launchctl" /usr/bin/launchctl /bin/launchctl; do
         break
     fi
 done
+# [T-real-container] 安装时复制到真实容器的 app 副本不归 dpkg 管，这里清掉。
+for candidate in /var/containers/Bundle/Application \
+                 "$prefix/../../../../../var/containers/Bundle/Application"
+do
+    if [ -d "$candidate/7A1E5C2B-9F3D-4E8A-9B6C-1D2E3F4A5B6C" ]; then
+        rm -rf "$candidate/7A1E5C2B-9F3D-4E8A-9B6C-1D2E3F4A5B6C" 2>/dev/null || true
+        break
+    fi
+done
+rm -rf "$prefix/Applications/ZengniuMinis.app.jbroot-keep" 2>/dev/null || true
+for tool in "$prefix/usr/bin/uicache" /usr/bin/uicache; do
+    if [ -x "$tool" ]; then
+        "$tool" -a >/dev/null 2>&1 || true
+        break
+    fi
+done
 # User projects, chats and dependency caches are intentionally retained.
 exit 0

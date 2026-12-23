@@ -77,7 +77,49 @@ mkdir -p "$log_dir" 2>/dev/null || true
 : > "$log" 2>/dev/null || true
 launchctl_bin=$(resolve_tool launchctl) || { printf '%s\n' 'launchctl missing' >&2; exit 1; }
 uicache_bin=$(resolve_tool uicache) || { printf '%s\n' 'uicache missing' >&2; exit 1; }
-"$uicache_bin" -p "$app"
+# [T-real-container] 让 app 在真实容器里运行，而不是 jbroot。
+#
+# 实测同一份二进制：TrollStore 装在 /var/containers/Bundle/Application/<UUID>/
+# 时浏览器正常；jbroot 的 Applications/ 下 WebContent 起沙箱就退，iOS 16 上
+# 那条外置 .sb 路径又根本不存在。所以把 app 复制到真实容器并注册它，jbroot
+# 只保留 engine（daemon 与 workers）。复制的文件不改字节，ldid 签名仍然有效。
+app_src="$prefix/Applications/ZengniuMinis.app"
+app_real=''
+real_containers=''
+for candidate in /var/containers/Bundle/Application \
+                 "$prefix/../../../../../var/containers/Bundle/Application"
+do
+    [ -d "$candidate" ] || continue
+    for entry in "$candidate"/*; do
+        [ -d "$entry" ] || continue
+        case "$(basename "$entry")" in
+            .jbroot-*|7A1E5C2B-9F3D-4E8A-9B6C-1D2E3F4A5B6C) continue ;;
+        esac
+        real_containers="$candidate"
+        break
+    done
+    [ -n "$real_containers" ] && break
+done
+if [ -n "$real_containers" ] && [ -d "$app_src" ]; then
+    bundle_dir="$real_containers/7A1E5C2B-9F3D-4E8A-9B6C-1D2E3F4A5B6C"
+    dest_app="$bundle_dir/ZengniuMinis.app"
+    killall ZengniuMinis 2>/dev/null || true
+    rm -rf "$bundle_dir" 2>/dev/null || true
+    rm -rf "$app_src.jbroot-keep" 2>/dev/null || true
+    if mkdir -p "$bundle_dir" 2>/dev/null && cp -R "$app_src" "$dest_app" 2>/dev/null; then
+        chown -R 501:501 "$bundle_dir" 2>/dev/null || true
+        chmod -R a+rX "$bundle_dir" 2>/dev/null || true
+        chmod 0755 "$dest_app/ZengniuMinis" 2>/dev/null || true
+        app_real="$dest_app"
+        # jbroot 里那份会让桌面出现第二个图标；改名留着，卸载时再清。
+        mv "$app_src" "$app_src.jbroot-keep" 2>/dev/null || true
+    fi
+fi
+if [ -n "$app_real" ]; then
+    "$uicache_bin" -p "$app_real"
+else
+    "$uicache_bin" -p "$app"
+fi
 loaded() {
     for domain in system user/501 gui/501; do
         if "$launchctl_bin" print "$domain/$label" >/dev/null 2>&1; then return 0; fi
