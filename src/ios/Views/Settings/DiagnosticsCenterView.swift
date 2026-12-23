@@ -391,6 +391,10 @@ final class NativeEngineDiagnosticsModel: ObservableObject {
     func collect() async {
         isCollecting = true
         defer { isCollecting = false }
+        // [T-engine-diag] 先主动跑一次自启动，再问 hello：这样「没找到 daemon /
+        // 起来就退 / 活着但没注册」的结论一定会落到 diagnosticSummary 里，随诊断
+        // 一起导出，不用猜用户有没有触发过开发操作。
+        _ = await NativeEngineBootstrap.ensureRunning()
         hello = await probe(operation: "hello")
         toolchain = await probe(operation: "toolchainStatus")
 
