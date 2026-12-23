@@ -23,21 +23,32 @@ enum NativeEngineBootstrap {
     private static func record(_ message: String) {
         let line = "[EngineBootstrap] \(ISO8601DateFormatter().string(from: Date())) \(message)"
         diagnosticLock.lock()
-        diagnosticSummary = String((diagnosticSummary == "尚未尝试启动" ? "" : diagnosticSummary + "\\n") + line.suffix(1200))
-        // Keep only the most recent diagnostic lines, including failed path scans.
-        let lines = diagnosticSummary.components(separatedBy: "\\n")
-        if lines.count > 12 { diagnosticSummary = lines.suffix(12).joined(separator: "\\n") }
+        if diagnosticSummary == "尚未尝试启动" {
+            diagnosticSummary = line
+        } else {
+            diagnosticSummary += "\n" + line
+        }
+        // 只保留最近 12 行，包含路径扫描失败的记录。
+        var kept = diagnosticSummary.components(separatedBy: "\n")
+        if kept.count > 12 { kept = Array(kept.suffix(12)) }
+        diagnosticSummary = kept.joined(separator: "\n")
         diagnosticLock.unlock()
-        NSLog("%s", line)
+        NSLog("%@", line)
 
-        // App-container log is always writable even when jbroot /Documents is not visible.
+        // 写进 App 自己的容器：jbroot 下的 Documents 未必对当前进程可见。
         if let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first {
             let url = library.appendingPathComponent("Logs/NativeEngineBootstrap.log")
-            try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-            if !FileManager.default.fileExists(atPath: url.path) { FileManager.default.createFile(atPath: url.path, contents: nil) }
+            try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
+                                                     withIntermediateDirectories: true)
+            if !FileManager.default.fileExists(atPath: url.path) {
+                FileManager.default.createFile(atPath: url.path, contents: nil)
+            }
             if let handle = try? FileHandle(forWritingTo: url) {
                 defer { try? handle.close() }
-                do { try handle.seekToEnd(); try handle.write(contentsOf: Data((line + "\\n").utf8)) } catch { }
+                do {
+                    try handle.seekToEnd()
+                    try handle.write(contentsOf: Data((line + "\n").utf8))
+                } catch { }
             }
         }
     }
