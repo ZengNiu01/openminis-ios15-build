@@ -93,6 +93,7 @@ enum WebKitProfileRepair {
         }
         // 完整明细写进 Library/Logs/WebKitProfileRepair.txt，诊断包会带上；
         // 探针那一行只留摘要，够判断"补没补上、卡在哪一步"。
+        detail.append(xpcSandboxHint(jbroot: jbroot))
         writeDetail(detail.joined(separator: "\n"))
         let summary = "候选 \(files.count) · 已存在 \(skipped) · 已补 \(copied.count) · 失败 \(failed.count)"
         if copied.isEmpty, skipped == 0, let first = failed.first {
@@ -141,6 +142,38 @@ enum WebKitProfileRepair {
         }
         var seen = Set<String>()
         return out.filter { seen.insert($0).inserted }
+    }
+
+    /// WebContent 的 XPC bundle 里 Info.plist 的沙箱相关键：iOS 16 可能不读外部
+    /// `.sb`，而是把 profile 名写在 XPCService/SandboxProfile 上。读出来放进诊断，
+    /// 比继续猜路径有用。
+    private static func xpcSandboxHint(jbroot: String) -> String {
+        let bundles = [
+            "/System/Library/Frameworks/WebKit.framework/XPCServices/com.apple.WebKit.WebContent.xpc/Info.plist",
+            "/System/Cryptexes/App/System/Library/Frameworks/WebKit.framework/XPCServices/com.apple.WebKit.WebContent.xpc/Info.plist",
+            "/System/Cryptexes/OS/System/Library/Frameworks/WebKit.framework/XPCServices/com.apple.WebKit.WebContent.xpc/Info.plist",
+            "/private/preboot/Cryptexes/OS/System/Library/Frameworks/WebKit.framework/XPCServices/com.apple.WebKit.WebContent.xpc/Info.plist",
+            "/private/preboot/Cryptexes/App/System/Library/Frameworks/WebKit.framework/XPCServices/com.apple.WebKit.WebContent.xpc/Info.plist",
+        ]
+        for rel in bundles {
+            guard let path = firstExistingFile(rel, jbroot: jbroot),
+                  FileManager.default.isReadableFile(atPath: path),
+                  let data = FileManager.default.contents(atPath: path),
+                  let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+            else { continue }
+            let keys = plist.keys.sorted().joined(separator: ",")
+            var sandboxBits: [String] = []
+            for (key, value) in plist where key.lowercased().contains("sandbox") || key.lowercased().contains("profile") {
+                sandboxBits.append("\(key)=\(value)")
+            }
+            if let xpc = plist["XPCService"] as? [String: Any] {
+                for (key, value) in xpc where key.lowercased().contains("sandbox") || key.lowercased().contains("profile") || key.lowercased().contains("environment") {
+                    sandboxBits.append("XPCService.\(key)=\(value)")
+                }
+            }
+            return "WebContent.xpc Info.plist（\(rel)）keys=\(keys)；沙箱键：\(sandboxBits.isEmpty ? "无" : sandboxBits.joined(separator: " | "))"
+        }
+        return "WebContent.xpc Info.plist 未找到（试了 \(bundles.count) 个位置）"
     }
 
     /// 目录下递归找 `.sb`，返回相对该目录的路径（以 "/" 开头）。
