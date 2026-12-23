@@ -15,6 +15,42 @@ extension AIChatViewModel {
     var totalToolCount: Int {
         messages.filter { $0.role == .assistant }.reduce(0) { $0 + $1.blocks.filter { $0.toolStatus != nil }.count }
     }
+    /// [T-compact-turn-limit] 自动压缩用的计数口径：本段内模型回复的轮次。
+    ///
+    /// 用 assistant 消息数而不是工具块数，是因为 Codex / ChatGPT 后端按
+    /// 「模型回复轮次」统计并在第 100 轮直接停会话；工具块数与它不是同一口径，
+    /// 会导致本地阈值永远晚于服务端上限。
+    ///
+    /// 只数最近一次压缩分隔线之后的轮次：压缩后旧回复仍留在会话里（请求侧由
+    /// 摘要替代），而服务端也因为摘要成为新的首条用户消息、会话标识变化而
+    /// 归零。两边口径一致，压缩后不会立刻又满。
+    var modelReplyTurnCount: Int {
+        var start = messages.startIndex
+        if let divider = messages.lastIndex(where: { $0.role == .compactDivider }) {
+            start = messages.index(after: divider)
+        }
+        guard start < messages.endIndex else { return 0 }
+        return messages[start...].reduce(0) { $0 + ($1.role == .assistant ? 1 : 0) }
+    }
+    /// 被压缩进历史、界面上已折叠的轮次仍计入服务端统计，所以上面不再排除
+    /// `isCompactedHistory`。这里显式保留一个带说明的别名，避免调用方误用
+    /// 只统计活跃轮次。
+    var serverTurnCount: Int { modelReplyTurnCount }
+
+    /// [T-compact-turn-limit] 当前模型是否受 Codex / ChatGPT 后端 100 轮限制。
+    ///
+    /// 判定口径与 OpenAIProvider 选择 Codex 端点时一致：OpenAI 家族的 OAuth
+    /// 凭证、没有自定义 base —— 那正是 `chatgpt.com/backend-api/codex/responses`
+    /// 这条路径。第三方 Responses 兼容端点没有这个上限，不能被误钳。
+    static func isCodexLimitedModel(_ entry: ModelEntry) -> Bool {
+        let store = ProviderConfigStore.shared
+        guard let instance = store.instance(for: entry.providerInstanceId) else { return false }
+        guard instance.credentialType == .oauth, instance.customBaseURL == nil else { return false }
+        switch instance.providerType {
+        case .openAI, .openAIResponses: return true
+        default: return false
+        }
+    }
     /// Persist per-session so reopening a failed conversation cannot re-arm a tight loop.
     var toolCountAutomaticCompactionSuppressed: Bool {
         get {
@@ -87,11 +123,16 @@ extension AIChatViewModel {
         canResume = true
         resume()
     }
+    /// [T-compact-per-session] 设置的作用范围。会话已有 id 用它；草稿用 draftId；
+    /// 都还没有时用固定占位，保证同一个未保存会话内部一致。
+    var automationScope: String { sessionId ?? draftId ?? "unsaved" }
+
     func setToolAutomationMode(_ mode: ToolCountAutomationMode) {
         resetToolCountCompactionSuppression()
         toolAutomationMode = mode
-        UserDefaults.standard.set(mode.rawValue, forKey: "toolAutomation.defaultMode")
-        if let sessionId { UserDefaults.standard.set(mode.rawValue, forKey: "toolAutomation.mode.\(sessionId)") }
+        // 只写本会话的键，不写全局默认：改设置不影响其它会话，新会话从关闭开始。
+        UserDefaults.standard.set(mode.rawValue,
+                                  forKey: ToolCountAutomationMode.modeKey(scope: automationScope))
         if mode == .off { toolContinuationPending = false }
     }
     func requestToolContinuation() {
@@ -117,8 +158,13 @@ extension AIChatViewModel {
     /// Tool count is a convenience threshold, not a context-capacity limit. A failed
     /// optional summary keeps this loop/history intact; the normal context guard still applies.
     func compactToolCountBoundaryIfNeeded() async throws -> Bool {
+        // [T-compact-turn-limit] 阈值按模型回复轮次判断；模型带 100 轮服务端上限时
+        // 使用被钳制后的安全值（85），否则服务端会先停会话。
+        let codexLimit = resolveCurrentEntry().map(Self.isCodexLimitedModel) ?? false
+        let threshold = toolAutomationMode.effectiveThreshold(scope: automationScope, codexTurnLimitApplies: codexLimit)
         guard !isCompacting, !toolContinuationBusy, !isHelper,
-              toolCountManualCompactPending || toolContinuationPending || (!toolCountAutomaticCompactionSuppressed && (toolAutomationMode.threshold.map { activeToolPreviewCount >= $0 } ?? false))
+              toolCountManualCompactPending || toolContinuationPending
+                || (!toolCountAutomaticCompactionSuppressed && (threshold.map { serverTurnCount >= $0 } ?? false))
         else { return false }
         try Task.checkCancellation()
         if userDidCancel { throw CancellationError() }
@@ -137,7 +183,7 @@ extension AIChatViewModel {
         if userDidCancel || lastCompactAttemptWasCancelled { throw CancellationError() }
         guard cachedLatestMarker?.id != before else {
             toolCountAutomaticCompactionSuppressed = true
-            toolCountCompactionSkipNotice = "工具次数压缩未完成，已跳过本会话的后续自动压缩，自动继续当前任务。自动模式保持为「\(mode.title)」。可手动压缩或重新选择自动模式后重试。\n\n诊断详情：\n" +
+            toolCountCompactionSkipNotice = "工具次数压缩未完成，已跳过本会话的后续自动压缩，自动继续当前任务。自动模式保持为「\(mode.title(scope: automationScope))」。可手动压缩或重新选择自动模式后重试。\n\n诊断详情：\n" +
                 (lastCompactAttemptDiagnostic ?? "摘要标记未更新；原有会话历史和已执行工具保持不变。")
             preserveToolCountCompactionDiagnostic()
             // The failed loading/status row belongs to this optional attempt, not
@@ -161,7 +207,7 @@ extension AIChatViewModel {
                 Text("自动").foregroundStyle(vm.toolAutomationMode != .off ? Color.orange : ChatColors.secondaryText)
             }
             .disabled(vm.isCompacting || vm.toolContinuationBusy)
-            .accessibilityLabel("自动处理：" + vm.toolAutomationMode.title)
+            .accessibilityLabel("自动处理：" + vm.toolAutomationMode.title(scope: vm.automationScope))
             .sheet(isPresented: $showModes) {
                 MinisNavigationStack { ToolAutomationModeSheet(vm: vm) }
             }
@@ -184,6 +230,8 @@ extension AIChatViewModel {
     // [T-tool-compact-custom] 自定义轮数的输入状态。
     @State private var customText = ""
     @FocusState private var customFocused: Bool
+    /// [T-compact-auto-execute] 橙色提示里的「自动执行」确认。
+    @State private var confirmingAutoExecute = false
 
     var body: some View {
         List {
@@ -200,24 +248,46 @@ extension AIChatViewModel {
                 ForEach(ToolCountAutomationMode.allCases.filter { $0.continuesInNewSession }, id: \.rawValue) { row($0) }
             }
             Section {
-                Text("当前工具栏总数：\(vm.activeToolPreviewCount)。所有次数和轮次均按工具栏右侧分母判断；左侧仅是正在查看第几个工具。达到或超过阈值后，等待当前工具批次结束再压缩，避免中断正在执行的操作。")
+                Text("当前会话模型已回复 \(vm.serverTurnCount) 轮（上限 \(ToolCountAutomationMode.codexServerTurnLimit) 轮）。所有档位都按模型回复轮次计算，达到阈值后等当前工具批次结束再压缩，避免中断正在执行的操作。")
                     .font(.footnote).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if let entry = vm.resolveCurrentEntry(),
+                   AIChatViewModel.isCodexLimitedModel(entry),
+                   vm.toolAutomationMode.isAboveCodexServerLimit(scope: vm.automationScope, codexTurnLimitApplies: true) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("提示：当前模型走 ChatGPT/Codex 服务端，同一会话约 \(ToolCountAutomationMode.codexServerTurnLimit) 轮后会被服务端停止。你设置的轮次高于这个值，仍按你的设置执行；如需留余量，可改成 \(ToolCountAutomationMode.codexSafeTurnThreshold) 或更低。")
+                            .font(.footnote).foregroundStyle(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button("自动执行") { confirmingAutoExecute = true }
+                            .font(.footnote.weight(.semibold))
+                            .buttonStyle(.borderless)
+                            .disabled(vm.isCompacting || vm.toolContinuationBusy)
+                    }
+                }
                 Button("新会话续接") { vm.requestToolContinuation(); dismiss() }
                     .disabled(vm.toolContinuationBusy || vm.isCompacting)
             }
         }
         .navigationTitle("自动压缩与续接")
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("完成") { dismiss() } } }
-        .onAppear { customText = "\(ToolCountAutomationMode.customThreshold)" }
+        .onAppear { customText = "\(ToolCountAutomationMode.customThreshold(scope: vm.automationScope))" }
         .onChange(of: customText) { text in sanitize(text) }
+        .alert("是否自动帮你执行？", isPresented: $confirmingAutoExecute) {
+            Button("自动执行") {
+                // 本会话改为每 85 轮自动压缩：在服务端 100 轮上限前留出摘要与后续回复的余量。
+                vm.setToolAutomationMode(.compact85)
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("将在本会话每 \(ToolCountAutomationMode.codexSafeTurnThreshold) 轮模型回复后自动压缩一次，避免被服务端 \(ToolCountAutomationMode.codexServerTurnLimit) 轮上限提前停掉。只影响当前会话。")
+        }
         .onChange(of: customFocused) { focused in
             guard !focused else { return }
             // 失焦时把越界或空值收回到合法区间，避免留下"5"这种半截输入。
             let value = Int(customText) ?? ToolCountAutomationMode.customDefault
             let clamped = min(ToolCountAutomationMode.customRange.upperBound,
                               max(ToolCountAutomationMode.customRange.lowerBound, value))
-            ToolCountAutomationMode.customThreshold = clamped
+            ToolCountAutomationMode.setCustomThreshold(clamped, scope: vm.automationScope)
             customText = "\(clamped)"
         }
     }
@@ -230,7 +300,7 @@ extension AIChatViewModel {
         let clamped = min(ToolCountAutomationMode.customRange.upperBound,
                           max(ToolCountAutomationMode.customRange.lowerBound, value))
         if clamped != value { customText = "\(clamped)" }
-        ToolCountAutomationMode.customThreshold = clamped
+        ToolCountAutomationMode.setCustomThreshold(clamped, scope: vm.automationScope)
     }
 
     /// 点这一行会把当前会话切到自定义档，再展开键盘。
@@ -251,8 +321,8 @@ extension AIChatViewModel {
                 }
             }
             Text(vm.toolAutomationMode == .custom
-                 ? "当前生效：每 \(ToolCountAutomationMode.customThreshold) 次自动压缩"
-                 : "输入数字即可切到自定义（\(ToolCountAutomationMode.customRange.lowerBound)–\(ToolCountAutomationMode.customRange.upperBound)）")
+                 ? "当前生效：每 \(ToolCountAutomationMode.customThreshold(scope: vm.automationScope)) 轮自动压缩"
+                 : "输入数字即切换到自定义（\(ToolCountAutomationMode.customRange.lowerBound)–\(ToolCountAutomationMode.customRange.upperBound) 轮）")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -261,6 +331,11 @@ extension AIChatViewModel {
         .onTapGesture {
             if vm.toolAutomationMode != .custom { vm.setToolAutomationMode(.custom) }
             customFocused = true
+        }
+        // 直接点输入框时容器的手势不一定触发；用焦点变化兜底，保证“一输入就切到自定义”。
+        .onChange(of: customFocused) { focused in
+            guard focused, vm.toolAutomationMode != .custom else { return }
+            vm.setToolAutomationMode(.custom)
         }
         .disabled(vm.isCompacting || vm.toolContinuationBusy)
     }
@@ -271,7 +346,7 @@ extension AIChatViewModel {
         } label: {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(mode.title).font(.body).foregroundStyle(.primary)
+                    Text(mode.title(scope: vm.automationScope)).font(.body).foregroundStyle(.primary)
                     Text(mode.detail).font(.caption).foregroundStyle(.secondary)
                         .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
                 }
@@ -280,7 +355,7 @@ extension AIChatViewModel {
             }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
         }
         .disabled(vm.isCompacting || vm.toolContinuationBusy)
-        .accessibilityLabel(mode.title + "。" + mode.detail)
+        .accessibilityLabel(mode.title(scope: vm.automationScope) + "。" + mode.detail)
         .accessibilityValue(vm.toolAutomationMode == mode ? "已选中" : "未选中")
     }
 }

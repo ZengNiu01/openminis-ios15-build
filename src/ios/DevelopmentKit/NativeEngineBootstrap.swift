@@ -15,8 +15,32 @@ import ApelinCore
 /// app 退出后仍然存活。
 enum NativeEngineBootstrap {
     private static let spawnLock = NSLock()
+    private static let diagnosticLock = NSLock()
     private static var lastSpawnAt = Date.distantPast
     private static let respawnCooldown: TimeInterval = 6
+    private(set) static var diagnosticSummary = "尚未尝试启动"
+
+    private static func record(_ message: String) {
+        let line = "[EngineBootstrap] \(ISO8601DateFormatter().string(from: Date())) \(message)"
+        diagnosticLock.lock()
+        diagnosticSummary = String((diagnosticSummary == "尚未尝试启动" ? "" : diagnosticSummary + "\\n") + line.suffix(1200))
+        // Keep only the most recent diagnostic lines, including failed path scans.
+        let lines = diagnosticSummary.components(separatedBy: "\\n")
+        if lines.count > 12 { diagnosticSummary = lines.suffix(12).joined(separator: "\\n") }
+        diagnosticLock.unlock()
+        NSLog("%s", line)
+
+        // App-container log is always writable even when jbroot /Documents is not visible.
+        if let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first {
+            let url = library.appendingPathComponent("Logs/NativeEngineBootstrap.log")
+            try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            if !FileManager.default.fileExists(atPath: url.path) { FileManager.default.createFile(atPath: url.path, contents: nil) }
+            if let handle = try? FileHandle(forWritingTo: url) {
+                defer { try? handle.close() }
+                do { try handle.seekToEnd(); try handle.write(contentsOf: Data((line + "\\n").utf8)) } catch { }
+            }
+        }
+    }
 
     /// 确保 daemon 在跑；能 `hello` 就算成功。返回是否可用。
     static func ensureRunning() async -> Bool {
@@ -53,29 +77,40 @@ enum NativeEngineBootstrap {
         lastSpawnAt = now
         spawnLock.unlock()
 
-        guard let path = locateDaemon() else {
-            NSLog("[EngineBootstrap] daemon not found on any known path")
+        let searched = daemonCandidates()
+        guard let path = searched.first(where: { FileManager.default.isExecutableFile(atPath: $0) }) else {
+            record("未找到可执行的 daemon。已检查：\n" + searched.joined(separator: "\n"))
             return false
         }
         let ok = spawn(path: path)
-        NSLog("[EngineBootstrap] spawn %@ -> %@", path, ok ? "ok" : "failed")
+        record("posix_spawn \(path) -> \(ok ? "ok" : "failed")")
         return ok
     }
 
-    /// 候选顺序：app bundle 内（若曾复制进去）→ jbroot → 真实根。
-    static func locateDaemon() -> String? {
+    /// 候选顺序：app bundle 内 → 每个 .jbroot-* → 真实根。
+    /// 返回值不做存在性过滤，诊断里要能看到"查过哪些位置"。
+    static func daemonCandidates() -> [String] {
         let suffix = "/usr/libexec/zengniu-minis-devkitd"
         var candidates: [String] = [Bundle.main.bundlePath + suffix]
         let fm = FileManager.default
-        for root in ["/var/containers/Bundle/Application", "/private/var/containers/Bundle/Application"] {
+        for root in ["/var/containers/Bundle/Application", "/private/var/containers/Bundle/Application",
+                     "/var/mobile/Containers/Bundle/Application"] {
             let base = URL(fileURLWithPath: root, isDirectory: true)
-            for entry in (try? fm.contentsOfDirectory(at: base, includingPropertiesForKeys: nil)) ?? []
-            where entry.lastPathComponent.hasPrefix(".jbroot-") {
+            let entries = (try? fm.contentsOfDirectory(at: base, includingPropertiesForKeys: nil)) ?? []
+            for entry in entries where entry.lastPathComponent.hasPrefix(".jbroot-") {
                 candidates.append(entry.path + suffix)
             }
         }
         candidates.append(suffix)
-        return candidates.first { FileManager.default.isExecutableFile(atPath: $0) }
+        // rootless（/var/jb）与 roothide 之外的历史布局，一并探测，诊断里能看到查过哪些位置。
+        candidates.append("/var/jb" + suffix)
+        candidates.append("/var/jb/usr/libexec/zengniu-minis-devkitd")
+        return candidates
+    }
+
+    /// 兼容旧调用：返回第一个可执行候选。
+    static func locateDaemon() -> String? {
+        daemonCandidates().first { FileManager.default.isExecutableFile(atPath: $0) }
     }
 
     private static func spawn(path: String) -> Bool {
@@ -112,9 +147,10 @@ enum NativeEngineBootstrap {
             }
         }
         guard result == 0 else {
-            NSLog("[EngineBootstrap] posix_spawn errno=%d (%s)", result, strerror(result))
+            record("posix_spawn 失败 errno=\(result) \(String(cString: strerror(result)))")
             return false
         }
+        record("daemon 已启动 pid=\(pid)")
         return pid > 0
     }
 }

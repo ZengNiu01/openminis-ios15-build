@@ -1363,7 +1363,26 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     @Published var compactProgressCompleted = 0
     @Published var compactProgressPhase = "正在准备压缩…"
     @Published var compactProgressCommitted = false
+    /// [T-compact-duration] Start-to-finish wall clock, including DB prep, summary
+    /// generation, segment retries and marker persistence. The last successful
+    /// run per session becomes the next run's initial ETA.
+    @Published var compactStartedAt: TimeInterval?
+    @Published var compactExpectedDuration: TimeInterval?
+    @Published var compactLastDuration: TimeInterval?
+    @Published var compactElapsedSeconds: Int = 0
     var compactProgressRemaining: Int { max(0, compactProgressTotal - compactProgressCompleted) }
+    var compactTimingText: String {
+        let elapsed = max(0, compactElapsedSeconds)
+        let elapsedText = Self.compactClock(elapsed)
+        if let expected = compactExpectedDuration {
+            let remaining = max(0, Int(ceil(expected)) - elapsed)
+            return "已用 \(elapsedText) · 预计剩余 \(Self.compactClock(remaining))"
+        }
+        return "已用 \(elapsedText)"
+    }
+    static func compactClock(_ seconds: Int) -> String {
+        String(format: "%d:%02d", seconds / 60, seconds % 60)
+    }
     var compactProgressFraction: Double {
         guard compactProgressTotal > 0 else { return 0 }
         // Successful summary entries plus one real persistence step.
@@ -1606,6 +1625,19 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             if sessionId != oldValue {
                 if oldValue == nil, let sid = sessionId {
                     ChatExecutionControl.shared.migrate(from: "execution-draft-\(vmInstanceId)", to: sid)
+                    // [T-compact-per-session] 草稿期（draftId / unsaved）设置的档位要带到
+                    // 真正落库的会话，否则第一次发送后设置就丢了。只在"从无到有"时搬，
+                    // 不把别的会话的设定复制过来。
+                    let previousScope = draftId ?? "unsaved"
+                    if UserDefaults.standard.string(forKey: ToolCountAutomationMode.modeKey(scope: sid)) == nil,
+                       let previousRaw = UserDefaults.standard.string(forKey: ToolCountAutomationMode.modeKey(scope: previousScope)),
+                       let previous = ToolCountAutomationMode(rawValue: previousRaw) {
+                        UserDefaults.standard.set(previousRaw, forKey: ToolCountAutomationMode.modeKey(scope: sid))
+                        if previous == .custom {
+                            ToolCountAutomationMode.setCustomThreshold(
+                                ToolCountAutomationMode.customThreshold(scope: previousScope), scope: sid)
+                        }
+                    }
                 }
                 toolAutomationMode = ToolCountAutomationMode.stored(sessionID: sessionId)
                 toolAutomationCountBase = 0

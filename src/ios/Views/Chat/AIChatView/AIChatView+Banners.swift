@@ -88,7 +88,11 @@ extension AIChatView {
                 VStack(alignment: .leading, spacing: 5) {
                     HStack(spacing: 8) { ProgressView(); Text(vm.toolContinuationBusy ? "正在整理续接上下文…" : "正在压缩…").font(.system(size: 12)); Spacer()
                         if vm.isCompacting {
-                            Text("\(vm.compactSummaryCharacters) 字符").font(.system(size: 11)).monospacedDigit()
+                            Text(vm.compactTimingText)
+                                .font(.system(size: 10, weight: .medium))
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                            Text("\(vm.compactSummaryCharacters) 字符").font(.system(size: 10)).monospacedDigit()
                         }
                     }
                     if vm.isCompacting {

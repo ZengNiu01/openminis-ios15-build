@@ -403,6 +403,15 @@ final class NativeEngineDiagnosticsModel: ObservableObject {
         r.lines.append("toolchainStatus：\(toolchain?.ok == true ? "成功" : "失败")")
         if let toolchain { r.lines.append(toolchain.text) }
         r.lines.append("")
+        r.lines.append("— 自启动尝试 —")
+        r.lines.append(contentsOf: NativeEngineBootstrap.diagnosticSummary.components(separatedBy: "\n"))
+        let candidates = NativeEngineBootstrap.daemonCandidates()
+        r.lines.append("候选 daemon 路径（共 \(candidates.count) 个）：")
+        r.lines.append(contentsOf: candidates.prefix(6).map { path in
+            let exists = FileManager.default.isExecutableFile(atPath: path)
+            return "  · \(path) [\(exists ? "可执行" : "不存在/不可执行")]"
+        })
+        r.lines.append("")
         r.lines.append("— 最近原生引擎日志 —")
         let lines = recentLogLines(matching: ["apelind", "Apelin", "backendUnavailable", "transportDisconnected", "MinisDev", "原生引擎"])
         r.lines.append(contentsOf: lines.isEmpty ? ["最近日志中没有原生引擎记录。"] : lines)

@@ -1045,6 +1045,7 @@ extension AIChatViewModel {
         lastCompactAttemptDiagnostic = "压缩未提交：没有可压缩的有效边界或持久化历史。"
         lastCompactAttemptWasCancelled = false
         guard let sessionId else { return }
+        let compactWallStartedAt = ProcessInfo.processInfo.systemUptime
         // [T-ios-compact-model-fallback] Per-RUN state: a model that was out of
         // quota an hour ago may be fine now, so the burn list must not persist
         // across compactions. `isCompacting` above makes runs non-overlapping,
@@ -1082,9 +1083,21 @@ extension AIChatViewModel {
         // the marker, but we still need to locate the boundary in agentHistory to
         // size the compacted range.
         let allRaw = await ChatStore.shared.loadMessages(sessionId: sessionId)
+        // [T-compact-raw-index] Several marker-resolution steps below used
+        // first(where:) / contains(where:) over allRaw inside a history walk.
+        // For a long conversation that was O(history × DB rows). Build the
+        // lookups once so compaction remains linear after the LLM returns.
+        var rawBySortOrder: [Int: RawMessage] = [:]
+        var rawByID: [String: RawMessage] = [:]
+        rawBySortOrder.reserveCapacity(allRaw.count)
+        rawByID.reserveCapacity(allRaw.count)
+        for raw in allRaw {
+            rawBySortOrder[raw.sortOrder] = raw
+            rawByID[raw.id] = raw
+        }
         var firstKeptMessageId: String? = nil
         if let bso = boundaryUIMsg.sourceSortOrder,
-           let rawMsg = allRaw.first(where: { $0.sortOrder == bso }) {
+           let rawMsg = rawBySortOrder[bso] {
             firstKeptMessageId = rawMsg.id
         }
 
@@ -1175,7 +1188,33 @@ extension AIChatViewModel {
         compactProgressCompleted = 0
         compactProgressCommitted = false
         compactProgressPhase = "正在准备本次新增历史…"
+        let compactTimerStartedAt = compactWallStartedAt
+        let durationKey = "compact.duration.last.\(sessionId)"
+        let globalDurationKey = "compact.duration.last.global"
+        let storedDuration = UserDefaults.standard.double(forKey: durationKey)
+        let previousDuration = storedDuration > 0
+            ? storedDuration
+            : UserDefaults.standard.double(forKey: globalDurationKey)
+        self.compactStartedAt = compactTimerStartedAt
+        self.compactExpectedDuration = previousDuration > 0 ? previousDuration : nil
+        self.compactLastDuration = previousDuration > 0 ? previousDuration : nil
+        self.compactElapsedSeconds = 0
         isCompacting = true
+        let compactTimer = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                do { try await Task.sleep(nanoseconds: 1_000_000_000) } catch { return }
+                guard let self, self.isCompacting, self.compactStartedAt == compactTimerStartedAt else { return }
+                let elapsed = max(0, ProcessInfo.processInfo.systemUptime - compactTimerStartedAt)
+                self.compactElapsedSeconds = Int(elapsed)
+                // A measured previous duration is a baseline, not a deadline.
+                // Once elapsed, add a 25% extension (at least 10s) and keep
+                // adapting in chunks until this run really finishes.
+                if let expected = self.compactExpectedDuration, Double(elapsed) >= expected {
+                    let addedTime = max(10, (self.compactLastDuration ?? expected) * 0.25)
+                    self.compactExpectedDuration = Double(elapsed) + addedTime
+                }
+            }
+        }
         let attentionSessionID = sessionId
         let compactAttentionID = UUID().uuidString
         SessionAttentionCenter.shared.publish(sessionID: attentionSessionID, kind: "compacting",
@@ -1212,12 +1251,27 @@ extension AIChatViewModel {
         messages.append(statusMsg)
 
         defer {
-            SessionAttentionCenter.shared.resolve(sessionID: attentionSessionID, kind: "compacting")
+            compactTimer.cancel()
+            let finishedAt = ProcessInfo.processInfo.systemUptime
+            let elapsed = max(0, finishedAt - compactTimerStartedAt)
+            self.compactElapsedSeconds = Int(ceil(elapsed))
             let success = compactProgressCommitted
+            if success {
+                // Keep a per-session baseline; only successful, persisted runs
+                // train the next ETA. Failed/cancelled runs are not estimates.
+                UserDefaults.standard.set(elapsed, forKey: durationKey)
+                UserDefaults.standard.set(elapsed, forKey: globalDurationKey)
+                self.compactLastDuration = elapsed
+                self.compactExpectedDuration = elapsed
+            }
+            self.compactStartedAt = nil
+            SessionAttentionCenter.shared.resolve(sessionID: attentionSessionID, kind: "compacting")
             SessionAttentionCenter.shared.publish(sessionID: attentionSessionID,
                 kind: success ? "compactComplete" : "compactFailed",
                 title: success ? "会话压缩已完成" : (lastCompactAttemptWasCancelled ? "会话压缩已取消" : "会话压缩未完成"),
-                message: success ? "摘要已保存，可继续当前会话。" : (lastCompactAttemptDiagnostic ?? "原会话进度已保留，请打开查看详情。"),
+                message: success
+                    ? "摘要已保存，可继续当前会话。本次用时 \(AIChatViewModel.compactClock(Int(ceil(elapsed))))。"
+                    : (lastCompactAttemptDiagnostic ?? "原会话进度已保留，请打开查看详情。"),
                 key: "compact-result-" + compactAttentionID)
             compactSummaryStreaming = false
             isProcessing = wasProcessingOnEntry
@@ -1375,7 +1429,7 @@ extension AIChatViewModel {
             }
             while i >= 0 {
                 if let id = agentHistory[i].dbMessageId,
-                   allRaw.contains(where: { $0.id == id }) {
+                   rawByID[id] != nil {
                     lcmIdResolved = id
                     lcmHistoryIdx = i
                     break
@@ -1459,7 +1513,7 @@ extension AIChatViewModel {
         // anchor row + everything before it become grayed history; everything
         // below stays active.
         let dividerInsertIdx: Int
-        if let lcmRaw = allRaw.first(where: { $0.id == lastCompactedMessageId }),
+        if let lcmRaw = rawByID[lastCompactedMessageId],
            let uiIdx = messages.firstIndex(where: { $0.sourceSortOrder == lcmRaw.sortOrder }) {
             dividerInsertIdx = uiIdx + 1
         } else if let bIdx = messages.firstIndex(where: { $0.id == chatMessageId }) {
