@@ -289,15 +289,12 @@ public enum ChatSurfacePreferences {
     }
 
     public static var hasCustomWallpaper: Bool {
-        let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("ChatAppearance", isDirectory: true)
-        return FileManager.default.fileExists(atPath: root.appendingPathComponent("background.original").path)
+        // [T-wallpaper-light-dark] 浅色、深色、旧单张任意一张存在都算有壁纸。
+        ChatWallpaperLibrary.hasAnyWallpaper
     }
 
     private static var dBackgroundOpacity: Double {
-        let defaults = UserDefaults.standard
-        guard defaults.object(forKey: "chat.background.opacity") != nil else { return 1 }
-        let value = defaults.double(forKey: "chat.background.opacity")
-        return value.isFinite ? min(1, max(0, value)) : 1
+        // 透明度跟着当前生效的外观走：浅色用浅色那条，深色用深色那条。
+        ChatWallpaperLibrary.currentOpacity
     }
 }

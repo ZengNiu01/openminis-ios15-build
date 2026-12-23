@@ -190,10 +190,13 @@ private struct SteppedSlider: View {
 }
 
 struct AppearanceSettingsView: View {
-    @State private var backgroundPhoto: MinisPhotoItem?
+    @State private var lightPhoto: MinisPhotoItem?
+    @State private var darkPhoto: MinisPhotoItem?
     @State private var backgroundError: String?
     @AppStorage("chat.background.revision") private var backgroundRevision = 0
-    @AppStorage("chat.background.opacity") private var backgroundOpacity = 1.0
+    // [T-wallpaper-light-dark] 浅色 / 深色两套壁纸各有自己的透明度。
+    @AppStorage(ChatWallpaperLibrary.lightOpacityKey) private var lightOpacity = 1.0
+    @AppStorage(ChatWallpaperLibrary.darkOpacityKey) private var darkOpacity = 1.0
     @AppStorage(ChatSurfacePreferences.statusStripStyleKey) private var statusStripStyle = ChatSurfacePreferences.StatusStripStyle.leather.rawValue
     @AppStorage(ChatSurfacePreferences.composerSurfaceModeKey) private var composerSurfaceMode = ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue
     @AppStorage(ChatSurfacePreferences.topSurfaceModeKey) private var topSurfaceMode = ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue
@@ -261,39 +264,75 @@ struct AppearanceSettingsView: View {
 
     var body: some View {
         List {
+            // [T-wallpaper-light-dark] 两套壁纸各自选图、各自调透明度。
             Section {
-                MinisPhotosPicker("从相册选择会话背景", selection: $backgroundPhoto, matching: .images)
+                MinisPhotosPicker("从相册选择浅色壁纸", selection: $lightPhoto, matching: .images)
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("背景透明度")
+                        Text("浅色壁纸透明度")
                         Spacer()
-                        Text("\(Int(min(1, max(0, backgroundOpacity)) * 100))%")
+                        Text("\(Int(min(1, max(0, lightOpacity)) * 100))%")
                             .monospacedDigit().foregroundStyle(.secondary)
                     }
-                    Slider(value: $backgroundOpacity, in: 0...1, step: 0.01)
-                        .accessibilityLabel("自定义会话背景透明度")
+                    Slider(value: $lightOpacity, in: 0...1, step: 0.01)
+                        .accessibilityLabel("浅色壁纸透明度")
                     Text("向左调低会露出聊天底色，让文字更清晰；不会修改背景原图。")
                         .font(.caption).foregroundStyle(.secondary)
-                    ChatPhotoBackgroundView().frame(height: 120)
+                    ChatPhotoBackgroundView(previewScheme: .light).frame(height: 120)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
-                Button("恢复默认会话背景") {
-                    do { try ChatPhotoBackground.remove(); backgroundError = nil }
+                Button("恢复默认浅色壁纸") {
+                    do { try ChatPhotoBackground.remove(.light); backgroundError = nil }
                     catch { backgroundError = error.localizedDescription }
                 }
                 if let backgroundError { Text(backgroundError).foregroundColor(.red) }
-            } header: { Text("自定义会话背景") } footer: {
-                Text("应用于所有会话，保留相册提供的原始图像数据；显示适配不会压缩保存的文件。")
+            } header: { Text("浅色壁纸") } footer: {
+                Text("浅色外观下所有会话的背景；保留相册提供的原始图像数据。没设置时沿用升级前的单张背景。")
             }
-            .onChange(of: backgroundPhoto) { item in
+            .onChange(of: lightPhoto) { item in
                 guard let item else { return }
                 Task { @MainActor in
                     do {
                         let data = try await item.loadData()
-                        try ChatPhotoBackground.save(data)
+                        try ChatPhotoBackground.save(data, as: .light)
                         backgroundError = nil
                     } catch { backgroundError = error.localizedDescription }
-                    backgroundPhoto = nil
+                    lightPhoto = nil
+                }
+            }
+
+            Section {
+                MinisPhotosPicker("从相册选择深色壁纸", selection: $darkPhoto, matching: .images)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("深色壁纸透明度")
+                        Spacer()
+                        Text("\(Int(min(1, max(0, darkOpacity)) * 100))%")
+                            .monospacedDigit().foregroundStyle(.secondary)
+                    }
+                    Slider(value: $darkOpacity, in: 0...1, step: 0.01)
+                        .accessibilityLabel("深色壁纸透明度")
+                    Text("深色壁纸与浅色壁纸互不影响，各自保存、各自调透明度。")
+                        .font(.caption).foregroundStyle(.secondary)
+                    ChatPhotoBackgroundView(previewScheme: .dark).frame(height: 120)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+                Button("恢复默认深色壁纸") {
+                    do { try ChatPhotoBackground.remove(.dark); backgroundError = nil }
+                    catch { backgroundError = error.localizedDescription }
+                }
+            } header: { Text("深色壁纸") } footer: {
+                Text("深色外观下所有会话的背景。没设置时沿用升级前的单张背景；两套都空则使用系统底色。")
+            }
+            .onChange(of: darkPhoto) { item in
+                guard let item else { return }
+                Task { @MainActor in
+                    do {
+                        let data = try await item.loadData()
+                        try ChatPhotoBackground.save(data, as: .dark)
+                        backgroundError = nil
+                    } catch { backgroundError = error.localizedDescription }
+                    darkPhoto = nil
                 }
             }
             Section {
@@ -663,27 +702,26 @@ private struct InteractivePopGestureDisabler: UIViewRepresentable {
 
 
 /// The persisted bytes are kept unchanged. Decoding here only serves display.
+/// [T-wallpaper-light-dark] 两套壁纸分开存，删除也只删自己那一套。
 @MainActor enum ChatPhotoBackground {
-    static var url: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("ChatAppearance", isDirectory: true).appendingPathComponent("background.original")
+    static func save(_ data: Data, as variant: ChatWallpaperLibrary.Variant) throws {
+        try ChatWallpaperLibrary.save(data, as: variant)
     }
-    static func save(_ data: Data) throws {
-        guard UIImage(data: data) != nil else { throw CocoaError(.fileReadCorruptFile) }
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try data.write(to: url, options: .atomic)
-        UserDefaults.standard.set(UserDefaults.standard.integer(forKey: "chat.background.revision") + 1, forKey: "chat.background.revision")
-    }
-    static func remove() throws {
-        if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
-        UserDefaults.standard.set(UserDefaults.standard.integer(forKey: "chat.background.revision") + 1, forKey: "chat.background.revision")
+    static func remove(_ variant: ChatWallpaperLibrary.Variant) throws {
+        try ChatWallpaperLibrary.remove(variant)
     }
 }
 
 struct ChatPhotoBackgroundView: View {
-    @AppStorage("chat.background.opacity") private var opacity = 1.0
-    @AppStorage("chat.background.revision") private var revision = 0
+    /// 设置页预览用：把这一格钉在指定外观上，避免"看浅色预览却是深色图"。
+    var previewScheme: ColorScheme? = nil
+    @Environment(\.colorScheme) private var environmentScheme
+    @AppStorage(ChatWallpaperLibrary.revisionKey) private var revision = 0
     @State private var image: UIImage?
+
+    private var scheme: ColorScheme { previewScheme ?? environmentScheme }
+    private var opacity: Double { ChatWallpaperLibrary.opacity(for: scheme) }
+
     var body: some View {
         GeometryReader { geometry in
             ZStack {
@@ -695,8 +733,9 @@ struct ChatPhotoBackgroundView: View {
                 }
             }
         }
-        .task(id: revision) {
-            image = UIImage(contentsOfFile: ChatPhotoBackground.url.path)
+        .task(id: "\(revision)-\(scheme == .dark)") {
+            image = ChatWallpaperLibrary.displayURL(for: scheme)
+                .flatMap { UIImage(contentsOfFile: $0.path) }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

@@ -76,13 +76,13 @@ import SwiftUI
     /// Average relative luminance of the stored wallpaper, cached per file
     /// revision so the 1 s timeline tick never re-decodes the image.
     private static var cachedWallpaperLuminance: (stamp: Date, value: Double)?
-    private static var cachedWallpaperURL: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("ChatAppearance", isDirectory: true)
-            .appendingPathComponent("background.original")
+    /// [T-wallpaper-light-dark] 亮度按"当前外观真正在画的那张"算：深色壁纸
+    /// 很黑时状态条要转白字，不能还去读浅色那张。
+    private static var cachedWallpaperURL: URL? {
+        ChatWallpaperLibrary.displayURL(for: ChatWallpaperLibrary.isDarkMode ? .dark : .light)
     }
     private static var wallpaperLuminance: Double? {
-        let url = cachedWallpaperURL
+        guard let url = cachedWallpaperURL else { return nil }
         guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
               let stamp = attributes[.modificationDate] as? Date else { return nil }
         if let cached = cachedWallpaperLuminance, cached.stamp == stamp { return cached.value }

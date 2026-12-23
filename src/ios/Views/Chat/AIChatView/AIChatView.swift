@@ -412,7 +412,6 @@ struct AIChatView: View {
     @AppStorage("cloudSync.v2.enabled") var iCloudSyncEnabled: Bool = false
     @AppStorage(ChatSurfacePreferences.topSurfaceModeKey) var chatTopSurfaceMode = ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue
     @AppStorage(ChatSurfacePreferences.composerSurfaceModeKey) var chatComposerSurfaceMode = ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue
-    @AppStorage("chat.background.opacity") var chatWallpaperOpacity = 1.0
     @AppStorage(ChatSurfacePreferences.outputTokensVisibleKey) var outputTokensVisible = true
     @AppStorage(ChatSurfacePreferences.outputSpeedVisibleKey) var outputSpeedVisible = true
     @AppStorage(ChatSurfacePreferences.outputMetricPlacementKey) var outputMetricPlacement = ChatSurfacePreferences.OutputMetricPlacement.tokensInBadge.rawValue
