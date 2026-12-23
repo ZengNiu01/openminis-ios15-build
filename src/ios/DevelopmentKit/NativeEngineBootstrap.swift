@@ -3,14 +3,6 @@ import Foundation
 import Darwin
 import ApelinCore
 
-@_silgen_name("task_get_bootstrap_port")
-func appTaskGetBootstrapPort(_ task: mach_port_t, _ port: UnsafeMutablePointer<mach_port_t>) -> Int32
-
-@_silgen_name("bootstrap_look_up")
-func appBootstrapLookUp(_ bootstrapPort: mach_port_t,
-                                _ serviceName: UnsafePointer<CChar>,
-                                _ servicePort: UnsafeMutablePointer<mach_port_t>) -> Int32
-
 /// [T-devkit-spawn] TrollStore 版 Minis 与 deb 装的 daemon 不在同一个 bootstrap 域。
 ///
 /// 实测事实（1.15.58-3 安装日志）：launchd 把 daemon 拉起在 `user/501`，端点
@@ -94,30 +86,7 @@ enum NativeEngineBootstrap {
             try? await Task.sleep(nanoseconds: 200_000_000)
             if await probe() { return true }
         }
-        // [T-engine-diag] hello 失败时区分「服务名在本域不存在」与「存在但认证/握手失败」。
-        if !lookupReported {
-            lookupReported = true
-            record("bootstrap lookup：\(bootstrapLookupResult())")
-        }
         return false
-    }
-
-    private static var lookupReported = false
-
-    /// 直接问 bootstrap：这个名字在当前域里注册过没有。比 hello 的错误码精确。
-    static func bootstrapLookupResult() -> String {
-        var bootstrapPort: mach_port_t = 0
-        _ = appTaskGetBootstrapPort(mach_task_self_, &bootstrapPort)
-        var servicePort: mach_port_t = 0
-        let kr = AppProtocol.serviceName.withCString {
-            appBootstrapLookUp(bootstrapPort, $0, &servicePort)
-        }
-        switch kr {
-        case 0: return "找到（port \(servicePort)）"
-        case 1100: return "UNKNOWN_SERVICE（本域没有这个名字）"
-        case 1102: return "NOT_PRIVILEGED"
-        default: return "kern_return \(kr)"
-        }
     }
 
     /// 只在冷却期外启动一次，避免并发调用堆出多个实例。
