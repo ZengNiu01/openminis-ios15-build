@@ -117,7 +117,10 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
             let width = max(0, geometry.size.width)
             let height = max(0, geometry.size.height)
             let effectiveRoute = routeID ?? exitingRoute
-            let reveal = dockEnabled ? state.motion.reveal(for: routeID ?? exitingRoute) : 0
+            // 位移不再按开关一刀切 0：关闭停靠时的退出要先把会话推出屏幕再删路由，
+            // 否则整棵 NavigationStack 在渲染中消失，会撞 SwiftUI 的 MovableLock。
+            // 停靠态本身仍由下面的 docked 门控，关掉开关不会停在窄条。
+            let reveal = state.motion.reveal(for: routeID ?? exitingRoute)
             // Same reason as reveal(for:): the mode, not the route identity,
             // decides whether the strip is docked. Otherwise the frame between
             // the path write and the machine's catch-up sizes the list to full
@@ -196,13 +199,18 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
             // activate —— activate(nil) 会 settle(.fullScreen) 把位移清零，
             // 正在滑出的会话会被拉回屏内。
             if exitingRoute != nil, route == nil { return }
-            if state.consumeDockedSwapExpectation(for: route) {
-                // Docked "channel change": same mode, different chat in the strip.
-                withAnimation(.stowDamped) {
-                    state.activateKeepingPosition(route)
+            // [T-stow-no-reentry] onChange 发生在视图更新期间，直接改 @Published
+            // 的 motion 会重入 SwiftUI 的布局锁（SIGILL）。推迟一个 runloop 再写。
+            let isSwap = state.consumeDockedSwapExpectation(for: route)
+            DispatchQueue.main.async {
+                if isSwap {
+                    // Docked "channel change": same mode, different chat in the strip.
+                    withAnimation(.stowDamped) {
+                        state.activateKeepingPosition(route)
+                    }
+                } else {
+                    state.activate(route)
                 }
-            } else {
-                state.activate(route)
             }
         }
         .onChange(of: dockEnabled) { on in
@@ -284,9 +292,8 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
                 guard dx > 90, abs(dy) < abs(dx) * 0.75 else { return }
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
                                                 to: nil, from: nil, for: nil)
-                DispatchQueue.main.async {
-                    onReturnToList(route)
-                }
+                // 与停靠开启时同一条退出路径：先推离屏幕，等动画走完再清路由。
+                exitToFullList(route: route)
             }
     }
 
@@ -335,15 +342,20 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
     /// 退出到全屏列表：动画把位移推到 1.0，等它走完再清路由。
     /// 期间 `exitingRoute` 维持列表的停靠宽度，避免同帧跳到全宽。
     private func exitToFullList(route: String) {
-        exitingRoute = route
-        withAnimation(.spring(response: 0.26, dampingFraction: 0.95)) {
-            state.pushFullyOffscreen(for: route)
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + exitDuration + 0.04) {
-            // 期间用户可能已经切到别的路由，只用自己发起的这一次收尾。
-            guard exitingRoute == route else { return }
-            withAnimation(.spring(response: 0.24, dampingFraction: 0.95)) { exitingRoute = nil }
-            onReturnToList(route)
+        // [T-stow-no-reentry] 整个退出流程都推迟一个 runloop：exitingRoute 是 @State、
+        // pushFullyOffscreen 改 @Published，两者在渲染/手势事务里写都会重入
+        // SwiftUI 的布局锁（SIGILL）。
+        DispatchQueue.main.async {
+            exitingRoute = route
+            withAnimation(.spring(response: 0.26, dampingFraction: 0.95)) {
+                state.pushFullyOffscreen(for: route)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + exitDuration + 0.04) {
+                // 期间用户可能已经切到别的路由，只用自己发起的这一次收尾。
+                guard exitingRoute == route else { return }
+                withAnimation(.spring(response: 0.24, dampingFraction: 0.95)) { exitingRoute = nil }
+                onReturnToList(route)
+            }
         }
     }
 }
