@@ -423,13 +423,26 @@ final class NativeEngineDiagnosticsModel: ObservableObject {
         report = r
     }
 
+    /// [T-engine-diag-timeout] 每次都带超时：sendRaw 内部会重试并等 XPC 回包，
+    /// daemon 不响应时界面会一直转圈。6 秒拿不到回复就当失败，把原因写清楚。
     private func probe(operation: String) async -> Reply {
-        do {
-            let value = try await DevelopmentAPI.sendRaw(operation: operation, payload: [:])
-            let data = try JSONSerialization.data(withJSONObject: value, options: [.prettyPrinted, .sortedKeys])
-            return Reply(ok: true, text: String(data: data, encoding: .utf8) ?? "\(value)")
-        } catch {
-            return Reply(ok: false, text: error.localizedDescription)
+        await withTaskGroup(of: Reply.self) { group in
+            group.addTask {
+                do {
+                    let value = try await DevelopmentAPI.sendRaw(operation: operation, payload: [:])
+                    let data = try JSONSerialization.data(withJSONObject: value, options: [.prettyPrinted, .sortedKeys])
+                    return Reply(ok: true, text: String(data: data, encoding: .utf8) ?? "\(value)")
+                } catch {
+                    return Reply(ok: false, text: error.localizedDescription)
+                }
+            }
+            group.addTask {
+                try? await Task.sleep(nanoseconds: 6_000_000_000)
+                return Reply(ok: false, text: "超时：6 秒内没有收到原生服务回复（daemon 可能没注册或没响应）")
+            }
+            let first = await group.next() ?? Reply(ok: false, text: "无回复")
+            group.cancelAll()
+            return first
         }
     }
 }

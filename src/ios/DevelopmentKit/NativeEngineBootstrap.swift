@@ -33,7 +33,9 @@ enum NativeEngineBootstrap {
         if kept.count > 20 { kept = Array(kept.suffix(20)) }
         diagnosticSummary = kept.joined(separator: "\n")
         diagnosticLock.unlock()
-        NSLog("%@", line)
+        // [T-engine-diag-hush] 不写 NSLog：诊断页会连续 probe，日志走 stderr 会被
+        // LoggingManager 的 writer 反复 tee，2026-12-24 的崩溃就出在那条线程的
+        // Data.reserveCapacity（堆已损坏）。诊断内容照样落盘与显示。
 
         // 写进 App 自己的容器：jbroot 下的 Documents 未必对当前进程可见。
         if let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first {
@@ -54,7 +56,23 @@ enum NativeEngineBootstrap {
     }
 
     /// 确保 daemon 在跑；能 `hello` 就算成功。返回是否可用。
-    static func ensureRunning() async -> Bool {
+    ///
+    /// [T-engine-diag-timeout] 带总超时：XPC 不回复时 `probe` 可能一直等，诊断页
+    /// 就会无限转圈。超时到点直接判失败，界面与诊断包都能收尾。
+    static func ensureRunning(timeout: TimeInterval = 8) async -> Bool {
+        await withTaskGroup(of: Bool.self) { group in
+            group.addTask { await probeAndSpawn() }
+            group.addTask {
+                try? await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
+                return false
+            }
+            let first = await group.next() ?? false
+            group.cancelAll()
+            return first
+        }
+    }
+
+    private static func probeAndSpawn() async -> Bool {
         if await probe() { return true }
         guard spawnIfNeeded() else {
             // 刚 spawn 过，直接等它注册完
@@ -82,7 +100,7 @@ enum NativeEngineBootstrap {
     }
 
     private static func waitForService() async -> Bool {
-        for _ in 0 ..< 12 {
+        for _ in 0 ..< 6 {
             try? await Task.sleep(nanoseconds: 200_000_000)
             if await probe() { return true }
         }
