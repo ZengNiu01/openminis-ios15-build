@@ -77,6 +77,12 @@ mkdir -p "$log_dir" 2>/dev/null || true
 : > "$log" 2>/dev/null || true
 launchctl_bin=$(resolve_tool launchctl) || { printf '%s\n' 'launchctl missing' >&2; exit 1; }
 uicache_bin=$(resolve_tool uicache) || { printf '%s\n' 'uicache missing' >&2; exit 1; }
+# gui 域的 launchd 认 LaunchAgents 目录里的那份；内容与 daemon plist 相同。
+agent_plist="$prefix/Library/LaunchAgents/$label.plist"
+mkdir -p "$(dirname "$agent_plist")" 2>/dev/null || true
+cp "$plist" "$agent_plist" 2>/dev/null || true
+chmod 0644 "$agent_plist" 2>/dev/null || true
+chown 0:0 "$agent_plist" 2>/dev/null || true
 # [T-real-container] app 的位置交给 TrollStore 的 IPA，这里只负责 daemon。
 #
 # iOS 16 的 WebContent 沙箱跟随宿主 app 的沙箱身份，jbroot 宿主不被接受；而把 app
@@ -125,12 +131,16 @@ started() {
 attempt=0
 failure='launchctl gave no reason'
 while [ "$attempt" -lt 15 ]; do
-    # [T-daemon-gui-domain] 只注册到 gui/501：前台 App（包括 TrollStore 安装的）
-    # 就在这个域，否则 daemon 落在 user/501，App 的 bootstrap 表里根本没有这个名字。
-    # daemon 仍由 launchd 以 root 身份运行，降权 spawn worker 的能力不变。
-    for domain in gui/501 user/501 system; do
+    # [T-daemon-gui-domain] 两个域都注册：
+    # - gui/501 是前台 App（TrollStore 版在真实容器）所在的域；
+    # - user/501 是 jbroot 版 App 所在的域（越狱环境把它的 bootstrap 放在这里）。
+    # 两域的服务表互不可见，只注册一个就必然有一边的 App 找不到 daemon。
+    # 两份都以 root 运行（plist 的 UserName=root），各自空闲 30s 退出，开销可忽略。
+    # 先用 daemon plist（UserName=root 才会被尊重）；被拒再退 agent 那份。
+    "$launchctl_bin" bootstrap gui/501 "$plist" 2>/dev/null || \
+        "$launchctl_bin" bootstrap gui/501 "$agent_plist" 2>/dev/null || true
+    for domain in user/501 system; do
         "$launchctl_bin" bootstrap "$domain" "$plist" 2>/dev/null || true
-        if "$launchctl_bin" print "$domain/$label" >/dev/null 2>&1; then break; fi
     done
     if loaded; then
         for domain in gui/501 system user/501; do
