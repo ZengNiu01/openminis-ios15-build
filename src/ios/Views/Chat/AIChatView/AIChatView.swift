@@ -165,6 +165,10 @@ struct AIChatView: View {
     var stowDocked: Bool = false
     var stowState: ChatStowState? = nil
     var stowRoute: String? = nil
+    /// [T-stow-dock-toggle] 停靠关闭时左上角返回箭头用它回列表。
+    /// 不能用 `dismiss()`：本页在自定义 `MinisNavigationPath` 的 NavigationStack 里，
+    /// dismiss 不会改写那条 path，按钮会“按了没反应”。
+    var onReturnToChatList: (() -> Void)? = nil
     /// [T-stow-dock-toggle] 外观设置里的停靠总开关；关闭时连并排按钮都不出现，
     /// 行为退回"点列表直接全屏"的旧逻辑。
     @AppStorage(StowPreferences.enabledKey) private var dockEnabled = true
@@ -202,7 +206,8 @@ struct AIChatView: View {
 
     init(sessionId: String? = nil, draftId: String? = nil, remoteDeviceId: String? = nil,
          initialGroupId: String? = nil, stowDocked: Bool = false,
-         stowState: ChatStowState? = nil, stowRoute: String? = nil) {
+         stowState: ChatStowState? = nil, stowRoute: String? = nil,
+         onReturnToChatList: (() -> Void)? = nil) {
         self.sessionId = sessionId
         self.draftId = draftId
         self.remoteDeviceId = remoteDeviceId
@@ -210,6 +215,7 @@ struct AIChatView: View {
         self.stowDocked = stowDocked
         self.stowState = stowState
         self.stowRoute = stowRoute
+        self.onReturnToChatList = onReturnToChatList
         // [T-ios-aichatview-eager-cachedvm] Build the CachedViewModel INSIDE the
         // StateObject autoclosure so SwiftUI only constructs it the first time
         // this view's StateObject is created — NOT on every struct re-init.
@@ -926,7 +932,12 @@ struct AIChatView: View {
             Button {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
                                                   to: nil, from: nil, for: nil)
-                dismissChat()
+                // 推迟一个 runloop：在按钮的布局/事务里直接改 navigationPath 会撞上
+                // SwiftUI 的 MovableLock 重入（SIGILL 闪退）。
+                let returnToList = onReturnToChatList
+                DispatchQueue.main.async {
+                    if let returnToList { returnToList() } else { dismissChat() }
+                }
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 17, weight: .semibold))

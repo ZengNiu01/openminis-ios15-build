@@ -126,7 +126,8 @@ extension ContentView {
             let parts = id.split(separator: ":", maxSplits: 2)
             if parts.count == 3 {
                 AIChatView(sessionId: String(parts[2]), remoteDeviceId: String(parts[1]),
-                           stowDocked: docked, stowState: stowState, stowRoute: id)
+                           stowDocked: docked, stowState: stowState, stowRoute: id,
+                           onReturnToChatList: { returnFromCompactChat(expectedRoute: id) })
                     .id(id)
             } else {
                 Button("返回会话列表") { returnFromCompactChat(expectedRoute: id) }
@@ -135,7 +136,9 @@ extension ContentView {
             AIChatView(sessionId: Self.isNewSessionId(id) ? nil : id,
                        draftId: Self.isNewSessionId(id) ? id : nil,
                        initialGroupId: Self.extractGroupId(from: id),
-                       stowDocked: docked, stowState: stowState, stowRoute: id)
+                       stowDocked: docked, stowState: stowState, stowRoute: id,
+                       // 停靠关闭时左上角箭头用它回列表（dismiss 对自定义 path 无效）。
+                       onReturnToChatList: { returnFromCompactChat(expectedRoute: id) })
                 .id(id)
         }
     }

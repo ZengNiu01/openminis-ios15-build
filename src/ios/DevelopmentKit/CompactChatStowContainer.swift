@@ -272,6 +272,10 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
     }
 
     /// 停靠关闭时的右滑返回：一次性的退出判定，没有中途位移。
+    ///
+    /// [T-stow-dock-toggle] 改路径必须推迟一个 runloop：手势回调发生在 SwiftUI 的
+    /// 布局/事务里，同步写 navigationPath 会触发 MovableLock 重入，SIGILL 闪退
+    /// （2026-12-24 的 ZengniuMinis crash 报告就是这条栈）。
     private func backToListGesture(route: String) -> some Gesture {
         DragGesture(minimumDistance: 24, coordinateSpace: .named(dragSpace))
             .onEnded { value in
@@ -280,7 +284,9 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
                 guard dx > 90, abs(dy) < abs(dx) * 0.75 else { return }
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
                                                 to: nil, from: nil, for: nil)
-                onReturnToList(route)
+                DispatchQueue.main.async {
+                    onReturnToList(route)
+                }
             }
     }
 
