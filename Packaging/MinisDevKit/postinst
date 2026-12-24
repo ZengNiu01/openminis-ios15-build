@@ -92,7 +92,7 @@ killall ZengniuMinis 2>/dev/null || true
 "$uicache_bin" -p "$app_src" 2>/dev/null || true
 
 loaded() {
-    for domain in system user/501 gui/501; do
+    for domain in gui/501 system user/501; do
         if "$launchctl_bin" print "$domain/$label" >/dev/null 2>&1; then return 0; fi
     done
     return 1
@@ -117,7 +117,7 @@ done
 # starts the daemon on the first message to its Mach service. Kick it once here
 # so an install that would leave the app with "后台服务未运行" fails loudly.
 started() {
-    for domain in system user/501 gui/501; do
+    for domain in gui/501 system user/501; do
         if "$launchctl_bin" print "$domain/$label" 2>/dev/null | grep -q 'state = running'; then return 0; fi
     done
     return 1
@@ -125,11 +125,15 @@ started() {
 attempt=0
 failure='launchctl gave no reason'
 while [ "$attempt" -lt 15 ]; do
-    for domain in system user/501 gui/501; do
+    # [T-daemon-gui-domain] 只注册到 gui/501：前台 App（包括 TrollStore 安装的）
+    # 就在这个域，否则 daemon 落在 user/501，App 的 bootstrap 表里根本没有这个名字。
+    # daemon 仍由 launchd 以 root 身份运行，降权 spawn worker 的能力不变。
+    for domain in gui/501 user/501 system; do
         "$launchctl_bin" bootstrap "$domain" "$plist" 2>/dev/null || true
+        if "$launchctl_bin" print "$domain/$label" >/dev/null 2>&1; then break; fi
     done
     if loaded; then
-        for domain in system user/501 gui/501; do
+        for domain in gui/501 system user/501; do
             "$launchctl_bin" kickstart -k "$domain/$label" 2>/dev/null || true
         done
         waited=0
