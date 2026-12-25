@@ -899,7 +899,10 @@ extension AIChatViewModel {
             // Collapsing whole iterations waits until a model summary had its
             // chance, unless none is available here. Only when the trimmed
             // request is still over the line does the switch below compact.
-            let inLoopCompactAvailable = contextPolicyAllowsAutoCompact()
+            // The optional threshold and the capacity guard can fire on the
+            // same batch. Do not start a second pass or seal a live bubble
+            // while the background summary is in flight. The hard limit stays.
+            let inLoopCompactAvailable = !seamlessCompactionScheduled && contextPolicyAllowsAutoCompact()
                 && compactionsThisLoop < Self.maxInLoopCompactions && !lastInLoopCompactionMadeNoProgress
             replanTrim(site: "in-loop", allowCollapse: !inLoopCompactAvailable)
             var inLoopVerdict = checkContextBeforeSend(site: "in-loop")
@@ -911,6 +914,16 @@ extension AIChatViewModel {
                 inLoopVerdict = .needsCompact
             }
             lastTrimPlanEscalates = false
+            if seamlessCompactionScheduled, let pending = compactTask,
+               inLoopVerdict == .exhausted || trimmedOverHard() {
+                // Only a request that cannot be sent safely waits for the
+                // pending summary. Re-measure against the newly saved marker.
+                await pending.value
+                try Task.checkCancellation()
+                trimReplanPending = true
+                replanTrim(site: "after-seamless", allowCollapse: true)
+                inLoopVerdict = checkContextBeforeSend(site: "after-seamless")
+            }
             if !inLoopCompactAvailable, trimmedOverHard() {
                 // Over the hard line by the calibrated size AND the raw
                 // estimate: no ratio can be blamed, nothing is left to try.
@@ -928,7 +941,7 @@ extension AIChatViewModel {
                 // outbound request is not retried: the loop used to spend its
                 // whole budget re-compacting when the SIZE it judged by was the
                 // thing that was wrong. Only real progress earns another pass.
-                if compactionsThisLoop < Self.maxInLoopCompactions,
+                if !seamlessCompactionScheduled, compactionsThisLoop < Self.maxInLoopCompactions,
                    !lastInLoopCompactionMadeNoProgress,
                    let anchorId = compactAnchorId {
                     // [T-ctx-trim-collapse-first] Collapse first when a summary

@@ -29,7 +29,7 @@ check('optional failure returns false instead of throwing/pause',
       'return false' in failed and 'throw ' not in failed and '会话已暂停' not in failed)
 check('failure suppresses future automatic boundaries and preserves mode',
       'toolCountAutomaticCompactionSuppressed = true' in failed and
-      '!toolCountAutomaticCompactionSuppressed &&' in boundary and
+      'guard !toolCountAutomaticCompactionSuppressed else { return false }' in boundary and
       'toolAutomationMode =' not in failed)
 check('failure never changes history, summary, queues, or creates a session',
       all(x not in failed for x in ['agentHistory.', 'cachedLatestMarker =', 'promptQueue.', 'continueToolTaskInNewSession(']))
@@ -46,7 +46,19 @@ check('full diagnostic retains NSError domain/code/userInfo',
       all(x in compact for x in ['String(reflecting: error)', 'nsError.domain', 'nsError.code', 'nsError.userInfo']))
 check('existing context-capacity and hard overflow handling remain',
       'checkContextBeforeSend' in loop and 'noteContextOverflow' in loop and
-      'guard cachedLatestMarker?.id != previous else { throw error }' in loop)
+      'guard cachedLatestMarker?.id != previous else {\n                automaticCapacityCompactionFailed = true\n                throw error' in loop)
+check('trigger and increment share the raw marker, never UI baselines',
+      'CompactTurnWindow.count(in: agentHistory, after: cachedLatestMarker)' in boundary and
+      'CompactTurnWindow.start(in: agentHistory, after: cachedLatestMarker)' in compact and
+      'rebaseTurnCount' not in compact + boundary and 'turnBaseline' not in boundary)
+check('pin completed batch before yielding; reject edits, allow appended tail',
+      'let batch = CompactBatchBoundary(' in boundary and 'seamless: true, batch: batch' in boundary and
+      'firstKeptMessageId = batch.endID' in compact and '== batchRowIDs' in compact and
+      'guard batch != nil || !toCompactUI.isEmpty' in compact and
+      'let upper = messages.firstIndex(where: { $0.id == chatMessageId }) ?? 0' in compact)
+check('settings read the actual counter, marker date, count, and persistent diagnostics',
+      all(x in boundary for x in ['let turns = vm.modelReplyTurnCount', 'threshold - turns',
+          'marker.createdAt.formatted', 'compactMarkerCount(sessionId: sid)', 'vm.compactionSettingsDiagnostic']))
 check('legacy recovery resumes without retry history rollback',
       'recoverLegacyToolCountCompactionFailure()' in bridge and
       'canResume = true\n        resume()' in boundary and
@@ -103,7 +115,7 @@ else:
         production.write_text(boundary.split('@MainActor struct ToolCountCompactionControls')[0]
                               .replace('import SwiftUI\n', '').replace('import UIKit\n', ''))
         binary = Path(tmp) / 'boundary-tests'
-        subprocess.run([swiftc, '-parse-as-library', str(production),
+        subprocess.run([swiftc, '-parse-as-library', str(production), str(CHAT / 'ToolCountAutomationMode.swift'),
                         str(Path(__file__).with_name('ToolCountCompactionFailureTests.swift')),
                         '-o', str(binary)], check=True)
         subprocess.run([str(binary)], check=True)

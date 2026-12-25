@@ -2,11 +2,42 @@ import Foundation
 import SwiftUI
 import UIKit
 
-/// Uses exactly the active tool-block filter displayed by FloatingToolBar.
-/// Batches finish before this is checked; 89 + a three-tool batch may reach 92.
+/// A merged ChatMessage may represent hundreds of requests. Both trigger and
+/// summary must use the same raw history boundary, including after reload/undo.
+enum CompactTurnWindow {
+    /// nil means an orphaned marker, not permission to summarize everything again.
+    static func start(in history: [AgentMessage], after marker: CompactMarker?) -> Int? {
+        guard let marker else { return 0 }
+        if marker.version < 2, let kept = marker.firstKeptMessageId ?? marker.boundaryMessageId {
+            return history.lastIndex { $0.dbMessageId == kept }
+        }
+        guard let anchor = marker.lastCompactedMessageId,
+              let idx = history.lastIndex(where: { $0.dbMessageId == anchor }) else { return nil }
+        return idx + 1
+    }
+
+    static func count(in history: [AgentMessage], after marker: CompactMarker?) -> Int? {
+        guard let start = start(in: history, after: marker) else { return nil }
+        var turns = 0
+        for entry in history[start...] where entry.role == .assistant {
+            if !entry.isInterrupted, !entry.parts.isEmpty, !RawMessage.isLegacyBridgeRow(entry) {
+                turns += 1
+            }
+        }
+        return turns
+    }
+}
+
+/// Captured synchronously at the completed batch, before yielding to another
+/// request or waiting for a different session's summary. Never use the later tail.
+struct CompactBatchBoundary {
+    let sessionID: String
+    let previousMarkerID: String?
+    let endID: String
+}
+
 extension AIChatViewModel {
-    // The floating bar and every automation mode consume this exact array.
-    // Its count is the denominator in the visible position/total indicator.
+    // Tool preview counts tools; it is deliberately independent of reply turns.
     var toolPreviewBlocks: [AssistantBlock] {
         messages.filter { $0.role == .assistant && !$0.isCompactedHistory }
             .flatMap { $0.blocks.filter { $0.toolStatus != nil } }
@@ -15,40 +46,17 @@ extension AIChatViewModel {
     var totalToolCount: Int {
         messages.filter { $0.role == .assistant }.reduce(0) { $0 + $1.blocks.filter { $0.toolStatus != nil }.count }
     }
-    /// [T-compact-turn-limit] 自动压缩用的计数口径：本段内模型回复的轮次。
-    ///
-    /// 用 assistant 消息数而不是工具块数，是因为 Codex / ChatGPT 后端按
-    /// 「模型回复轮次」统计并在第 100 轮直接停会话；工具块数与它不是同一口径，
-    /// 会导致本地阈值永远晚于服务端上限。
-    ///
-    /// [T-compact-seamless] 归零靠「成功压缩时记下的基线」，不靠 UI 分隔线：
-    /// 无感压缩刻意不插分隔线、不动界面，若用分隔线计数就会一直满足阈值、
-    /// 反复压缩。基线随会话持久化，重启后仍然正确。
-    var assistantTotalCount: Int {
-        messages.reduce(0) { $0 + ($1.role == .assistant ? 1 : 0) }
+    var modelReplyTurnCount: Int? {
+        CompactTurnWindow.count(in: agentHistory, after: cachedLatestMarker)
     }
 
-    var modelReplyTurnCount: Int {
-        let baseline = ToolCountAutomationMode.turnBaseline(scope: automationScope)
-        let sinceBaseline = assistantTotalCount - baseline
-        if sinceBaseline >= 0, baseline > 0 { return sinceBaseline }
-        // 老会话没有基线：退回按最后一次压缩分隔线计数。
-        var start = messages.startIndex
-        if let divider = messages.lastIndex(where: { $0.role == .compactDivider }) {
-            start = messages.index(after: divider)
-        }
-        guard start < messages.endIndex else { return 0 }
-        return messages[start...].reduce(0) { $0 + ($1.role == .assistant ? 1 : 0) }
+    /// Unlike a dismissible banner the settings page must still explain a paused mode.
+    var compactionSettingsDiagnostic: String? {
+        if let diagnostic = rawToolCountCompactionStatusNotice { return diagnostic }
+        guard !isCompacting, !seamlessCompactionScheduled, !compactEntryLocked,
+              !lastCompactAttemptWasCancelled, !lastCompactAttemptWasNoOp else { return nil }
+        return lastCompactAttemptDiagnostic
     }
-
-    /// 成功压缩后把基线推到当前总条数，等于把这一段轮次归零。
-    func rebaseTurnCount() {
-        ToolCountAutomationMode.setTurnBaseline(assistantTotalCount, scope: automationScope)
-    }
-    /// 被压缩进历史、界面上已折叠的轮次仍计入服务端统计，所以上面不再排除
-    /// `isCompactedHistory`。这里显式保留一个带说明的别名，避免调用方误用
-    /// 只统计活跃轮次。
-    var serverTurnCount: Int { modelReplyTurnCount }
 
     /// [T-compact-turn-limit] 当前模型是否受 Codex / ChatGPT 后端 100 轮限制。
     ///
@@ -155,29 +163,25 @@ extension AIChatViewModel {
     ///
     /// 刻意不等它：摘要落库后 `cachedLatestMarker` 更新，下一轮请求自然改用
     /// 摘要；这期间循环继续，横幅照常显示本次压缩的用时与预计剩余时间。
-    func startSeamlessCompaction(anchor: UUID) {
+    func startSeamlessCompaction(anchor: UUID, batch: CompactBatchBoundary) {
         guard !isCompacting, !seamlessCompactionScheduled else { return }
         seamlessCompactionScheduled = true
         // [T-compact-seamless] 挂到 compactTask，Stop/切会话的取消逻辑才找得到它；
         // 否则用户按停止后后台摘要仍会继续调用模型。
         let task = Task { @MainActor [weak self] in
             guard let self else { return }
-            defer { self.seamlessCompactionScheduled = false }
-            await self.compactBefore(anchor, allowDuringProcessing: true, seamless: true)
-            // [T-compact-seamless] 失败要与阻塞路径一致：抑制本会话后续自动压缩，
-            // 否则计数仍满足阈值，每个批次都会重试一次失败摘要。
-            //
-            // [T-compact-noop-not-failure] "无事可做"（边界前的历史已被上一个摘要
-            // 覆盖、或没有新的活跃消息）不算失败：什么都不做正是正确结果。把它当
-            // 失败会让用户看到"后台无感压缩未完成，已暂停自动压缩"，而实际上一次
-            // 都没错。按成功处理，并把轮次基线推到当前值，否则计数仍满足阈值，
-            // 之后每个批次都会再做一次同样空转的尝试。
-            if self.compactProgressCommitted {
+            defer {
+                self.seamlessCompactionScheduled = false
+                self.compactTask = nil
+            }
+            guard !Task.isCancelled, self.sessionId == batch.sessionID,
+                  self.cachedLatestMarker?.id == batch.previousMarkerID else { return }
+            await self.compactBefore(anchor, allowDuringProcessing: true, seamless: true, batch: batch)
+            guard !Task.isCancelled, self.sessionId == batch.sessionID else { return }
+            // No-op, cancellation and contention never consume new replies. Only
+            // the verified marker written in compactBefore advances the window.
+            if self.compactProgressCommitted || self.lastCompactAttemptWasNoOp {
                 self.resetToolCountCompactionSuppression()
-            } else if self.lastCompactAttemptWasNoOp {
-                self.rebaseTurnCount()
-                self.resetToolCountCompactionSuppression()
-                self.lastCompactAttemptDiagnostic = nil
             } else if !self.lastCompactAttemptWasCancelled {
                 self.toolCountAutomaticCompactionSuppressed = true
                 self.toolCountCompactionSkipNotice =
@@ -206,7 +210,7 @@ extension AIChatViewModel {
         if mode == .off { toolContinuationPending = false }
     }
     func requestToolContinuation() {
-        guard !isCompacting, !toolContinuationBusy else { return }
+        guard !isCompacting, !seamlessCompactionScheduled, !compactEntryLocked, !toolContinuationBusy else { return }
         resetToolCountCompactionSuppression()
         toolContinuationPending = true
         if !isProcessing {
@@ -217,7 +221,7 @@ extension AIChatViewModel {
         } else { transientNotice = "已安排新会话续接，当前处理完成后执行。" }
     }
     func requestToolbarCompaction() {
-        guard !isCompacting, !toolContinuationBusy else { return }
+        guard !isCompacting, !seamlessCompactionScheduled, !compactEntryLocked, !toolContinuationBusy else { return }
         resetToolCountCompactionSuppression()
         if isProcessing {
             toolCountManualCompactPending = true
@@ -225,27 +229,31 @@ extension AIChatViewModel {
         } else { compactAll() }
     }
     /// Called only at completed request/tool-batch boundaries, never during tool execution.
-    /// Tool count is a convenience threshold, not a context-capacity limit. A failed
+    /// Reply count is a convenience threshold, not a context-capacity limit. A failed
     /// optional summary keeps this loop/history intact; the normal context guard still applies.
     func compactToolCountBoundaryIfNeeded() async throws -> Bool {
-        // [T-compact-turn-limit] 阈值按模型回复轮次判断；模型带 100 轮服务端上限时
-        // 使用被钳制后的安全值（85），否则服务端会先停会话。
-        let codexLimit = resolveCurrentEntry().map(Self.isCodexLimitedModel) ?? false
-        let threshold = toolAutomationMode.effectiveThreshold(scope: automationScope, codexTurnLimitApplies: codexLimit)
-        let automaticAllowed = !toolCountAutomaticCompactionSuppressed
-        let turnThresholdHit = threshold.map { serverTurnCount >= $0 } ?? false
-        // [T-compact-context-trigger] 第二个阈值：上下文接近模型窗口时也要压。
-        // 轮次是用户设的软限制，窗口是硬限制，两者取先到者。
-        let contextNearFull = automaticAllowed && contextNearCompactionThreshold()
-        guard !isCompacting, !seamlessCompactionScheduled, !toolContinuationBusy, !isHelper,
-              toolCountManualCompactPending || toolContinuationPending
-                || (automaticAllowed && (turnThresholdHit || contextNearFull))
-        else { return false }
+        guard !isCompacting, !compactEntryLocked, !seamlessCompactionScheduled,
+              !toolContinuationBusy, !isHelper, let sid = sessionId else { return false }
+        let requested = toolCountManualCompactPending || toolContinuationPending
+        if !requested {
+            guard !toolCountAutomaticCompactionSuppressed else { return false }
+            let threshold = toolAutomationMode.threshold(scope: automationScope)
+            let turns = modelReplyTurnCount
+            let turnThresholdHit = threshold.map { (turns ?? 0) >= $0 } ?? false
+            // No new completed replies after the marker: do not re-summarize it
+            // on every iteration. The hard context guard still runs in the loop.
+            guard turnThresholdHit || ((turns ?? 0) > 0 && contextNearCompactionThreshold()) else { return false }
+        }
         try Task.checkCancellation()
         if userDidCancel { throw CancellationError() }
-        guard let anchor = messages.last(where: {
-            $0.role != .compactDivider && $0.role != .systemInfo && !$0.isCompactedHistory
-        })?.id else { return false }
+        // Never infer the raw cutoff from the first sort order of a merged
+        // bubble. Queued prompts do not belong to the completed batch either.
+        guard let tail = agentHistory.last, let endID = tail.dbMessageId,
+              requested || !Self.isRealUserText(tail),
+              let anchor = messages.last(where: {
+                  ($0.role == .assistant || $0.role == .user) && !$0.isQueued && !$0.isInternalBridge
+              })?.id else { return false }
+        let batch = CompactBatchBoundary(sessionID: sid, previousMarkerID: cachedLatestMarker?.id, endID: endID)
         let continueAfter = !toolCountManualCompactPending && (toolContinuationPending || toolAutomationMode.continuesInNewSession)
         let mode = toolAutomationMode
         let wasAutomatic = !toolCountManualCompactPending && !toolContinuationPending
@@ -261,19 +269,17 @@ extension AIChatViewModel {
         if wasAutomatic, !continueAfter,
            ToolCountAutomationMode.seamless(scope: automationScope),
            UIApplication.shared.applicationState == .active {
-            startSeamlessCompaction(anchor: anchor)
+            startSeamlessCompaction(anchor: anchor, batch: batch)
             return false
         }
 
         let before = cachedLatestMarker?.id
-        await compactBefore(anchor, allowDuringProcessing: true)
+        await compactBefore(anchor, allowDuringProcessing: true, batch: batch)
         try Task.checkCancellation()
+        guard sessionId == sid else { throw CancellationError() }
         if userDidCancel || lastCompactAttemptWasCancelled { throw CancellationError() }
-        // [T-compact-noop-not-failure] 没有新内容可压（上一个摘要已覆盖到边界、
-        // 或边界前没有活跃消息）是正常状态，不是失败：不该永久关掉本会话的自动
-        // 压缩，也不该弹"压缩未完成"。推一次轮次基线让阈值归零即可。
+        // No-op must not advance the saved marker or erase a pending tail.
         if lastCompactAttemptWasNoOp, cachedLatestMarker?.id == before {
-            rebaseTurnCount()
             resetToolCountCompactionSuppression()
             clearCompactStatusRows()
             lastCompactAttemptDiagnostic = nil
@@ -281,13 +287,13 @@ extension AIChatViewModel {
         }
         guard cachedLatestMarker?.id != before else {
             toolCountAutomaticCompactionSuppressed = true
-            toolCountCompactionSkipNotice = "工具次数压缩未完成，已跳过本会话的后续自动压缩，自动继续当前任务。自动模式保持为「\(mode.title(scope: automationScope))」。可手动压缩或重新选择自动模式后重试。\n\n诊断详情：\n" +
+            toolCountCompactionSkipNotice = "按轮次压缩未完成，已跳过本会话的后续自动压缩，自动继续当前任务。自动模式保持为「\(mode.title(scope: automationScope))」。可手动压缩或重新选择自动模式后重试。\n\n诊断详情：\n" +
                 (lastCompactAttemptDiagnostic ?? "摘要标记未更新；原有会话历史和已执行工具保持不变。")
             preserveToolCountCompactionDiagnostic()
             // The failed loading/status row belongs to this optional attempt, not
             // a turn failure. Its full diagnostic is retained by the notice above.
             clearCompactStatusRows()
-            transientNotice = "已跳过工具次数自动压缩，自动继续当前会话。"
+            transientNotice = "已跳过本次自动压缩，继续当前会话。"
             return false
         }
         resetToolCountCompactionSuppression()
@@ -332,9 +338,71 @@ extension AIChatViewModel {
     @State private var confirmingAutoExecute = false
     /// [T-compact-seamless] 无感压缩开关。默认关闭＝现有行为。
     @State private var seamlessEnabled = false
+    @State private var savedCount: Int?
+
+    private func currentState(turns: Int?, threshold: Int?) -> String {
+        if vm.toolContinuationBusy { return "正在续接新会话" }
+        if vm.isCompacting {
+            return (vm.seamlessCompactionScheduled ? "无感压缩中 · " : "压缩中 · ") + vm.compactProgressPhase
+        }
+        if vm.seamlessCompactionScheduled || vm.compactEntryLocked { return "已排队，等待压缩" }
+        if vm.toolCountManualCompactPending { return "已安排手动压缩" }
+        if vm.toolContinuationPending { return "已安排新会话续接" }
+        if vm.toolCountAutomaticCompactionSuppressed { return "自动压缩已暂停，重新选择档位可恢复" }
+        guard let turns else { return "上次摘要边界已变化，请重新加载会话" }
+        guard let threshold else { return "按轮次自动压缩已关闭" }
+        if turns >= threshold {
+            return vm.isProcessing ? "已达阈值，等待当前批次结束" : "已达阈值，下次运行时检查"
+        }
+        return vm.isProcessing ? "正在累计模型回复" : "等待下一轮模型回复"
+    }
+
+    /// agentHistory is not @Published. Refresh only while the settings view is
+    /// on screen; database reads are keyed by session + marker, not the timer.
+    private var liveStatus: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { _ in
+            let turns = vm.modelReplyTurnCount
+            let threshold = vm.toolAutomationMode.threshold(scope: vm.automationScope)
+            VStack(alignment: .leading, spacing: 8) {
+                if let turns, let threshold {
+                    Text("当前 \(turns)/\(threshold) 轮 · 剩余 \(max(0, threshold - turns)) 轮")
+                        .font(.headline).monospacedDigit()
+                    ProgressView(value: min(1.0, Double(turns) / Double(threshold)))
+                } else if let turns {
+                    Text("本段已回复 \(turns) 轮").font(.headline)
+                }
+                Text(currentState(turns: turns, threshold: threshold)).font(.subheadline)
+                if let count = savedCount {
+                    Text("本会话已保存 \(count) 次成功压缩记录").font(.caption).foregroundStyle(.secondary)
+                }
+                if let marker = vm.cachedLatestMarker {
+                    Text("上次成功：\(marker.createdAt.formatted(date: .abbreviated, time: .standard))")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                if let diagnostic = vm.compactionSettingsDiagnostic {
+                    Text(diagnostic).font(.footnote).foregroundColor(.orange)
+                        .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.vertical, 4)
+            .task(id: vm.automationScope + ":" + (vm.cachedLatestMarker?.id ?? "-")) {
+                savedCount = nil
+                guard let sid = vm.sessionId else { savedCount = 0; return }
+                let count = await ChatStore.shared.compactMarkerCount(sessionId: sid)
+                guard !Task.isCancelled, vm.sessionId == sid else { return }
+                savedCount = count
+            }
+        }
+    }
 
     var body: some View {
         List {
+            Section("当前会话进度") {
+                liveStatus
+                Text("每次模型回复算一轮，一轮可调用多个工具。状态条显示本次任务的工具总数，压缩后不清零。")
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Section {
                 row(.off)
             }
@@ -361,7 +429,7 @@ extension AIChatViewModel {
                 ForEach(ToolCountAutomationMode.allCases.filter { $0.continuesInNewSession }, id: \.rawValue) { row($0) }
             }
             Section {
-                Text("当前会话模型已回复 \(vm.serverTurnCount) 轮（上限 \(ToolCountAutomationMode.codexServerTurnLimit) 轮）。所有档位都按模型回复轮次计算，达到阈值后等当前工具批次结束再压缩，避免中断正在执行的操作。")
+                Text("到达设定轮数后，先等本批工具执行完再压缩。无感压缩在前台运行时生效，生成摘要期间的新回复计入下一段。上下文接近容量时可能提前压缩。")
                     .font(.footnote).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let entry = vm.resolveCurrentEntry(),

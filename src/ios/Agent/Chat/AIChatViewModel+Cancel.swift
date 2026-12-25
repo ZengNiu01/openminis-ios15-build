@@ -221,7 +221,7 @@ extension AIChatViewModel {
         isProcessing = false
         // Cancel compact task if running — the task's CancellationError handler
         // will update the status message and clean up state.
-        if isCompacting {
+        if isCompacting || seamlessCompactionScheduled {
             let origin = compactOrigin
             compactTask?.cancel()
             compactTask = nil

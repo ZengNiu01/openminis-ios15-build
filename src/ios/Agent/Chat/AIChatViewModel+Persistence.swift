@@ -251,7 +251,7 @@ extension AIChatViewModel {
 
         // Clear stale compact/pending state from previous lifecycle
         skipCompactCheck = false
-        if isCompacting {
+        if isCompacting || seamlessCompactionScheduled {
             compactTask?.cancel()
             compactTask = nil
             isCompacting = false
@@ -303,6 +303,11 @@ extension AIChatViewModel {
         let resolver = await ChatStore.shared.mediaFileURLResolver()
         logger.info("[SessionLoad] \(sessionId) — Phase 1 DB load: \(String(format: "%.1f", dbElapsed))ms (\(rawMessages.count) messages)")
 
+        let compactMarker = remoteDeviceId == nil ? await ChatStore.shared.latestCompactMarker(sessionId: sessionId) : nil
+        // Never merge uncompressed replies into the grayed prefix on reload.
+        let coveredThrough = (compactMarker?.version ?? 0) >= 2 ? compactMarker?.lastCompactedMessageId : nil
+        var splitAtNextAssistant = false
+
         // Phase 2: Build UI messages and agent history
         let buildStart = CFAbsoluteTimeGetCurrent()
         let phase2aStart = CFAbsoluteTimeGetCurrent()
@@ -322,6 +327,9 @@ extension AIChatViewModel {
             var agentMsg = raw.toAgentMessage(mediaResolver: resolver)
             agentMsg.dbMessageId = raw.id
             loadedHistory.append(agentMsg)
+            // Include the anchor itself. Its tool results must be attached
+            // before breaking the merge chain at the next assistant reply.
+            defer { if raw.id == coveredThrough { splitAtNextAssistant = true } }
 
             // [T-bridge-message-ui-leak] The #579 role-alternation bridge is
             // LLM-context-only: it stays in loadedHistory (appended above, so
@@ -340,12 +348,17 @@ extension AIChatViewModel {
                 // Tool-result user messages: apply results to the current assistant's tool blocks
                 if let assistant = currentAssistant {
                     Self.applyToolResults(from: raw, to: assistant, mediaResolver: resolver)
+                    assistant.lastSourceSortOrder = raw.sortOrder
                 }
                 // Don't create a UI message for tool results
                 continue
             }
 
             if raw.role == .assistant {
+                if splitAtNextAssistant {
+                    currentAssistant = nil
+                    splitAtNextAssistant = false
+                }
                 if let assistant = currentAssistant {
                     // Continuation of an agent loop — append new blocks to
                     // existing assistant message AND extend the source-sort
@@ -437,6 +450,7 @@ extension AIChatViewModel {
                msg.blocks.isEmpty {
                 if let assistant = currentAssistant {
                     Self.applyToolResults(from: raw, to: assistant, mediaResolver: resolver)
+                    assistant.lastSourceSortOrder = raw.sortOrder
                 }
                 continue
             }
@@ -511,7 +525,6 @@ extension AIChatViewModel {
         //
         // Fallback chain for legacy markers (no firstKeptMessageId):
         //   firstKeptMessageId → boundaryMessageId → firstKeptSortOrder
-        let compactMarker = remoteDeviceId == nil ? await ChatStore.shared.latestCompactMarker(sessionId: sessionId) : nil
         self.cachedLatestMarker = compactMarker
         if inputText.isEmpty, let pending = UserDefaults.standard.string(forKey: "toolAutomation.pendingHandoff.\(sessionId)") {
             inputText = pending

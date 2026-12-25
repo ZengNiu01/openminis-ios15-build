@@ -2,7 +2,7 @@
 from pathlib import Path
 import unittest
 R=Path(__file__).resolve().parents[4]/'src/ios'
-MODES={'off':None,'compact90':90,'compact200':200,'compact300':300,'continue300':300,'continue500':500,'continue700':700}
+MODES={'off':None,'compact85':85,'compact90':90,'compact200':200,'compact300':300,'continue300':300,'continue500':500,'continue700':700}
 def due(mode,active,total,manual=False,handoff=False,busy=False):
  if busy:return False
  return manual or handoff or MODES[mode] is not None and active>=MODES[mode]
@@ -24,7 +24,8 @@ class Automation(unittest.TestCase):
   for term in ['ToolAutomationModeSheet(vm: vm)','ToolCountAutomationMode.allCases','Image(systemName: "checkmark")','Button("新会话续接")','vm.toolAutomationMode != .off ? Color.orange','vm.isCompacting || vm.toolContinuationBusy']:self.assertIn(term,s)
  def test_persistent_per_session_and_legacy_migration(self):
   s=(R/'Agent/Chat/ToolCountAutomationMode.swift').read_text()
-  for term in ['toolAutomation.mode.','toolAutomation.defaultMode','autoCompactEvery90Tools']:self.assertIn(term,s)
+  for term in ['toolAutomation.mode.', 'toolAutomation.seamless.', 'toolAutomation.customThreshold.', '"compact30", "compact50", "compact70"', 'return .compact85', 'guard let sessionID else { return .off }']: self.assertIn(term,s)
+  for term in ['toolAutomation.defaultMode','autoCompactEvery90Tools', 'toolAutomation.turnBase.']:self.assertNotIn(term,s)
  def test_summary_failure_creates_no_session(self):
   s=(R/'Agent/Chat/AIChatViewModel+ToolCountCompaction.swift').read_text()
   self.assertLess(s.index('guard cachedLatestMarker?.id != before'),s.index('try await continueToolTaskInNewSession'))
@@ -56,11 +57,11 @@ class Automation(unittest.TestCase):
    self.assertIn(name+' in Sources',pbx);self.assertIn('path = "'+name+'"',pbx)
  def test_clear_menu_and_capacity_off_auto(self):
   t=(R/'Agent/Chat/ToolCountAutomationMode.swift').read_text()
-  for x in ['case .off: return "关闭自动"','不按次数触发；上下文快满时自动压缩并继续','default: return "每 \\(threshold ?? 90) 次自动压缩"','当前会话压缩，成功后继续，可重复','按工具栏右侧总数触发；摘要成功后新建会话继续，继承此模式，新会话从零累计','case .continue700: return 700','700 轮后新会话续接']:self.assertIn(x,t)
+  for x in ['case .off: return "关闭自动"','不按轮次触发；上下文快满时自动压缩并继续',r'default: return "每 \(threshold(scope: scope) ?? 85) 轮自动压缩"','当前会话压缩，成功后继续，可重复','按模型回复轮次触发；摘要成功后新建会话继续，继承此模式，新会话从零累计','case .compact85: return 85','case .continue700: return 700','700 轮后新会话续接']:self.assertIn(x,t)
   s=(R/'Agent/Chat/AIChatViewModel+ToolCountCompaction.swift').read_text()
   for x in ['mode.detail','Text(mode.detail).font(.caption)','accessibilityValue','.lineLimit(nil)','fixedSize(horizontal: false, vertical: true)']:self.assertIn(x,s)
   b=(R/'Views/Chat/AIChatView/AIChatView+Banners.swift').read_text()
-  for x in ['共 \(vm.compactProgressTotal) 条摘要','SummaryCharacterActivityBar(characters: vm.compactSummaryCharacters)','CompactionProgressBar(fraction: vm.compactProgressFraction)','vm.compactProgressPhase']:self.assertIn(x,b)
+  for x in [r'共 \(vm.compactProgressTotal) 条摘要','SummaryCharacterActivityBar(characters: vm.compactSummaryCharacters)','CompactionProgressBar(fraction: vm.compactProgressFraction)','vm.compactProgressPhase']:self.assertIn(x,b)
   # [T-compact-progress] 时间轴进度条：流式生成摘要期间也要显示真正的进度条，
   # 不能被 if/else 换成只有活动条（那正是"进度条不走"的旧毛病）。
   self.assertNotIn('if vm.compactSummaryStreaming {\n                            // No known summary length',b)

@@ -1667,14 +1667,6 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                         ToolCountAutomationMode.setSeamless(
                             ToolCountAutomationMode.seamless(scope: previousScope), scope: sid)
                     }
-                    // 轮次基线同理：无感压缩不插分隔线，计数完全靠这条基线归零。
-                    // 基线留在旧 scope 上，新会话就会退回"按分隔线数"——而无感压缩
-                    // 根本没有分隔线，于是阈值一直满足、每批次都想再压一次。
-                    if UserDefaults.standard.object(forKey: ToolCountAutomationMode.turnBaselineKey(scope: sid)) == nil,
-                       UserDefaults.standard.object(forKey: ToolCountAutomationMode.turnBaselineKey(scope: previousScope)) != nil {
-                        ToolCountAutomationMode.setTurnBaseline(
-                            ToolCountAutomationMode.turnBaseline(scope: previousScope), scope: sid)
-                    }
                 }
                 toolAutomationMode = ToolCountAutomationMode.stored(sessionID: sessionId)
                 toolAutomationCountBase = 0

@@ -628,7 +628,7 @@ extension AIChatViewModel {
     ) -> Task<Void, Never> {
         // [T-compact-seamless] 已有压缩（含后台无感）占用时不要静默返回，
         // 否则用户点「手动压缩」会觉得没反应。会话本身会继续跑。
-        if compactTask != nil || isCompacting {
+        if compactTask != nil || isCompacting || seamlessCompactionScheduled || compactEntryLocked {
             transientNotice = "本会话正在压缩，完成后会自动继续当前任务。"
             return Task {}
         }
@@ -738,18 +738,22 @@ extension AIChatViewModel {
             return
         }
         let activeMessages = messages.filter {
-            $0.role != .compactDivider && $0.role != .systemInfo && !$0.isCompactedHistory
+            $0.role != .compactDivider && $0.role != .systemInfo && !$0.isCompactedHistory && !$0.isQueued
         }
-        guard activeMessages.count > 1 else {
+        let latestID = agentHistory.last?.dbMessageId
+        guard let lastActive = activeMessages.last,
+              activeMessages.count > 1 || ((modelReplyTurnCount ?? 0) > 0 && latestID != nil) else {
             appendSystemInfo("Not enough messages to compact.", icon: "arrow.down.right.and.arrow.up.left")
             return
         }
-        guard let lastActive = activeMessages.last else { return }
-        // includesBoundary=false: same path as long-press compactBefore. The
-        // flag is preserved on the API for ABI compat with older v1 callers
-        // but is ignored by the v2 anchor calculation.
-        startCompactTask(origin: .slashCommand) { [self] in
-            await compactBefore(lastActive.id, includesBoundary: false)
+        // A seamless pass may leave just one merged active bubble. /compact
+        // must cover its live suffix, not go back to the first UI sort order.
+        var batch: CompactBatchBoundary?
+        if let sid = sessionId, let latestID {
+            batch = CompactBatchBoundary(sessionID: sid, previousMarkerID: cachedLatestMarker?.id, endID: latestID)
+        }
+        startCompactTask(origin: .slashCommand) { [self, batch] in
+            await compactBefore(lastActive.id, batch: batch)
         }
     }
 
@@ -1061,7 +1065,8 @@ extension AIChatViewModel {
     ///   handoff is needed.
     func compactBefore(_ chatMessageId: UUID, includesBoundary: Bool = false,
                         allowDuringProcessing: Bool = false,
-                        seamless: Bool = false) async {
+                        seamless: Bool = false, batch: CompactBatchBoundary? = nil) async {
+        guard seamless || !seamlessCompactionScheduled else { return }
         guard allowDuringProcessing || !isProcessing else {
             logger.info("[Compact] Cannot compact while processing")
             appendSystemInfo("Cannot compact while processing.", icon: "arrow.down.right.and.arrow.up.left")
@@ -1079,20 +1084,29 @@ extension AIChatViewModel {
         }
         compactEntryLocked = true
         defer { compactEntryLocked = false }
+        let originalSessionID = self.sessionId
+        lastCompactAttemptWasCancelled = false
+        lastCompactAttemptWasNoOp = false
+        compactProgressCommitted = false
         // [T-compact-serialize] 进程级串行：等别的会话压缩结束再开始。
         guard await CompactionGate.waitTurn() else {
             logger.info("[Compact] timed out waiting for another session's compaction")
-            transientNotice = "另一个会话正在压缩，本次跳过；下个批次会再试。"
+            guard self.sessionId == originalSessionID else { return }
+            lastCompactAttemptWasCancelled = Task.isCancelled
+            lastCompactAttemptWasNoOp = !Task.isCancelled
+            lastCompactAttemptDiagnostic = nil
+            if !Task.isCancelled { transientNotice = "另一个会话正在压缩，本次跳过；下个批次会再试。" }
             return
         }
         defer { CompactionGate.release() }
+        guard let sessionId, sessionId == originalSessionID else { return }
+        guard !Task.isCancelled else { lastCompactAttemptWasCancelled = true; return }
+        if let batch, batch.sessionID != sessionId || batch.previousMarkerID != cachedLatestMarker?.id {
+            lastCompactAttemptWasNoOp = true
+            lastCompactAttemptDiagnostic = nil
+            return
+        }
         lastCompactAttemptDiagnostic = "压缩未提交：没有可压缩的有效边界或持久化历史。"
-        lastCompactAttemptWasCancelled = false
-        lastCompactAttemptWasNoOp = false
-        // 也在这里清：几个"无事可做"的分支在下面那个 defer 之前就 return 了，
-        // 不清的话 compactProgressCommitted 会留着上一次压缩的 true。
-        compactProgressCommitted = false
-        guard let sessionId else { return }
         let compactWallStartedAt = ProcessInfo.processInfo.systemUptime
         // [T-ios-compact-model-fallback] Per-RUN state: a model that was out of
         // quota an hour ago may be fine now, so the burn list must not persist
@@ -1102,7 +1116,7 @@ extension AIChatViewModel {
 
         // Find the boundary UI message.
         guard let boundaryIndex = messages.firstIndex(where: { $0.id == chatMessageId }) else { return }
-        guard boundaryIndex > 0 else { return }
+        guard batch != nil || boundaryIndex > 0 else { return }
         let boundaryUIMsg = messages[boundaryIndex]
 
         let compactMeasuredBefore = measureOutboundContextTokens()
@@ -1113,7 +1127,9 @@ extension AIChatViewModel {
         let toCompactUI = messages[0..<boundaryIndex].filter {
             $0.role != .compactDivider && $0.role != .systemInfo && !$0.isCompactedHistory
         }
-        guard !toCompactUI.isEmpty else {
+        // The current streaming bubble may be the ONLY active row for the
+        // second/third summary. For pinned batches test the raw range below.
+        guard batch != nil || !toCompactUI.isEmpty else {
             logger.info("[Compact] No active UI messages before boundary — aborting")
             // [T-compact-noop-not-failure] 没有新内容可压，不是失败。
             lastCompactAttemptWasNoOp = true
@@ -1134,6 +1150,8 @@ extension AIChatViewModel {
         // the marker, but we still need to locate the boundary in agentHistory to
         // size the compacted range.
         let allRaw = await ChatStore.shared.loadMessages(sessionId: sessionId)
+        guard self.sessionId == sessionId else { return }
+        guard !Task.isCancelled else { lastCompactAttemptWasCancelled = true; return }
         // [T-compact-raw-index] Several marker-resolution steps below used
         // first(where:) / contains(where:) over allRaw inside a history walk.
         // For a long conversation that was O(history × DB rows). Build the
@@ -1147,7 +1165,14 @@ extension AIChatViewModel {
             rawByID[raw.id] = raw
         }
         var firstKeptMessageId: String? = nil
-        if let bso = boundaryUIMsg.sourceSortOrder,
+        if let batch {
+            guard batch.previousMarkerID == cachedLatestMarker?.id,
+                  rawByID[batch.endID] != nil else {
+                lastCompactAttemptDiagnostic = "工具批次边界已变化或尚未保存，本次未覆盖历史。"
+                return
+            }
+            firstKeptMessageId = batch.endID
+        } else if let bso = boundaryUIMsg.sourceSortOrder,
            let rawMsg = rawBySortOrder[bso] {
             firstKeptMessageId = rawMsg.id
         }
@@ -1214,7 +1239,6 @@ extension AIChatViewModel {
         let anchorIdx = boundaryIdx
         logger.info("[Compact] anchorIdx=\(anchorIdx) (caller-supplied message becomes the marker anchor; includesBoundary=\(includesBoundary) ignored in v2)")
         let endExclusive = min(anchorIdx + 1, agentHistory.count)   // [start, anchorIdx] inclusive, bounded for legacy compactAll
-        let fkmId: String = firstKeptMessageId ?? ""
 
         // Resolve compact range START.
         //
@@ -1308,7 +1332,7 @@ extension AIChatViewModel {
         // new one. Only systemInfo rows are removed; .compactDivider rows
         // (real prior successful compactions) are preserved here and replaced
         // later only when this attempt succeeds.
-        clearCompactStatusRows()
+        if !seamless { clearCompactStatusRows() }
 
         // [T-compact-seamless] 无感模式不往消息列表插 loading 行：压缩在后台跑，
         // 会话照常进行，进度只体现在顶部横幅里。
@@ -1369,38 +1393,11 @@ extension AIChatViewModel {
         // (post-compact) message, so v1 range starts AT that index (it was
         // exclusive on the right side of the compacted range).
         let previousMarkerID = cachedLatestMarker?.id
-        var effectiveStartIdx = startIdx
-        if let prev = cachedLatestMarker {
-            let prevAnchorOrFirstKept: String?
-            let v1FallbackStartAtPrevIdx: Bool
-            if prev.version >= 2, let anchor = prev.lastCompactedMessageId {
-                prevAnchorOrFirstKept = anchor
-                v1FallbackStartAtPrevIdx = false   // v2: start AFTER prev anchor
-            } else {
-                prevAnchorOrFirstKept = prev.firstKeptMessageId ?? prev.boundaryMessageId
-                v1FallbackStartAtPrevIdx = true     // v1: prev.firstKept IS our start
-            }
-            if let prevId = prevAnchorOrFirstKept,
-               let prevIdx = agentHistory.firstIndex(where: { $0.dbMessageId == prevId }) {
-                let proposedStart = v1FallbackStartAtPrevIdx ? prevIdx : (prevIdx + 1)
-                if proposedStart < endExclusive {
-                    effectiveStartIdx = proposedStart
-                    logger.info("[Compact] prev marker found (v\(prev.version)); effectiveStartIdx=\(effectiveStartIdx) (prevAnchor/firstKept=\(prevId.prefix(8)) at idx=\(prevIdx))")
-                } else {
-                    logger.info("[Compact] prev marker (id=\(prevId.prefix(8))) at idx=\(prevIdx) already covers our range (proposedStart=\(proposedStart) >= endExclusive=\(endExclusive)) — aborting")
-                    statusMsg.content = "Already compacted up to this point."
-                    statusMsg.isCompactLoading = false
-                    // [T-compact-noop-not-failure] 已经压过这一段，不是失败。
-                    lastCompactAttemptWasNoOp = true
-                    lastCompactAttemptDiagnostic = nil
-                    return
-                }
-            } else {
-                statusMsg.content = "旧摘要边界已变化，本次未重新压缩全部历史；请重新加载会话后再试。"
-                lastCompactAttemptDiagnostic = statusMsg.content
-                statusMsg.isCompactLoading = false
-                return
-            }
+        guard let effectiveStartIdx = CompactTurnWindow.start(in: agentHistory, after: cachedLatestMarker) else {
+            statusMsg.content = "旧摘要边界已变化，本次未重新压缩全部历史；请重新加载会话后再试。"
+            lastCompactAttemptDiagnostic = statusMsg.content
+            statusMsg.isCompactLoading = false
+            return
         }
 
         guard effectiveStartIdx < endExclusive else {
@@ -1414,6 +1411,9 @@ extension AIChatViewModel {
         }
 
         let toCompact = Array(agentHistory[effectiveStartIdx..<endExclusive])
+        // An append while the model summarizes is expected. A deletion or
+        // replacement within the frozen range must never shift its cutoff.
+        let batchRowIDs = batch == nil ? nil : toCompact.map(\.dbMessageId)
         let historyCount = toCompact.count
         compactProgressTotal = historyCount
         // [T-compact-eta] 现在知道要压多少条了：按历史样本换算本次预计总时长。
@@ -1474,6 +1474,17 @@ extension AIChatViewModel {
             lastCompactAttemptDiagnostic = statusMsg.content
             statusMsg.isCompactLoading = false
             return
+        }
+
+        if let batchRowIDs {
+            guard agentHistory.count >= endExclusive,
+                  CompactTurnWindow.start(in: agentHistory, after: cachedLatestMarker) == effectiveStartIdx,
+                  agentHistory[effectiveStartIdx..<endExclusive].map(\.dbMessageId) == batchRowIDs else {
+                statusMsg.content = "摘要生成期间历史已变更，已保留原有压缩进度。"
+                lastCompactAttemptDiagnostic = statusMsg.content
+                statusMsg.isCompactLoading = false
+                return
+            }
         }
 
         // ───── Compute marker fields (v2) ─────
@@ -1568,6 +1579,7 @@ extension AIChatViewModel {
             statusMsg.isCompactLoading = false
             return
         }
+        guard self.sessionId == sessionId, cachedLatestMarker?.id == previousMarkerID else { return }
         compactProgressCommitted = true
         compactProgressPhase = "压缩已完成"
 
@@ -1588,28 +1600,15 @@ extension AIChatViewModel {
         //
         // Old dividers from earlier compact passes are removed unconditionally —
         // a session shows at most one compact divider (the latest marker).
-        // [T-compact-seamless] 基线归零：下一轮计数从 0 开始，避免阈值仍满足而反复触发。
-        rebaseTurnCount()
-
+        // The committed marker, not the current number of bubbles, advances
+        // the reply window. In-flight replies strictly after its id survive.
         if seamless {
-            // 无感压缩：只落库并让下一轮请求改用摘要。
-            //
-            // [T-compact-seamless-counts] 仍然要把锚点之前的消息标记为已压缩：
-            // 工具计数（toolPreviewBlocks 过滤 !isCompactedHistory）与列表观感
-            // 都靠这个标记归零，否则"刷新成新会话一样"做不到。但不插分隔线、
-            // 不强制滚动、不在流式过程中做 offload。
-            let anchorUIIdx: Int
-            if let lcmRaw = rawByID[lastCompactedMessageId],
-               let uiIdx = messages.firstIndex(where: { $0.sourceSortOrder == lcmRaw.sortOrder }) {
-                anchorUIIdx = uiIdx + 1
-            } else if let bIdx = messages.firstIndex(where: { $0.id == chatMessageId }) {
-                anchorUIIdx = bIdx + 1
-            } else {
-                anchorUIIdx = messages.count
-            }
-            let upper = min(anchorUIIdx, messages.count)
+            // A single bubble spans the saved prefix AND the still-streaming
+            // tail. Keep that boundary bubble editable/visible. Never gray
+            // queued prompts or guess that every row belongs to a missing id.
+            let upper = messages.firstIndex(where: { $0.id == chatMessageId }) ?? 0
             var grayedCount = 0
-            for i in 0 ..< upper where messages[i].role != .compactDivider && messages[i].role != .systemInfo {
+            for i in 0 ..< upper where !messages[i].isQueued && messages[i].role != .compactDivider && messages[i].role != .systemInfo {
                 if !messages[i].isCompactedHistory { grayedCount += 1 }
                 messages[i].isCompactedHistory = true
             }
