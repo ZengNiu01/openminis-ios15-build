@@ -1,4 +1,5 @@
 import ApelinProtocol
+import CAppXPC
 import Darwin
 import Dispatch
 import Foundation
@@ -15,6 +16,7 @@ final class Proxy {
     private lazy var ledger = WorkLedger(queue: queue) { [weak self] in self?.exitIdle() }
     private lazy var session = SessionLink(executable: ownExecutable, queue: queue, ledger: ledger)
     private let ownExecutable: String
+    private var sawHello = false
 
     init(installRoot: String, ownExecutable: String) {
         self.installRoot = installRoot
@@ -27,16 +29,26 @@ final class Proxy {
         let listener = AppProtocol.serviceName.withCString {
             daemonCreateMachServiceListener($0, queue, machServiceListener)
         }
-        guard let listener else { exit(EX_UNAVAILABLE) }
+        guard let listener else {
+            NSLog("apelind: listener creation failed")
+            exit(EX_UNAVAILABLE)
+        }
         xpc_connection_set_event_handler(listener) { [self] peer in
+            if xpc_get_type(peer) == AppXPC.typeError {
+                NSLog("apelind: listener error kind=%d", app_xpc_error_kind(peer))
+                return
+            }
             guard xpc_get_type(peer) == AppXPC.typeConnection else { return }
-            guard authenticator.authenticate(peer) else {
+            if let reason = authenticator.rejectionReason(peer) {
+                NSLog("apelind: peer rejected: %@", reason)
                 xpc_connection_cancel(peer)
                 return
             }
+            NSLog("apelind: peer accepted")
             accept(peer)
         }
         xpc_connection_activate(listener)
+        NSLog("apelind: listener activated; awaiting peer")
         queue.async { [self] in
             ledger.start()
             // Resume the session host's unfinished tasks on every launch.
@@ -78,6 +90,10 @@ final class Proxy {
         }
 
         if request.operation == .hello {
+            if !sawHello {
+                sawHello = true
+                NSLog("apelind: first hello received")
+            }
             XPCEnvelope.fill(
                 reply,
                 with: .success(request.requestID, HelloResponse(installRoot: installRoot)),

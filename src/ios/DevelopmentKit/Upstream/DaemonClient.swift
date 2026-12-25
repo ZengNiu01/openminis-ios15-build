@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 OwnGoal Studio. See LICENSE.Apelin.
 import ApelinCore
+import CAppXPC
 import ApelinProtocol
 import Dispatch
 import Foundation
@@ -46,6 +47,20 @@ final class DaemonClient: ApelinTransport, @unchecked Sendable {
     @objc private dynamic var firstMiss: Date?
     private var state = State.unknown
     private var helloWaiters: [(xpc_connection_t?) -> Void] = []
+
+    // Written only on queue. Keep both handshake rounds without recording payloads.
+    private var handshakeEvents: [String] = []
+    private func traceHello(_ event: String) {
+        let time = ISO8601DateFormatter().string(from: Date())
+        handshakeEvents.append("\(time) \(event)")
+        if handshakeEvents.count > 32 { handshakeEvents.removeFirst() }
+    }
+
+    func handshakeSnapshot() async -> [String] {
+        await withCheckedContinuation { continuation in
+            queue.async { continuation.resume(returning: self.handshakeEvents) }
+        }
+    }
 
     // MARK: ApelinTransport
 
@@ -161,6 +176,7 @@ final class DaemonClient: ApelinTransport, @unchecked Sendable {
         guard let connection = AppProtocol.serviceName.withCString({
             appCreateMachServiceConnection($0, queue, 0)
         }) else {
+            traceHello("创建 XPC 连接失败")
             missed()
             return
         }
@@ -184,10 +200,22 @@ final class DaemonClient: ApelinTransport, @unchecked Sendable {
                (try? JSONCoding.decode(HelloResponse.self, from: payload)) != nil
             {
                 self.firstMiss = nil
+                self.traceHello("收到有效 hello")
                 self.state = .connected(connection)
                 Task { @MainActor in SessionConnectionHealth.shared.nativeTransportChanged(true) }
                 self.finishHello(connection)
             } else {
+                if xpc_get_type(reply) == AppXPC.typeError {
+                    switch app_xpc_error_kind(reply) {
+                    case 0: self.traceHello("XPC 连接失效 (invalid)")
+                    case 1: self.traceHello("XPC 连接中断 (interrupted)")
+                    default: self.traceHello("XPC 其他错误")
+                    }
+                } else if case .success = wireReply.result {
+                    self.traceHello("hello 响应解码失败")
+                } else {
+                    self.traceHello("hello 收到错误回复或无效信封")
+                }
                 xpc_connection_cancel(connection)
                 self.missed()
             }
@@ -195,6 +223,7 @@ final class DaemonClient: ApelinTransport, @unchecked Sendable {
         let left = max(0.1, Self.gracePeriod - (firstMiss.map { Date().timeIntervalSince($0) } ?? 0))
         queue.asyncAfter(deadline: .now() + min(5, left)) {
             guard once.claim() else { return }
+            self.traceHello("等待 hello 回复超时")
             xpc_connection_cancel(connection)
             self.missed()
         }

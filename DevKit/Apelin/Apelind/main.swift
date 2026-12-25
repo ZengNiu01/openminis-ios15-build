@@ -17,6 +17,7 @@ private let executableSuffix = "/usr/libexec/zengniu-minis-devkitd"
 // 身份跑，就必须先确认自己是 root：否则 posix_spawnattr_set_uid_np 会失败，
 // 而 App 会看到一个「连上了但什么都干不了」的假可用状态。宁可立刻退出，
 // 让 App 拿到明确的 backendUnavailable。
+NSLog("apelind: start uid=%u euid=%u pid=%d", getuid(), geteuid(), getpid())
 guard geteuid() == 0 else {
     NSLog("apelind: refusing to run as non-root (uid=%d)", geteuid())
     exit(EX_CONFIG)

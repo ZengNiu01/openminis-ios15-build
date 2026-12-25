@@ -15,15 +15,28 @@ struct PeerAuthenticator {
 
     let installRoot: String
 
-    func authenticate(_ connection: xpc_connection_t) -> Bool {
+    /// nil 表示通过；否则是拒绝原因（会被记进 daemon 日志）。
+    func rejectionReason(_ connection: xpc_connection_t) -> String? {
         var token = audit_token_t()
         daemonConnectionAuditToken(connection, &token)
         let euid = token.val.1
         let pid = Int32(bitPattern: token.val.5)
-        guard pid > 1, euid == 0 || euid == SpawnIdentity.mobile.uid,
-              Self.requiredEntitlements.allSatisfy({ hasEntitlement($0, token: &token) }),
-              let path = executablePath(pid: pid) else { return false }
-        return isKnownClientPath(path) && isClientExecutable(path)
+        guard pid > 1, euid == 0 || euid == SpawnIdentity.mobile.uid else {
+            return "euid=\(euid) pid=\(pid)"
+        }
+        for key in Self.requiredEntitlements where !hasEntitlement(key, token: &token) {
+            return "pid=\(pid) 缺少权益 \(key)"
+        }
+        guard let path = executablePath(pid: pid) else {
+            return "pid=\(pid) 读不到可执行路径"
+        }
+        guard isKnownClientPath(path) else {
+            return "pid=\(pid) 路径不在白名单"
+        }
+        if let why = executableRejection(path) {
+            return "pid=\(pid) \(why)"
+        }
+        return nil
     }
 
     /// [T-trollstore-client] 固定安装路径（越狱包）之外，也接受正常 Bundle 安装：
@@ -38,16 +51,19 @@ struct PeerAuthenticator {
         return path.hasSuffix(AppProtocol.clientPathSuffix)
     }
 
-    /// TrollStore 装的 app 属主是 mobile，不是 root，所以这里放宽到 mobile ——
-    /// 但仍要求是普通可执行文件，且不可被 group/other 写。
-    private func isClientExecutable(_ path: String) -> Bool {
+    private func executableRejection(_ path: String) -> String? {
         var metadata = stat()
-        guard stat(path, &metadata) == 0 else { return false }
+        guard stat(path, &metadata) == 0 else { return "stat 失败" }
         let owner = metadata.st_uid
-        return (owner == 0 || owner == SpawnIdentity.mobile.uid)
-            && metadata.st_mode & S_IFMT == S_IFREG
-            && metadata.st_mode & S_IXUSR != 0
-            && metadata.st_mode & (S_IWGRP | S_IWOTH) == 0
+        guard owner == 0 || owner == SpawnIdentity.mobile.uid else {
+            return "属主 uid=\(owner) 不在 {0,501}"
+        }
+        guard metadata.st_mode & S_IFMT == S_IFREG else { return "不是普通文件" }
+        guard metadata.st_mode & S_IXUSR != 0 else { return "owner 不可执行" }
+        guard metadata.st_mode & (S_IWGRP | S_IWOTH) == 0 else {
+            return "group/other 可写 mode=\(String(metadata.st_mode & 0o777, radix: 8))"
+        }
+        return nil
     }
 
     private func hasEntitlement(_ name: String, token: inout audit_token_t) -> Bool {

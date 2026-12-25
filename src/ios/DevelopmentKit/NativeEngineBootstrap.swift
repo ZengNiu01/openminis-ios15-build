@@ -3,35 +3,31 @@ import Foundation
 import Darwin
 import ApelinCore
 
-/// [T-devkit-spawn] TrollStore 版 Minis 与 deb 装的 daemon 不在同一个 bootstrap 域。
-///
-/// 实测事实（1.15.58-3 安装日志）：launchd 把 daemon 拉起在 `user/501`，端点
-/// `com.zengniu.minis.devkit.service` 确实注册成功；而 TrollStore 版 app 是 UI
-/// 进程，跑在 `gui/501`。两个域同名但端口表不互通，所以 app 一 lookup 就是
-/// `backendUnavailable`。
-///
-/// 这里让 app 自己 posix_spawn 一份 daemon：子进程继承 app 的 bootstrap 域，
-/// 服务就落在 app 能看见的地方。`POSIX_SPAWN_SETSID` 让它脱离 app 的生命周期，
-/// app 退出后仍然存活。
+/// A child PID is not proof of a registered Mach service. Only a reply
+/// from the normal, authenticated transport establishes readiness.
 enum NativeEngineBootstrap {
     private static let spawnLock = NSLock()
     private static let diagnosticLock = NSLock()
     private static var lastSpawnAt = Date.distantPast
     private static let respawnCooldown: TimeInterval = 6
-    private(set) static var diagnosticSummary = "尚未尝试启动"
+    private static var history = "尚未尝试启动"
+    static var diagnosticSummary: String {
+        diagnosticLock.lock(); defer { diagnosticLock.unlock() }
+        return history
+    }
 
     private static func record(_ message: String) {
         let line = "[EngineBootstrap] \(ISO8601DateFormatter().string(from: Date())) \(message)"
         diagnosticLock.lock()
-        if diagnosticSummary == "尚未尝试启动" {
-            diagnosticSummary = line
+        if history == "尚未尝试启动" {
+            history = line
         } else {
-            diagnosticSummary += "\n" + line
+            history += "\n" + line
         }
-        // 只保留最近 12 行，包含路径扫描失败的记录。
-        var kept = diagnosticSummary.components(separatedBy: "\n")
+        // 只保留最近 20 行，包含路径扫描失败的记录。
+        var kept = history.components(separatedBy: "\n")
         if kept.count > 20 { kept = Array(kept.suffix(20)) }
-        diagnosticSummary = kept.joined(separator: "\n")
+        history = kept.joined(separator: "\n")
         diagnosticLock.unlock()
         // [T-engine-diag-hush] 不写 NSLog：诊断页会连续 probe，日志走 stderr 会被
         // LoggingManager 的 writer 反复 tee，2026-12-24 的崩溃就出在那条线程的
@@ -55,65 +51,36 @@ enum NativeEngineBootstrap {
         }
     }
 
-    /// 确保 daemon 在跑；能 `hello` 就算成功。返回是否可用。
-    ///
-    /// [T-engine-diag-timeout] 带总超时：XPC 不回复时 `probe` 可能一直等，诊断页
-    /// 就会无限转圈。超时到点直接判失败，界面与诊断包都能收尾。
-    static func ensureRunning(timeout: TimeInterval = 8) async -> Bool {
-        await withTaskGroup(of: Bool.self) { group in
-            group.addTask { await probeAndSpawn() }
-            group.addTask {
-                try? await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
-                return false
-            }
-            let first = await group.next() ?? false
-            group.cancelAll()
-            return first
-        }
-    }
-
-    private static func probeAndSpawn() async -> Bool {
-        if await probe() { return true }
-        guard spawnIfNeeded() else {
-            // 刚 spawn 过，直接等它注册完
-            return await waitForService()
-        }
-        return await waitForService()
-    }
-
-    /// 一次 `hello`。用 `sendRawOnce` 避开 sendRaw 的自动恢复，避免递归。
-    /// [T-engine-diag] 失败原因只记第一次，避免每 200ms 一条把日志刷满。
-    private static var lastProbeError = ""
-    private static func probe() async -> Bool {
+    /// Called only after a transport failure. DaemonClient already retries
+    /// hello for ten seconds per round. Never nest another preflight or loop.
+    @MainActor static func recoverHello() async throws -> [String: Any] {
+        try await startForRecovery()
+        try Task.checkCancellation()
         do {
-            _ = try await DevelopmentAPI.sendRawOnce(operation: "hello", payload: [:], inputURL: nil)
-            lastProbeError = ""
-            return true
+            let reply = try await DevelopmentAPI.sendRawOnce(operation: "hello", payload: [:], inputURL: nil)
+            record("恢复后 hello 成功")
+            return reply
         } catch {
-            let text = String(describing: error)
-            if text != lastProbeError {
-                lastProbeError = text
-                record("hello 失败：\(text)")
-            }
-            return false
+            if !Task.isCancelled { record("恢复后 hello 失败：\(error.localizedDescription)") }
+            throw error
         }
     }
 
-    private static func waitForService() async -> Bool {
-        for _ in 0 ..< 6 {
-            try? await Task.sleep(nanoseconds: 200_000_000)
-            if await probe() { return true }
-        }
-        return false
+    private static func startForRecovery() async throws {
+        try Task.checkCancellation()
+        record("首次连接失败，尝试恢复一次")
+        try Task.checkCancellation()
+        _ = spawnIfNeeded()
     }
 
     /// 只在冷却期外启动一次，避免并发调用堆出多个实例。
-    static func spawnIfNeeded() -> Bool {
+    private static func spawnIfNeeded() -> Bool {
         spawnLock.lock()
         let now = Date()
         let elapsed = now.timeIntervalSince(lastSpawnAt)
         guard elapsed >= respawnCooldown else {
             spawnLock.unlock()
+            record("冷却期内不重复启动，只复查连接")
             return false
         }
         lastSpawnAt = now
@@ -147,8 +114,8 @@ enum NativeEngineBootstrap {
         candidates.append(suffix)
         // rootless（/var/jb）与 roothide 之外的历史布局，一并探测，诊断里能看到查过哪些位置。
         candidates.append("/var/jb" + suffix)
-        candidates.append("/var/jb/usr/libexec/zengniu-minis-devkitd")
-        return candidates
+        var seen = Set<String>()
+        return candidates.filter { seen.insert($0).inserted }
     }
 
     /// 兼容旧调用：返回第一个可执行候选。
@@ -202,38 +169,35 @@ enum NativeEngineBootstrap {
             + "/Documents/com.zengniu.minis.devkit/spawn.out")
     }
 
-    /// [T-engine-diag] spawn 只说明 exec 成功，不代表 daemon 活着、更不代表它
-    /// 注册上了 Mach 服务。这里隔两拍看 pid 是否还在、退出码/信号是什么，再把
-    /// daemon 自己的输出抓回来 —— 下一次诊断就能分清「没起来」「起来就退」
-    /// 「活着但注册失败」这三种完全不同的故障。
+    /// Observe only process state here, never infer the result of hello.
     private static func observeDaemon(pid: pid_t) {
         Task.detached {
-            for (delay, label) in [(0.6, "0.6s"), (1.6, "1.6s")] {
+            for (delay, label) in [(0.6, "0.6s"), (1.0, "1.6s")] {
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
                 var status: Int32 = 0
                 let reaped = waitpid(pid, &status, WNOHANG)
                 if reaped == pid {
                     let signal = status & 0x7f
                     let code = (status >> 8) & 0xff
-                    record("daemon 退出（\(label)）signal=\(signal) exit=\(code)")
-                    recordSpawnLogTail()
+                    record("daemon pid=\(pid) 退出（\(label)）signal=\(signal) exit=\(code)")
+                    recordSpawnLogTail(pid: pid)
                     return
                 }
                 if kill(pid, 0) != 0 {
-                    record("daemon 不在（\(label)）errno=\(errno)")
-                    recordSpawnLogTail()
+                    record("daemon pid=\(pid) 状态查询失败（\(label)）errno=\(errno)")
+                    recordSpawnLogTail(pid: pid)
                     return
                 }
                 if label == "1.6s" {
-                    record("daemon 仍在运行（1.6s）但 hello 不通")
-                    recordSpawnLogTail()
+                    record("daemon pid=\(pid) 仍在运行（1.6s），连接结果以 hello 为准")
+                    recordSpawnLogTail(pid: pid)
                 }
             }
         }
     }
 
     /// daemon 自己写的最后几行（NSLog 走 stderr，已被重定向到这里）。
-    private static func recordSpawnLogTail() {
+    private static func recordSpawnLogTail(pid: pid_t) {
         let path = spawnLogURL().path
         guard let handle = FileHandle(forReadingAtPath: path) else {
             record("读不到 daemon 输出：\(path)")
@@ -241,12 +205,12 @@ enum NativeEngineBootstrap {
         }
         defer { try? handle.close() }
         let size = (try? handle.seekToEnd()) ?? 0
-        if size > 4096 { try? handle.seek(toOffset: size - 4096) }
-        let data = (try? handle.readToEnd()) ?? Data()
+        try? handle.seek(toOffset: size > 4096 ? size - 4096 : 0)
+        let data = (try? handle.read(upToCount: 4096)) ?? Data()
         let lines = String(decoding: data, as: UTF8.self)
             .components(separatedBy: "\n")
-            .filter { !$0.isEmpty }
+            .filter { $0.contains("[\(pid):") && $0.contains("apelind:") }
         let tail = lines.suffix(8).joined(separator: "\n")
-        record("daemon 输出末尾：\n\(tail.isEmpty ? "（空）" : tail)")
+        record("daemon pid=\(pid) 输出末尾：\n\(tail.isEmpty ? "（空）" : tail)")
     }
 }

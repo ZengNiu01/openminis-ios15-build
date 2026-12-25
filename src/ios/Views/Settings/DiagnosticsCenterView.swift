@@ -1,4 +1,5 @@
 import SwiftUI
+import Darwin
 import UIKit
 import WebKit
 import Network
@@ -389,14 +390,15 @@ final class NativeEngineDiagnosticsModel: ObservableObject {
     @Published var isCollecting = false
 
     func collect() async {
+        guard !isCollecting else { return }
         isCollecting = true
         defer { isCollecting = false }
-        // [T-engine-diag] 先主动跑一次自启动，再问 hello：这样「没找到 daemon /
-        // 起来就退 / 活着但没注册」的结论一定会落到 diagnosticSummary 里，随诊断
-        // 一起导出，不用猜用户有没有触发过开发操作。
-        _ = await NativeEngineBootstrap.ensureRunning()
+        hello = nil
+        toolchain = nil
         hello = await probe(operation: "hello")
-        toolchain = await probe(operation: "toolchainStatus")
+        guard !Task.isCancelled else { return }
+        if hello?.ok == true { toolchain = await probe(operation: "toolchainStatus") }
+        guard !Task.isCancelled else { return }
 
         var r = MinisDiagnosticReport(title: "原生引擎")
         r.lines.append("— 服务连接 —")
@@ -404,9 +406,29 @@ final class NativeEngineDiagnosticsModel: ObservableObject {
         if let hello { r.lines.append(hello.text) }
         r.lines.append("")
         r.lines.append("— 工具链 —")
-        r.lines.append("toolchainStatus：\(toolchain?.ok == true ? "成功" : "失败")")
-        if let toolchain { r.lines.append(toolchain.text) }
+        if let toolchain {
+            r.lines.append("toolchainStatus：\(toolchain.ok ? "成功" : "失败")")
+            r.lines.append(toolchain.text)
+        } else {
+            r.lines.append("toolchainStatus：跳过（hello 未通过）")
+        }
         r.lines.append("")
+        r.lines.append("— 客户端 XPC 握手（近期，UTC）—")
+        let events = await DaemonClient.shared.handshakeSnapshot()
+        r.lines.append(contentsOf: events.isEmpty ? ["无新握手记录"] : events)
+        r.lines.append("客户端 pid=\(getpid()) euid=\(geteuid())")
+        if let exe = Bundle.main.executablePath {
+            var metadata = stat()
+            let described: String
+            if stat(exe, &metadata) == 0 {
+                described = "uid=\(metadata.st_uid) gid=\(metadata.st_gid) mode=\(String(metadata.st_mode & 0o777, radix: 8))"
+            } else {
+                described = "stat 失败 errno=\(errno)"
+            }
+            r.lines.append("主程序：\(exe) \(described)")
+        } else {
+            r.lines.append("主程序：路径未知")
+        }
         r.lines.append("— 自启动尝试 —")
         r.lines.append(contentsOf: NativeEngineBootstrap.diagnosticSummary.components(separatedBy: "\n"))
         let candidates = NativeEngineBootstrap.daemonCandidates()
@@ -419,17 +441,22 @@ final class NativeEngineDiagnosticsModel: ObservableObject {
         r.lines.append("— 最近原生引擎日志 —")
         let lines = recentLogLines(matching: ["apelind", "Apelin", "backendUnavailable", "transportDisconnected", "MinisDev", "原生引擎"])
         r.lines.append(contentsOf: lines.isEmpty ? ["最近日志中没有原生引擎记录。"] : lines)
-        r.json = ["helloOK": hello?.ok == true, "toolchainOK": toolchain?.ok == true]
+        r.json = ["helloOK": hello?.ok == true, "toolchainAttempted": toolchain != nil, "toolchainOK": toolchain?.ok == true]
         report = r
     }
 
-    /// [T-engine-diag-timeout] 每次都带超时：sendRaw 内部会重试并等 XPC 回包，
-    /// daemon 不响应时界面会一直转圈。6 秒拿不到回复就当失败，把原因写清楚。
+    /// Two 10s connection rounds for hello; no second recovery for the worker check.
     private func probe(operation: String) async -> Reply {
-        await withTaskGroup(of: Reply.self) { group in
+        let seconds: UInt64 = operation == "hello" ? 25 : 15
+        return await withTaskGroup(of: Reply.self) { group in
             group.addTask {
                 do {
-                    let value = try await DevelopmentAPI.sendRaw(operation: operation, payload: [:])
+                    let value: [String: Any]
+                    if operation == "hello" {
+                        value = try await DevelopmentAPI.sendRaw(operation: operation, payload: [:])
+                    } else {
+                        value = try await DevelopmentAPI.sendRawOnce(operation: operation, payload: [:], inputURL: nil)
+                    }
                     let data = try JSONSerialization.data(withJSONObject: value, options: [.prettyPrinted, .sortedKeys])
                     return Reply(ok: true, text: String(data: data, encoding: .utf8) ?? "\(value)")
                 } catch {
@@ -437,8 +464,8 @@ final class NativeEngineDiagnosticsModel: ObservableObject {
                 }
             }
             group.addTask {
-                try? await Task.sleep(nanoseconds: 6_000_000_000)
-                return Reply(ok: false, text: "超时：6 秒内没有收到原生服务回复（daemon 可能没注册或没响应）")
+                try? await Task.sleep(nanoseconds: seconds * 1_000_000_000)
+                return Reply(ok: false, text: "\(operation)：\(seconds) 秒内未完成诊断")
             }
             let first = await group.next() ?? Reply(ok: false, text: "无回复")
             group.cancelAll()
