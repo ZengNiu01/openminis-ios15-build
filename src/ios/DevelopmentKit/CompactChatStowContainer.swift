@@ -67,6 +67,42 @@ final class ChatStowState: ObservableObject {
         pendingSwapAt = Date()
     }
 
+    /// [T-stow-exit-arrow] 返回箭头和右滑必须走同一条出口。
+    ///
+    /// 箭头原来直接调 `returnFromCompactChat`，在按钮事务里同步清
+    /// `navigationPath` —— 整棵 `NavigationStack` 同帧消失，撞 SwiftUI 的
+    /// MovableLock（SIGILL）。右滑在 1.15.67 已经改成走容器的
+    /// `exitToFullList`（先滑出、0.22s 后再清路由），箭头却漏了。
+    ///
+    /// 箭头只调这里登记"请求退出"，容器在 `onChange(of: exitRequestRoute)`
+    /// 里走同一条 `exitToFullList`。一次性，按路由核对，过期作废。
+    private var pendingExitRoute: String?
+    private var pendingExitAt = Date.distantPast
+    /// [T-stow-exit-arrow] `pendingExitRoute` 是私有普通属性，@Published 的
+    /// `motion` 不会因为登记而变（route 没变），容器观察不到。所以再发一个单调
+    /// 递增的计数器，让 SwiftUI 的 onChange 能听到这一下，却又不关心它的值。
+    @Published private(set) var exitRequestTick = 0
+
+    func requestExitToFullList(for route: String) {
+        pendingExitRoute = route
+        pendingExitAt = Date()
+        exitRequestTick &+= 1
+    }
+
+    /// 一次性消费：只对刚登记的同一个路由返回 true。
+    func consumeExitRequest(for route: String?) -> Bool {
+        guard let route, let expected = pendingExitRoute,
+              expected == route,
+              Date().timeIntervalSince(pendingExitAt) < 3 else {
+            if pendingExitRoute != nil, Date().timeIntervalSince(pendingExitAt) >= 3 {
+                pendingExitRoute = nil
+            }
+            return false
+        }
+        pendingExitRoute = nil
+        return true
+    }
+
     /// One-shot. Returns true only for the route that was announced within the
     /// last 3 seconds.
     func consumeDockedSwapExpectation(for route: String?) -> Bool {
@@ -213,6 +249,14 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
                 }
             }
         }
+        .onChange(of: state.exitRequestTick) { _ in
+            // [T-stow-exit-arrow] 左上角返回箭头登记了退出请求：走和右滑完全
+            // 相同的出口（先滑出屏幕，动画结束后才清路由）。箭头本身只写了
+            // 这个计数器，没在按钮事务里碰 navigationPath。
+            guard let route = routeID,
+                  state.consumeExitRequest(for: route) else { return }
+            exitToFullList(route: route)
+        }
         .onChange(of: dockEnabled) { on in
             // [T-stow-dock-toggle] 关掉开关时如果正停着，立刻收回整页；
             // motion 里残留的 0.84 位移不清会留在屏幕上。重新打开时要把
@@ -339,7 +383,7 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
             }
     }
 
-    /// 退出到全屏列表：动画把位移推到 1.0，等它走完再清路由。
+    /// 退出到全屏列表：先让位移滑出屏幕，等动画走完才清路由。
     /// 期间 `exitingRoute` 维持列表的停靠宽度，避免同帧跳到全宽。
     private func exitToFullList(route: String) {
         // [T-stow-no-reentry] 整个退出流程都推迟一个 runloop：exitingRoute 是 @State、

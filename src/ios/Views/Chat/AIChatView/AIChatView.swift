@@ -932,11 +932,23 @@ struct AIChatView: View {
             Button {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
                                                   to: nil, from: nil, for: nil)
-                // 推迟一个 runloop：在按钮的布局/事务里直接改 navigationPath 会撞上
-                // SwiftUI 的 MovableLock 重入（SIGILL 闪退）。
-                let returnToList = onReturnToChatList
-                DispatchQueue.main.async {
-                    if let returnToList { returnToList() } else { dismissChat() }
+                // [T-stow-exit-arrow] 与右滑走同一条出口：只登记退出请求，由容器
+                // 在下一个 runloop 走「先滑出屏幕、动画结束后才清 navigationPath」。
+                // 之前这里直接调 returnFromCompactChat，在按钮事务里同步清路由，
+                // 整棵 NavigationStack 同帧消失，撞 SwiftUI 的 MovableLock
+                // （SIGILL，崩溃报告 2026-12-25 15:58）。
+                if let stowState, let stowRoute {
+                    // 连这个计数器也推迟一个 runloop 再写：它改的是 @Published，
+                    // 与右滑路径保持同一套时序，按钮事务里不动任何可观察状态。
+                    DispatchQueue.main.async {
+                        stowState.requestExitToFullList(for: stowRoute)
+                    }
+                } else {
+                    // 没有容器（宽屏分栏等）时退回原来的回调。
+                    let returnToList = onReturnToChatList
+                    DispatchQueue.main.async {
+                        if let returnToList { returnToList() } else { dismissChat() }
+                    }
                 }
             } label: {
                 Image(systemName: "chevron.left")
