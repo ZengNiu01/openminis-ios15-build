@@ -54,7 +54,12 @@ enum DevelopmentNativeExecution {
             // The container root carries a random UUID, so the app — not the model —
             // has to say where they are. Absolute paths only; the model never guesses.
             let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
-            let sessionRoot = library.appendingPathComponent("MinisChat/minis/\(sid)", isDirectory: true)
+            // Manual runs have no chat session, so their workspace and
+            // attachments live in the app-group shared area instead of a
+            // session folder no one can open.
+            let sessionRoot = sid == "manual"
+                ? AIChatViewModel.minisSharedPersistentDir
+                : library.appendingPathComponent("MinisChat/minis/\(sid)", isDirectory: true)
             let attachments = sessionRoot.appendingPathComponent("attachments", isDirectory: true)
             let workspace = sessionRoot.appendingPathComponent("workspace", isDirectory: true)
             try? FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: true)
@@ -85,8 +90,8 @@ enum DevelopmentNativeExecution {
             let outputName = fields["outputName"]?.stringValue
             let outputTarget = fields["outputTarget"]?.stringValue
             if let outputName, let outputTarget {
-                guard validBasename(outputName), ["attachments", "workspace"].contains(outputTarget), sid != "manual" else {
-                    throw MinisDevFailure(code: "bad_output_name", message: "输出只接受安全basename、attachments/workspace目标和真实会话。")
+                guard validBasename(outputName), ["attachments", "workspace"].contains(outputTarget) else {
+                    throw MinisDevFailure(code: "bad_output_name", message: "输出只接受安全basename和attachments/workspace目标。")
                 }
                 outputResource = try makeOutput(sid: sid, executionID: run.executionID, target: outputTarget)
                 payload["output"] = .object(["index": .number(Double(input == nil ? 0 : 1))])
@@ -159,11 +164,37 @@ enum DevelopmentNativeExecution {
         return extensions.contains(ext.lowercased())
     }
 
-    private static func makeOutput(sid: String, executionID: String, target: String) throws -> (descriptor: OwnedDescriptor, url: URL) {
-        guard ["attachments", "workspace"].contains(target),
-              let root = MinisFsRouter.shared.hostURL(forGuest: "/var/minis/\(target)", sid: sid) else {
+    /// Where a named output lands. Chat calls stay inside the session's own
+    /// attachments/workspace; manual runs have no session, so they publish
+    /// into the app-group shared area that the Files app already exposes.
+    enum NativeOutputLocation {
+        static func guestPath(sid: String, target: String, name: String) -> String {
+            sid == "manual" ? "/var/minis/shared/\(target)/\(name)" : "/var/minis/\(target)/\(name)"
+        }
+
+        static func minisURL(sid: String, target: String, name: String) -> String {
+            let encoded = name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? name
+            return sid == "manual" ? "minis://shared/\(target)/" + encoded : "minis://\(target)/" + encoded
+        }
+    }
+
+    private static func outputRoot(sid: String, target: String) throws -> URL {
+        guard ["attachments", "workspace"].contains(target) else {
+            throw MinisDevFailure(code: "bad_output_name", message: "输出目标只能是attachments或workspace。")
+        }
+        if sid == "manual" {
+            let root = AIChatViewModel.minisSharedPersistentDir.appendingPathComponent(target, isDirectory: true)
+            try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            return root
+        }
+        guard let root = MinisFsRouter.shared.hostURL(forGuest: "/var/minis/\(target)", sid: sid) else {
             throw MinisDevFailure(code: "unscoped_caller", message: "找不到发起会话的目标目录。")
         }
+        return root
+    }
+
+    private static func makeOutput(sid: String, executionID: String, target: String) throws -> (descriptor: OwnedDescriptor, url: URL) {
+        let root = try outputRoot(sid: sid, target: target)
         let folder = root.appendingPathComponent(".native-run", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         var folderStat = stat()
@@ -187,7 +218,7 @@ enum DevelopmentNativeExecution {
             return nil
         }
         guard validBasename(item.name), ["attachments", "workspace"].contains(item.target),
-              let root = MinisFsRouter.shared.hostURL(forGuest: "/var/minis/\(item.target)", sid: sid) else {
+              let root = try? outputRoot(sid: sid, target: item.target) else {
             throw MinisDevFailure(code: "output_scope", message: "输出目标不属于发起会话。")
         }
         let fd = open(item.temporary.path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW)
@@ -228,10 +259,10 @@ enum DevelopmentNativeExecution {
         pendingLock.lock(); pending.removeValue(forKey: key); pendingLock.unlock()
         let digest = hash.finalize().map { String(format: "%02x", $0) }.joined()
         let crcValue = crc ^ 0xffffffff
-        let guest = "/var/minis/\(item.target)/" + item.name
-        let encoded = item.name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? item.name
+        let guest = NativeOutputLocation.guestPath(sid: sid, target: item.target, name: item.name)
         return ["name": item.name, "target": item.target, "path": guest,
-                "minis_url": "minis://\(item.target)/" + encoded, "bytes": st.st_size,
+                "minis_url": NativeOutputLocation.minisURL(sid: sid, target: item.target, name: item.name),
+                "bytes": st.st_size,
                 "sha256": digest, "crc32": String(format: "%08x", crcValue)]
     }
 }

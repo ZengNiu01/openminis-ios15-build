@@ -20,9 +20,10 @@ router = read("src/ios/Agent/ISH/MinisFsRouter.swift")
 checks = {
     "nativeRunStart advertises the output name and target": '"asRoot", "input", "outputName", "outputTarget"]' in native_runtime,
     "output target is limited to the two session buckets": '["attachments", "workspace"].contains(outputTarget)' in native_runtime,
-    "a manual principal cannot request an output file": 'sid != "manual"' in native_runtime,
+    "a manual principal publishes into the shared area": 'sid == "manual"' in native_runtime and 'AIChatViewModel.minisSharedPersistentDir.appendingPathComponent(target' in native_runtime,
+    "manual runs no longer reject a named output": 'sid != "manual"' not in native_runtime,
     "output descriptor travels beside the input descriptor": '(input.map { [$0] } ?? []) + (outputResource.map { [$0.descriptor] } ?? [])' in native_runtime,
-    "app caps the staged output file": 'maxOutputBytes: off_t = 50 * 1024 * 1024' in native_runtime,
+    "app caps the staged output file": 'maxOutputBytes: off_t = 200 * 1024 * 1024' in native_runtime,
     "published link is only attached on task success": 'object["publishedOutput"] = published' in native_runtime,
     "runner maps input to stdin and FD3": 'posix_spawn_file_actions_adddup2(&actions, inherited, 3)' in runner,
     "runner maps output to FD4": 'posix_spawn_file_actions_adddup2(&actions, $0, 4)' in runner,

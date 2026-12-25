@@ -36,7 +36,7 @@ enum DevelopmentNativeInput {
                 // Decode only the tool's descriptor field before authenticated
                 // runtime injection, never the full host request. executionID
                 // is the existing tool UUID idempotency key, not host identity.
-                keys = ["executionID", "projectID", "spec", "workingDirectory", "timeoutSeconds", "asRoot", "input"]
+                keys = ["executionID", "projectID", "spec", "workingDirectory", "timeoutSeconds", "asRoot", "input", "outputName", "outputTarget"]
             // Dynamic extension tools: slots only. The descriptor is index 0,
             // the one this chat's input_path opened read-only for its session.
             case "toolHostCall": keys = ["sessionID", "tool", "arguments", "timeoutSeconds", "input", "output"]

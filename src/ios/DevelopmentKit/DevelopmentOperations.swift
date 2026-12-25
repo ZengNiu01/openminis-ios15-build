@@ -105,7 +105,7 @@ enum DevelopmentOperations {
         let executionRows: [[String: Any]] = [
             ["operation": "nativeRunStart", "allowed_keys": ["executionID", "projectID", "spec", "workingDirectory", "timeoutSeconds", "asRoot", "input", "outputName", "outputTarget"],
              "example": ["executionID": "<new-uuid>", "spec": ["argv": ["_0": ["uname", "-a"]]], "asRoot": false] as [String: Any],
-             "notes": "模型直接运行设备命令。产物声明outputName basename与outputTarget=attachments|workspace，写FD4或/dev/fd/4；不要/tmp、猜路径或重设TMPDIR。允许.zip/.json/.log/.txt/.tar/.deb，最多50MiB，成功终态attach后得到minis://链接；取消失败不发布。输入仍用FD3；禁止任意路径/SID/授权字段。executionID同任务复用，断线只查原taskID；stdout/stderr各256KiB。"],
+             "notes": "模型直接运行设备命令。产物声明outputName basename与outputTarget=attachments|workspace，写FD4或/dev/fd/4；不要/tmp、猜路径或重设TMPDIR。允许.zip/.json/.log/.txt/.tar/.deb，最多200MiB，成功终态attach后得到minis://链接且保留自定义名；开发中心手动操作同样支持，产物落共享区（/var/minis/shared/{attachments,workspace}/，链接minis://shared/…）；取消失败不发布。输入仍用FD3；禁止任意路径/SID/授权字段。executionID同任务复用，断线只查原taskID；stdout/stderr各256KiB。"],
             ["operation": "nativeRunAttach", "allowed_keys": ["taskID", "afterSeq", "waitMilliseconds"],
              "example": ["taskID": "<returned-task-id>", "afterSeq": 0, "waitMilliseconds": 1000] as [String: Any],
              "notes": "仅读当前会话原生执行任务；断连保taskID/cursor，不重新启动命令。"],

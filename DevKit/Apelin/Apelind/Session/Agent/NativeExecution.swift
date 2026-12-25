@@ -30,7 +30,7 @@ actor NativeExecution {
         let sid = try Self.principal(run.callerSessionID)
         let outputIndex = run.input == nil ? 0 : 1
         let hasOutput = run.output != nil
-        guard !hasOutput || (sid != "manual" && run.output?.index == outputIndex && run.outputName.map(Self.validOutputName) == true && run.outputTarget != nil),
+        guard !hasOutput || (run.output?.index == outputIndex && run.outputName.map(Self.validOutputName) == true && run.outputTarget != nil),
               hasOutput || (run.outputName == nil && run.outputTarget == nil) else {
             throw ApelinError(.badRequest, "原生输出必须使用附件名、目标枚举和独立描述符槽。")
         }
