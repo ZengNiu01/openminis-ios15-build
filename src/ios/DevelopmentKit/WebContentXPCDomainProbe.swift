@@ -101,7 +101,9 @@ enum WebContentXPCDomainProbe {
             guard outcome.claim(verdict) else { return }
             done.signal()
         }
-        xpc_connection_activate(connection)
+        // 用 resume 而不是 activate：resume 从 iOS 5 就有，activate 的可用性
+        // 下限更晚；这里只是发一条探针消息，不需要新 API 的语义。
+        xpc_connection_resume(connection)
 
         // 发一条空字典：只为了让 launchd 去解析服务名。
         let message = xpc_dictionary_create(nil, nil, 0)
