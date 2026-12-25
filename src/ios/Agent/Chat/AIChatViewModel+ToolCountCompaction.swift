@@ -166,8 +166,18 @@ extension AIChatViewModel {
             await self.compactBefore(anchor, allowDuringProcessing: true, seamless: true)
             // [T-compact-seamless] 失败要与阻塞路径一致：抑制本会话后续自动压缩，
             // 否则计数仍满足阈值，每个批次都会重试一次失败摘要。
+            //
+            // [T-compact-noop-not-failure] "无事可做"（边界前的历史已被上一个摘要
+            // 覆盖、或没有新的活跃消息）不算失败：什么都不做正是正确结果。把它当
+            // 失败会让用户看到"后台无感压缩未完成，已暂停自动压缩"，而实际上一次
+            // 都没错。按成功处理，并把轮次基线推到当前值，否则计数仍满足阈值，
+            // 之后每个批次都会再做一次同样空转的尝试。
             if self.compactProgressCommitted {
                 self.resetToolCountCompactionSuppression()
+            } else if self.lastCompactAttemptWasNoOp {
+                self.rebaseTurnCount()
+                self.resetToolCountCompactionSuppression()
+                self.lastCompactAttemptDiagnostic = nil
             } else if !self.lastCompactAttemptWasCancelled {
                 self.toolCountAutomaticCompactionSuppressed = true
                 self.toolCountCompactionSkipNotice =
@@ -259,6 +269,16 @@ extension AIChatViewModel {
         await compactBefore(anchor, allowDuringProcessing: true)
         try Task.checkCancellation()
         if userDidCancel || lastCompactAttemptWasCancelled { throw CancellationError() }
+        // [T-compact-noop-not-failure] 没有新内容可压（上一个摘要已覆盖到边界、
+        // 或边界前没有活跃消息）是正常状态，不是失败：不该永久关掉本会话的自动
+        // 压缩，也不该弹"压缩未完成"。推一次轮次基线让阈值归零即可。
+        if lastCompactAttemptWasNoOp, cachedLatestMarker?.id == before {
+            rebaseTurnCount()
+            resetToolCountCompactionSuppression()
+            clearCompactStatusRows()
+            lastCompactAttemptDiagnostic = nil
+            return false
+        }
         guard cachedLatestMarker?.id != before else {
             toolCountAutomaticCompactionSuppressed = true
             toolCountCompactionSkipNotice = "工具次数压缩未完成，已跳过本会话的后续自动压缩，自动继续当前任务。自动模式保持为「\(mode.title(scope: automationScope))」。可手动压缩或重新选择自动模式后重试。\n\n诊断详情：\n" +

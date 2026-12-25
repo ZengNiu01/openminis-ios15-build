@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import Foundation
+
+/// [T-compact-eta] 一次成功压缩的样本：压了多少条历史、用了多久。
+struct CompactTimeSample: Codable, Equatable {
+    let count: Int
+    let seconds: Double
+}
+
+/// [T-compact-eta] 按「条数 → 耗时」换算下一次压缩的预计时长。
+///
+/// 旧做法只记住上一次整次耗时，下一次无论要压多少条都倒计时同样的秒数：
+/// 压 100 条花 1 分钟，下次压 200 条仍倒计时 1 分钟，一进去就超时、只能靠
+/// 每 25% 一次的延长追。这里改成按样本换算。
+///
+/// 算法：
+/// - 只有一个样本时按纯比例 `t × 条数 / 样本条数` —— 压缩耗时里有一部分是固定
+///   开销（准备历史、请求本身），条数少时纯比例会低估，所以只有单样本才用它。
+/// - 两个及以上样本做最小二乘拟合 `t = a + b × 条数`：`b` 是每条历史摊到的
+///   时间，`a` 是那份固定开销。`a` 夹到非负、`b` 非正时退回纯比例（样本噪声
+///   导致的负斜率没有物理意义，不能拿来外推）。
+/// - 样本按会话存一份、全局存一份；本会话有样本就只用本会话的，没有才回落全局
+///   （和 `compact.duration.last.*` 的既有口径一致）。
+///
+/// 只记成功落库的那一次：失败/取消的耗时不是"压这么多条要多久"的证据。
+enum CompactTimeEstimate {
+    /// 只留最近几条：压缩速度会随会话增长、模型切换而变，太老的样本反而拖偏。
+    static let maxSamples = 5
+    /// 任何估计的下限，避免"预计剩余 0:00"这种没有信息量的显示。
+    static let minimumSeconds: Double = 5
+
+    static func samplesKey(scope: String) -> String { "compact.samples.\(scope)" }
+    static let globalSamplesKey = "compact.samples.global"
+
+    // MARK: - 样本读写
+
+    static func record(count: Int, seconds: Double, scope: String) {
+        guard count > 0, seconds.isFinite, seconds > 0 else { return }
+        let sample = CompactTimeSample(count: count, seconds: seconds)
+        for key in [samplesKey(scope: scope), globalSamplesKey] {
+            var list = load(key: key)
+            list.append(sample)
+            if list.count > maxSamples { list.removeFirst(list.count - maxSamples) }
+            save(list, key: key)
+        }
+    }
+
+    static func load(key: String) -> [CompactTimeSample] {
+        guard let data = UserDefaults.standard.data(forKey: key),
+              let list = try? JSONDecoder().decode([CompactTimeSample].self, from: data)
+        else { return [] }
+        return list
+    }
+
+    private static func save(_ list: [CompactTimeSample], key: String) {
+        guard let data = try? JSONEncoder().encode(list) else { return }
+        UserDefaults.standard.set(data, forKey: key)
+    }
+
+    // MARK: - 估计
+
+    /// 压 `count` 条历史预计要多久；没有可用样本时返回 nil（调用方退回旧行为）。
+    static func estimate(count: Int, scope: String) -> Double? {
+        guard count > 0 else { return nil }
+        let own = load(key: samplesKey(scope: scope))
+        let samples = own.isEmpty ? load(key: globalSamplesKey) : own
+        return fit(samples, count: count)
+    }
+
+    /// 由样本拟合出的估计值。纯函数，便于单测。
+    static func fit(_ samples: [CompactTimeSample], count: Int) -> Double? {
+        let valid = samples.filter { $0.count > 0 && $0.seconds.isFinite && $0.seconds > 0 }
+        guard !valid.isEmpty, count > 0 else { return nil }
+        let n = Double(count)
+
+        let raw: Double
+        if valid.count == 1 {
+            raw = valid[0].seconds * n / Double(valid[0].count)
+        } else {
+            let xs = valid.map { Double($0.count) }
+            let ys = valid.map { $0.seconds }
+            let meanX = xs.reduce(0, +) / Double(xs.count)
+            let meanY = ys.reduce(0, +) / Double(ys.count)
+            var covariance = 0.0
+            var variance = 0.0
+            for (x, y) in zip(xs, ys) {
+                covariance += (x - meanX) * (y - meanY)
+                variance += (x - meanX) * (x - meanX)
+            }
+            if variance > 0, covariance / variance > 0 {
+                let slope = covariance / variance
+                // 固定开销不可能为负；夹到 0 就是"纯按条数摊"。
+                let intercept = max(0, meanY - slope * meanX)
+                raw = intercept + slope * n
+            } else if variance > 0 {
+                // 样本里条数多反而更快：噪声，不做负斜率外推，按最慢样本摊。
+                let slowest = valid.max { lhs, rhs in
+                    lhs.seconds / Double(lhs.count) < rhs.seconds / Double(rhs.count)
+                } ?? valid[0]
+                raw = slowest.seconds * n / Double(slowest.count)
+            } else {
+                // 所有样本条数相同，斜率无从谈起：按平均单条耗时摊。
+                raw = meanY * n / meanX
+            }
+        }
+        guard raw.isFinite, raw > 0 else { return nil }
+        return max(minimumSeconds, raw)
+    }
+
+    /// 本次压缩的预计剩余秒数。
+    ///
+    /// 两个来源取较小值，保证倒计时只减不增：
+    /// - 时间轴：`预计总时长 - 已用`（平滑，始终在走）；
+    /// - 进度轴：摘要压到 `completed / (total+1)` 时按未完成比例折算
+    ///   （分母 +1 与 `compactProgressFraction` 一致：压完后还有"保存标记"一步）。
+    /// 后半段常常比前半段快，进度轴能让它提前收敛；前半段进度还没动时
+    /// 进度轴偏大，`min` 会让时间轴说了算，不会出现"倒计时突然跳回去"。
+    static func remainingSeconds(expected: Double, elapsed: Int, total: Int, completed: Int) -> Double {
+        let byClock = max(0, expected - Double(elapsed))
+        guard total > 0, completed > 0 else { return byClock }
+        let fraction = min(1, max(0, Double(completed) / Double(total + 1)))
+        return max(0, min(byClock, expected * (1 - fraction)))
+    }
+}

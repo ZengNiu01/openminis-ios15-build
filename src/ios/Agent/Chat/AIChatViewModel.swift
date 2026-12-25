@@ -1381,8 +1381,12 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
         let elapsed = max(0, compactElapsedSeconds)
         let elapsedText = Self.compactClock(elapsed)
         if let expected = compactExpectedDuration {
-            let remaining = max(0, Int(ceil(expected)) - elapsed)
-            return "已用 \(elapsedText) · 预计剩余 \(Self.compactClock(remaining))"
+            // [T-compact-eta] 剩余时间优先按进度缩放：摘要已压到 completed/total
+            // 时用剩余比例折算，比"总时长 - 已用"更贴近实际（前半段通常更慢）。
+            let remaining = Int(ceil(CompactTimeEstimate.remainingSeconds(
+                expected: expected, elapsed: elapsed,
+                total: compactProgressTotal, completed: compactProgressCompleted)))
+            return "已用 \(elapsedText) · 预计剩余 \(Self.compactClock(max(0, remaining)))"
         }
         return "已用 \(elapsedText)"
     }
@@ -1410,6 +1414,14 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     @Published var toolCountCompactionSkipNotice: String?
     var lastCompactAttemptDiagnostic: String?
     var lastCompactAttemptWasCancelled = false
+    /// [T-compact-noop-not-failure] 本次压缩是「无事可做」而不是失败：边界之前的
+    /// 历史已经全被上一个摘要覆盖、或者根本没有可压的活跃消息。
+    ///
+    /// 无感压缩只在 `compactProgressCommitted` 为真时重置抑制，否则当成失败并把
+    /// 本会话的自动压缩永久关掉。可"已经压过了"是正常状态——它会让用户看到
+    /// "后台无感压缩未完成，已暂停自动压缩"，而实际什么都没错，只是这次没有新内容。
+    /// 单独标记出来，让无感路径把它当成功处理。
+    var lastCompactAttemptWasNoOp = false
     /// When true, shows a prompt asking user to compact before sending.
     @Published var showCompactBeforeSendPrompt = false
     /// [T-chat-auto-compact-opt-in] Global (cross-session) opt-in: when the
@@ -1644,6 +1656,22 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                                 ToolCountAutomationMode.customThreshold(scope: previousScope), scope: sid)
                         }
                     }
+                    // [T-compact-seamless] 无感开关同样是按 scope 存的，草稿期打开后
+                    // 不搬过来就等于白点：设置面板写在 draftId/"unsaved" 上，而阈值
+                    // 判定读的是真实 sessionId。只搬"从无到有"的那一次，且不覆盖已有值。
+                    if UserDefaults.standard.object(forKey: ToolCountAutomationMode.seamlessKey(scope: sid)) == nil,
+                       UserDefaults.standard.object(forKey: ToolCountAutomationMode.seamlessKey(scope: previousScope)) != nil {
+                        ToolCountAutomationMode.setSeamless(
+                            ToolCountAutomationMode.seamless(scope: previousScope), scope: sid)
+                    }
+                    // 轮次基线同理：无感压缩不插分隔线，计数完全靠这条基线归零。
+                    // 基线留在旧 scope 上，新会话就会退回"按分隔线数"——而无感压缩
+                    // 根本没有分隔线，于是阈值一直满足、每批次都想再压一次。
+                    if UserDefaults.standard.object(forKey: ToolCountAutomationMode.turnBaselineKey(scope: sid)) == nil,
+                       UserDefaults.standard.object(forKey: ToolCountAutomationMode.turnBaselineKey(scope: previousScope)) != nil {
+                        ToolCountAutomationMode.setTurnBaseline(
+                            ToolCountAutomationMode.turnBaseline(scope: previousScope), scope: sid)
+                    }
                 }
                 toolAutomationMode = ToolCountAutomationMode.stored(sessionID: sessionId)
                 toolAutomationCountBase = 0
@@ -1656,6 +1684,10 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                 compactProgressPhase = "正在准备压缩…"
                 lastCompactAttemptDiagnostic = nil
                 lastCompactAttemptWasCancelled = false
+                // [T-compact-noop-not-failure] 这个标记只描述"上一次尝试"，切会话
+                // 必须清掉，否则新会话的第一次压缩会继承上一个会话的"无事可做"，
+                // 被当成成功而跳过抑制逻辑。
+                lastCompactAttemptWasNoOp = false
             }
         }
     }

@@ -461,8 +461,14 @@ if vmSrc.isEmpty || cv3.isEmpty || comp.isEmpty {
     }
     check("cells are configured against the snapshot's generation (c11545f51)", cv3.contains("snapshotMessages"))
     // Compaction
-    check("compactBefore restores isProcessing to its entry value (512fb88aa)",
-          comp.contains("let wasProcessingOnEntry = isProcessing") && comp.contains("isProcessing = wasProcessingOnEntry"))
+    check("compactBefore restores isProcessing only when it raised it (512fb88aa)",
+          comp.contains("let wasProcessingOnEntry = isProcessing")
+            && comp.contains("if !wasProcessingOnEntry { isProcessing = true }")
+            && comp.contains("if !wasProcessingOnEntry { isProcessing = false }"))
+    // [T-compact-seamless-frozen] 无条件的 `isProcessing = wasProcessingOnEntry`
+    // 会让后台无感压缩在循环先结束时把它写回 true，界面永久卡在"处理中"。
+    check("…and never writes the entry value back unconditionally",
+          !comp.contains("isProcessing = wasProcessingOnEntry"))
     check("…and no longer forces it false",
           !comp.split(separator: "\n").contains { $0.trimmingCharacters(in: .whitespaces) == "defer { isProcessing = false }" })
 }

@@ -1088,6 +1088,10 @@ extension AIChatViewModel {
         defer { CompactionGate.release() }
         lastCompactAttemptDiagnostic = "压缩未提交：没有可压缩的有效边界或持久化历史。"
         lastCompactAttemptWasCancelled = false
+        lastCompactAttemptWasNoOp = false
+        // 也在这里清：几个"无事可做"的分支在下面那个 defer 之前就 return 了，
+        // 不清的话 compactProgressCommitted 会留着上一次压缩的 true。
+        compactProgressCommitted = false
         guard let sessionId else { return }
         let compactWallStartedAt = ProcessInfo.processInfo.systemUptime
         // [T-ios-compact-model-fallback] Per-RUN state: a model that was out of
@@ -1111,6 +1115,9 @@ extension AIChatViewModel {
         }
         guard !toCompactUI.isEmpty else {
             logger.info("[Compact] No active UI messages before boundary — aborting")
+            // [T-compact-noop-not-failure] 没有新内容可压，不是失败。
+            lastCompactAttemptWasNoOp = true
+            lastCompactAttemptDiagnostic = nil
             return
         }
 
@@ -1240,9 +1247,15 @@ extension AIChatViewModel {
             ? storedDuration
             : UserDefaults.standard.double(forKey: globalDurationKey)
         self.compactStartedAt = compactTimerStartedAt
-        self.compactExpectedDuration = previousDuration > 0 ? previousDuration : nil
+        // [T-compact-eta] 预计时长要等 historyCount 算出来才能按"条数 → 耗时"
+        // 换算（见下面 `compactProgressTotal = historyCount` 处）。这里先留 nil：
+        // 没有条数就没有可信估计，宁可只显示已用时间。
+        self.compactExpectedDuration = nil
         self.compactLastDuration = previousDuration > 0 ? previousDuration : nil
         self.compactElapsedSeconds = 0
+        /// 本次真正参与压缩的历史条数，收尾时据此记一条"条数 → 耗时"样本。
+        /// 必须先声明：defer 在它赋值之前就已登记，Swift 允许闭包捕获到赋值之后。
+        var recordedHistoryCount = 0
         isCompacting = true
         let compactTimer = Task { @MainActor [weak self] in
             while !Task.isCancelled {
@@ -1274,9 +1287,18 @@ extension AIChatViewModel {
         // `messages` wholesale, detaching the live streaming ChatMessage —
         // every later round persisted to DB but never rendered, and the real
         // loop end became a false→false no-op (no snapshot replay, tracker
-        // never cleared → false ⏸️ badge). Restore the entry value instead.
+        // never cleared → false ⏸️ badge).
+        //
+        // [T-compact-seamless-frozen] Restoring the entry value is not enough
+        // for a *background* run: seamless compaction returns to the caller
+        // immediately while the loop keeps going, and the two can finish in
+        // either order. If the loop finishes first (isProcessing → false) and
+        // the compaction's defer then writes `wasProcessingOnEntry` (true) back,
+        // nothing will ever clear it again — the UI sits in "处理中" forever and
+        // Stop has nothing to cancel. So only a run that RAISED isProcessing
+        // may lower it again; a run that found it already true leaves it alone.
         let wasProcessingOnEntry = isProcessing
-        isProcessing = true
+        if !wasProcessingOnEntry { isProcessing = true }
 
         // Sweep stale compact-status rows from prior attempts (e.g. a leftover
         // "Compaction failed: ..." or "Compaction cancelled." systemInfo from
@@ -1306,20 +1328,32 @@ extension AIChatViewModel {
                 // train the next ETA. Failed/cancelled runs are not estimates.
                 UserDefaults.standard.set(elapsed, forKey: durationKey)
                 UserDefaults.standard.set(elapsed, forKey: globalDurationKey)
+                // [T-compact-eta] 记一条"压了多少条 → 用了多久"的样本，下一次按
+                // 条数换算（见 CompactTimeEstimate）。条数为 0 时它自己跳过。
+                CompactTimeEstimate.record(count: recordedHistoryCount, seconds: elapsed, scope: sessionId)
                 self.compactLastDuration = elapsed
                 self.compactExpectedDuration = elapsed
             }
             self.compactStartedAt = nil
             SessionAttentionCenter.shared.resolve(sessionID: attentionSessionID, kind: "compacting")
-            SessionAttentionCenter.shared.publish(sessionID: attentionSessionID,
-                kind: success ? "compactComplete" : "compactFailed",
-                title: success ? "会话压缩已完成" : (lastCompactAttemptWasCancelled ? "会话压缩已取消" : "会话压缩未完成"),
-                message: success
-                    ? "摘要已保存，可继续当前会话。本次用时 \(AIChatViewModel.compactClock(Int(ceil(elapsed))))。"
-                    : (lastCompactAttemptDiagnostic ?? "原会话进度已保留，请打开查看详情。"),
-                key: "compact-result-" + compactAttentionID)
+            // [T-compact-noop-not-failure] 无事可做不是失败：它连"失败"通知都不该发。
+            // 否则用户在什么都没发生时收到"会话压缩未完成"，随后自动压缩又被暂停。
+            let noOp = !success && lastCompactAttemptWasNoOp
+            if !noOp {
+                SessionAttentionCenter.shared.publish(sessionID: attentionSessionID,
+                    kind: success ? "compactComplete" : "compactFailed",
+                    title: success ? "会话压缩已完成" : (lastCompactAttemptWasCancelled ? "会话压缩已取消" : "会话压缩未完成"),
+                    message: success
+                        ? "摘要已保存，可继续当前会话。本次用时 \(AIChatViewModel.compactClock(Int(ceil(elapsed))))。"
+                        : (lastCompactAttemptDiagnostic ?? "原会话进度已保留，请打开查看详情。"),
+                    key: "compact-result-" + compactAttentionID)
+            }
             compactSummaryStreaming = false
-            isProcessing = wasProcessingOnEntry
+            // [T-compact-seamless-frozen] 见上面 wasProcessingOnEntry 的说明：
+            // 只有本次压缩自己把 isProcessing 抬起来的，才有资格把它放下。
+            // 无感压缩返回后循环还在跑，两者收尾顺序不定 —— 无条件回写会把
+            // 循环已经置好的 false 覆盖成 true，界面从此卡在"处理中"。
+            if !wasProcessingOnEntry { isProcessing = false }
             isCompacting = false
             compactTask = nil
         }
@@ -1356,6 +1390,9 @@ extension AIChatViewModel {
                     logger.info("[Compact] prev marker (id=\(prevId.prefix(8))) at idx=\(prevIdx) already covers our range (proposedStart=\(proposedStart) >= endExclusive=\(endExclusive)) — aborting")
                     statusMsg.content = "Already compacted up to this point."
                     statusMsg.isCompactLoading = false
+                    // [T-compact-noop-not-failure] 已经压过这一段，不是失败。
+                    lastCompactAttemptWasNoOp = true
+                    lastCompactAttemptDiagnostic = nil
                     return
                 }
             } else {
@@ -1370,12 +1407,19 @@ extension AIChatViewModel {
             logger.info("[Compact] empty effective range — aborting (effectiveStartIdx=\(effectiveStartIdx) endExclusive=\(endExclusive))")
             statusMsg.content = "Nothing to compact."
             statusMsg.isCompactLoading = false
+            // [T-compact-noop-not-failure] 区间为空，不是失败。
+            lastCompactAttemptWasNoOp = true
+            lastCompactAttemptDiagnostic = nil
             return
         }
 
         let toCompact = Array(agentHistory[effectiveStartIdx..<endExclusive])
         let historyCount = toCompact.count
         compactProgressTotal = historyCount
+        // [T-compact-eta] 现在知道要压多少条了：按历史样本换算本次预计总时长。
+        // 没有样本（首次压缩）就保持 nil，横幅只显示已用时间。
+        recordedHistoryCount = historyCount
+        self.compactExpectedDuration = CompactTimeEstimate.estimate(count: historyCount, scope: sessionId)
         compactProgressPhase = "正在生成增量摘要…"
 
         // Merge-strategy previousSummary: the old summary (from the cached marker) is passed
