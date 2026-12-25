@@ -16,15 +16,23 @@ enum CompactTurnWindow {
         return idx + 1
     }
 
+    /// 一条 assistant 记录是否算一轮：桥接提示、空占位和中断回复都不算。
+    static func counts(_ entry: AgentMessage) -> Bool {
+        entry.role == .assistant && !entry.isInterrupted && !entry.parts.isEmpty
+            && !RawMessage.isLegacyBridgeRow(entry)
+    }
+
     static func count(in history: [AgentMessage], after marker: CompactMarker?) -> Int? {
         guard let start = start(in: history, after: marker) else { return nil }
-        var turns = 0
-        for entry in history[start...] where entry.role == .assistant {
-            if !entry.isInterrupted, !entry.parts.isEmpty, !RawMessage.isLegacyBridgeRow(entry) {
-                turns += 1
-            }
-        }
-        return turns
+        return history[start...].filter(counts).count
+    }
+
+    /// [T-compact-turn-diagnostic] 被排除的 assistant 条数（空回复 / 中断 /
+    /// 桥接提示）。服务端按请求次数计轮，这些请求也占配额，所以设置页要把
+    /// 「会话累计」与「未计入」分开显示，否则用户看到的数会比服务端少一截。
+    static func skipped(in history: [AgentMessage], after marker: CompactMarker?) -> Int {
+        guard let start = start(in: history, after: marker) else { return 0 }
+        return history[start...].filter { $0.role == .assistant && !counts($0) }.count
     }
 }
 
@@ -48,6 +56,18 @@ extension AIChatViewModel {
     }
     var modelReplyTurnCount: Int? {
         CompactTurnWindow.count(in: agentHistory, after: cachedLatestMarker)
+    }
+
+    /// [T-compact-turn-diagnostic] 整个会话累计的模型回复轮次（不按摘要边界
+    /// 切分）。Codex / ChatGPT 服务端按会话累计计轮，压缩不会清零它，所以
+    /// 设置页需要同时给出这个数，才能解释「本段 87 轮、服务端已到 100」。
+    var cumulativeReplyTurnCount: Int? {
+        CompactTurnWindow.count(in: agentHistory, after: nil)
+    }
+
+    /// 本段里被排除的 assistant 条数（空回复、中断回复、桥接提示）。
+    var skippedModelReplyTurns: Int {
+        CompactTurnWindow.skipped(in: agentHistory, after: cachedLatestMarker)
     }
 
     /// Unlike a dismissible banner the settings page must still explain a paused mode.
@@ -371,6 +391,21 @@ extension AIChatViewModel {
                 } else if let turns {
                     Text("本段已回复 \(turns) 轮").font(.headline)
                 }
+                // [T-compact-turn-diagnostic] 服务端按会话累计计轮，压缩不清零；
+                // 只显示「本段」会让用户以为服务端也停了同一处。
+                if let cumulative = vm.cumulativeReplyTurnCount, let turns {
+                    let skipped = vm.skippedModelReplyTurns
+                    Text(skipped > 0
+                         ? "会话累计 \(cumulative) 轮（本段 \(turns) 轮，另有 \(skipped) 轮未计入：空回复、中断或桥接提示）"
+                         : "会话累计 \(cumulative) 轮（服务端按会话累计计，压缩不清零）")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if cumulative >= ToolCountAutomationMode.codexServerTurnLimit {
+                        Text("会话累计已到服务端 \(ToolCountAutomationMode.codexServerTurnLimit) 轮上限：本段压缩后仍需新会话续接才能继续。")
+                            .font(.caption).foregroundColor(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 Text(currentState(turns: turns, threshold: threshold)).font(.subheadline)
                 if let count = savedCount {
                     Text("本会话已保存 \(count) 次成功压缩记录").font(.caption).foregroundStyle(.secondary)
@@ -450,7 +485,7 @@ extension AIChatViewModel {
             }
         }
         .navigationTitle("自压缩设置")
-        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("完成") { dismiss() } } }
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("完成") { commitCustomText(); dismiss() } } }
         .onAppear {
             customText = "\(ToolCountAutomationMode.customThreshold(scope: vm.automationScope))"
             seamlessEnabled = ToolCountAutomationMode.seamless(scope: vm.automationScope)
@@ -468,23 +503,32 @@ extension AIChatViewModel {
         .onChange(of: customFocused) { focused in
             guard !focused else { return }
             // 失焦时把越界或空值收回到合法区间，避免留下"5"这种半截输入。
-            let value = Int(customText) ?? ToolCountAutomationMode.customDefault
-            let clamped = min(ToolCountAutomationMode.customRange.upperBound,
-                              max(ToolCountAutomationMode.customRange.lowerBound, value))
-            ToolCountAutomationMode.setCustomThreshold(clamped, scope: vm.automationScope)
-            customText = "\(clamped)"
+            commitCustomText()
         }
     }
 
-    /// 只能输数字、最多三位，超范围立刻夹回；输入即写入，不用按确认。
+    /// [T-compact-custom-input] 输入时只过滤非数字和超长，**不夹下界**：
+    /// 范围是 50...999，若输入时就夹，「8」会被立刻改写成「50」，两位数
+    /// 永远打不进去。半截输入先原样保留，失焦或点「完成」再收回范围。
     private func sanitize(_ text: String) {
-        let digits = String(text.filter(\.isNumber).prefix(3))
+        let digits = ToolCountAutomationMode.inputDigits(text)
         if digits != text { customText = digits }
         guard let value = Int(digits) else { return }
-        let clamped = min(ToolCountAutomationMode.customRange.upperBound,
-                          max(ToolCountAutomationMode.customRange.lowerBound, value))
-        if clamped != value { customText = "\(clamped)" }
+        let upper = ToolCountAutomationMode.customRange.upperBound
+        if value > upper {
+            customText = "\(upper)"
+            ToolCountAutomationMode.setCustomThreshold(upper, scope: vm.automationScope)
+            return
+        }
+        guard ToolCountAutomationMode.customRange.contains(value) else { return }
+        ToolCountAutomationMode.setCustomThreshold(value, scope: vm.automationScope)
+    }
+
+    /// 失焦与「完成」共用：空值回默认，越界收回范围并写回输入框。
+    private func commitCustomText() {
+        let clamped = ToolCountAutomationMode.committedCustomValue(customText)
         ToolCountAutomationMode.setCustomThreshold(clamped, scope: vm.automationScope)
+        customText = "\(clamped)"
     }
 
     /// 点这一行会把当前会话切到自定义档，再展开键盘。

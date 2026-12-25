@@ -198,6 +198,8 @@ func verify(_ value: Bool, _ message: String = "fixture assertion failed") {
                         AgentMessage(role: .assistant, dbMessageId: "empty", parts: []),
                         AgentMessage(role: .assistant, dbMessageId: "interrupted", isInterrupted: true)]
     verify(vm.modelReplyTurnCount == 84)
+    verify(vm.skippedModelReplyTurns == 3)
+    verify(vm.cumulativeReplyTurnCount == 84)
     verify(try await !vm.compactToolCountBoundaryIfNeeded())
     verify(vm.compactCalls == 0)
     vm.agentHistory = rows(85)

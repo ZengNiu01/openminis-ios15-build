@@ -48,6 +48,20 @@ enum ToolCountAutomationMode: String, CaseIterable {
         UserDefaults.standard.set(clamped, forKey: customThresholdKey(scope: scope))
     }
 
+    /// [T-compact-custom-input] 输入框即时归一化：只留数字、最多三位。
+    /// 这里刻意**不夹下界**：范围是 50...999，若输入时就夹，「8」会被立刻
+    /// 改写成「50」，两位数永远打不进去。半截输入先原样保留，失焦或点完成
+    /// 时再由 committedCustomValue 收回范围。
+    static func inputDigits(_ text: String) -> String {
+        String(text.filter(\.isNumber).prefix(3))
+    }
+
+    /// 失焦/完成时的最终值：空值回默认 85，越界收回 50...999。
+    static func committedCustomValue(_ text: String) -> Int {
+        let value = Int(inputDigits(text)) ?? customDefault
+        return min(customRange.upperBound, max(customRange.lowerBound, value))
+    }
+
     /// 用户声明的档位值；`custom` 取该会话自己的数字。
     func threshold(scope: String) -> Int? {
         switch self {
