@@ -339,9 +339,6 @@ extension AIChatView {
 }
 
 
-/// A cyclic activity marker driven only by real summary text. One track pass
-/// represents 1,024 received characters, never "percent complete". With no
-/// incoming text its position remains still; VoiceOver reads the exact count.
 /// [T-compact-progress] 时间轴进度条的小外壳：只在没开「减弱动态效果」时做
 /// 1 秒线性补间，让每秒一格的更新看起来是连续前进而不是跳格。
 private struct CompactionProgressBar: View {
@@ -357,6 +354,9 @@ private struct CompactionProgressBar: View {
     }
 }
 
+/// A cyclic activity marker driven only by real summary text. One track pass
+/// represents 1,024 received characters, never "percent complete". With no
+/// incoming text its position remains still; VoiceOver reads the exact count.
 private struct SummaryCharacterActivityBar: View {
     let characters: Int
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

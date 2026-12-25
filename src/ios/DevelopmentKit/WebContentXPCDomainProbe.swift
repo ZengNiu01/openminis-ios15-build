@@ -54,37 +54,54 @@ enum WebContentXPCDomainProbe {
         }
     }
 
+    /// 后台线程等待回调时用来交接结论的小盒子。
+    /// 用类而不是捕获可变局部变量：闭包在别的队列上跑，捕获 `var` 在 Swift 6
+    /// 语言模式下会报并发错误（Swift 5 模式下也报警告）。
+    private final class Outcome: @unchecked Sendable {
+        private let lock = NSLock()
+        private var value: String?
+        func claim(_ text: String) -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            guard value == nil else { return false }
+            value = text
+            return true
+        }
+        var text: String? {
+            lock.lock()
+            defer { lock.unlock() }
+            return value
+        }
+    }
+
     private static func run(timeout: TimeInterval) -> String {
         guard let connection = serviceName.withCString({ app_xpc_connection_create($0) }) else {
             return "建连失败（返回空连接）"
         }
 
         let done = DispatchSemaphore(value: 0)
-        let resultLock = NSLock()
-        var result: String?
+        let outcome = Outcome()
 
         xpc_connection_set_event_handler(connection) { event in
             guard xpc_get_type(event) == AppXPC.typeError else { return }
-            resultLock.lock()
-            defer { resultLock.unlock() }
-            guard result == nil else { return }
-            // xpc_copy_description 是函数，取到的是 "Connection invalid" /
-            // "Connection interrupted" 这类原文，足够区分两种成因。
-            var description = "无法描述"
-            if let text = xpc_copy_description(event) {
-                description = String(cString: text)
-                free(UnsafeMutableRawPointer(text))
+            // 用 XPC 官方错误常量判断种类，不解析本地化描述文本：
+            // `xpc_copy_description` 在中文系统上给的不是 "Connection invalid"，
+            // 按 `contains("invalid")` 判断会直接判错。
+            let kind = app_xpc_error_kind(event)
+            var buffer = [CChar](repeating: 0, count: 256)
+            let detail = app_xpc_describe(event, &buffer, buffer.count)
+                ? String(cString: buffer)
+                : "无可读描述"
+            let verdict: String
+            switch kind {
+            case 0: verdict = "域里没有该服务（\(detail)）"
+            case 1: verdict = "连接被中断（服务存在但立刻断开：\(detail)）"
+            default: verdict = "其它 XPC 错误（服务存在，握手阶段失败：\(detail)）"
             }
-            if description.contains("invalid") {
-                result = "域里没有该服务（\(description)）"
-            } else if description.contains("interrupt") {
-                result = "连接被中断（服务存在但立刻断开：\(description)）"
-            } else {
-                result = "其它 XPC 错误（服务存在，握手阶段失败：\(description)）"
-            }
+            guard outcome.claim(verdict) else { return }
             done.signal()
         }
-        xpc_connection_resume(connection)
+        xpc_connection_activate(connection)
 
         // 发一条空字典：只为了让 launchd 去解析服务名。
         let message = xpc_dictionary_create(nil, nil, 0)
@@ -93,9 +110,7 @@ enum WebContentXPCDomainProbe {
         let waited = done.wait(timeout: .now() + timeout)
         xpc_connection_cancel(connection)
 
-        resultLock.lock()
-        defer { resultLock.unlock() }
-        if let result { return result }
+        if let verdict = outcome.text { return verdict }
         return waited == .success
             ? "无结论"
             : "\(String(format: "%.1f", timeout)) 秒内无回音（服务存在，未应答探针）"
