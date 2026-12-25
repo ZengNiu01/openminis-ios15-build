@@ -139,7 +139,9 @@ enum BrowserDiagnostics {
         let forwarded = redirected.isEmpty
             ? "容器环境=真实路径"
             : "容器环境=被重定向(\(redirected.joined(separator: ",")))"
-        return "WebContent.sb=\(webContent) · Networking.sb=\(networking) · Profiles目录=\(profilesDir) · 宿主在jbroot=\(inJbroot ? "是" : "否") · \(forwarded) · 修复=\(WebKitProfileRepair.lastResult.replacingOccurrences(of: "\n", with: " · ")) · 注入环境=\(WebKitEnvironmentSanitizer.hadInjectionAtLaunch == true ? "启动时有，现已清理" : "无（或已清理）")\(WebKitEnvironmentSanitizer.hasInjectedEnvironment ? "·仍残留" : "") · exeReal=\(shortened)"
+        // [T-webkit-xpc-domain] 结论来自后台探测的缓存，这里不阻塞（报告在主线程生成）。
+        let xpcDomain = WebContentXPCDomainProbe.latestResult
+        return "WebContent.sb=\(webContent) · Networking.sb=\(networking) · Profiles目录=\(profilesDir) · 宿主在jbroot=\(inJbroot ? "是" : "否") · \(forwarded) · WebContent服务=\(xpcDomain) · 修复=\(WebKitProfileRepair.lastResult.replacingOccurrences(of: "\n", with: " · ")) · 注入环境=\(WebKitEnvironmentSanitizer.hadInjectionAtLaunch == true ? "启动时有，现已清理" : "无（或已清理）")\(WebKitEnvironmentSanitizer.hasInjectedEnvironment ? "·仍残留" : "") · exeReal=\(shortened)"
     }
 
     /// Keep origin, omit path/query/fragment/user-info which may contain secrets.

@@ -950,7 +950,9 @@ final class BrowserUseManager: NSObject, ObservableObject {
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: Self.navigationTimeout)
         beginNavigationDiagnostics(to: url, source: "agent")
         loadError = nil                 // clear any prior failure overlay
-        webView.load(request)
+        // [T-webkit-real-home] WebContent 在首次加载时才被 launchd 拉起，WebKit 那一刻
+        // 才读 HOME/TMPDIR，所以窗口必须盖住 load，而不只是创建视图。
+        WebKitContainerEnvironment.withRealContainerEnvironment { webView.load(request) }
         isLoading = true
 
         // Wait for navigation to complete
@@ -2089,9 +2091,12 @@ final class BrowserUseManager: NSObject, ObservableObject {
         if autoLoad, let url {
             beginNavigationDiagnostics(to: url, source: reason, preserveTerminationEpisode: reason == "webcontent-auto-recovery")
             loadError = nil
-            newView.load(URLRequest(url: url,
-                                    cachePolicy: .reloadIgnoringLocalCacheData,
-                                    timeoutInterval: Self.navigationTimeout))
+            // [T-webkit-real-home] 同 loadSite：拉起点在这里。
+            WebKitContainerEnvironment.withRealContainerEnvironment {
+                newView.load(URLRequest(url: url,
+                                        cachePolicy: .reloadIgnoringLocalCacheData,
+                                        timeoutInterval: Self.navigationTimeout))
+            }
             isLoading = true
         }
     }
