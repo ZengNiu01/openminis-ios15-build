@@ -133,7 +133,13 @@ enum BrowserDiagnostics {
             : URL(fileURLWithPath: executable).resolvingSymlinksInPath().path
         let shortened = resolved.count > 80 ? "…" + String(resolved.suffix(72)) : resolved
         let inJbroot = Bundle.main.bundlePath.contains(".jbroot-") || resolved.contains(".jbroot-")
-        return "WebContent.sb=\(webContent) · Networking.sb=\(networking) · Profiles目录=\(profilesDir) · 宿主在jbroot=\(inJbroot ? "是" : "否") · 修复=\(WebKitProfileRepair.lastResult.replacingOccurrences(of: "\n", with: " · ")) · 注入环境=\(WebKitEnvironmentSanitizer.hadInjectionAtLaunch == true ? "启动时有，现已清理" : "无（或已清理）")\(WebKitEnvironmentSanitizer.hasInjectedEnvironment ? "·仍残留" : "") · exeReal=\(shortened)"
+        // [T-webkit-real-home] WebKit 把这三个变量原样转给 WebContent；它们在 jbroot 里
+        // 就是 WebContent 秒退的原因。只报"是否被重定向"，不输出具体路径（含用户名）。
+        let redirected = WebKitContainerEnvironment.redirectedKeys
+        let forwarded = redirected.isEmpty
+            ? "容器环境=真实路径"
+            : "容器环境=被重定向(\(redirected.joined(separator: ",")))"
+        return "WebContent.sb=\(webContent) · Networking.sb=\(networking) · Profiles目录=\(profilesDir) · 宿主在jbroot=\(inJbroot ? "是" : "否") · \(forwarded) · 修复=\(WebKitProfileRepair.lastResult.replacingOccurrences(of: "\n", with: " · ")) · 注入环境=\(WebKitEnvironmentSanitizer.hadInjectionAtLaunch == true ? "启动时有，现已清理" : "无（或已清理）")\(WebKitEnvironmentSanitizer.hasInjectedEnvironment ? "·仍残留" : "") · exeReal=\(shortened)"
     }
 
     /// Keep origin, omit path/query/fragment/user-info which may contain secrets.

@@ -11,7 +11,7 @@ workflows:
       vars:
         CLOUD_BOOTSTRAP: roothide
         CLOUD_MINIMUM_IOS: "15.0"
-        CLOUD_PACKAGE_VERSION: "1.15.67"
+        CLOUD_PACKAGE_VERSION: "1.15.68"
         # Engine products are exported/imported so a UI-only change skips the
         # whole Apelin compile+link. Keyed by cloud-build.sh's engine stamp.
         MINIS_ENGINE_CACHE: cloud-output/engine-cache

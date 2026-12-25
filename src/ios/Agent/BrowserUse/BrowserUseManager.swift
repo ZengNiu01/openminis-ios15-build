@@ -285,7 +285,9 @@ final class BrowserUseManager: NSObject, ObservableObject {
         let vp = Self.resolveViewport(profile: profile, width: viewportWidth, height: viewportHeight)
         self.currentViewport = vp
         WebKitEnvironmentSanitizer.apply()
-        let wv = WKWebView(frame: CGRect(x: 0, y: 0, width: vp.width, height: vp.height), configuration: configuration)
+        let wv = WebKitContainerEnvironment.withRealContainerEnvironment {
+            WKWebView(frame: CGRect(x: 0, y: 0, width: vp.width, height: vp.height), configuration: configuration)
+        }
         wv.customUserAgent = Self.resolveUA(profile: profile, customString: customString)
         wv.allowsBackForwardNavigationGestures = true
         self.webView = wv
@@ -362,7 +364,14 @@ final class BrowserUseManager: NSObject, ObservableObject {
         // overrides per-request as well.
         config.defaultWebpagePreferences.preferredContentMode = wantsDesktop ? .desktop : .mobile
 
-        let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: vp.width, height: vp.height), configuration: config)
+        // [T-webkit-real-home] WebKit 在 iOS 上把本进程的 HOME / CFFIXED_USER_HOME /
+        // TMPDIR 转发给 WebContent（ProcessLauncherCocoa 的 ContainerEnvironmentVariables），
+        // 而 iOS 的 WebContent 沙盒由 launchd 施加、不由 WebKit 读 .sb。jbroot 下的 app
+        // 这三个值都在 .jbroot- 里，WebContent 在真实容器里看不到也读不了，于是 19ms 退出。
+        // 创建 WKWebView 时临时换成去掉 roothide 根的真实路径，创建完立即还原。
+        let webView = WebKitContainerEnvironment.withRealContainerEnvironment {
+            WKWebView(frame: CGRect(x: 0, y: 0, width: vp.width, height: vp.height), configuration: config)
+        }
         webView.customUserAgent = resolveUA(profile: profile, customString: customString)
         webView.allowsBackForwardNavigationGestures = true
         return webView

@@ -65,7 +65,10 @@ final class WebAppWebViewController: UIViewController, WKNavigationDelegate, WKU
             cfg.defaultWebpagePreferences.allowsContentJavaScript = true
         }
 
-        let wv = WKWebView(frame: view.bounds, configuration: cfg)
+        // [T-webkit-real-home] 同 WebKitContainerEnvironment。
+        let wv = WebKitContainerEnvironment.withRealContainerEnvironment {
+            WKWebView(frame: view.bounds, configuration: cfg)
+        }
         wv.translatesAutoresizingMaskIntoConstraints = false
         wv.navigationDelegate = self
         wv.uiDelegate = self

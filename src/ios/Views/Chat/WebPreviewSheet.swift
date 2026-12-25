@@ -46,7 +46,12 @@ final class WebViewHolder: NSObject, ObservableObject {
     init(url: URL, localFile: Bool) {
         let config = Self.makeConfiguration(localFile: localFile)
 
-        webView = WKWebView(frame: .zero, configuration: config)
+        // [T-webkit-real-home] 见 WebKitContainerEnvironment：WebKit 会把本进程的
+        // HOME / CFFIXED_USER_HOME / TMPDIR 转发给 WebContent，jbroot 下这些路径
+        // 在真实容器里不可达，WebContent 秒退。创建时换成真实路径。
+        webView = WebKitContainerEnvironment.withRealContainerEnvironment {
+            WKWebView(frame: .zero, configuration: config)
+        }
 
         super.init()
 
@@ -170,7 +175,11 @@ final class WebViewHolder: NSObject, ObservableObject {
     func replaceTerminatedWebView(lastURL: URL?) {
         if let lastURL = lastURL { pendingURL = lastURL }
         let config = Self.makeConfiguration(localFile: pendingLocalFile)
-        let view = WKWebView(frame: .zero, configuration: config)
+        // [T-webkit-real-home] 重建时同样要换成真实容器路径，否则重启的 WebContent
+        // 又会在 19ms 退出。
+        let view = WebKitContainerEnvironment.withRealContainerEnvironment {
+            WKWebView(frame: .zero, configuration: config)
+        }
         view.scrollView.contentInsetAdjustmentBehavior = webView.scrollView.contentInsetAdjustmentBehavior
         webView.stopLoading()
         webView.navigationDelegate = nil
