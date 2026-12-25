@@ -20,6 +20,7 @@ import SwiftUI
     private static let remarkLinger: TimeInterval = 5
     @State private var showDetails = false
     @State private var showControlPanel = false
+    @State private var showAutoCompactionSettings = false
     @State private var availableWidth: CGFloat = 390
     @AppStorage(ChatSurfacePreferences.statusStripStyleKey) private var backgroundStyle = ChatSurfacePreferences.StatusStripStyle.leather.rawValue
     @AppStorage(ChatSurfacePreferences.outputTokensVisibleKey) private var outputTokensVisible = true
