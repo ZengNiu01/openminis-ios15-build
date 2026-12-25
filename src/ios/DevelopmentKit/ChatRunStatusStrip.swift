@@ -1,5 +1,37 @@
 import SwiftUI
 
+/// Compare the full row and the space it gets BEFORE scaleEffect, including
+/// the side insets. At minimum scale a very narrow split can be under 390 pt.
+private struct RunStripLayout {
+    let rowWidth: CGFloat
+    let scale: CGFloat
+    let tight: Bool
+
+    init(availableWidth: CGFloat) {
+        let width = max(0, availableWidth)
+        let minScale: CGFloat = 0.62
+        scale = min(1, max(minScale, width / 390))
+        rowWidth = min(760, max(390, width), width / minScale)
+        tight = width < 300
+    }
+
+    func needsCompactRow(idealWidth: CGFloat) -> Bool {
+        idealWidth > rowWidth
+    }
+
+    static func counterSize(compact: Bool, tall: Bool) -> CGFloat {
+        if tall { return compact ? 12 : 14 }
+        return compact ? 9 : 11
+    }
+}
+
+private struct RunStripIdealWidthKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
 /// A live status surface. The source artwork supplies leather/stitching only;
 /// every label, dot and arc below comes from the issuing conversation.
 @MainActor struct ChatRunStatusStrip: View {
@@ -124,61 +156,22 @@ import SwiftUI
         TimelineView(.periodic(from: .now, by: 1)) { _ in
             let snapshot = state
             GeometryReader { geometry in
-                // One row, always. A narrower phone scales the whole row down —
-                // type, rings and spacing together — instead of spending a
-                // second row on the overflow; a wider phone keeps 1.0 so
-                // nothing is blown up.
-                // A wide screen uses its own width instead of a 390 pt column: the row stays
-                // one line, but the gaps between groups grow with the screen rather
-                // than leaving empty margins on both sides. 760 matches the max width
-                // of the detail panel, so the two read as one system.
-                let designWidth = min(760, max(390, geometry.size.width))
-                let scale = min(1, max(0.62, geometry.size.width / designWidth))
-                // A narrow row drops the context ring before any type shrinks.
-                let compact = geometry.size.width < 340
-                // Below this the tool ring steps aside as well, leaving the state
-                // line plus only the rings that carry live information.
-                let tight = geometry.size.width < 300
-                HStack(spacing: 8) {
-                    lightning
-                    separator
-                    if !collapsed {
-                        counter(snapshot)
-                        separator
+                let layout = RunStripLayout(availableWidth: geometry.size.width)
+                fittedRow(snapshot, layout: layout)
+                    .font(.system(size: tall ? 14 : 11, weight: .medium, design: .monospaced))
+                    .lineLimit(1)
+                    .foregroundColor(stripForeground)
+                    .frame(width: layout.rowWidth, height: 44)
+                    .scaleEffect(layout.scale, anchor: .center)
+                    .frame(width: geometry.size.width, height: 44 * layout.scale)
+                    .onAppear { availableWidth = geometry.size.width }
+                    .onChange(of: geometry.size.width) { availableWidth = $0 }
+                    .onChange(of: snapshot.toolFraction) { value in
+                        if let value, value >= 0.999 { toolCompletedAt = Date() }
+                        else { toolCompletedAt = nil }
                     }
-                    status(snapshot)
-                    Spacer(minLength: 2)
-                    if !collapsed {
-                        rings(snapshot, compact: compact, tight: tight)
-                        // Only shown when there is a real before/after
-                        // measurement; an em dash row was pure noise.
-                        if hasChanges(snapshot) {
-                            separator
-                            changes(snapshot)
-                        }
-                        if stripMetricVisible {
-                            separator
-                            stripMetric(snapshot)
-                        }
-                    }
-                }
-                // Stamp the moment the tool ring fills, so it can leave after the linger
-                // instead of sitting at 100%.
-                .onChange(of: snapshot.toolFraction) { value in
-                    if let value, value >= 0.999 { toolCompletedAt = Date() }
-                    else { toolCompletedAt = nil }
-                }
-                .font(.system(size: tall ? 14 : 11, weight: .medium, design: .monospaced))
-                .lineLimit(1)
-                .foregroundColor(stripForeground)
-                .padding(.horizontal, 17)
-                .frame(width: designWidth, height: 44)
-                .scaleEffect(scale, anchor: .center)
-                .frame(width: geometry.size.width, height: 44 * scale)
-                .onAppear { availableWidth = geometry.size.width }
-                .onChange(of: geometry.size.width) { availableWidth = $0 }
             }
-            .frame(height: 44 * min(1, max(0.62, availableWidth / 390)))
+            .frame(height: 44 * RunStripLayout(availableWidth: availableWidth).scale)
             .background {
                 ZStack {
                     if backgroundStyle == ChatSurfacePreferences.StatusStripStyle.leather.rawValue {
@@ -252,6 +245,59 @@ import SwiftUI
         }
     }
 
+    /// Measure the unconstrained, full-size variant even when the compact one
+    /// is visible. Never measure the shortened row to decide when to restore
+    /// the ring: that would alternate layouts at every update. Works on iOS 15.
+    @ViewBuilder
+    private func fittedRow(_ snapshot: ChatRunStatusSnapshot, layout: RunStripLayout) -> some View {
+        let line = statusLine(snapshot)
+        if collapsed {
+            stripRow(snapshot, line: line, compact: false, tight: layout.tight)
+        } else {
+            stripRow(snapshot, line: line, compact: false, tight: layout.tight)
+                .fixedSize(horizontal: true, vertical: false)
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear.preference(key: RunStripIdealWidthKey.self, value: proxy.size.width)
+                    }
+                }
+                .hidden()
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+                .transaction { $0.disablesAnimations = true }
+                .frame(width: layout.rowWidth, height: 44)
+                .overlayPreferenceValue(RunStripIdealWidthKey.self) { idealWidth in
+                    stripRow(snapshot, line: line, compact: layout.needsCompactRow(idealWidth: idealWidth),
+                             tight: layout.tight)
+                }
+        }
+    }
+
+    private func stripRow(_ snapshot: ChatRunStatusSnapshot, line: String, compact: Bool, tight: Bool) -> some View {
+        HStack(spacing: compact ? 6 : 8) {
+            lightning
+            separator
+            if !collapsed {
+                counter(snapshot, compact: compact)
+                separator
+            }
+            status(snapshot, line: line)
+            Spacer(minLength: 2)
+            if !collapsed {
+                rings(snapshot, compact: compact, tight: tight)
+                if hasChanges(snapshot) {
+                    separator
+                    changes(snapshot)
+                }
+                if stripMetricVisible {
+                    separator
+                    stripMetric(snapshot)
+                }
+            }
+        }
+        .padding(.horizontal, 17)
+    }
+
     // The user-defined lightning action opens live task and execution controls.
     private var lightning: some View {
         Button { showControlPanel = true } label: {
@@ -267,9 +313,12 @@ import SwiftUI
     private var separator: some View {
         Rectangle().fill(stripForeground.opacity(0.22)).frame(width: 1, height: 18).accessibilityHidden(true)
     }
-    private func counter(_ snapshot: ChatRunStatusSnapshot) -> some View {
+    private func counter(_ snapshot: ChatRunStatusSnapshot, compact: Bool) -> some View {
         Button { showDetails = true } label: {
-            Text("\(snapshot.completedTools)/\(snapshot.totalTools)").monospacedDigit().lineLimit(1).fixedSize()
+            Text("\(snapshot.completedTools)/\(snapshot.totalTools)")
+                .font(.system(size: RunStripLayout.counterSize(compact: compact, tall: tall),
+                              weight: .medium, design: .monospaced))
+                .monospacedDigit().lineLimit(1).fixedSize()
                 .frame(minHeight: 36)
         }.buttonStyle(.plain)
             .accessibilityLabel("本轮工具已结束\(snapshot.completedTools)个，共\(snapshot.totalTools)个，查看详情")
@@ -292,13 +341,13 @@ import SwiftUI
         case .built, .installed: return .green
         }
     }
-    private func status(_ snapshot: ChatRunStatusSnapshot) -> some View {
+    private func status(_ snapshot: ChatRunStatusSnapshot, line: String) -> some View {
         Button { showDetails = true } label: {
             HStack(spacing: 4) {
                 Circle().fill(dotColor(snapshot)).frame(width: 7, height: 7)
-                Text(statusLine(snapshot)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(line).lineLimit(1).minimumScaleFactor(0.7)
             }.frame(minHeight: 36)
-        }.buttonStyle(.plain).accessibilityLabel("实际运行状态：" + statusLine(snapshot))
+        }.buttonStyle(.plain).accessibilityLabel("实际运行状态：" + line)
     }
 
     /// State plus whatever real numbers exist: how long this run has taken, how
