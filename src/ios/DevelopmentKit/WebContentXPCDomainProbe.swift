@@ -1,22 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import CAppXPC
 import Foundation
-import XPC
+@preconcurrency import XPC
 
 /// [T-webkit-xpc-domain] 探测 `com.apple.WebKit.WebContent` 这个 XPC 服务在**本进程的
 /// launchd 域**里能不能被找到。
 ///
-/// 依据（WebKit-7614.1.10，即 iOS 16.1）：`ProcessLauncherCocoa.mm` 用
-/// `xpc_connection_create("com.apple.WebKit.WebContent", nullptr)` 拉起网页进程 ——
-/// WebContent 由**调用方所在 launchd 域**的 launchd 负责 spawn。而
-/// `AuxiliaryProcess::initializeSandbox` 在 iOS 上是 `RELEASE_ASSERT_NOT_REACHED()`，
-/// `WebProcess::initializeSandbox` 实体只在 `PLATFORM(MAC)` 下编译 —— iOS 根本不读
-/// `.sb` 文件建沙箱。所以"WebContent 19ms 就没了"只剩两种解释：
-///   1. 服务名在本域查不到 → 连接立刻失效，没有进程也没有崩溃报告；
-///   2. 服务能拉起，但子进程拿不到它要的容器/环境 → 起来就退。
-/// 两者修法完全不同，必须分开测。这里测第 1 种。
+/// 为什么值得单独测一次（WebKit-7614.1.10，即 iOS 16.1 的源码）：
+/// - `ProcessLauncherCocoa.mm` 用 `xpc_connection_create("com.apple.WebKit.WebContent")`
+///   拉起网页进程 —— WebContent 由**调用方所在 launchd 域**的 launchd 负责 spawn。
+/// - `AuxiliaryProcess::initializeSandbox` 在 iOS 上是 `RELEASE_ASSERT_NOT_REACHED()`，
+///   `WebProcess::initializeSandbox` 的实体只在 `PLATFORM(MAC)` 下编译 —— iOS 的
+///   WebContent 沙盒**不是 WebKit 读 `.sb` 建**的。所以"补 .sb"在 iOS 上不成立。
 ///
-/// 线程：真会向服务发一条消息，**绝不能在主线程等**（诊断报告在主线程生成，阻塞
-/// 1.5 秒会冻住界面）。所以探测跑在后台队列，报告只读上一次的结论。
+/// 于是 19ms 退出只剩两种解释，修法完全不同，必须分开测：
+///   1. 服务名在本域查不到 → 连接立刻失效，没有进程也没有崩溃报告；
+///   2. 服务能拉起，但子进程拿不到它要的环境 → 起来就退。
+/// 本探针测第 1 种：建连、发一条空消息、看回调来的是不是连接失效。
+///
+/// 约束（都是踩过的坑）：
+/// - 不在 Swift 里直呼 SDK 的 XPC 类型/错误宏：那些名字在 Swift 里会解析到
+///   libswiftXPC.dylib 导出的访问器，把该库从弱链接变成必需，iOS 15 在 main 之前
+///   就被 dyld 打死（模块注释里写明了这件事，`make check` 也会拦）。这里全部通过
+///   `CAppXPC` shim 与函数取值（`AppXPC.typeError`、`app_xpc_connection_create`、
+///   `xpc_copy_description`）。
+/// - 不在主线程等：诊断报告在主线程生成，阻塞 1.5 秒会冻界面。探测跑后台队列，
+///   报告只读缓存结论。
 enum WebContentXPCDomainProbe {
     static let serviceName = "com.apple.WebKit.WebContent"
 
@@ -45,10 +54,9 @@ enum WebContentXPCDomainProbe {
         }
     }
 
-    /// 后台执行的实际探测。
     private static func run(timeout: TimeInterval) -> String {
-        guard let connection = xpc_connection_create(serviceName, nil) else {
-            return "建连失败（service 名为空？）"
+        guard let connection = serviceName.withCString({ app_xpc_connection_create($0) }) else {
+            return "建连失败（返回空连接）"
         }
 
         let done = DispatchSemaphore(value: 0)
@@ -56,18 +64,23 @@ enum WebContentXPCDomainProbe {
         var result: String?
 
         xpc_connection_set_event_handler(connection) { event in
-            let type = xpc_get_type(event)
-            guard type == XPC_TYPE_ERROR else { return }
+            guard xpc_get_type(event) == AppXPC.typeError else { return }
             resultLock.lock()
             defer { resultLock.unlock() }
             guard result == nil else { return }
-            if event === XPC_ERROR_CONNECTION_INVALID {
-                // 专指"服务名在本域不存在/被拒"，不是子进程崩溃。
-                result = "域里没有该服务（CONNECTION_INVALID）"
-            } else if event === XPC_ERROR_CONNECTION_INTERRUPTED {
-                result = "连接被中断（服务存在但立刻断开）"
+            // xpc_copy_description 是函数，取到的是 "Connection invalid" /
+            // "Connection interrupted" 这类原文，足够区分两种成因。
+            var description = "无法描述"
+            if let text = xpc_copy_description(event) {
+                description = String(cString: text)
+                free(UnsafeMutableRawPointer(text))
+            }
+            if description.contains("invalid") {
+                result = "域里没有该服务（\(description)）"
+            } else if description.contains("interrupt") {
+                result = "连接被中断（服务存在但立刻断开：\(description)）"
             } else {
-                result = "其它 XPC 错误（服务存在，握手阶段失败）"
+                result = "其它 XPC 错误（服务存在，握手阶段失败：\(description)）"
             }
             done.signal()
         }

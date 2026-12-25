@@ -18,3 +18,12 @@ static inline xpc_type_t app_xpc_type_connection(void) { return XPC_TYPE_CONNECT
 static inline xpc_type_t app_xpc_type_dictionary(void) { return XPC_TYPE_DICTIONARY; }
 static inline xpc_type_t app_xpc_type_error(void) { return XPC_TYPE_ERROR; }
 static inline xpc_type_t app_xpc_type_fd(void) { return XPC_TYPE_FD; }
+
+// [T-webkit-xpc-domain] 建一条到普通 XPC service 的连接（按服务名，不是 mach service）。
+// 给 WebContent 域探针用：iOS 16 的 WebKit 就是用这个函数按名字拉起网页进程的。
+// 返回类型标 _Nullable：SDK 里 xpc_connection_create 声明为不可空，Swift 会因此
+// 拒绝 `guard let`；这里如实标出它可能为 NULL，调用点才能判空。
+static inline xpc_connection_t _Nullable app_xpc_connection_create(const char* _Nullable name)
+{
+    return xpc_connection_create(name, NULL);
+}
