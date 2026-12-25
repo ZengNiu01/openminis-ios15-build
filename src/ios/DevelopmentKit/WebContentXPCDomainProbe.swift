@@ -29,8 +29,19 @@ import Foundation
 enum WebContentXPCDomainProbe {
     static let serviceName = "com.apple.WebKit.WebContent"
 
+    /// 探针结论的机器可读形式。诊断只需要文字，但**行为**要看这个：
+    /// 「本域根本没有这个服务」时，重建多少次都不会有 WebContent，应当直接
+    /// 告诉用户，而不是走两轮自动恢复、白烧 CPU 和热量。
+    enum Verdict: Equatable {
+        case unknown        // 还没测出来
+        case serviceAbsent  // 连接失效：本域查不到这个服务
+        case interrupted    // 服务能拉起但立刻断开
+        case other          // 服务存在，握手阶段失败 / 无回音
+    }
+
     private static let lock = NSLock()
     private static var cachedResult: String?
+    private static var cachedVerdict: Verdict = .unknown
     private static var probeScheduled = false
 
     /// 最近一次的结论；还没测出来时给一句"探测中"，绝不阻塞调用方。
@@ -42,14 +53,23 @@ enum WebContentXPCDomainProbe {
         return "探测中（下次报告可见）"
     }
 
+    /// 机器可读的结论。没测出来时返回 `.unknown`（调用方按老行为走）。
+    static var latestVerdict: Verdict {
+        lock.lock()
+        defer { lock.unlock() }
+        scheduleIfNeeded()
+        return cachedVerdict
+    }
+
     /// 只排一次：重复排会让每次失败报告都多一个后台探测。
     private static func scheduleIfNeeded() {
         if probeScheduled { return }
         probeScheduled = true
         DispatchQueue.global(qos: .utility).async {
-            let result = run(timeout: 1.5)
+            let (result, verdict) = run(timeout: 1.5)
             lock.lock()
             cachedResult = result
+            cachedVerdict = verdict
             lock.unlock()
         }
     }
@@ -59,24 +79,32 @@ enum WebContentXPCDomainProbe {
     /// 语言模式下会报并发错误（Swift 5 模式下也报警告）。
     private final class Outcome: @unchecked Sendable {
         private let lock = NSLock()
-        private var value: String?
-        func claim(_ text: String) -> Bool {
+        private var stored: (String, Verdict)?
+        func claim(_ result: (String, Verdict)) -> Bool {
             lock.lock()
             defer { lock.unlock() }
-            guard value == nil else { return false }
-            value = text
+            guard stored == nil else { return false }
+            stored = result
             return true
         }
-        var text: String? {
+        var value: (String, Verdict)? {
             lock.lock()
             defer { lock.unlock() }
-            return value
+            return stored
         }
     }
 
-    private static func run(timeout: TimeInterval) -> String {
+    /// 提前开跑：WebView 74ms 就死的时候，终止回调里再开始探测就来不及了。
+    /// 应用启动时调一次，等用户真正打开浏览器时结论已经缓存好。
+    static func warmUp() {
+        lock.lock()
+        scheduleIfNeeded()
+        lock.unlock()
+    }
+
+    private static func run(timeout: TimeInterval) -> (String, Verdict) {
         guard let connection = serviceName.withCString({ app_xpc_connection_create($0) }) else {
-            return "建连失败（返回空连接）"
+            return ("建连失败（返回空连接）", .other)
         }
 
         let done = DispatchSemaphore(value: 0)
@@ -92,11 +120,11 @@ enum WebContentXPCDomainProbe {
             let detail = app_xpc_describe(event, &buffer, buffer.count)
                 ? String(cString: buffer)
                 : "无可读描述"
-            let verdict: String
+            let verdict: (String, Verdict)
             switch kind {
-            case 0: verdict = "域里没有该服务（\(detail)）"
-            case 1: verdict = "连接被中断（服务存在但立刻断开：\(detail)）"
-            default: verdict = "其它 XPC 错误（服务存在，握手阶段失败：\(detail)）"
+            case 0: verdict = ("域里没有该服务（\(detail)）", .serviceAbsent)
+            case 1: verdict = ("连接被中断（服务存在但立刻断开：\(detail)）", .interrupted)
+            default: verdict = ("其它 XPC 错误（服务存在，握手阶段失败：\(detail)）", .other)
             }
             guard outcome.claim(verdict) else { return }
             done.signal()
@@ -112,9 +140,9 @@ enum WebContentXPCDomainProbe {
         let waited = done.wait(timeout: .now() + timeout)
         xpc_connection_cancel(connection)
 
-        if let verdict = outcome.text { return verdict }
-        return waited == .success
-            ? "无结论"
-            : "\(String(format: "%.1f", timeout)) 秒内无回音（服务存在，未应答探针）"
+        if let verdict = outcome.value { return verdict }
+        return (waited == .success
+                ? "无结论"
+                : "\(String(format: "%.1f", timeout)) 秒内无回音（服务存在，未应答探针）", .other)
     }
 }

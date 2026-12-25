@@ -331,6 +331,16 @@ struct MinisApp: App {
         DispatchQueue.global(qos: .utility).async {
             WebKitProfileRepair.runIfNeeded()
         }
+        // [T-webkit-xpc-domain] 网页进程服务在不在本域，启动时就测出来缓存着。
+        // WebContent 74 毫秒就死的时候，终止回调里现测来不及 —— 那一轮已经判过
+        // "进程被杀了"，会白走两轮重建。
+        //
+        // 只在 jbroot（deb）安装上预热：TrollStore 装的包浏览器本来就能用，那里
+        // 建这条连接会让 launchd 白起一个 WebContent 进程（常驻内存），对一个
+        // 已知可用的场景是纯粹的浪费。
+        if Bundle.main.bundlePath.contains(".jbroot-") {
+            WebContentXPCDomainProbe.warmUp()
+        }
         ResourceSampler.shared.start()
         // [T-auto-grouping-default-on] Auto-grouping ships ON. `bool(forKey:)`
         // returns false for an unregistered key, so the default has to be

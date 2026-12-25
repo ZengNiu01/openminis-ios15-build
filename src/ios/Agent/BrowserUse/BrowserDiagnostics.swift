@@ -133,12 +133,18 @@ enum BrowserDiagnostics {
             : URL(fileURLWithPath: executable).resolvingSymlinksInPath().path
         let shortened = resolved.count > 80 ? "…" + String(resolved.suffix(72)) : resolved
         let inJbroot = Bundle.main.bundlePath.contains(".jbroot-") || resolved.contains(".jbroot-")
-        // [T-webkit-real-home] WebKit 把这三个变量原样转给 WebContent；它们在 jbroot 里
-        // 就是 WebContent 秒退的原因。只报"是否被重定向"，不输出具体路径（含用户名）。
-        let redirected = WebKitContainerEnvironment.redirectedKeys
-        let forwarded = redirected.isEmpty
-            ? "容器环境=真实路径"
-            : "容器环境=被重定向(\(redirected.joined(separator: ",")))"
+        // [T-webkit-real-home] 报的是**创建/加载窗口内实际替换了哪些键**，不是报告
+        // 生成那一刻的环境。窗口内已经还原，读当前环境永远只会说"被重定向"，
+        // 看不出替换到底有没有生效（1.15.68 的报告就因此误判过一次）。
+        let applied = WebKitContainerEnvironment.lastAppliedKeys
+        let forwarded: String
+        if !applied.isEmpty {
+            forwarded = "容器环境=窗口内已换真实路径(\(applied.joined(separator: ",")))"
+        } else if WebKitContainerEnvironment.redirectedKeys.isEmpty {
+            forwarded = "容器环境=真实路径"
+        } else {
+            forwarded = "容器环境=被重定向但未替换(\(WebKitContainerEnvironment.redirectedKeys.joined(separator: ",")))"
+        }
         // [T-webkit-xpc-domain] 结论来自后台探测的缓存，这里不阻塞（报告在主线程生成）。
         let xpcDomain = WebContentXPCDomainProbe.latestResult
         return "WebContent.sb=\(webContent) · Networking.sb=\(networking) · Profiles目录=\(profilesDir) · 宿主在jbroot=\(inJbroot ? "是" : "否") · \(forwarded) · WebContent服务=\(xpcDomain) · 修复=\(WebKitProfileRepair.lastResult.replacingOccurrences(of: "\n", with: " · ")) · 注入环境=\(WebKitEnvironmentSanitizer.hadInjectionAtLaunch == true ? "启动时有，现已清理" : "无（或已清理）")\(WebKitEnvironmentSanitizer.hasInjectedEnvironment ? "·仍残留" : "") · exeReal=\(shortened)"

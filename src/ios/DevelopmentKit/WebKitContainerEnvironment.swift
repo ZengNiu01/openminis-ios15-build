@@ -49,6 +49,20 @@ enum WebKitContainerEnvironment {
         }
     }
 
+    /// [T-webkit-real-home] 上一次创建/加载窗口里实际替换了哪些键。
+    ///
+    /// 诊断原来只报 `redirectedKeys`，也就是**报告生成那一刻**的环境 —— 而那一刻
+    /// 早已还原，所以它永远说"被重定向"，看不出窗口内到底有没有生效。1.15.68 的
+    /// 报告就是这样：明明包住了创建和加载，诊断仍显示 `容器环境=被重定向`。
+    /// 这里记录窗口内真实发生的事，报告改读它。
+    private static var lastApplied: [String] = []
+
+    static var lastAppliedKeys: [String] {
+        lock.lock()
+        defer { lock.unlock() }
+        return lastApplied
+    }
+
     /// 在 `body` 执行期间把需要改的变量指向真实路径，结束后无条件还原。
     ///
     /// 还原必须无条件执行：即使 `body` 抛错，也不能把 app 自己留在别人的 HOME 上。
@@ -65,6 +79,7 @@ enum WebKitContainerEnvironment {
             saved.append((key, value))
             setenv(key, real, 1)
         }
+        lastApplied = saved.map(\.0)
         guard !saved.isEmpty else { return body() }
         defer {
             for (key, value) in saved {

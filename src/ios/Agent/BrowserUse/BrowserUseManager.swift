@@ -2827,6 +2827,44 @@ extension BrowserUseManager: WKNavigationDelegate {
             let attempt = self.terminationRecoveryAttempts
             let target = self.recoveryURL
             BrowserResourceMonitor.shared.webContentProcessDidTerminate(tabId: self.tabIdProvider?(), url: target?.absoluteString)
+            // [T-webkit-xpc-domain] 域里根本没有 com.apple.WebKit.WebContent：
+            // 这不是"进程被系统杀了"，重建多少次都不会起来（1.15.68 报告实测
+            // WebContent服务=域里没有该服务 · Connection invalid）。直接给结论，
+            // 不烧两轮重建、不留一个会反复死掉的页面。
+            //
+            // 只在 iOS 16+ 且 jbroot（deb）安装上生效：
+            // - iOS 15 的 WebContent 由 posix_spawn 拉起，**本来就没有这个 XPC
+            //   服务**，探针必然报"域里没有"，照判会把 15 上本来能用的浏览器禁掉。
+            // - TrollStore 装的包本来就能用，宁可让它照旧重试，也不能因为一次
+            //   探针误报把浏览器禁掉。
+            let inJbrootInstall = Bundle.main.bundlePath.contains(".jbroot-")
+            let webContentUsesXPC = ProcessInfo.processInfo.isOperatingSystemAtLeast(
+                OperatingSystemVersion(majorVersion: 16, minorVersion: 0, patchVersion: 0))
+            if inJbrootInstall, webContentUsesXPC,
+               WebContentXPCDomainProbe.latestVerdict == .serviceAbsent {
+                self.recoveryExhausted = true
+                let message = "此安装方式下 WebKit 无法启动网页进程（网页进程服务不在本应用的 launchd 域里）。请改用 TrollStore 安装同版本 IPA，deb 安装的包不能使用内置浏览器。"
+                let error = NSError(domain: "BrowserUse", code: -3001,
+                                    userInfo: [NSLocalizedDescriptionKey: message])
+                self.lastRequestedURL = target
+                self.currentURL = target?.absoluteString ?? ""
+                self.replaceWebView(profile: self.currentProfile, customString: webView.customUserAgent,
+                                    url: target, autoLoad: false, reason: "error-card-replacement")
+                let snapshot = BrowserResourceMonitor.shared.snapshot()
+                let diagnostic = BrowserDiagnostics.terminationReport(
+                    attempts: attempt, interval: interval,
+                    poolRotated: poolWasRotated, snapshot: snapshot,
+                    context: failingContext,
+                    firstContext: self.firstWebContentTerminationContext)
+                self.loadError = WebLoadError(title: "此安装方式不支持内置浏览器", message: message,
+                                              systemImage: "exclamationmark.triangle",
+                                              failedURL: target, diagnostic: diagnostic)
+                if let cont = self.navigationContinuation {
+                    self.navigationContinuation = nil
+                    cont.resume(throwing: error)
+                }
+                return
+            }
             // Recover by itself instead of leaving a dead page and waiting for
             // a manual retry — but only a bounded number of times. Past the
             // budget the page stays down on purpose: a WebContent that keeps
