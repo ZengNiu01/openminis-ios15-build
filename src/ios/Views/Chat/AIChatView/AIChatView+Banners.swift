@@ -105,13 +105,14 @@ extension AIChatView {
                     if vm.isCompacting && vm.compactProgressTotal > 0 {
                         Text("共 \(vm.compactProgressTotal) 条摘要")
                             .font(.system(size: 11)).monospacedDigit()
+                        // [T-compact-progress] 真正的进度条：跟倒计时同一个时间轴，
+                        // 每秒前进；分段压完时由条数轴（地板）顶上去，超时被兜底
+                        // 延长时比例会回落。生成摘要期间也在走 —— 原来这一段
+                        // 只有"字符活动条"，看不出进度。
+                        CompactionProgressBar(fraction: vm.compactProgressFraction)
                         if vm.compactSummaryStreaming {
-                            // No known summary length: show output-driven activity,
-                            // not a false percent computed from generated characters.
+                            // 输出长度未知，只做"还在出字"的活动提示，不再当作进度。
                             SummaryCharacterActivityBar(characters: vm.compactSummaryCharacters)
-                        } else {
-                            ProgressView(value: vm.compactProgressFraction, total: 1)
-                                .progressViewStyle(.linear)
                         }
                         Text(vm.compactProgressPhase).font(.system(size: 10)).foregroundStyle(.secondary)
                     } else {
@@ -341,6 +342,21 @@ extension AIChatView {
 /// A cyclic activity marker driven only by real summary text. One track pass
 /// represents 1,024 received characters, never "percent complete". With no
 /// incoming text its position remains still; VoiceOver reads the exact count.
+/// [T-compact-progress] 时间轴进度条的小外壳：只在没开「减弱动态效果」时做
+/// 1 秒线性补间，让每秒一格的更新看起来是连续前进而不是跳格。
+private struct CompactionProgressBar: View {
+    let fraction: Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ProgressView(value: min(1, max(0, fraction)), total: 1)
+            .progressViewStyle(.linear)
+            .animation(reduceMotion ? nil : .linear(duration: 1), value: fraction)
+            .accessibilityLabel("压缩进度")
+            .accessibilityValue("\(Int((min(1, max(0, fraction)) * 100).rounded()))%")
+    }
+}
+
 private struct SummaryCharacterActivityBar: View {
     let characters: Int
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

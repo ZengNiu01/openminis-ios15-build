@@ -107,6 +107,34 @@ enum CompactTimeEstimate {
         return max(minimumSeconds, raw)
     }
 
+    /// [T-compact-progress] 进度条的显示比例：以**时间轴**为主，条数轴只当"地板"。
+    ///
+    /// 原来是 `已完成条数 / (总条数+1)`，只有分段真正压完才跳一格 —— 生成摘要
+    /// 期间它完全不动，所以看起来像根卡住的条，不是进度条。改成跟倒计时同一个
+    /// 时间轴：
+    ///
+    /// - 时间轴 = 已用 / 预计，每秒往前爬（段生成期间也在动）；
+    /// - 条数轴 = 已完成 / (总条数+1)，真实分段进度，作为**地板**；
+    /// - 取较大者：时间轴让条平滑前进，某段突然压完时条立刻吃掉那段真实进度；
+    /// - 未提交前时间轴封顶 0.97 —— 走满不等于完成。真超时了计时器会把
+    ///   `expected` 顶到"已用 + 兜底时长"，比例自然回落（比如 0.97 → 0.7），
+    ///   条退回一点接着走，而不是停在 100% 干等；
+    /// - 没有样本（首次压缩，`expected == nil`）时退回纯条数轴。
+    ///
+    /// 注意不能取较小值：生成摘要时已完成条数是 0，取较小值进度条会一直是 0，
+    /// 正是要修的那个毛病。
+    static func progressFraction(expected: Double?, elapsed: Int, total: Int,
+                                 completed: Int, committed: Bool) -> Double {
+        if committed { return 1 }
+        // 分母 +1 与旧口径一致：压完所有条之后还有"保存摘要标记"一步。
+        let countAxis = total > 0
+            ? min(1, max(0, Double(completed) / Double(total + 1)))
+            : 0
+        guard let expected, expected > 0 else { return countAxis }
+        let timeAxis = min(0.97, max(0, Double(max(0, elapsed)) / expected))
+        return max(countAxis, timeAxis)
+    }
+
     /// 本次压缩的预计剩余秒数。
     ///
     /// 两个来源取较小值，保证倒计时只减不增：

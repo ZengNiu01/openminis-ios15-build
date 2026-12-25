@@ -60,11 +60,20 @@ class Automation(unittest.TestCase):
   s=(R/'Agent/Chat/AIChatViewModel+ToolCountCompaction.swift').read_text()
   for x in ['mode.detail','Text(mode.detail).font(.caption)','accessibilityValue','.lineLimit(nil)','fixedSize(horizontal: false, vertical: true)']:self.assertIn(x,s)
   b=(R/'Views/Chat/AIChatView/AIChatView+Banners.swift').read_text()
-  for x in ['共 \(vm.compactProgressTotal) 条摘要','SummaryCharacterActivityBar(characters: vm.compactSummaryCharacters)','ProgressView(value: vm.compactProgressFraction','vm.compactProgressPhase']:self.assertIn(x,b)
+  for x in ['共 \(vm.compactProgressTotal) 条摘要','SummaryCharacterActivityBar(characters: vm.compactSummaryCharacters)','CompactionProgressBar(fraction: vm.compactProgressFraction)','vm.compactProgressPhase']:self.assertIn(x,b)
+  # [T-compact-progress] 时间轴进度条：流式生成摘要期间也要显示真正的进度条，
+  # 不能被 if/else 换成只有活动条（那正是"进度条不走"的旧毛病）。
+  self.assertNotIn('if vm.compactSummaryStreaming {\n                            // No known summary length',b)
  def test_increment_progress_uses_real_entries_and_persist(self):
   s=(R/'Agent/Chat/AIChatViewModel+Compaction.swift').read_text()
   for x in ['compactProgressTotal = historyCount','generateCompactSummaryWithSplitting(','compactProgressCompleted = min(','previousSummary: previousSummary','insertCompactMarker(marker)','persistedMarker.summary == marker.summary','getCompactMarker(id: marker.id)','compactProgressCommitted = true']:self.assertIn(x,s)
-  v=(R/'Agent/Chat/AIChatViewModel.swift').read_text();self.assertLess(v.index('let fraction = Double(compactProgressCompleted) / Double(compactProgressTotal + 1)'),v.index('return compactProgressCommitted ? 1 : fraction'))
+  # [T-compact-progress] 进度条改走时间轴，旧的纯条数公式（完成条数/(总条数+1)）已移除；
+  # 现在要求在 CompactTimeEstimate.progressFraction 里，且视图不再自己算分数。
+  v=(R/'Agent/Chat/AIChatViewModel.swift').read_text()
+  self.assertIn('CompactTimeEstimate.progressFraction(',v)
+  self.assertNotIn('let fraction = Double(compactProgressCompleted) / Double(compactProgressTotal + 1)',v)
+  e=(R/'Agent/Chat/CompactTimeEstimate.swift').read_text()
+  for x in ['static func progressFraction(','committed: Bool) -> Double','let timeAxis = min(0.97,','return max(countAxis, timeAxis)']:self.assertIn(x,e)
  def test_uncompacted_tail_travels_with_marker(self):
   s=(R/'Agent/Chat/AIChatViewModel+ToolContinuation.swift').read_text()
   for x in ['continuationUncompactedTail(marker: marker)','<uncompacted-tail>','toolContinuationCreationInFlight = true','guard sessionId == oldID, promptQueue.isEmpty, cachedLatestMarker?.id == marker.id else','getCompactMarker(id: marker.id)']:self.assertIn(x,s)

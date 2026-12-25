@@ -1393,11 +1393,14 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     static func compactClock(_ seconds: Int) -> String {
         String(format: "%d:%02d", seconds / 60, seconds % 60)
     }
+    /// 压缩进度条的显示比例。口径统一到 `CompactTimeEstimate.progressFraction`：
+    /// 跟倒计时同一个时间轴（每秒往前爬），条数轴只当"地板"；超时被兜底延长时
+    /// 比例会回落而不是停在 100%。
     var compactProgressFraction: Double {
-        guard compactProgressTotal > 0 else { return 0 }
-        // Successful summary entries plus one real persistence step.
-        let fraction = Double(compactProgressCompleted) / Double(compactProgressTotal + 1)
-        return compactProgressCommitted ? 1 : fraction
+        CompactTimeEstimate.progressFraction(
+            expected: compactExpectedDuration, elapsed: compactElapsedSeconds,
+            total: compactProgressTotal, completed: compactProgressCompleted,
+            committed: compactProgressCommitted)
     }
     /// Separate from the existing token-capacity auto-compaction preference.
     @Published var toolCountAutoCompactEnabled = UserDefaults.standard.bool(forKey: "autoCompactEvery90Tools") {
