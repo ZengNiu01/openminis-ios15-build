@@ -37,6 +37,11 @@
 		<key>NumberOfFiles</key>
 		<integer>10240</integer>
 	</dict>
+	<!-- Keep launchd-start diagnostics outside the app's sandbox. -->
+	<key>StandardErrorPath</key>
+	<string>/var/mobile/Documents/com.zengniu.minis.devkit/daemon.log</string>
+	<key>StandardOutPath</key>
+	<string>/var/mobile/Documents/com.zengniu.minis.devkit/daemon.log</string>
 	<!-- Nothing may inject into the process that does privileged work. -->
 	<key>EnvironmentVariables</key>
 	<dict>

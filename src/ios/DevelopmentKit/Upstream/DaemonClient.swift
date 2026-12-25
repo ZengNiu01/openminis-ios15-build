@@ -174,7 +174,10 @@ final class DaemonClient: ApelinTransport, @unchecked Sendable {
     @objc private dynamic func attempt() {
         if firstMiss == nil { firstMiss = Date() }
         guard let connection = AppProtocol.serviceName.withCString({
-            appCreateMachServiceConnection($0, queue, 0)
+            // XPC_CONNECTION_MACH_SERVICE_PRIVILEGED: look up the root LaunchDaemon
+            // in launchd's privileged/system namespace. flags=0 only searched the
+            // app's user namespace, then the recovery path tried an unprivileged spawn.
+            appCreateMachServiceConnection($0, queue, 2)
         }) else {
             traceHello("创建 XPC 连接失败")
             missed()

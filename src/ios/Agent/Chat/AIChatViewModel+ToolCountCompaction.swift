@@ -322,7 +322,7 @@ extension AIChatViewModel {
 
 /// System UIMenu subtitles truncate after two lines. A real list makes the
 /// entire explanation readable at Dynamic Type sizes on iOS15 and later.
-@MainActor private struct ToolAutomationModeSheet: View {
+@MainActor struct ToolAutomationModeSheet: View {
     @ObservedObject var vm: AIChatViewModel
     @Environment(\.dismiss) private var dismiss
     // [T-tool-compact-custom] 自定义轮数的输入状态。
@@ -381,7 +381,7 @@ extension AIChatViewModel {
                     .disabled(vm.toolContinuationBusy || vm.isCompacting)
             }
         }
-        .navigationTitle("自动压缩与续接")
+        .navigationTitle("自压缩设置")
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("完成") { dismiss() } } }
         .onAppear {
             customText = "\(ToolCountAutomationMode.customThreshold(scope: vm.automationScope))"

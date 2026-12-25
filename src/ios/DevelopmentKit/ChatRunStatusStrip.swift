@@ -204,6 +204,9 @@ import SwiftUI
                 Button { showModelPicker = true } label: {
                     Label("选择模型", systemImage: "cpu")
                 }
+                Button { showAutoCompactionSettings = true } label: {
+                    Label("自压缩设置", systemImage: "gearshape")
+                }
                 if vm.isProcessing || vm.isCompacting {
                     Divider()
                     Button(role: .destructive) { vm.cancel() } label: {
@@ -242,6 +245,9 @@ import SwiftUI
             SessionModelPicker(sessionId: vm.sessionId) {
                 await vm.ensureSessionReturningId()
             }
+        }
+        .sheet(isPresented: $showAutoCompactionSettings) {
+            MinisNavigationStack { ToolAutomationModeSheet(vm: vm) }
         }
     }
 

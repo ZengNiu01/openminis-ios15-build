@@ -77,12 +77,6 @@ mkdir -p "$log_dir" 2>/dev/null || true
 : > "$log" 2>/dev/null || true
 launchctl_bin=$(resolve_tool launchctl) || { printf '%s\n' 'launchctl missing' >&2; exit 1; }
 uicache_bin=$(resolve_tool uicache) || { printf '%s\n' 'uicache missing' >&2; exit 1; }
-# gui 域的 launchd 认 LaunchAgents 目录里的那份；内容与 daemon plist 相同。
-agent_plist="$prefix/Library/LaunchAgents/$label.plist"
-mkdir -p "$(dirname "$agent_plist")" 2>/dev/null || true
-cp "$plist" "$agent_plist" 2>/dev/null || true
-chmod 0644 "$agent_plist" 2>/dev/null || true
-chown 0:0 "$agent_plist" 2>/dev/null || true
 # [T-real-container] app 的位置交给 TrollStore 的 IPA，这里只负责 daemon。
 #
 # iOS 16 的 WebContent 沙箱跟随宿主 app 的沙箱身份，jbroot 宿主不被接受；而把 app
@@ -97,72 +91,43 @@ printf '%s\n' "== install: app stays in jbroot by design; use the TrollStore IPA
 killall ZengniuMinis 2>/dev/null || true
 "$uicache_bin" -p "$app_src" 2>/dev/null || true
 
-loaded() {
-    for domain in gui/501 system user/501; do
-        if "$launchctl_bin" print "$domain/$label" >/dev/null 2>&1; then return 0; fi
-    done
-    return 1
-}
-# RootHide can redirect system + plist to the foreground user's domain.
-# Retain that form, and clear labels left in every supported domain.
+# The app uses XPC_CONNECTION_MACH_SERVICE_PRIVILEGED and the signed
+# global-name lookup entitlement. Register exactly one root-owned system job;
+# a gui/user job inherits uid 501 and cannot host this privileged daemon.
+"$launchctl_bin" bootout "system/$label" 2>/dev/null || true
 "$launchctl_bin" bootout system "$plist" 2>/dev/null || true
-for domain in system user/501 gui/501; do
-    "$launchctl_bin" bootout "$domain/$label" 2>/dev/null || true
-done
 waited=0
-while loaded; do
-    if [ "$waited" -ge 15 ]; then
-        printf 'Old service did not finish unloading: %s\n' "$label" >&2
-        exit 1
-    fi
-    waited=$((waited + 1))
-    sleep 1
+while "$launchctl_bin" print "system/$label" >/dev/null 2>&1; do
+    [ "$waited" -lt 15 ] || { printf 'Old system service did not unload: %s\n' "$label" >&2; exit 1; }
+    waited=$((waited + 1)); sleep 1
 done
 "$launchctl_bin" enable "system/$label" 2>/dev/null || true
-# A registered job is not a running service: launchd loads the plist and only
-# starts the daemon on the first message to its Mach service. Kick it once here
-# so an install that would leave the app with "后台服务未运行" fails loudly.
-started() {
-    for domain in gui/501 system user/501; do
-        if "$launchctl_bin" print "$domain/$label" 2>/dev/null | grep -q 'state = running'; then return 0; fi
-    done
-    return 1
-}
+failure='launchctl system bootstrap did not complete'
 attempt=0
-failure='launchctl gave no reason'
-while [ "$attempt" -lt 15 ]; do
-    # [T-daemon-gui-domain] 两个域都注册：
-    # - gui/501 是前台 App（TrollStore 版在真实容器）所在的域；
-    # - user/501 是 jbroot 版 App 所在的域（越狱环境把它的 bootstrap 放在这里）。
-    # 两域的服务表互不可见，只注册一个就必然有一边的 App 找不到 daemon。
-    # 两份都以 root 运行（plist 的 UserName=root），各自空闲 30s 退出，开销可忽略。
-    # 先用 daemon plist（UserName=root 才会被尊重）；被拒再退 agent 那份。
-    "$launchctl_bin" bootstrap gui/501 "$plist" 2>/dev/null || \
-        "$launchctl_bin" bootstrap gui/501 "$agent_plist" 2>/dev/null || true
-    for domain in user/501 system; do
-        "$launchctl_bin" bootstrap "$domain" "$plist" 2>/dev/null || true
-    done
-    if loaded; then
-        for domain in gui/501 system user/501; do
-            "$launchctl_bin" kickstart -k "$domain/$label" 2>/dev/null || true
-        done
-        waited=0
-        while [ "$waited" -lt 10 ]; do
-            if started; then
-                printf 'Service running: %s\n' "$label" | tee -a "$log"
+while [ "$attempt" -lt 3 ]; do
+    failure=$("$launchctl_bin" bootstrap system "$plist" 2>&1) || true
+    "$launchctl_bin" kickstart -k "system/$label" 2>/dev/null || true
+    waited=0
+    while [ "$waited" -lt 10 ]; do
+        details=$("$launchctl_bin" print "system/$label" 2>&1) || details=''
+        if printf '%s\n' "$details" | grep -q 'state = running'; then
+            pid=$(printf '%s\n' "$details" | sed -n 's/^[[:space:]]*pid = \([0-9][0-9]*\).*$/\1/p' | head -1)
+            uid=''
+            if [ -n "$pid" ]; then uid=$(ps -o uid= -p "$pid" 2>/dev/null | tr -d '[:space:]' || true); fi
+            if [ "$uid" = 0 ]; then
+                printf 'Verified root LaunchDaemon: label=%s pid=%s uid=0\n' "$label" "$pid" | tee -a "$log"
                 exit 0
             fi
-            waited=$((waited + 1)); sleep 1
-        done
-        failure="registered but not running (payload or signature rejected?)"
-    else
-        failure=$("$launchctl_bin" bootstrap system "$plist" 2>&1) || true
-    fi
+            failure="system job running but root identity unverified (pid=$pid uid=${uid:-unknown})"
+        else
+            failure="$details"
+        fi
+        waited=$((waited + 1)); sleep 1
+    done
     attempt=$((attempt + 1))
-    if [ "$attempt" -lt 15 ]; then sleep 1; fi
 done
 {
-    printf 'Service registration failed: %s: %s\n' "$label" "${failure:-launchctl gave no reason}"
-    "$launchctl_bin" print "system/$label" 2>&1 | head -20
+    printf 'Root LaunchDaemon verification failed: %s: %s\n' "$label" "${failure:-no launchd detail}"
+    "$launchctl_bin" print "system/$label" 2>&1 | head -30
 } | tee -a "$log" >&2
 exit 1
