@@ -360,6 +360,7 @@ extension AIChatViewModel {
     // [T-client-identity] 客户端标识开关：本会话独立，默认关闭。
     @State private var clientIdentityOn = false
     @State private var clientIdentityChoice: ProviderClientIdentity = .codexCLI
+    @State private var clientIdentityResponses = false
 
     /// 无感开关的说明。长三元直接写在 Text 里会让类型检查超时（1.15.82 构建
     /// 就是死在这一行），提出来单独给类型检查器一个短表达式。
@@ -490,6 +491,19 @@ extension AIChatViewModel {
                         guard clientIdentityOn else { return }
                         ProviderClientIdentity.set(value, scope: vm.automationScope)
                     }
+                    if clientIdentityChoice != .claudeCode {
+                        Toggle(isOn: $clientIdentityResponses) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("使用 Responses 协议")
+                                Text("官方 Codex CLI 走 /responses，API key 模式默认走 /chat/completions。服务端按协议形态判定客户端时，打开这个才像官方客户端。")
+                                    .font(.caption).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .onChange(of: clientIdentityResponses) { value in
+                            ProviderClientIdentity.setResponsesProtocol(value, scope: vm.automationScope)
+                        }
+                    }
                 }
             } header: {
                 Text("客户端标识")
@@ -529,6 +543,7 @@ extension AIChatViewModel {
                 clientIdentityChoice = stored
                 clientIdentityOn = true
             }
+            clientIdentityResponses = ProviderClientIdentity.responsesProtocol(scope: vm.automationScope)
         }
         .onChange(of: customText) { text in sanitize(text) }
         .alert("是否自动帮你执行？", isPresented: $confirmingAutoExecute) {

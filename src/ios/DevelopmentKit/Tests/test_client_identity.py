@@ -21,6 +21,18 @@ class ClientIdentityTests(unittest.TestCase):
         self.assertIn('"User-Agent": "claude-cli/\\(Self.claudeVersion) (external, cli)"', ID)
         self.assertIn('"X-App": "cli"', ID)
 
+    def test_version_follows_the_official_codex_constant(self):
+        # 写死旧版本号会得到 403 client_not_allowed（「请升级客户端至最新版本」）
+        self.assertIn('static let codexVersion = OpenAIProvider.codexClientVersion', ID)
+        self.assertNotIn('static let codexVersion = "0.48.0"', ID)
+
+    def test_responses_protocol_switch(self):
+        self.assertIn('static func responsesProtocol(scope: String) -> Bool', ID)
+        self.assertIn('static func setResponsesProtocol(_ value: Bool, scope: String)', ID)
+        self.assertIn('provider.forceResponsesAPI = true', ID)
+        self.assertIn('Text("使用 Responses 协议")', SHEET)
+        self.assertIn('ProviderClientIdentity.setResponsesProtocol(value, scope: vm.automationScope)', SHEET)
+
     def test_scope_is_per_session_and_default_off(self):
         self.assertIn('"provider.clientIdentity.\\(scope)"', ID)
         self.assertIn('guard let raw = UserDefaults.standard.string(forKey: key(scope: scope)) else { return nil }', ID)

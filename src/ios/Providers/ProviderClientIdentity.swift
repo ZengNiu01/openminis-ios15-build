@@ -36,8 +36,10 @@ enum ProviderClientIdentity: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Versions the UA advertises. Kept next to the headers so a bump is one edit.
-    static let codexVersion = "0.48.0"
+    /// [T-client-identity-version] 必须跟官方 OAuth 路径同一个常量：服务端
+    /// 按客户端版本号判「最新官方客户端」，旧号直接回 403 client_not_allowed
+    /// （「请升级客户端至最新版本」）。写死一个旧版本号就是这次的原因。
+    static let codexVersion = OpenAIProvider.codexClientVersion
     static let claudeVersion = "2.1.280"
 
     var headers: [String: String] {
@@ -97,6 +99,21 @@ enum ProviderClientIdentity: String, CaseIterable, Identifiable {
         }
     }
 
+    // MARK: - 协议形态
+
+    /// [T-client-identity-responses] 用 Responses 协议（官方 CLI 的形态）。
+    static func responsesKey(scope: String) -> String {
+        "provider.clientIdentity.responses.\(scope)"
+    }
+
+    static func responsesProtocol(scope: String) -> Bool {
+        UserDefaults.standard.bool(forKey: responsesKey(scope: scope))
+    }
+
+    static func setResponsesProtocol(_ value: Bool, scope: String) {
+        UserDefaults.standard.set(value, forKey: responsesKey(scope: scope))
+    }
+
     // MARK: - Applying
 
     /// The conversation whose provider is being built. Set by the view model
@@ -152,6 +169,13 @@ enum ProviderClientIdentity: String, CaseIterable, Identifiable {
         provider.extraHeaders["Accept"] = "text/event-stream"
         // 每请求换一个 request id：链式包住已有的 per-request 钩子（OpenCode
         // 会话头就是靠它），不要覆盖。
+        // [T-client-identity-responses] 官方 Codex CLI 走 /responses，不是
+        // /chat/completions。API key 模式下本 app 默认走 chat，服务端按协议
+        // 形态一眼就能看出不是官方客户端 —— 打开这个选项才切到 responses。
+        if (identity == .codexCLI || identity == .codexDesktop),
+           responsesProtocol(scope: resolved) {
+            provider.forceResponsesAPI = true
+        }
         let previous = provider.perRequestHeaders
         provider.perRequestHeaders = { body in
             var headers = previous?(body) ?? [:]
