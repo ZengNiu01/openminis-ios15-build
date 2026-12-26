@@ -17,7 +17,10 @@ class ClientIdentityTests(unittest.TestCase):
             self.assertIn(case, ID)
         self.assertIn('codex-tui/\(codexTuiVersion) (Mac OS 26.3.1; arm64) Apple_Terminal/466 (codex-tui; \(codexTuiVersion))', ID)
         self.assertIn('static let codexTuiVersion = "0.118.0"', ID)
-        self.assertIn('"Originator": "codex_cli_rs"', ID)
+        self.assertIn('"originator": "codex-tui"', ID)
+        self.assertIn('"originator": "codex_chatgpt_desktop"', ID)
+        self.assertNotIn('"Originator": "codex_cli_rs"', ID)
+        self.assertNotIn('Openai-Beta', ID)
         self.assertIn('"User-Agent": "Codex Desktop/', ID)
         self.assertIn('"User-Agent": "claude-cli/\\(Self.claudeVersion) (external, cli)"', ID)
         self.assertIn('"X-App": "cli"', ID)
@@ -53,12 +56,14 @@ class ClientIdentityTests(unittest.TestCase):
     def test_session_and_request_ids_match_official_clients(self):
         self.assertIn('static func stableSessionId(scope: String) -> String', ID)
         self.assertIn('static func freshRequestId() -> String', ID)
-        self.assertIn('provider.extraHeaders["session_id"] = sessionId', ID)
-        self.assertIn('provider.extraHeaders["conversation_id"] = sessionId', ID)
-        self.assertIn('headers["x-client-request-id"] = ProviderClientIdentity.freshRequestId()', ID)
+        self.assertIn('provider.extraHeaders["session-id"] = sessionId', ID)
+        self.assertIn('provider.extraHeaders["thread-id"] = sessionId', ID)
+        self.assertIn('provider.extraHeaders["x-client-request-id"] = sessionId', ID)
+        self.assertNotIn('provider.extraHeaders["session_id"]', ID)
+        self.assertIn('"x-codex-exclude": "tools,usage.attribution"', ID)
         self.assertIn('provider.extraHeaders["Accept"] = "text/event-stream"', ID)
         # 每请求钩子必须链式，不能覆盖 OpenCode 的会话头
-        self.assertIn('var headers = previous?(body) ?? [:]', ID)
+        self.assertNotIn('perRequestHeaders = { body in', ID)
 
     def test_settings_switch_is_default_off_and_per_session(self):
         self.assertIn('@State private var clientIdentityOn = false', SHEET)

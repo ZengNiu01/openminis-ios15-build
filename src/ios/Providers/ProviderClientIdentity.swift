@@ -51,21 +51,21 @@ enum ProviderClientIdentity: String, CaseIterable, Identifiable {
     var headers: [String: String] {
         switch self {
         case .codexCLI:
-            // codex-rs sends originator + OpenAI-Beta and a plain (Rust) UA.
+            // [T-client-identity-tui] 官方 codex-tui（openai/codex main）实际发的头：
+            //   UA = "{originator}/{ver} ({OS} {ver}; {arch}) {terminal} ({originator}; {ver})"
+            //   originator = codex-tui（UA 前缀就是它），默认排除 usage.attribution。
+            // 官方不再发 OpenAI-Beta / Version / X-Client-Name，之前那几个是猜的。
             return [
                 "User-Agent": Self.codexTuiUserAgent,
-                "Originator": "codex_cli_rs",
-                "Openai-Beta": "responses=experimental",
-                "Version": Self.codexTuiVersion,
-                "X-Client-Name": "codex-tui",
+                "originator": "codex-tui",
+                "x-codex-exclude": "tools,usage.attribution",
             ]
         case .codexDesktop:
+            // 桌面端是另一个 first-party originator：codex_chatgpt_desktop
+            // （源码 is_first_party_chat_originator 里的值）。
             return [
                 "User-Agent": "Codex Desktop/1.0.0 (Mac OS 15.2.0; arm64)",
-                "Originator": "codex_desktop",
-                "Openai-Beta": "responses=experimental",
-                "Version": "1.0.0",
-                "X-Client-Name": "codex_desktop",
+                "originator": "codex_chatgpt_desktop",
             ]
         case .claudeCode:
             // The exact set the Anthropic CLI sends on message requests; the
@@ -168,25 +168,20 @@ enum ProviderClientIdentity: String, CaseIterable, Identifiable {
         for (field, value) in identity.headers {
             provider.extraHeaders[field] = value
         }
-        // [T-client-identity-session] 会话级稳定 id + 请求级 id。
+        // [T-client-identity-session] 官方用的是连字符的 session-id / thread-id，
+        // 不是之前那套下划线的 session_id / conversation_id；x-client-request-id
+        // 在官方代码里就是 thread_id 本身（稳定），不是每请求换一个。
         let sessionId = stableSessionId(scope: resolved)
-        provider.extraHeaders["session_id"] = sessionId
-        provider.extraHeaders["conversation_id"] = sessionId
+        provider.extraHeaders["session-id"] = sessionId
+        provider.extraHeaders["thread-id"] = sessionId
+        provider.extraHeaders["x-client-request-id"] = sessionId
         provider.extraHeaders["Accept"] = "text/event-stream"
-        // 每请求换一个 request id：链式包住已有的 per-request 钩子（OpenCode
-        // 会话头就是靠它），不要覆盖。
         // [T-client-identity-responses] 官方 Codex CLI 走 /responses，不是
         // /chat/completions。API key 模式下本 app 默认走 chat，服务端按协议
         // 形态一眼就能看出不是官方客户端 —— 打开这个选项才切到 responses。
         if (identity == .codexCLI || identity == .codexDesktop),
            responsesProtocol(scope: resolved) {
             provider.forceResponsesAPI = true
-        }
-        let previous = provider.perRequestHeaders
-        provider.perRequestHeaders = { body in
-            var headers = previous?(body) ?? [:]
-            headers["x-client-request-id"] = ProviderClientIdentity.freshRequestId()
-            return headers
         }
     }
 }
