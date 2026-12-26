@@ -361,6 +361,15 @@ extension AIChatViewModel {
     @State private var clientIdentityOn = false
     @State private var clientIdentityChoice: ProviderClientIdentity = .codexCLI
 
+    /// 无感开关的说明。长三元直接写在 Text 里会让类型检查超时（1.15.82 构建
+    /// 就是死在这一行），提出来单独给类型检查器一个短表达式。
+    private var seamlessHint: String {
+        if seamlessEnabled {
+            return "到阈值后在后台压缩：会话照常继续，顶部横幅显示用时与预计剩余。前台与后台都走无感；无感失败时自动切换为默认压缩。"
+        }
+        return "关闭时为现有行为：等压缩完成再继续。"
+    }
+
     private func currentState(turns: Int?, threshold: Int?) -> String {
         if vm.toolContinuationBusy { return "正在续接新会话" }
         if vm.isCompacting {
@@ -446,9 +455,7 @@ extension AIChatViewModel {
                 Toggle(isOn: $seamlessEnabled) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("无感压缩")
-                        Text(seamlessEnabled
-                             ? "到阈值后在后台压缩：会话照常继续，顶部横幅显示用时与预计剩余。前台与后台都走无感；无感失败时自动切换为默认压缩。"
-                             : "关闭时为现有行为：等压缩完成再继续。")
+                        Text(seamlessHint)
                             .font(.caption).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }

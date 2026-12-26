@@ -23,7 +23,7 @@ class CompactEtaTests(unittest.TestCase):
         self.assertIn('return fitTokens(samples, tokens: tokens)', SRC)
         self.assertIn('let withTokens = samples.filter { ($0.tokens ?? 0) > 0 }', SRC)
         comp = (ROOT / 'src/ios/Agent/Chat/AIChatViewModel+Compaction.swift').read_text(encoding='utf-8')
-        self.assertIn('let historyTokens = ContextPolicy.estimateTokens(toCompact)', comp)
+        self.assertIn('let historyTokens = ContextSizeMeter.estimateTokens(toCompact)', comp)
         self.assertIn('tokens: historyTokens, scope: sessionId)', comp)
         self.assertIn('tokens: recordedHistoryTokens,', comp)
 

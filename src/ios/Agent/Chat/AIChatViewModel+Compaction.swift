@@ -1425,7 +1425,7 @@ extension AIChatViewModel {
         // [T-compact-eta-tokens] token 口径：一条大工具输出抵几十条小消息，
         // 按条数拟合会把"内容很少的一次"估成很久。这里量一次输入量，
         // 下一次就按 token 换算预计时长。
-        let historyTokens = ContextPolicy.estimateTokens(toCompact)
+        let historyTokens = ContextSizeMeter.estimateTokens(toCompact)
         recordedHistoryTokens = historyTokens
         self.compactExpectedDuration = CompactTimeEstimate.estimate(
             count: historyCount, tokens: historyTokens, scope: sessionId)

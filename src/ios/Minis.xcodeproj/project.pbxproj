@@ -188,6 +188,7 @@
 		E5BSH0004 /* bashism_rules.json in Resources */ = {isa = PBXBuildFile; fileRef = E5BSH0014 /* bashism_rules.json */; };
 		E5BSH0005 /* bashism_test_vectors.json in Resources */ = {isa = PBXBuildFile; fileRef = E5BSH0015 /* bashism_test_vectors.json */; };
 		E5C000001 /* OpenAIProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C000011 /* OpenAIProvider.swift */; };
+		E5F300003 /* ProviderClientIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5F300013 /* ProviderClientIdentity.swift */; };
 		E5C000002 /* OpenAIAgentProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C000012 /* OpenAIAgentProvider.swift */; };
 		E5C000003 /* OpenAIModelsAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C000013 /* OpenAIModelsAPI.swift */; };
 		E5C000004 /* CodexOAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C000014 /* CodexOAuthManager.swift */; };
@@ -983,6 +984,7 @@
 		E5BSH0014 /* bashism_rules.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = bashism_rules.json; path = ../shared/bashism/bashism_rules.json; sourceTree = SOURCE_ROOT; };
 		E5BSH0015 /* bashism_test_vectors.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = bashism_test_vectors.json; path = ../shared/bashism/bashism_test_vectors.json; sourceTree = SOURCE_ROOT; };
 		E5C000011 /* OpenAIProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIProvider.swift; sourceTree = "<group>"; };
+		E5F300013 /* ProviderClientIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderClientIdentity.swift; sourceTree = "<group>"; };
 		E5C000012 /* OpenAIAgentProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIAgentProvider.swift; sourceTree = "<group>"; };
 		E5C000013 /* OpenAIModelsAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAIModelsAPI.swift; sourceTree = "<group>"; };
 		E5C000014 /* CodexOAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexOAuthManager.swift; sourceTree = "<group>"; };
@@ -1841,6 +1843,7 @@
 				E5D0A102 /* ModelReleaseIndex.swift */,
 				E5D00018 /* ModelsDevAPI.swift */,
 				E5D00019 /* URLBuilding.swift */,
+				E5F300013 /* ProviderClientIdentity.swift */,
 				E52000031 /* Anthropic */,
 				E58000030 /* Gemini */,
 				E6A000030 /* Antigravity */,
@@ -3494,6 +3497,7 @@
 				E59000003 /* GeminiAgentProvider.swift in Sources */,
 				E5GWF0003 /* GeminiWireFormat.swift in Sources */,
 				E5C000001 /* OpenAIProvider.swift in Sources */,
+				E5F300003 /* ProviderClientIdentity.swift in Sources */,
 				E5C0DE9A1 /* OpenCodeChannel.swift in Sources */,
 				E5SPDT0001 /* SpeedTier.swift in Sources */,
 				E5C000002 /* OpenAIAgentProvider.swift in Sources */,
