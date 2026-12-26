@@ -1,4 +1,4 @@
-# Codemagic CI configuration for the Minis 1.15.76 release.
+# Codemagic CI configuration for the Minis 1.15.77 release.
 # It runs the same macOS coordinator the GitHub workflow uses; no GitHub
 # Actions minutes or account billing are involved.
 workflows:
@@ -11,7 +11,7 @@ workflows:
       vars:
         CLOUD_BOOTSTRAP: roothide
         CLOUD_MINIMUM_IOS: "15.0"
-        CLOUD_PACKAGE_VERSION: "1.15.76"
+        CLOUD_PACKAGE_VERSION: "1.15.77"
         # Engine products are exported/imported so a UI-only change skips the
         # whole Apelin compile+link. Keyed by cloud-build.sh's engine stamp.
         MINIS_ENGINE_CACHE: cloud-output/engine-cache

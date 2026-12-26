@@ -33,6 +33,21 @@ enum ToolCountAutomationMode: String, CaseIterable {
 
     static func setSeamless(_ value: Bool, scope: String) {
         UserDefaults.standard.set(value, forKey: seamlessKey(scope: scope))
+        if value { setSeamlessFallback(false, scope: scope) }
+    }
+
+    /// [T-compact-seamless-fallback] 无感压缩失败后，本会话改用默认（阻塞）压缩。
+    /// 只有无感真正失败才置位；用户重新开启无感或重选自动模式时清除。
+    static func seamlessFallbackKey(scope: String) -> String {
+        "toolAutomation.seamlessFallback.\(scope)"
+    }
+
+    static func seamlessFallback(scope: String) -> Bool {
+        UserDefaults.standard.bool(forKey: seamlessFallbackKey(scope: scope))
+    }
+
+    static func setSeamlessFallback(_ value: Bool, scope: String) {
+        UserDefaults.standard.set(value, forKey: seamlessFallbackKey(scope: scope))
     }
 
     /// 该会话的自定义轮数；未设置过时用默认 85。

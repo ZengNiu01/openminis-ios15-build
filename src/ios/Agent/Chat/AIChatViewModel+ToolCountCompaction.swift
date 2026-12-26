@@ -202,20 +202,17 @@ extension AIChatViewModel {
             // the verified marker written in compactBefore advances the window.
             if self.compactProgressCommitted || self.lastCompactAttemptWasNoOp {
                 self.resetToolCountCompactionSuppression()
+                ToolCountAutomationMode.setSeamlessFallback(false, scope: self.automationScope)
             } else if !self.lastCompactAttemptWasCancelled {
-                self.toolCountAutomaticCompactionSuppressed = true
+                // [T-compact-seamless-fallback] 无感失败不再暂停自动压缩：
+                // 只把本会话切到默认（阻塞）压缩，下一个轮次边界同步执行。
+                ToolCountAutomationMode.setSeamlessFallback(true, scope: self.automationScope)
+                self.toolCountAutomaticCompactionSuppressed = false
                 self.toolCountCompactionSkipNotice =
-                    "后台无感压缩未完成，已暂停本会话的自动压缩。可手动压缩，或重新选择自动模式后重试。\n\n诊断详情：\n"
+                    "无感压缩未完成，本会话已切换为默认压缩方式（到阈值时同步压缩）。\n\n诊断详情：\n"
                     + (self.lastCompactAttemptDiagnostic ?? "摘要标记未更新。")
                 self.preserveToolCountCompactionDiagnostic()
-                // [T-compact-seamless] 横幅可能已自动消失，补一条应用内提示，
-                // 否则用户不知道自动压缩已经停了。
-                self.transientNotice = "后台压缩未完成，本会话已暂停自动压缩；可手动压缩后恢复。"
-                // [T-compact-seamless] 横幅会自动消失，在会话列表行上留一个标记，
-                // 让用户稍后回来也能看出这个会话的自动压缩已停。
-                if let sid = self.sessionId {
-                    SessionBadgeStore.shared.pushFront(.paused, for: sid)
-                }
+                self.transientNotice = "无感压缩未完成，已切换为默认压缩方式。"
             }
         }
         compactTask = task
@@ -223,6 +220,7 @@ extension AIChatViewModel {
 
     func setToolAutomationMode(_ mode: ToolCountAutomationMode) {
         resetToolCountCompactionSuppression()
+        ToolCountAutomationMode.setSeamlessFallback(false, scope: automationScope)
         toolAutomationMode = mode
         // 只写本会话的键，不写全局默认：改设置不影响其它会话，新会话从关闭开始。
         UserDefaults.standard.set(mode.rawValue,
@@ -284,11 +282,11 @@ extension AIChatViewModel {
 
         // [T-compact-seamless] 自动档且不续接：压缩放到后台跑，循环立刻继续。
         // 只有手动压缩、或需要新会话续接时才等它完成（这两种本来就要等结果）。
-        // [T-compact-seamless] 只有前台才走无感：后台切走时仍用默认（阻塞）压缩。
-        // 此刻已开始的阻塞压缩不会因为切回前台而改成无感，下次触发才重新判断。
+        // [T-compact-seamless-fallback] 前台/后台都走无感，不再因为切到后台
+        // 强制改回默认（阻塞）压缩；只有无感压缩真正失败后才切默认方式。
         if wasAutomatic, !continueAfter,
            ToolCountAutomationMode.seamless(scope: automationScope),
-           UIApplication.shared.applicationState == .active {
+           !ToolCountAutomationMode.seamlessFallback(scope: automationScope) {
             startSeamlessCompaction(anchor: anchor, batch: batch)
             return false
         }
@@ -446,7 +444,7 @@ extension AIChatViewModel {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("无感压缩")
                         Text(seamlessEnabled
-                             ? "到阈值后在后台压缩：会话照常继续，顶部横幅显示用时与预计剩余。"
+                             ? "到阈值后在后台压缩：会话照常继续，顶部横幅显示用时与预计剩余。前台与后台都走无感；无感失败时自动切换为默认压缩。"
                              : "关闭时为现有行为：等压缩完成再继续。")
                             .font(.caption).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
