@@ -53,8 +53,11 @@ final class DocumentPickerCoordinator: NSObject, UIDocumentPickerDelegate {
         let handler = onPick
         onPick = nil
         onCancel = nil
-        DocumentPickerPresenter.release()
         pickerLog.info("[Picker] picked \(urls.count) item(s)")
+        // [T-attachment-icloud-confirm] 不要在回调里立刻释放 coordinator：
+        // iCloud 副本的拷贝与 picker 的收尾动画还在进行，delegate 是 weak，
+        // 过早释放会让系统把这次选择当成被取消。等 picker 真正消失再释放。
+        DocumentPickerPresenter.release(after: controller)
         handler?(urls)
     }
 
@@ -103,6 +106,21 @@ enum DocumentPickerPresenter {
         coordinator = nil
     }
 
+    /// [T-attachment-icloud-confirm] 等 picker 的消失动画结束再释放 coordinator。
+    static func release(after controller: UIViewController) {
+        let coord = coordinator
+        if let transition = controller.transitionCoordinator {
+            transition.animate(alongsideTransition: nil) { _ in
+                if coordinator === coord { coordinator = nil }
+            }
+        } else {
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                if coordinator === coord { coordinator = nil }
+            }
+        }
+    }
+
     private static func attemptPresent(_ coord: DocumentPickerCoordinator,
                                        contentTypes: [UTType],
                                        allowsMultipleSelection: Bool,
@@ -128,20 +146,41 @@ enum DocumentPickerPresenter {
                                                     asCopy: true)
         picker.allowsMultipleSelection = allowsMultipleSelection
         picker.delegate = coord
-        // Full screen avoids the iPad popover geometry and gives the picker the
-        // whole window, exactly like Files does.
-        picker.modalPresentationStyle = .fullScreen
+        // [T-attachment-icloud-confirm] 不强制 .fullScreen：iCloud Drive 里
+        // 选文件时，强制全屏会让"打开"按钮的回调丢失（本地文件正常，iCloud
+        // 文件点了没反应）。保持系统默认呈现（iPhone 全屏、iPad pageSheet），
+        // iCloud 的确认按钮才会正常回调 delegate。
+        picker.modalPresentationStyle = .automatic
+        pickerLog.info("[Picker] presenting from \(type(of: host))")
         host.present(picker, animated: true)
+        // [T-attachment-icloud-confirm] picker 被下滑关闭时不会回调 delegate。
+        // 轮询它在层级里的存在：消失却没有选中回调就按取消处理，否则
+        // showDocumentPicker 一直为 true，附件按钮之后再也没反应。
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            while coordinator === coord {
+                if picker.presentingViewController == nil, picker.view.window == nil {
+                    pickerLog.info("[Picker] dismissed without a pick")
+                    coordinator = nil
+                    coord.abort()
+                    break
+                }
+                try? await Task.sleep(nanoseconds: 300_000_000)
+            }
+        }
 
         // UIKit refuses silently when the host is already presenting; verify
         // the modal really landed and retry on the next turn if it did not.
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 200_000_000)
             guard coordinator === coord else { return }
-            if picker.presentingViewController == nil, picker.view.window == nil {
+                if picker.presentingViewController == nil, picker.view.window == nil {
+                pickerLog.error("[Picker] modal did not land, retry \(attempt + 1)")
                 attemptPresent(coord, contentTypes: contentTypes,
                                allowsMultipleSelection: allowsMultipleSelection,
                                attempt: attempt + 1)
+            } else {
+                pickerLog.info("[Picker] modal landed")
             }
         }
     }
