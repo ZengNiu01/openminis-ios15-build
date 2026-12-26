@@ -1280,6 +1280,7 @@ extension AIChatViewModel {
         /// 本次真正参与压缩的历史条数，收尾时据此记一条"条数 → 耗时"样本。
         /// 必须先声明：defer 在它赋值之前就已登记，Swift 允许闭包捕获到赋值之后。
         var recordedHistoryCount = 0
+        var recordedHistoryTokens = 0
         isCompacting = true
         let compactTimer = Task { @MainActor [weak self] in
             while !Task.isCancelled {
@@ -1354,7 +1355,9 @@ extension AIChatViewModel {
                 UserDefaults.standard.set(elapsed, forKey: globalDurationKey)
                 // [T-compact-eta] 记一条"压了多少条 → 用了多久"的样本，下一次按
                 // 条数换算（见 CompactTimeEstimate）。条数为 0 时它自己跳过。
-                CompactTimeEstimate.record(count: recordedHistoryCount, seconds: elapsed, scope: sessionId)
+                CompactTimeEstimate.record(count: recordedHistoryCount,
+                                            tokens: recordedHistoryTokens,
+                                            seconds: elapsed, scope: sessionId)
                 self.compactLastDuration = elapsed
                 self.compactExpectedDuration = elapsed
             }
@@ -1419,7 +1422,13 @@ extension AIChatViewModel {
         // [T-compact-eta] 现在知道要压多少条了：按历史样本换算本次预计总时长。
         // 没有样本（首次压缩）就保持 nil，横幅只显示已用时间。
         recordedHistoryCount = historyCount
-        self.compactExpectedDuration = CompactTimeEstimate.estimate(count: historyCount, scope: sessionId)
+        // [T-compact-eta-tokens] token 口径：一条大工具输出抵几十条小消息，
+        // 按条数拟合会把"内容很少的一次"估成很久。这里量一次输入量，
+        // 下一次就按 token 换算预计时长。
+        let historyTokens = ContextPolicy.estimateTokens(toCompact)
+        recordedHistoryTokens = historyTokens
+        self.compactExpectedDuration = CompactTimeEstimate.estimate(
+            count: historyCount, tokens: historyTokens, scope: sessionId)
         compactProgressPhase = "正在生成增量摘要…"
 
         // Merge-strategy previousSummary: the old summary (from the cached marker) is passed

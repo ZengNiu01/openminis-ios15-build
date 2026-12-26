@@ -5,6 +5,12 @@ import Foundation
 struct CompactTimeSample: Codable, Equatable {
     let count: Int
     let seconds: Double
+    /// [T-compact-eta-tokens] 这一批历史估算出的输入 token 数。
+    ///
+    /// 耗时主要由送进摘要模型的内容量决定，条数只是它的代理：一条 20 万字符的
+    /// 工具输出和一条 "ok" 都算一条，按条数拟合的误差就来自这里。旧样本没有
+    /// 这个字段（解码为 nil），仍在条数口径下使用。
+    var tokens: Int? = nil
 }
 
 /// [T-compact-eta] 按「条数 → 耗时」换算下一次压缩的预计时长。
@@ -38,9 +44,10 @@ enum CompactTimeEstimate {
 
     // MARK: - 样本读写
 
-    static func record(count: Int, seconds: Double, scope: String) {
+    static func record(count: Int, tokens: Int = 0, seconds: Double, scope: String) {
         guard count > 0, seconds.isFinite, seconds > 0 else { return }
-        let sample = CompactTimeSample(count: count, seconds: seconds)
+        let sample = CompactTimeSample(count: count, seconds: seconds,
+                                       tokens: tokens > 0 ? tokens : nil)
         for key in [samplesKey(scope: scope), globalSamplesKey] {
             var list = load(key: key)
             list.append(sample)
@@ -64,24 +71,45 @@ enum CompactTimeEstimate {
     // MARK: - 估计
 
     /// 压 `count` 条历史预计要多久；没有可用样本时返回 nil（调用方退回旧行为）。
-    static func estimate(count: Int, scope: String) -> Double? {
+    /// [T-compact-eta-tokens] 有 token 口径的样本时优先按 token 拟合：
+    /// 同样是"压多少内容"，token 比条数贴近真实工作量（一条大工具输出抵几十条
+    /// 小消息）。样本里一条 token 都没有时退回条数口径。
+    static func estimate(count: Int, tokens: Int = 0, scope: String) -> Double? {
         guard count > 0 else { return nil }
         let own = load(key: samplesKey(scope: scope))
         let samples = own.isEmpty ? load(key: globalSamplesKey) : own
+        if tokens > 0, samples.contains(where: { ($0.tokens ?? 0) > 0 }) {
+            return fitTokens(samples, tokens: tokens)
+        }
         return fit(samples, count: count)
     }
 
-    /// 由样本拟合出的估计值。纯函数，便于单测。
+    /// 由样本按条数拟合出的估计值。纯函数，便于单测。
     static func fit(_ samples: [CompactTimeSample], count: Int) -> Double? {
-        let valid = samples.filter { $0.count > 0 && $0.seconds.isFinite && $0.seconds > 0 }
-        guard !valid.isEmpty, count > 0 else { return nil }
-        let n = Double(count)
+        guard count > 0 else { return nil }
+        return fitAmount(samples, amount: Double(count)) { Double($0.count) }
+    }
+
+    /// [T-compact-eta-tokens] 按 token 口径拟合；只使用带 token 的样本。
+    static func fitTokens(_ samples: [CompactTimeSample], tokens: Int) -> Double? {
+        guard tokens > 0 else { return nil }
+        let withTokens = samples.filter { ($0.tokens ?? 0) > 0 }
+        guard !withTokens.isEmpty else { return nil }
+        return fitAmount(withTokens, amount: Double(tokens)) { Double($0.tokens ?? 0) }
+    }
+
+    /// 拟合的公共部分：`x` 是样本的量（条数或 token），`amount` 是本次的量。
+    private static func fitAmount(_ samples: [CompactTimeSample],
+                                  amount n: Double,
+                                  x: (CompactTimeSample) -> Double) -> Double? {
+        let valid = samples.filter { x($0) > 0 && $0.seconds.isFinite && $0.seconds > 0 }
+        guard !valid.isEmpty, n > 0 else { return nil }
 
         let raw: Double
         if valid.count == 1 {
-            raw = valid[0].seconds * n / Double(valid[0].count)
+            raw = valid[0].seconds * n / x(valid[0])
         } else {
-            let xs = valid.map { Double($0.count) }
+            let xs = valid.map(x)
             let ys = valid.map { $0.seconds }
             let meanX = xs.reduce(0, +) / Double(xs.count)
             let meanY = ys.reduce(0, +) / Double(ys.count)
@@ -99,9 +127,9 @@ enum CompactTimeEstimate {
             } else if variance > 0 {
                 // 样本里条数多反而更快：噪声，不做负斜率外推，按最慢样本摊。
                 let slowest = valid.max { lhs, rhs in
-                    lhs.seconds / Double(lhs.count) < rhs.seconds / Double(rhs.count)
+                    lhs.seconds / x(lhs) < rhs.seconds / x(rhs)
                 } ?? valid[0]
-                raw = slowest.seconds * n / Double(slowest.count)
+                raw = slowest.seconds * n / x(slowest)
             } else {
                 // 所有样本条数相同，斜率无从谈起：按平均单条耗时摊。
                 raw = meanY * n / meanX
@@ -113,7 +141,7 @@ enum CompactTimeEstimate {
         // 实测（同会话、同模型）才是最有参考价值的一条，绝不让估计超过
         // 它按比例放大后的 1.2 倍。
         let latest = valid[valid.count - 1]
-        let recentProportional = latest.seconds * n / Double(max(1, latest.count))
+        let recentProportional = latest.seconds * n / max(1, x(latest))
         let capped = min(raw, recentProportional * recentCapFactor)
         return max(minimumSeconds, capped)
     }
