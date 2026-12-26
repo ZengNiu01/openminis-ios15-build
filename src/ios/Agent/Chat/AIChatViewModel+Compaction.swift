@@ -752,6 +752,15 @@ extension AIChatViewModel {
         if let sid = sessionId, let latestID {
             batch = CompactBatchBoundary(sessionID: sid, previousMarkerID: cachedLatestMarker?.id, endID: latestID)
         }
+        // [T-compact-seamless-manual] 无感开关开着时，手动压缩也走无感：
+        // 摘要照样后台生成，横幅照常显示进度，不再把会话卡成「压缩中」。
+        // 无感失败过的会话（fallback）与没有批次边界时退回默认阻塞压缩。
+        if let batch,
+           ToolCountAutomationMode.seamless(scope: automationScope),
+           !ToolCountAutomationMode.seamlessFallback(scope: automationScope) {
+            startSeamlessCompaction(anchor: lastActive.id, batch: batch)
+            return
+        }
         startCompactTask(origin: .slashCommand) { [self, batch] in
             await compactBefore(lastActive.id, batch: batch)
         }

@@ -37,6 +37,9 @@ private struct RunStripIdealWidthKey: PreferenceKey {
 @MainActor struct ChatRunStatusStrip: View {
     @ObservedObject var vm: AIChatViewModel
     @ObservedObject private var health = SessionConnectionHealth.shared
+    /// [T-subagent-strip] 子代理任务（child job）是独立会话，父会话这边只能
+    /// 从注册表看到它们是否在跑，所以状态条订阅注册表本身。
+    @ObservedObject private var jobRegistry = AgentJobRegistry.shared
     @Environment(\.sizeCategory) private var sizeCategory
     @Environment(\.colorScheme) private var colorScheme
     @ObservedObject private var voice = VoiceOutputPlayer.shared
@@ -383,6 +386,9 @@ private struct RunStripIdealWidthKey: PreferenceKey {
             if vm.hasLoadingAttachments { spinningRing(color: .orange, title: "附件传输中") }
             if let transfer = liveFileTransferRing { ring(transfer.fraction, color: .orange, title: "文件传输进度") }
             if let build = liveBuildRing { ring(build.fraction, color: .blue, title: "构建阶段进度") }
+            // [T-subagent-strip] 每个运行中的子代理一个圆环，前面标「子代理任务」。
+            // 只统计 state == .running，任务结束/完成/失败后自动消失。
+            if subAgentRunCount > 0 { subAgentRings(subAgentRunCount) }
             compactRingView
             speechRingView
             // Context and tool rings yield first when the row runs out of room:
@@ -391,6 +397,35 @@ private struct RunStripIdealWidthKey: PreferenceKey {
             if !compact { ring(snapshot.contextFraction, color: .green, title: "上下文占用") }
             if !tight && toolRingVisible(snapshot) {
                 ring(snapshot.toolFraction, color: .cyan, title: "本轮工具结束比例")
+            }
+        }
+    }
+
+    /// [T-subagent-strip] 当前会话名下正在运行的子代理任务数。
+    /// `parentSessionId` 只存在于 child job，父会话自己的任务不算。
+    private var subAgentRunCount: Int {
+        guard let sid = vm.sessionId else { return 0 }
+        return jobRegistry.jobs.values.filter {
+            $0.target.parentSessionId == sid && $0.state == .running
+        }.count
+    }
+
+    @ViewBuilder
+    private func subAgentRings(_ count: Int) -> some View {
+        HStack(spacing: 4) {
+            Text("子代理任务")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundColor(stripForeground)
+                .lineLimit(1)
+                .fixedSize()
+            // 最多画 6 个，超过的用 +N 收尾，避免状态条被挤爆。
+            ForEach(0..<min(count, 6), id: \.self) { _ in
+                spinningRing(color: .purple, title: "子代理任务运行中")
+            }
+            if count > 6 {
+                Text("+\(count - 6)")
+                    .font(.system(size: 10))
+                    .foregroundColor(stripForeground)
             }
         }
     }

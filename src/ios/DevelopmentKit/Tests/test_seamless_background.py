@@ -6,6 +6,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[4]
 COMP = (ROOT / 'src/ios/Agent/Chat/AIChatViewModel+ToolCountCompaction.swift').read_text(encoding='utf-8')
 MODE = (ROOT / 'src/ios/Agent/Chat/ToolCountAutomationMode.swift').read_text(encoding='utf-8')
+COMPACT_ALL = (ROOT / 'src/ios/Agent/Chat/AIChatViewModel+Compaction.swift').read_text(encoding='utf-8')
 YAML = (ROOT / 'codemagic.yaml').read_text(encoding='utf-8')
 
 
@@ -42,6 +43,15 @@ class SeamlessBackgroundTests(unittest.TestCase):
         self.assertIn('static func setSeamlessFallback(_ value: Bool, scope: String)', MODE)
         body = MODE[MODE.index('static func setSeamless('):]
         self.assertIn('if value { setSeamlessFallback(false, scope: scope) }', body[:400])
+
+    def test_manual_compaction_also_uses_seamless(self):
+        body = COMPACT_ALL[COMPACT_ALL.index('func compactAll()'):]
+        body = body[:body.index('static let syntheticUserTextPrefixes')]
+        self.assertIn('ToolCountAutomationMode.seamless(scope: automationScope)', body)
+        self.assertIn('!ToolCountAutomationMode.seamlessFallback(scope: automationScope)', body)
+        self.assertIn('startSeamlessCompaction(anchor: lastActive.id, batch: batch)', body)
+        # 无感分支必须在阻塞分支之前 return
+        self.assertLess(body.index('startSeamlessCompaction'), body.index('await compactBefore(lastActive.id, batch: batch)'))
 
     def test_version_bumped(self):
         self.assertRegex(YAML, r'CLOUD_PACKAGE_VERSION: "1\.15\.\d+"')

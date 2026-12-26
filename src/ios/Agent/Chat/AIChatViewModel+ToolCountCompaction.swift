@@ -365,7 +365,7 @@ extension AIChatViewModel {
     /// 就是死在这一行），提出来单独给类型检查器一个短表达式。
     private var seamlessHint: String {
         if seamlessEnabled {
-            return "到阈值后在后台压缩：会话照常继续，顶部横幅显示用时与预计剩余。前台与后台都走无感；无感失败时自动切换为默认压缩。"
+            return "到阈值后在后台压缩：会话照常继续，顶部横幅显示用时与预计剩余。前台与后台都走无感，手动压缩也走无感；无感失败时自动切换为默认压缩。"
         }
         return "关闭时为现有行为：等压缩完成再继续。"
     }
