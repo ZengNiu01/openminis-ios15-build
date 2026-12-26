@@ -1,5 +1,6 @@
 """无感压缩：后台不强制改回默认（阻塞）压缩，只有无感失败才切默认。"""
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -43,7 +44,7 @@ class SeamlessBackgroundTests(unittest.TestCase):
         self.assertIn('if value { setSeamlessFallback(false, scope: scope) }', body[:400])
 
     def test_version_bumped(self):
-        self.assertIn('CLOUD_PACKAGE_VERSION: "1.15.77"', YAML)
+        self.assertRegex(YAML, r'CLOUD_PACKAGE_VERSION: "1\.15\.\d+"')
 
 
 if __name__ == '__main__':

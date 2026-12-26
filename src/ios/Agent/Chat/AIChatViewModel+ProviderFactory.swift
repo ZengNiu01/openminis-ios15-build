@@ -38,6 +38,9 @@ extension AIChatViewModel {
         // safe here (the builder is not guaranteed to be on main), so the value
         // is mirrored into a lock-guarded box that the VM keeps current.
         let box = openCodeSessionBox
+        // [T-client-identity] 本会话的客户端标识开关是 per-session 的，provider
+        // 在会话内重建，所以构建时把作用域告诉身份模块。
+        ProviderClientIdentity.activeScope = automationScope
         noteProviderIdentity(for: entry)  // [T-provider-live-check]
         let provider = await Self.makeAgentProvider(
             for: entry,
@@ -106,7 +109,11 @@ extension AIChatViewModel {
             if instance.isOpenCodeChannel {
                 OpenCodeChannel.attach(to: p, resolveSessionId: resolveSessionId)
             }
-            return LLMProviderFactory.applyModelOverrides(p, entry: entry)
+            LLMProviderFactory.applyModelOverrides(p, entry: entry)
+            // [T-client-identity] 放在最后：用户自己设的 UA 与模型覆盖之后，
+            // 开启开关时身份头必须生效。
+            ProviderClientIdentity.apply(to: p)
+            return p
         }
         switch instance.providerType {
         case .anthropic:

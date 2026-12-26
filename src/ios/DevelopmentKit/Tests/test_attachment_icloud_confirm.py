@@ -1,5 +1,6 @@
 """iCloud 文件选择：确认按钮必须真正回调 delegate。"""
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -52,7 +53,7 @@ class PickerICloudTests(unittest.TestCase):
         self.assertIn('Add File (iCloud Compatible)', MENU)
 
     def test_version_bumped(self):
-        self.assertIn('CLOUD_PACKAGE_VERSION: "1.15.78"', YAML)
+        self.assertRegex(YAML, r'CLOUD_PACKAGE_VERSION: "1\.15\.\d+"')
 
 
 if __name__ == '__main__':

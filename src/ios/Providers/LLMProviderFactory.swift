@@ -196,7 +196,12 @@ enum LLMProviderFactory {
         // Only custom-base Anthropic-compat (proxy/relay) instances get a custom UA.
         // The OAuth (Claude Code) path below is deliberately excluded — its required
         // `claude-cli/...` UA is set in OAuthURLProtocol and must not be overridden.
-        let ua = instance.supportsCustomUserAgent ? instance.effectiveCustomUserAgent : nil
+        var ua = instance.supportsCustomUserAgent ? instance.effectiveCustomUserAgent : nil
+        // [T-client-identity] 本会话选了 Claude Code：Anthropic SDK 只能改 UA，
+        // 用官方 CLI 的标识（其余 X-Stainless 头由 OAuth 路径自带）。
+        if ProviderClientIdentity.stored(scope: ProviderClientIdentity.activeScope) == .claudeCode {
+            ua = ProviderClientIdentity.claudeCode.headers["User-Agent"]
+        }
         switch instance.credentialType {
         case .apiKey:
             let key = ProviderKeychainHelper.loadAPIKey(instanceId: instance.id) ?? ""

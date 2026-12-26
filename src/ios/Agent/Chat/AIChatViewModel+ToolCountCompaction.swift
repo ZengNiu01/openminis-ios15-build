@@ -357,6 +357,9 @@ extension AIChatViewModel {
     /// [T-compact-seamless] 无感压缩开关。默认关闭＝现有行为。
     @State private var seamlessEnabled = false
     @State private var savedCount: Int?
+    // [T-client-identity] 客户端标识开关：本会话独立，默认关闭。
+    @State private var clientIdentityOn = false
+    @State private var clientIdentityChoice: ProviderClientIdentity = .codexCLI
 
     private func currentState(turns: Int?, threshold: Int?) -> String {
         if vm.toolContinuationBusy { return "正在续接新会话" }
@@ -458,6 +461,34 @@ extension AIChatViewModel {
                     !$0.continuesInNewSession && $0 != .off && $0 != .custom
                 }, id: \.rawValue) { row($0) }
             }
+            Section {
+                Toggle(isOn: $clientIdentityOn) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("伪装为官方客户端")
+                        Text("开启后本会话的请求会带上官方客户端的标识头（User-Agent、originator 等），让服务端按官方客户端处理；只改标识头，不改地址、鉴权与请求体。")
+                            .font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .onChange(of: clientIdentityOn) { value in
+                    ProviderClientIdentity.set(value ? clientIdentityChoice : nil, scope: vm.automationScope)
+                }
+                if clientIdentityOn {
+                    Picker("客户端", selection: $clientIdentityChoice) {
+                        ForEach(ProviderClientIdentity.allCases) { identity in
+                            Text(identity.title).tag(identity)
+                        }
+                    }
+                    .onChange(of: clientIdentityChoice) { value in
+                        guard clientIdentityOn else { return }
+                        ProviderClientIdentity.set(value, scope: vm.automationScope)
+                    }
+                }
+            } header: {
+                Text("客户端标识")
+            } footer: {
+                Text("仅对本会话生效，默认关闭。部分服务商不允许第三方客户端接入，开启后由你自行承担账号风险；切换后下一轮请求生效。")
+            }
             Section("长任务续接") {
                 ForEach(ToolCountAutomationMode.allCases.filter { $0.continuesInNewSession }, id: \.rawValue) { row($0) }
             }
@@ -487,6 +518,10 @@ extension AIChatViewModel {
         .onAppear {
             customText = "\(ToolCountAutomationMode.customThreshold(scope: vm.automationScope))"
             seamlessEnabled = ToolCountAutomationMode.seamless(scope: vm.automationScope)
+            if let stored = ProviderClientIdentity.stored(scope: vm.automationScope) {
+                clientIdentityChoice = stored
+                clientIdentityOn = true
+            }
         }
         .onChange(of: customText) { text in sanitize(text) }
         .alert("是否自动帮你执行？", isPresented: $confirmingAutoExecute) {

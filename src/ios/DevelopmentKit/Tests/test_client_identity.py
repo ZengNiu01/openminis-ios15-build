@@ -1,0 +1,52 @@
+"""客户端标识开关：per-session、默认关闭，开启后覆盖请求头。"""
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[4]
+ID = (ROOT / 'src/ios/Providers/ProviderClientIdentity.swift').read_text(encoding='utf-8')
+FACTORY = (ROOT / 'src/ios/Providers/LLMProviderFactory.swift').read_text(encoding='utf-8')
+VM = (ROOT / 'src/ios/Agent/Chat/AIChatViewModel+ProviderFactory.swift').read_text(encoding='utf-8')
+SHEET = (ROOT / 'src/ios/Agent/Chat/AIChatViewModel+ToolCountCompaction.swift').read_text(encoding='utf-8')
+YAML = (ROOT / 'codemagic.yaml').read_text(encoding='utf-8')
+
+
+class ClientIdentityTests(unittest.TestCase):
+    def test_three_identities_and_their_headers(self):
+        for case in ('case codexCLI', 'case codexDesktop', 'case claudeCode'):
+            self.assertIn(case, ID)
+        self.assertIn('"User-Agent": "codex_cli_rs/', ID)
+        self.assertIn('"Originator": "codex_cli_rs"', ID)
+        self.assertIn('"User-Agent": "Codex Desktop/', ID)
+        self.assertIn('"User-Agent": "claude-cli/\\(Self.claudeVersion) (external, cli)"', ID)
+        self.assertIn('"X-App": "cli"', ID)
+
+    def test_scope_is_per_session_and_default_off(self):
+        self.assertIn('"provider.clientIdentity.\\(scope)"', ID)
+        self.assertIn('guard let raw = UserDefaults.standard.string(forKey: key(scope: scope)) else { return nil }', ID)
+        self.assertIn('defaults.removeObject(forKey: key(scope: scope))', ID)
+
+    def test_identity_is_applied_last_on_every_openai_branch(self):
+        self.assertIn('ProviderClientIdentity.activeScope = automationScope', VM)
+        self.assertIn('ProviderClientIdentity.apply(to: p)', VM)
+        wrap = VM[VM.index('func wrap(_ p: OpenAIProvider)'):]
+        wrap = wrap[:wrap.index('switch instance.providerType')]
+        self.assertLess(wrap.index('applyModelOverrides'), wrap.index('ProviderClientIdentity.apply(to: p)'))
+
+    def test_anthropic_path_uses_claude_code_user_agent(self):
+        self.assertIn('ProviderClientIdentity.stored(scope: ProviderClientIdentity.activeScope) == .claudeCode', FACTORY)
+        self.assertIn('ua = ProviderClientIdentity.claudeCode.headers["User-Agent"]', FACTORY)
+
+    def test_settings_switch_is_default_off_and_per_session(self):
+        self.assertIn('@State private var clientIdentityOn = false', SHEET)
+        self.assertIn('Toggle(isOn: $clientIdentityOn)', SHEET)
+        self.assertIn('Text("伪装为官方客户端")', SHEET)
+        self.assertIn('ProviderClientIdentity.set(value ? clientIdentityChoice : nil, scope: vm.automationScope)', SHEET)
+        self.assertIn('ProviderClientIdentity.stored(scope: vm.automationScope)', SHEET)
+        self.assertIn('Picker("客户端", selection: $clientIdentityChoice)', SHEET)
+
+    def test_version_bumped(self):
+        self.assertIn('CLOUD_PACKAGE_VERSION: "1.15.79"', YAML)
+
+
+if __name__ == '__main__':
+    unittest.main()
