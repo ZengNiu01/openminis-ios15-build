@@ -218,6 +218,13 @@ extension AIChatViewModel {
         compactTask = task
     }
 
+    /// [T-compact-seamless-clear-tools] 压缩成功后把状态条的工具计数清零：
+    /// 已完成工具都已进摘要，再计入「本轮工具」没有意义。
+    func clearRunToolCounts() {
+        let ids = Set(messages.filter { $0.role == .assistant }.flatMap { $0.blocks }.map(\.id))
+        chatRunMetrics.resetToolCounts(baseline: ids)
+    }
+
     func setToolAutomationMode(_ mode: ToolCountAutomationMode) {
         resetToolCountCompactionSuppression()
         ToolCountAutomationMode.setSeamlessFallback(false, scope: automationScope)
@@ -411,11 +418,6 @@ extension AIChatViewModel {
                          : "会话累计 \(cumulative) 轮（服务端按会话累计计，压缩不清零）")
                         .font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    if cumulative >= ToolCountAutomationMode.codexServerTurnLimit {
-                        Text("会话累计已到服务端 \(ToolCountAutomationMode.codexServerTurnLimit) 轮上限：本段压缩后仍需新会话续接才能继续。")
-                            .font(.caption).foregroundColor(.orange)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                 }
                 Text(currentState(turns: turns, threshold: threshold)).font(.subheadline)
                 if let count = savedCount {

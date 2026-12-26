@@ -204,6 +204,14 @@ struct ChatRunStatusMetrics {
         return (tokens, speed.isFinite ? speed : nil, estimated)
     }
 
+    /// [T-compact-seamless-clear-tools] 压缩成功后清空状态条的工具计数。
+    /// `baseline` 是压缩完成后仍留在消息里的 block：它们属于摘要前的内容，
+    /// 不能算进"本轮工具"，之后新增的 block 才计入。
+    mutating func resetToolCounts(baseline: Set<UUID>) {
+        knownTools.removeAll()
+        baselineToolIDs = baseline
+    }
+
     static func completedCount(_ blocks: [AssistantBlock]) -> Int {
         blocks.reduce(0) { count, block in
             switch block.toolStatus {

@@ -22,7 +22,7 @@ class TurnDiagnosticTests(unittest.TestCase):
     def test_settings_page_explains_the_gap(self):
         self.assertIn('会话累计 \\(cumulative) 轮', SHEET)
         self.assertIn('另有 \\(skipped) 轮未计入', SHEET)
-        self.assertIn('会话累计已到服务端 \\(ToolCountAutomationMode.codexServerTurnLimit) 轮上限', SHEET)
+        self.assertNotIn('仍需新会话续接', SHEET)
 
 
 if __name__ == '__main__':

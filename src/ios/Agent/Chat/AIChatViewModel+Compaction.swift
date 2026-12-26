@@ -1600,6 +1600,9 @@ extension AIChatViewModel {
         guard self.sessionId == sessionId, cachedLatestMarker?.id == previousMarkerID else { return }
         compactProgressCommitted = true
         compactProgressPhase = "压缩已完成"
+        // [T-compact-seamless-clear-tools] 压缩成功（无感/阻塞/手动都走这里）：
+        // 状态条的工具计数归零，摘要前的工具不再算进"本轮"。
+        clearRunToolCounts()
 
         // Phase B: update cache so effectiveAgentHistory() starts using the new summary immediately.
         self.cachedLatestMarker = marker
