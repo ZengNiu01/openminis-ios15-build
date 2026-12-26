@@ -45,6 +45,9 @@ extension AIChatView {
                 Button { showCamera = true } label: { Label("Take Photo", systemImage: "camera") }
                 Button { showPhotoPicker = true } label: { Label("Choose Photos & Videos", systemImage: "photo.on.rectangle") }
                 Button { showDocumentPicker = true } label: { Label("Add File", systemImage: "doc") }
+                Button { presentDocumentPicker(compat: true) } label: {
+                    Label("Add File (iCloud Compatible)", systemImage: "folder.badge.gearshape")
+                }
             } label: {
                 icon
             }
@@ -56,6 +59,9 @@ extension AIChatView {
                 Button { showCamera = true } label: { Label("Take Photo", systemImage: "camera") }
                 Button { showPhotoPicker = true } label: { Label("Choose Photos & Videos", systemImage: "photo.on.rectangle") }
                 Button { showDocumentPicker = true } label: { Label("Add File", systemImage: "doc") }
+                Button { presentDocumentPicker(compat: true) } label: {
+                    Label("Add File (iCloud Compatible)", systemImage: "folder.badge.gearshape")
+                }
             }
         }
     }

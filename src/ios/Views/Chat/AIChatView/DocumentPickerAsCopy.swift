@@ -41,6 +41,7 @@ private let pickerLog = AppLogger(category: "Picker")
 final class DocumentPickerCoordinator: NSObject, UIDocumentPickerDelegate {
     private var onPick: (([URL]) -> Void)?
     private var onCancel: (() -> Void)?
+    var onCompatSwitch: (() -> Void)?
 
     init(onPick: @escaping ([URL]) -> Void, onCancel: @escaping () -> Void) {
         self.onPick = onPick
@@ -54,6 +55,7 @@ final class DocumentPickerCoordinator: NSObject, UIDocumentPickerDelegate {
         onPick = nil
         onCancel = nil
         pickerLog.info("[Picker] picked \(urls.count) item(s)")
+        DocumentPickerCompatStore.notePick()
         // [T-attachment-icloud-confirm] 不要在回调里立刻释放 coordinator：
         // iCloud 副本的拷贝与 picker 的收尾动画还在进行，delegate 是 weak，
         // 过早释放会让系统把这次选择当成被取消。等 picker 真正消失再释放。
@@ -70,6 +72,15 @@ final class DocumentPickerCoordinator: NSObject, UIDocumentPickerDelegate {
         handler?()
     }
 
+    /// picker 没有回调选中就消失了。连续两次会把兼容模式打开，并通过
+    /// `onCompatSwitch` 让聊天界面提示用户再试一次。
+    func noteDismissWithoutPick() {
+        if DocumentPickerCompatStore.noteDismissWithoutPick() {
+            pickerLog.error("[Picker] switching to compat mode after repeated misses")
+            onCompatSwitch?()
+        }
+    }
+
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
         let handler = onCancel
         onPick = nil
@@ -81,6 +92,36 @@ final class DocumentPickerCoordinator: NSObject, UIDocumentPickerDelegate {
     }
 }
 
+/// [T-attachment-icloud-confirm] 兼容模式：不再让 picker 复制 iCloud 文件，
+/// 而是把 provider 的原始 URL 交给导入流程（`FileToolIO` 会直读磁盘，
+/// 必要时再做 coordinated 下载）。iCloud 的"打开"按钮在 asCopy 模式下
+/// 被系统吞掉时，这是唯一的退路。
+///
+/// 连续两次"没有选中就关闭"就自动切到兼容模式：一次可能是用户真的取消，
+/// 两次以上说明确认按钮在这台设备上不回调。
+enum DocumentPickerCompatStore {
+    private static let modeKey = "attachment.pickerCompatMode"
+    private static let missKey = "attachment.pickerCompatMisses"
+
+    static var enabled: Bool {
+        get { UserDefaults.standard.bool(forKey: modeKey) }
+        set { UserDefaults.standard.set(newValue, forKey: modeKey) }
+    }
+
+    /// 返回 true 表示这次调用刚刚把兼容模式打开。
+    static func noteDismissWithoutPick() -> Bool {
+        let misses = UserDefaults.standard.integer(forKey: missKey) + 1
+        UserDefaults.standard.set(misses, forKey: missKey)
+        guard misses >= 2, !enabled else { return false }
+        enabled = true
+        return true
+    }
+
+    static func notePick() {
+        UserDefaults.standard.set(0, forKey: missKey)
+    }
+}
+
 enum DocumentPickerPresenter {
     /// Strong reference: `UIDocumentPickerDelegate` is weak, and the picker
     /// outlives the SwiftUI view that asked for it.
@@ -88,17 +129,22 @@ enum DocumentPickerPresenter {
 
     static func present(contentTypes: [UTType],
                         allowsMultipleSelection: Bool = true,
+                        asCopy: Bool = true,
                         onPick: @escaping ([URL]) -> Void,
-                        onCancel: @escaping () -> Void) {
+                        onCancel: @escaping () -> Void,
+                        onCompatSwitch: (() -> Void)? = nil) {
         guard coordinator == nil else {
             pickerLog.error("[Picker] present ignored: a picker is already up")
             return
         }
         let coord = DocumentPickerCoordinator(onPick: onPick, onCancel: onCancel)
+        coord.onCompatSwitch = onCompatSwitch
         coordinator = coord
+        pickerLog.info("[Picker] mode=\(asCopy ? "copy" : "compat")")
         attemptPresent(coord,
                        contentTypes: contentTypes,
                        allowsMultipleSelection: allowsMultipleSelection,
+                       asCopy: asCopy,
                        attempt: 0)
     }
 
@@ -124,6 +170,7 @@ enum DocumentPickerPresenter {
     private static func attemptPresent(_ coord: DocumentPickerCoordinator,
                                        contentTypes: [UTType],
                                        allowsMultipleSelection: Bool,
+                                       asCopy: Bool,
                                        attempt: Int) {
         guard coordinator === coord else { return }
         guard attempt < 24 else {
@@ -138,12 +185,13 @@ enum DocumentPickerPresenter {
                 try? await Task.sleep(nanoseconds: 100_000_000)
                 attemptPresent(coord, contentTypes: contentTypes,
                                allowsMultipleSelection: allowsMultipleSelection,
+                               asCopy: asCopy,
                                attempt: attempt + 1)
             }
             return
         }
         let picker = UIDocumentPickerViewController(forOpeningContentTypes: contentTypes,
-                                                    asCopy: true)
+                                                    asCopy: asCopy)
         picker.allowsMultipleSelection = allowsMultipleSelection
         picker.delegate = coord
         // [T-attachment-icloud-confirm] 不强制 .fullScreen：iCloud Drive 里
@@ -162,6 +210,7 @@ enum DocumentPickerPresenter {
                 if picker.presentingViewController == nil, picker.view.window == nil {
                     pickerLog.info("[Picker] dismissed without a pick")
                     coordinator = nil
+                    coord.noteDismissWithoutPick()
                     coord.abort()
                     break
                 }
@@ -178,6 +227,7 @@ enum DocumentPickerPresenter {
                 pickerLog.error("[Picker] modal did not land, retry \(attempt + 1)")
                 attemptPresent(coord, contentTypes: contentTypes,
                                allowsMultipleSelection: allowsMultipleSelection,
+                               asCopy: asCopy,
                                attempt: attempt + 1)
             } else {
                 pickerLog.info("[Picker] modal landed")

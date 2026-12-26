@@ -4,6 +4,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
 SRC = (ROOT / 'src/ios/Views/Chat/AIChatView/DocumentPickerAsCopy.swift').read_text(encoding='utf-8')
+VIEW = (ROOT / 'src/ios/Views/Chat/AIChatView/AIChatView.swift').read_text(encoding='utf-8')
+MENU = (ROOT / 'src/ios/Views/Chat/AIChatView/AIChatView+ComposerControls.swift').read_text(encoding='utf-8')
+TOOLIO = (ROOT / 'src/ios/Agent/Chat/FileToolIO.swift').read_text(encoding='utf-8')
 YAML = (ROOT / 'codemagic.yaml').read_text(encoding='utf-8')
 
 
@@ -28,6 +31,25 @@ class PickerICloudTests(unittest.TestCase):
     def test_presentation_failure_is_logged(self):
         self.assertIn('[Picker] modal landed', SRC)
         self.assertIn('[Picker] modal did not land', SRC)
+
+    def test_compat_mode_is_the_fallback(self):
+        self.assertIn('asCopy: Bool = true', SRC)
+        self.assertIn('asCopy: asCopy)', SRC)
+        self.assertIn('enum DocumentPickerCompatStore', SRC)
+        self.assertIn('static func noteDismissWithoutPick() -> Bool', SRC)
+        self.assertIn('guard misses >= 2, !enabled else { return false }', SRC)
+        self.assertIn('DocumentPickerCompatStore.enabled', VIEW)
+        self.assertIn('asCopy: !useCompat', VIEW)
+
+    def test_compat_import_uses_the_provider_url(self):
+        # asCopy:false 交回的是 provider 的原始 URL，导入必须能读它。
+        self.assertIn('startAccessingSecurityScopedResource()', (ROOT / 'src/ios/Agent/Chat/AIChatViewModel+Attachments.swift').read_text(encoding='utf-8'))
+        self.assertIn('static func directLocalRead', TOOLIO)
+        self.assertIn('coordinatedRead(url, cancellation: cancellation)', TOOLIO)
+
+    def test_menu_offers_compat_pick(self):
+        self.assertEqual(MENU.count('presentDocumentPicker(compat: true)'), 2)
+        self.assertIn('Add File (iCloud Compatible)', MENU)
 
     def test_version_bumped(self):
         self.assertIn('CLOUD_PACKAGE_VERSION: "1.15.78"', YAML)

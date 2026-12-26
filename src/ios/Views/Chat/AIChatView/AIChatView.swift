@@ -894,18 +894,25 @@ struct AIChatView: View {
     /// `showDocumentPicker` stays true for the whole modal so `hasOverlayPresented`
     /// keeps auto-focus from raising the keyboard underneath it; the callbacks
     /// clear it once the picker is gone.
-    private func presentDocumentPicker() {
+    /// `compat` 走后备方案：不让 picker 复制 iCloud 文件，而是把原始 URL
+    /// 交给导入流程（[T-attachment-icloud-confirm]）。
+    func presentDocumentPicker(compat: Bool = false) {
+        let useCompat = compat || DocumentPickerCompatStore.enabled
         DocumentPickerPresenter.present(
             contentTypes: [.image, .pdf, .plainText, .json, .sourceCode,
                            .presentation, .spreadsheet, .data],
             allowsMultipleSelection: true,
+            asCopy: !useCompat,
             onPick: { urls in
                 showDocumentPicker = false
                 for url in urls {
                     vm.addFileAttachment(from: url)
                 }
             },
-            onCancel: { showDocumentPicker = false }
+            onCancel: { showDocumentPicker = false },
+            onCompatSwitch: {
+                vm.transientNotice = "iCloud 文件选择已切换为兼容模式，请再试一次。"
+            }
         )
     }
 
