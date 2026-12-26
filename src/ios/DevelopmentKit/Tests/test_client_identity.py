@@ -15,7 +15,8 @@ class ClientIdentityTests(unittest.TestCase):
     def test_three_identities_and_their_headers(self):
         for case in ('case codexCLI', 'case codexDesktop', 'case claudeCode'):
             self.assertIn(case, ID)
-        self.assertIn('"User-Agent": "codex_cli_rs/', ID)
+        self.assertIn('codex-tui/\(codexTuiVersion) (Mac OS 26.3.1; arm64) Apple_Terminal/466 (codex-tui; \(codexTuiVersion))', ID)
+        self.assertIn('static let codexTuiVersion = "0.118.0"', ID)
         self.assertIn('"Originator": "codex_cli_rs"', ID)
         self.assertIn('"User-Agent": "Codex Desktop/', ID)
         self.assertIn('"User-Agent": "claude-cli/\\(Self.claudeVersion) (external, cli)"', ID)

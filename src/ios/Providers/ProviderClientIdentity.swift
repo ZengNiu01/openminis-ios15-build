@@ -40,6 +40,12 @@ enum ProviderClientIdentity: String, CaseIterable, Identifiable {
     /// 按客户端版本号判「最新官方客户端」，旧号直接回 403 client_not_allowed
     /// （「请升级客户端至最新版本」）。写死一个旧版本号就是这次的原因。
     static let codexVersion = OpenAIProvider.codexClientVersion
+    /// [T-client-identity-tui] 官方 Codex CLI（TUI）抓到的 UA 样本：
+    /// `codex-tui/0.118.0 (Mac OS 26.3.1; arm64) Apple_Terminal/466 (codex-tui; 0.118.0)`
+    /// —— 前缀是 `codex-tui`，不是 `codex_cli_rs`，格式也不同。
+    static let codexTuiVersion = "0.118.0"
+    static let codexTuiUserAgent =
+        "codex-tui/\(codexTuiVersion) (Mac OS 26.3.1; arm64) Apple_Terminal/466 (codex-tui; \(codexTuiVersion))"
     static let claudeVersion = "2.1.280"
 
     var headers: [String: String] {
@@ -47,11 +53,11 @@ enum ProviderClientIdentity: String, CaseIterable, Identifiable {
         case .codexCLI:
             // codex-rs sends originator + OpenAI-Beta and a plain (Rust) UA.
             return [
-                "User-Agent": "codex_cli_rs/\(Self.codexVersion) (Mac OS 15.2.0; arm64)",
+                "User-Agent": Self.codexTuiUserAgent,
                 "Originator": "codex_cli_rs",
                 "Openai-Beta": "responses=experimental",
-                "Version": Self.codexVersion,
-                "X-Client-Name": "codex_cli_rs",
+                "Version": Self.codexTuiVersion,
+                "X-Client-Name": "codex-tui",
             ]
         case .codexDesktop:
             return [
