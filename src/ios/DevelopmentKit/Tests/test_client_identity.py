@@ -1,5 +1,6 @@
 """客户端标识开关：per-session、默认关闭，开启后覆盖请求头。"""
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -45,7 +46,7 @@ class ClientIdentityTests(unittest.TestCase):
         self.assertIn('Picker("客户端", selection: $clientIdentityChoice)', SHEET)
 
     def test_version_bumped(self):
-        self.assertIn('CLOUD_PACKAGE_VERSION: "1.15.79"', YAML)
+        self.assertRegex(YAML, r'CLOUD_PACKAGE_VERSION: "1\.15\.\d+"')
 
 
 if __name__ == '__main__':

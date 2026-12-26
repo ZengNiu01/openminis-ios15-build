@@ -25,7 +25,11 @@ struct CompactTimeSample: Codable, Equatable {
 /// 只记成功落库的那一次：失败/取消的耗时不是"压这么多条要多久"的证据。
 enum CompactTimeEstimate {
     /// 只留最近几条：压缩速度会随会话增长、模型切换而变，太老的样本反而拖偏。
-    static let maxSamples = 5
+    static let maxSamples = 3
+    /// [T-compact-eta-cap] 最近一次样本按条数比例换算的结果是上界：
+    /// 拟合值最多取它的 1.2 倍。样本里条数一多，最小二乘外推很容易把
+    /// 固定开销 a 也一起放大，出现「压 90 条倒计时 6 分钟、实际 1 分多钟」。
+    static let recentCapFactor = 1.2
     /// 任何估计的下限，避免"预计剩余 0:00"这种没有信息量的显示。
     static let minimumSeconds: Double = 5
 
@@ -104,7 +108,14 @@ enum CompactTimeEstimate {
             }
         }
         guard raw.isFinite, raw > 0 else { return nil }
-        return max(minimumSeconds, raw)
+        // [T-compact-eta-cap] 用最近一条样本按条数比例换算，作为上界。
+        // 拟合出来的 a + b·n 在样本少、条数跨度大时会严重高估；最近一次
+        // 实测（同会话、同模型）才是最有参考价值的一条，绝不让估计超过
+        // 它按比例放大后的 1.2 倍。
+        let latest = valid[valid.count - 1]
+        let recentProportional = latest.seconds * n / Double(max(1, latest.count))
+        let capped = min(raw, recentProportional * recentCapFactor)
+        return max(minimumSeconds, capped)
     }
 
     /// [T-compact-progress] 进度条的显示比例：以**时间轴**为主，条数轴只当"地板"。
