@@ -37,6 +37,16 @@ class ClientIdentityTests(unittest.TestCase):
         self.assertIn('ProviderClientIdentity.stored(scope: ProviderClientIdentity.activeScope) == .claudeCode', FACTORY)
         self.assertIn('ua = ProviderClientIdentity.claudeCode.headers["User-Agent"]', FACTORY)
 
+    def test_session_and_request_ids_match_official_clients(self):
+        self.assertIn('static func stableSessionId(scope: String) -> String', ID)
+        self.assertIn('static func freshRequestId() -> String', ID)
+        self.assertIn('provider.extraHeaders["session_id"] = sessionId', ID)
+        self.assertIn('provider.extraHeaders["conversation_id"] = sessionId', ID)
+        self.assertIn('headers["x-client-request-id"] = ProviderClientIdentity.freshRequestId()', ID)
+        self.assertIn('provider.extraHeaders["Accept"] = "text/event-stream"', ID)
+        # 每请求钩子必须链式，不能覆盖 OpenCode 的会话头
+        self.assertIn('var headers = previous?(body) ?? [:]', ID)
+
     def test_settings_switch_is_default_off_and_per_session(self):
         self.assertIn('@State private var clientIdentityOn = false', SHEET)
         self.assertIn('Toggle(isOn: $clientIdentityOn)', SHEET)

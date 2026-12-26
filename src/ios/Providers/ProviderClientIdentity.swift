@@ -118,6 +118,21 @@ enum ProviderClientIdentity: String, CaseIterable, Identifiable {
         }
     }
 
+    /// [T-client-identity-session] 官方客户端每个会话发一个稳定的 session_id /
+    /// conversation_id，每请求再带一个 x-client-request-id。这里按会话存一个
+    /// UUID，同一会话内所有请求复用同一个值 —— 随机值会让服务端的会话缓存
+    /// 全部失效，比不带更糟。
+    static func stableSessionId(scope: String) -> String {
+        let key = "provider.clientIdentity.sessionId.\(scope)"
+        if let existing = UserDefaults.standard.string(forKey: key) { return existing }
+        let fresh = UUID().uuidString.lowercased()
+        UserDefaults.standard.set(fresh, forKey: key)
+        return fresh
+    }
+
+    /// 每次请求都换一个的 request id（官方客户端就是这样发的）。
+    static func freshRequestId() -> String { UUID().uuidString.lowercased() }
+
     /// Overwrite the identity headers on an OpenAI-family provider.
     ///
     /// Applied last (after the user's own custom UA and the model overrides),
@@ -125,9 +140,23 @@ enum ProviderClientIdentity: String, CaseIterable, Identifiable {
     /// about itself. OAuth Codex instances are included on purpose: a user who
     /// turns this on for a relay wants the relay to see the official client.
     static func apply(to provider: OpenAIProvider, scope: String? = nil) {
-        guard let identity = stored(scope: scope ?? activeScope) else { return }
+        let resolved = scope ?? activeScope
+        guard let identity = stored(scope: resolved) else { return }
         for (field, value) in identity.headers {
             provider.extraHeaders[field] = value
+        }
+        // [T-client-identity-session] 会话级稳定 id + 请求级 id。
+        let sessionId = stableSessionId(scope: resolved)
+        provider.extraHeaders["session_id"] = sessionId
+        provider.extraHeaders["conversation_id"] = sessionId
+        provider.extraHeaders["Accept"] = "text/event-stream"
+        // 每请求换一个 request id：链式包住已有的 per-request 钩子（OpenCode
+        // 会话头就是靠它），不要覆盖。
+        let previous = provider.perRequestHeaders
+        provider.perRequestHeaders = { body in
+            var headers = previous?(body) ?? [:]
+            headers["x-client-request-id"] = ProviderClientIdentity.freshRequestId()
+            return headers
         }
     }
 }
