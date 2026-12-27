@@ -1377,42 +1377,30 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     var compactEntryLocked = false
     /// Counts this pass's unsummarized history entries, never previously folded raw history.
     @Published var compactSummaryCharacters = 0
-    @Published var compactSummaryStreaming = false
     @Published var compactProgressTotal = 0
     @Published var compactProgressCompleted = 0
     @Published var compactProgressPhase = "正在准备压缩…"
     @Published var compactProgressCommitted = false
-    /// [T-compact-duration] Start-to-finish wall clock, including DB prep, summary
-    /// generation, segment retries and marker persistence. The last successful
-    /// run per session becomes the next run's initial ETA.
-    @Published var compactStartedAt: TimeInterval?
-    @Published var compactExpectedDuration: TimeInterval?
-    @Published var compactLastDuration: TimeInterval?
+    // One non-published estimator per run. Elapsed ticks, phase and throttled
+    // character updates already invalidate the UI; don't publish a second time.
+    var compactStartedAt: TimeInterval?
+    var compactEstimate = CompactLiveEstimate()
     @Published var compactElapsedSeconds: Int = 0
     var compactProgressRemaining: Int { max(0, compactProgressTotal - compactProgressCompleted) }
     var compactTimingText: String {
-        let elapsed = max(0, compactElapsedSeconds)
-        let elapsedText = Self.compactClock(elapsed)
-        if let expected = compactExpectedDuration {
-            // [T-compact-eta] 剩余时间优先按进度缩放：摘要已压到 completed/total
-            // 时用剩余比例折算，比"总时长 - 已用"更贴近实际（前半段通常更慢）。
-            let remaining = Int(ceil(CompactTimeEstimate.remainingSeconds(
-                expected: expected, elapsed: elapsed,
-                total: compactProgressTotal, completed: compactProgressCompleted)))
-            return "已用 \(elapsedText) · 预计剩余 \(Self.compactClock(max(0, remaining)))"
-        }
-        return "已用 \(elapsedText)"
+        let used = "已用 \(Self.compactClock(max(0, compactElapsedSeconds)))"
+        guard !compactProgressCommitted else { return used }
+        if compactEstimate.waitingForData { return used + " · 等待模型继续输出" }
+        if compactEstimate.overdue { return used + " · 已超出预估" }
+        guard let seconds = compactEstimate.remaining, seconds.isFinite, seconds > 0 else { return used }
+        return used + " · 预计剩余 " + Self.compactClock(max(1, Int(ceil(seconds))))
     }
     static func compactClock(_ seconds: Int) -> String {
         String(format: "%d:%02d", seconds / 60, seconds % 60)
     }
-    /// 压缩进度条的显示比例。口径统一到 `CompactTimeEstimate.progressFraction`：
-    /// 跟倒计时同一个时间轴（每秒往前爬），条数轴只当"地板"；超时被兜底延长时
-    /// 比例会回落而不是停在 100%。
     var compactProgressFraction: Double {
-        CompactTimeEstimate.progressFraction(
-            expected: compactExpectedDuration, elapsed: compactElapsedSeconds,
-            total: compactProgressTotal, completed: compactProgressCompleted,
+        CompactTimeEstimate.progressFraction(previous: compactEstimate.fraction, segment: 0,
+            size: 0, total: compactProgressTotal, completed: compactProgressCompleted,
             committed: compactProgressCommitted)
     }
     /// Separate from the existing token-capacity auto-compaction preference.
@@ -1687,11 +1675,13 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                 toolAutomationCountBase = 0
                 toolCountCompactionSkipNotice = nil
                 compactSummaryCharacters = 0
-                compactSummaryStreaming = false
                 compactProgressTotal = 0
                 compactProgressCompleted = 0
                 compactProgressCommitted = false
                 compactProgressPhase = "正在准备压缩…"
+                compactEstimate = CompactLiveEstimate()
+                compactStartedAt = nil
+                compactElapsedSeconds = 0
                 lastCompactAttemptDiagnostic = nil
                 lastCompactAttemptWasCancelled = false
                 // [T-compact-noop-not-failure] 这个标记只描述"上一次尝试"，切会话

@@ -92,27 +92,29 @@ extension AIChatView {
                                 .font(.system(size: 10, weight: .medium))
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)
-                            Text("\(vm.compactSummaryCharacters) 字符").font(.system(size: 10)).monospacedDigit()
-                        }
-                    }
-                    if vm.isCompacting {
-                        HStack(spacing: 6) {
-                            if vm.compactSummaryStreaming { ProgressView().scaleEffect(0.7) }
-                            Text(vm.compactSummaryStreaming ? "正在生成摘要，按实际输出更新…" : "等待摘要生成或保存…")
-                                .font(.system(size: 10)).foregroundStyle(.secondary)
                         }
                     }
                     if vm.isCompacting && vm.compactProgressTotal > 0 {
-                        Text("共 \(vm.compactProgressTotal) 条摘要")
-                            .font(.system(size: 11)).monospacedDigit()
-                        // [T-compact-progress] 真正的进度条：跟倒计时同一个时间轴，
-                        // 每秒前进；分段压完时由条数轴（地板）顶上去，超时被兜底
-                        // 延长时比例会回落。生成摘要期间也在走 —— 原来这一段
-                        // 只有"字符活动条"，看不出进度。
-                        CompactionProgressBar(fraction: vm.compactProgressFraction)
-                        if vm.compactSummaryStreaming {
-                            // 输出长度未知，只做"还在出字"的活动提示，不再当作进度。
-                            SummaryCharacterActivityBar(characters: vm.compactSummaryCharacters)
+                        HStack(spacing: 6) {
+                            Text("本次 \(vm.compactProgressTotal) 条历史")
+                            if vm.compactSummaryCharacters > 0 {
+                                Text("已生成 \(vm.compactSummaryCharacters) 字符")
+                            }
+                            Spacer(minLength: 0)
+                            if vm.compactProgressCommitted {
+                                Text("100%")
+                            } else if vm.compactProgressFraction > 0 {
+                                Text("约 \(Int((vm.compactProgressFraction * 100).rounded()))%")
+                            }
+                        }
+                        .font(.system(size: 11)).monospacedDigit()
+                        // One progress bar. The old per-1024-character loop
+                        // looked like the job had restarted. With no history,
+                        // show actual output above and an indeterminate track.
+                        if vm.compactEstimate.hasForecast || vm.compactProgressFraction > 0 {
+                            CompactionProgressBar(fraction: vm.compactProgressFraction)
+                        } else {
+                            ProgressView().progressViewStyle(.linear).accessibilityLabel("摘要长度未知")
                         }
                         Text(vm.compactProgressPhase).font(.system(size: 10)).foregroundStyle(.secondary)
                     } else {
@@ -339,8 +341,7 @@ extension AIChatView {
 }
 
 
-/// [T-compact-progress] 时间轴进度条的小外壳：只在没开「减弱动态效果」时做
-/// 1 秒线性补间，让每秒一格的更新看起来是连续前进而不是跳格。
+/// Briefly interpolate between samples unless Reduce Motion is on.
 private struct CompactionProgressBar: View {
     let fraction: Double
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -348,35 +349,9 @@ private struct CompactionProgressBar: View {
     var body: some View {
         ProgressView(value: min(1, max(0, fraction)), total: 1)
             .progressViewStyle(.linear)
-            .animation(reduceMotion ? nil : .linear(duration: 1), value: fraction)
+            .animation(reduceMotion ? nil : .linear(duration: 0.35), value: fraction)
             .accessibilityLabel("压缩进度")
             .accessibilityValue("\(Int((min(1, max(0, fraction)) * 100).rounded()))%")
-    }
-}
-
-/// A cyclic activity marker driven only by real summary text. One track pass
-/// represents 1,024 received characters, never "percent complete". With no
-/// incoming text its position remains still; VoiceOver reads the exact count.
-private struct SummaryCharacterActivityBar: View {
-    let characters: Int
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    var body: some View {
-        GeometryReader { geometry in
-            let markerWidth = min(64, max(20, geometry.size.width * 0.18))
-            let travel = max(0, geometry.size.width - markerWidth)
-            let position = CGFloat(max(0, characters) % 1024) / 1024
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.primary.opacity(0.10))
-                Capsule().fill(LinearGradient(colors: [.accentColor.opacity(0.25), .accentColor],
-                                              startPoint: .leading, endPoint: .trailing))
-                    .frame(width: markerWidth)
-                    .offset(x: travel * position)
-                    .animation(reduceMotion ? nil : .linear(duration: 0.22), value: characters)
-            }.clipped()
-        }
-        .frame(height: 5)
-        .accessibilityLabel("摘要生成活动进度，已收到\(characters)字符，总长度未知")
-        .accessibilityValue("\(characters)字符")
     }
 }
 

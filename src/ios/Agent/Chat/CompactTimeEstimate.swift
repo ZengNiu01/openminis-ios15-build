@@ -5,30 +5,14 @@ import Foundation
 struct CompactTimeSample: Codable, Equatable {
     let count: Int
     let seconds: Double
-    /// [T-compact-eta-tokens] 这一批历史估算出的输入 token 数。
-    ///
-    /// 耗时主要由送进摘要模型的内容量决定，条数只是它的代理：一条 20 万字符的
-    /// 工具输出和一条 "ok" 都算一条，按条数拟合的误差就来自这里。旧样本没有
-    /// 这个字段（解码为 nil），仍在条数口径下使用。
+    // V1 tokens measured raw history. V2 keys are separate: tokens now
+    // measure the actual capped, merged request, including its instructions.
     var tokens: Int? = nil
+    var firstTextSeconds: Double? = nil
+    var characters: Int? = nil
 }
 
-/// [T-compact-eta] 按「条数 → 耗时」换算下一次压缩的预计时长。
-///
-/// 旧做法只记住上一次整次耗时，下一次无论要压多少条都倒计时同样的秒数：
-/// 压 100 条花 1 分钟，下次压 200 条仍倒计时 1 分钟，一进去就超时、只能靠
-/// 每 25% 一次的延长追。这里改成按样本换算。
-///
-/// 算法：
-/// - 只有一个样本时按纯比例 `t × 条数 / 样本条数` —— 压缩耗时里有一部分是固定
-///   开销（准备历史、请求本身），条数少时纯比例会低估，所以只有单样本才用它。
-/// - 两个及以上样本做最小二乘拟合 `t = a + b × 条数`：`b` 是每条历史摊到的
-///   时间，`a` 是那份固定开销。`a` 夹到非负、`b` 非正时退回纯比例（样本噪声
-///   导致的负斜率没有物理意义，不能拿来外推）。
-/// - 样本按会话存一份、全局存一份；本会话有样本就只用本会话的，没有才回落全局
-///   （和 `compact.duration.last.*` 的既有口径一致）。
-///
-/// 只记成功落库的那一次：失败/取消的耗时不是"压这么多条要多久"的证据。
+/// Durations describe successful requests only, never failed attempts.
 enum CompactTimeEstimate {
     /// 只留最近几条：压缩速度会随会话增长、模型切换而变，太老的样本反而拖偏。
     static let maxSamples = 3
@@ -40,19 +24,19 @@ enum CompactTimeEstimate {
     static let minimumSeconds: Double = 5
 
     static func samplesKey(scope: String) -> String { "compact.samples.\(scope)" }
-    static let globalSamplesKey = "compact.samples.global"
+    // entry.id is provider instance + model. Never borrow timing from
+    // another backend, even if the user changes models within one session.
+    static func keys(scope: String, model: String) -> [String] {
+        ["compact.request.v2.session.\(scope).\(model)", "compact.request.v2.model.\(model)"]
+    }
 
-    // MARK: - 样本读写
-
-    static func record(count: Int, tokens: Int = 0, seconds: Double, scope: String) {
-        guard count > 0, seconds.isFinite, seconds > 0 else { return }
-        let sample = CompactTimeSample(count: count, seconds: seconds,
-                                       tokens: tokens > 0 ? tokens : nil)
-        for key in [samplesKey(scope: scope), globalSamplesKey] {
+    static func record(_ sample: CompactTimeSample, scope: String, model: String) {
+        guard sample.count > 0, sample.seconds.isFinite, sample.seconds > 0,
+              (sample.tokens ?? 0) > 0, (sample.characters ?? 0) > 0 else { return }
+        for key in keys(scope: scope, model: model) {
             var list = load(key: key)
             list.append(sample)
-            if list.count > maxSamples { list.removeFirst(list.count - maxSamples) }
-            save(list, key: key)
+            save(Array(list.suffix(maxSamples)), key: key)
         }
     }
 
@@ -70,18 +54,56 @@ enum CompactTimeEstimate {
 
     // MARK: - 估计
 
-    /// 压 `count` 条历史预计要多久；没有可用样本时返回 nil（调用方退回旧行为）。
-    /// [T-compact-eta-tokens] 有 token 口径的样本时优先按 token 拟合：
-    /// 同样是"压多少内容"，token 比条数贴近真实工作量（一条大工具输出抵几十条
-    /// 小消息）。样本里一条 token 都没有时退回条数口径。
-    static func estimate(count: Int, tokens: Int = 0, scope: String) -> Double? {
-        guard count > 0 else { return nil }
-        let own = load(key: samplesKey(scope: scope))
-        let samples = own.isEmpty ? load(key: globalSamplesKey) : own
-        if tokens > 0, samples.contains(where: { ($0.tokens ?? 0) > 0 }) {
-            return fitTokens(samples, tokens: tokens)
+    struct Forecast {
+        let wait: Double
+        let generation: Double
+        let characters: Double?
+        var duration: Double { wait + generation }
+    }
+
+    static func forecast(samples: [CompactTimeSample], tokens: Int) -> Forecast? {
+        guard tokens > 0 else { return nil }
+        let valid = samples.filter {
+            guard let first = $0.firstTextSeconds, let chars = $0.characters else { return false }
+            return ($0.tokens ?? 0) > 0 && chars > 0 && first.isFinite && first >= 0
+                && first <= $0.seconds && $0.seconds.isFinite && $0.seconds > 0 && $0.seconds <= 960
         }
-        return fit(samples, count: count)
+        guard !valid.isEmpty else { return nil }
+        // Decode time does not double when input doubles. Summaries are
+        // compressed, length-limited and contain a fixed structure. Use a
+        // bounded sublinear adjustment, and a median to reject slow outliers.
+        func scale(_ sample: CompactTimeSample) -> Double {
+            let ratio = Double(tokens) / Double(max(1, sample.tokens ?? 1))
+            return min(2, max(0.5, sqrt(ratio)))
+        }
+        func typical(_ value: (CompactTimeSample) -> Double) -> Double {
+            let values = valid.map(value)
+            if values.count == 2 {
+                let latest = values[1]
+                return min(1.2 * latest, 0.3 * values[0] + 0.7 * latest)
+            }
+            return values.sorted()[values.count / 2]
+        }
+        let wait = typical { ($0.firstTextSeconds ?? 0) * scale($0) }
+        let seconds = typical { ($0.seconds - ($0.firstTextSeconds ?? 0)) * scale($0) }
+        let chars = typical { Double($0.characters ?? 0) * scale($0) }
+        // A provider may deliver the entire summary in a single packet.
+        return Forecast(wait: wait, generation: max(1, minimumSeconds - wait, seconds),
+                        characters: seconds >= 1 ? chars : nil)
+    }
+
+    static func forecast(scope: String, model: String, count: Int, tokens: Int,
+                         recent: [CompactTimeSample]) -> Forecast? {
+        // A successful sibling segment knows the current network conditions.
+        if let fresh = forecast(samples: Array(recent.suffix(maxSamples)), tokens: tokens) { return fresh }
+        for key in keys(scope: scope, model: model) {
+            if let known = forecast(samples: load(key: key), tokens: tokens) { return known }
+        }
+        // No equivalent input measure in V1. Only use the same session's
+        // message counts for one cold start; don't mix the two token scales.
+        guard let old = fit(load(key: samplesKey(scope: scope)), count: count),
+              old.isFinite, old <= 900 else { return nil }
+        return Forecast(wait: 0, generation: old, characters: nil)
     }
 
     /// 由样本按条数拟合出的估计值。纯函数，便于单测。
@@ -146,46 +168,143 @@ enum CompactTimeEstimate {
         return max(minimumSeconds, capped)
     }
 
-    /// [T-compact-progress] 进度条的显示比例：以**时间轴**为主，条数轴只当"地板"。
-    ///
-    /// 原来是 `已完成条数 / (总条数+1)`，只有分段真正压完才跳一格 —— 生成摘要
-    /// 期间它完全不动，所以看起来像根卡住的条，不是进度条。改成跟倒计时同一个
-    /// 时间轴：
-    ///
-    /// - 时间轴 = 已用 / 预计，每秒往前爬（段生成期间也在动）；
-    /// - 条数轴 = 已完成 / (总条数+1)，真实分段进度，作为**地板**；
-    /// - 取较大者：时间轴让条平滑前进，某段突然压完时条立刻吃掉那段真实进度；
-    /// - 未提交前时间轴封顶 0.97 —— 走满不等于完成。真超时了计时器会把
-    ///   `expected` 顶到"已用 + 兜底时长"，比例自然回落（比如 0.97 → 0.7），
-    ///   条退回一点接着走，而不是停在 100% 干等；
-    /// - 没有样本（首次压缩，`expected == nil`）时退回纯条数轴。
-    ///
-    /// 注意不能取较小值：生成摘要时已完成条数是 0，取较小值进度条会一直是 0，
-    /// 正是要修的那个毛病。
-    static func progressFraction(expected: Double?, elapsed: Int, total: Int,
-                                 completed: Int, committed: Bool) -> Double {
+    /// Reserve the final 3% for persistence. Even 1,000/1,000 generated
+    /// messages are not a committed marker. A revised estimate never rewinds.
+    static func progressFraction(previous: Double, segment: Double, size: Int,
+                                 total: Int, completed: Int, committed: Bool) -> Double {
         if committed { return 1 }
-        // 分母 +1 与旧口径一致：压完所有条之后还有"保存摘要标记"一步。
-        let countAxis = total > 0
-            ? min(1, max(0, Double(completed) / Double(total + 1)))
-            : 0
-        guard let expected, expected > 0 else { return countAxis }
-        let timeAxis = min(0.97, max(0, Double(max(0, elapsed)) / expected))
-        return max(countAxis, timeAxis)
+        guard total > 0 else { return 0 }
+        let done = Double(max(0, completed)) + Double(max(0, size)) * max(0, min(0.98, segment))
+        return min(0.97, max(previous, 0.97 * done / Double(total)))
+    }
+}
+
+/// One instance per compression. Times use monotonic uptime. A retry discards
+/// its failed attempt, not the last completed sibling or visible high-water mark.
+struct CompactLiveEstimate {
+    private struct Attempt {
+        let model: String
+        let size: Int
+        let tokens: Int
+        let start: Double
+        let forecast: CompactTimeEstimate.Forecast?
+        var first: Double?
+        var last: Double?
+        var characters = 0
+        var rateStart = 0.0
+        var rateBase = 0
+        var rate: Double?
+
+        mutating func receive(_ count: Int, at now: Double) {
+            guard count > characters else { return }
+            if first == nil || last.map({ now - $0 >= 8 }) == true {
+                if first == nil { first = now }
+                // Re-establish the sampling window after a network pause.
+                // Its idle seconds don't describe the resumed output speed.
+                rateBase = count
+                rateStart = now
+            }
+            characters = count
+            last = now
+            let dt = now - rateStart
+            if dt >= 3 && count - rateBase >= 32 {
+                let measured = Double(count - rateBase) / dt
+                if let prior = rate {
+                    rate = prior * 0.65 + min(prior * 2, max(prior / 3, measured)) * 0.35
+                } else {
+                    rate = measured
+                }
+                rateStart = now
+                rateBase = count
+            }
+        }
     }
 
-    /// 本次压缩的预计剩余秒数。
-    ///
-    /// 两个来源取较小值，保证倒计时只减不增：
-    /// - 时间轴：`预计总时长 - 已用`（平滑，始终在走）；
-    /// - 进度轴：摘要压到 `completed / (total+1)` 时按未完成比例折算
-    ///   （分母 +1 与 `compactProgressFraction` 一致：压完后还有"保存标记"一步）。
-    /// 后半段常常比前半段快，进度轴能让它提前收敛；前半段进度还没动时
-    /// 进度轴偏大，`min` 会让时间轴说了算，不会出现"倒计时突然跳回去"。
-    static func remainingSeconds(expected: Double, elapsed: Int, total: Int, completed: Int) -> Double {
-        let byClock = max(0, expected - Double(elapsed))
-        guard total > 0, completed > 0 else { return byClock }
-        let fraction = min(1, max(0, Double(completed) / Double(total + 1)))
-        return max(0, min(byClock, expected * (1 - fraction)))
+    private var attempt: Attempt?
+    private var accepted: [(model: String, sample: CompactTimeSample)] = []
+    private(set) var fraction: Double = 0
+    private(set) var remaining: Double?
+    private(set) var waitingForData = false
+    private(set) var overdue = false
+    var characters: Int { accepted.reduce(0) { $0 + ($1.sample.characters ?? 0) } + (attempt?.characters ?? 0) }
+    var hasForecast: Bool { attempt?.forecast != nil }
+
+    mutating func begin(scope: String, model: String, size: Int, tokens: Int, at now: Double) {
+        let siblings = accepted.filter { $0.model == model }.map(\.sample)
+        let forecast = CompactTimeEstimate.forecast(scope: scope, model: model,
+                                                   count: size, tokens: tokens, recent: siblings)
+        attempt = Attempt(model: model, size: size, tokens: tokens, start: now, forecast: forecast)
+        remaining = nil
+        waitingForData = false
+        overdue = false
+    }
+
+    mutating func receive(characters: Int, at now: Double) {
+        attempt?.receive(characters, at: now)
+    }
+
+    mutating func tick(at now: Double, completed: Int, total: Int) {
+        remaining = nil
+        guard let a = attempt, total > 0, a.size > 0 else { return }
+        waitingForData = a.last.map { now - $0 >= 8 } ?? false
+        guard !waitingForData, let f = a.forecast else { return }
+        let age = max(0, now - a.start)
+        // Until the first nonempty text, waiting is the only work observed.
+        // A delayed first byte can never fill the entire bar by itself.
+        let waitShare = min(0.25, f.wait / f.duration)
+        let portion: Double
+        let left: Double
+        if let first = a.first {
+            let elapsed = max(0, now - first)
+            if let goal = f.characters, goal > 0 {
+                let output = Double(a.characters)
+                portion = waitShare + (1 - waitShare) * min(1, output / goal)
+                let rate = a.rate ?? (goal / f.generation)
+                left = (goal - output) / rate
+            } else {
+                portion = waitShare + (1 - waitShare) * min(1, elapsed / f.generation)
+                left = f.generation - elapsed
+            }
+        } else {
+            portion = waitShare * min(1, age / max(1, f.wait))
+            left = f.duration - age
+        }
+        fraction = CompactTimeEstimate.progressFraction(previous: fraction, segment: portion,
+            size: a.size, total: total, completed: completed, committed: false)
+        // The output length is a prediction, NOT a quota. Stop showing seconds
+        // when the model outgrows it; do not repeatedly extend a fake deadline.
+        // Before the first text, don't count down the whole generation
+        // budget just because a slow server has not answered yet.
+        if a.first == nil, f.wait > 0, age > f.wait + max(5, f.wait * 0.5) {
+            overdue = true
+            return
+        }
+        overdue = left <= 0
+        guard left.isFinite, left > 0 else { return }
+        let pending = max(0, total - completed - a.size)
+        let siblingTime = Double(pending) / Double(a.size) * f.duration
+        let estimate = left + siblingTime
+        if estimate.isFinite, estimate <= 8 * 960 { remaining = estimate }
+    }
+
+    mutating func finishSegment(at now: Double, completed: Int, total: Int) {
+        if let a = attempt, let first = a.first, a.characters > 0 {
+            let sample = CompactTimeSample(count: a.size, seconds: now - a.start, tokens: a.tokens,
+                                           firstTextSeconds: first - a.start, characters: a.characters)
+            accepted.append((a.model, sample))
+        }
+        attempt = nil
+        remaining = nil
+        waitingForData = false
+        overdue = false
+        fraction = CompactTimeEstimate.progressFraction(previous: fraction, segment: 0,
+            size: 0, total: total, completed: completed, committed: false)
+    }
+
+    /// Called only after the new marker has been saved and read back.
+    func persist(scope: String) {
+        for entry in accepted {
+            CompactTimeEstimate.record(entry.sample, scope: scope, model: entry.model)
+        }
     }
 }

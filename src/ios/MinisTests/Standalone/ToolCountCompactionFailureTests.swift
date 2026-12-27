@@ -5,7 +5,11 @@ import Foundation
 // Narrow substitutes for platform dependencies. Production modes, the raw
 // turn window, the scheduler, and both failure paths are compiled verbatim.
 enum Role { case assistant, user, compactDivider, systemInfo }
-struct Block { var toolStatus: Int? = 1 }
+struct Block { let id = UUID(); var toolStatus: Int? = 1 }
+struct FixtureRunMetrics {
+    var baseline = Set<UUID>()
+    mutating func resetToolCounts(baseline: Set<UUID>) { self.baseline = baseline }
+}
 typealias AssistantBlock = Block
 final class Message {
     var id = UUID(); var role: Role; var blocks: [Block]
@@ -55,6 +59,7 @@ func rows(_ turns: Int, offset: Int = 0) -> [AgentMessage] {
     return history
 }
 @MainActor final class AIChatViewModel {
+    var chatRunMetrics = FixtureRunMetrics()
     var draftId: String?, dismissedToolCountDiagnostic: String?
     var agentHistory = rows(85)
     var compactTask: Task<Void, Never>?
@@ -240,7 +245,9 @@ func verify(_ value: Bool, _ message: String = "fixture assertion failed") {
     ToolCountAutomationMode.setSeamless(true, scope: fail.automationScope)
     verify(try await !fail.compactToolCountBoundaryIfNeeded())
     await fail.compactTask?.value
-    verify(fail.toolCountAutomaticCompactionSuppressed && fail.modelReplyTurnCount == 85)
+    verify(!fail.toolCountAutomaticCompactionSuppressed && fail.modelReplyTurnCount == 85)
+    verify(ToolCountAutomationMode.seamlessFallback(scope: fail.automationScope),
+           "failed seamless attempt falls back to blocking; it must not suppress automatic compression")
     fail.dismissToolCountCompactionNotice()
     verify(fail.toolCountCompactionStatusNotice == nil)
     verify(fail.compactionSettingsDiagnostic?.contains("503") == true)

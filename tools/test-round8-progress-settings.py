@@ -8,22 +8,18 @@ C=(R/'src/ios/Views/Chat/AIChatView/AIChatView+MessagesArea.swift').read_text()
 S=(R/'src/ios/Views/Settings/SettingsSheet.swift').read_text()
 H=(R/'src/ios/DevelopmentKit/DevelopmentHomeView.swift').read_text()
 class ProgressSettings(unittest.TestCase):
- def test_real_characters_drive_track_without_clock_or_percent(self):
-  body=B.split('private struct SummaryCharacterActivityBar',1)[1].split('struct MinisProgressGlass',1)[0]
-  self.assertIn('characters) % 1024',body)
-  self.assertIn('value: characters',body)
-  self.assertNotIn('Timer',body);self.assertNotIn('Date()',body)
-  self.assertIn('总长度未知',body)
-  position=lambda c:(c%1024)/1024
-  self.assertEqual(position(11708),position(11708))
-  self.assertNotEqual(position(11708),position(11808))
-  self.assertTrue(all(0<=position(c)<1 for c in range(3000)))
- def test_character_track_and_saved_progress_have_separate_semantics(self):
-  self.assertIn('if vm.compactSummaryStreaming {',B)
-  self.assertIn('SummaryCharacterActivityBar(characters: vm.compactSummaryCharacters)',B)
-  self.assertIn('ProgressView(value: vm.compactProgressFraction',B)
-  self.assertIn('共 \\(vm.compactProgressTotal) 条摘要',B)
-  self.assertNotIn('已摘要 \\(vm.compactProgressCompleted)',B)
+ def test_real_characters_and_progress_no_longer_share_a_cyclic_track(self):
+  self.assertNotIn('SummaryCharacterActivityBar',B)
+  self.assertNotIn('characters) % 1024',B)
+  self.assertIn(r'已生成 \(vm.compactSummaryCharacters) 字符',B)
+  self.assertIn('accessibilityLabel("摘要长度未知")',B)
+ def test_estimate_and_committed_progress_have_separate_semantics(self):
+  self.assertIn('CompactionProgressBar(fraction: vm.compactProgressFraction)',B)
+  self.assertIn(r'本次 \(vm.compactProgressTotal) 条历史',B)
+  self.assertIn('if vm.compactProgressCommitted {',B)
+  self.assertIn('Text("100%")',B)
+  self.assertIn('Text("约 ',B)
+  self.assertNotIn('条摘要',B)
  def test_glass_has_ios26_guard_and_ios15_material_fallback(self):
   for t in ['#available(iOS 26.0, *)','content.glassEffect(.regular','content.background(.ultraThinMaterial','accessibilityReduceTransparency','RoundedRectangle(cornerRadius: cornerRadius']:
    self.assertIn(t,B)

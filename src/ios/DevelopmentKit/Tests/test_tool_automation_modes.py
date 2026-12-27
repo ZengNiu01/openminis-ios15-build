@@ -61,10 +61,9 @@ class Automation(unittest.TestCase):
   s=(R/'Agent/Chat/AIChatViewModel+ToolCountCompaction.swift').read_text()
   for x in ['mode.detail','Text(mode.detail).font(.caption)','accessibilityValue','.lineLimit(nil)','fixedSize(horizontal: false, vertical: true)']:self.assertIn(x,s)
   b=(R/'Views/Chat/AIChatView/AIChatView+Banners.swift').read_text()
-  for x in [r'共 \(vm.compactProgressTotal) 条摘要','SummaryCharacterActivityBar(characters: vm.compactSummaryCharacters)','CompactionProgressBar(fraction: vm.compactProgressFraction)','vm.compactProgressPhase']:self.assertIn(x,b)
-  # [T-compact-progress] 时间轴进度条：流式生成摘要期间也要显示真正的进度条，
-  # 不能被 if/else 换成只有活动条（那正是"进度条不走"的旧毛病）。
-  self.assertNotIn('if vm.compactSummaryStreaming {\n                            // No known summary length',b)
+  for x in [r'本次 \(vm.compactProgressTotal) 条历史',r'已生成 \(vm.compactSummaryCharacters) 字符','CompactionProgressBar(fraction: vm.compactProgressFraction)','vm.compactProgressPhase']:self.assertIn(x,b)
+  self.assertNotIn('SummaryCharacterActivityBar',b)
+  self.assertIn('vm.compactEstimate.hasForecast || vm.compactProgressFraction > 0',b)
  def test_increment_progress_uses_real_entries_and_persist(self):
   s=(R/'Agent/Chat/AIChatViewModel+Compaction.swift').read_text()
   for x in ['compactProgressTotal = historyCount','generateCompactSummaryWithSplitting(','compactProgressCompleted = min(','previousSummary: previousSummary','insertCompactMarker(marker)','persistedMarker.summary == marker.summary','getCompactMarker(id: marker.id)','compactProgressCommitted = true']:self.assertIn(x,s)
@@ -74,7 +73,7 @@ class Automation(unittest.TestCase):
   self.assertIn('CompactTimeEstimate.progressFraction(',v)
   self.assertNotIn('let fraction = Double(compactProgressCompleted) / Double(compactProgressTotal + 1)',v)
   e=(R/'Agent/Chat/CompactTimeEstimate.swift').read_text()
-  for x in ['static func progressFraction(','committed: Bool) -> Double','let timeAxis = min(0.97,','return max(countAxis, timeAxis)']:self.assertIn(x,e)
+  for x in ['static func progressFraction(','committed: Bool) -> Double','return min(0.97, max(previous,','if committed { return 1 }']:self.assertIn(x,e)
  def test_uncompacted_tail_travels_with_marker(self):
   s=(R/'Agent/Chat/AIChatViewModel+ToolContinuation.swift').read_text()
   for x in ['continuationUncompactedTail(marker: marker)','<uncompacted-tail>','toolContinuationCreationInFlight = true','guard sessionId == oldID, promptQueue.isEmpty, cachedLatestMarker?.id == marker.id else','getCompactMarker(id: marker.id)']:self.assertIn(x,s)

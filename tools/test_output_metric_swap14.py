@@ -62,9 +62,10 @@ class StripRendering(unittest.TestCase):
     def test_strip_renders_either_value_and_hides_cleanly(self):
         self.assertIn("if placement == .tokensInBadge { speed(snapshot) } else { tokens(snapshot) }", STRIP)
         self.assertIn("if stripMetricVisible {", STRIP)
-        single = STRIP.split("HStack(spacing: small ? 5 : 8)", 1)[1].split(".font(.system(size: size", 1)[0]
-        # Separator lives inside the conditional, so hiding leaves no stray bar.
-        self.assertIn("if stripMetricVisible {\n                                separator\n                                stripMetric(snapshot)\n                            }", single)
+        single = STRIP.split("private func stripRow(", 1)[1].split("\n    }", 1)[0]
+        # Check the actual rendering row, independent of compact-mode spacing.
+        self.assertRegex(single, r"if stripMetricVisible\s*\{\s*separator\s*stripMetric\(snapshot\)\s*\}")
+        self.assertEqual(single.count('stripMetric(snapshot)'), 1)
         self.assertNotIn("speed(snapshot)", single)
 
     def test_tokens_use_real_snapshot_and_show_placeholder_not_zero(self):

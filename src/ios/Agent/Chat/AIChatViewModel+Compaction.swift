@@ -1267,7 +1267,6 @@ extension AIChatViewModel {
         logger.info("[Compact] range: startIdx=\(startIdx) endExclusive=\(endExclusive) historyCount=\(endExclusive - startIdx)")
 
         compactSummaryCharacters = 0
-        compactSummaryStreaming = false
         compactProgressTotal = 0
         compactProgressCompleted = 0
         compactProgressCommitted = false
@@ -1275,35 +1274,18 @@ extension AIChatViewModel {
         let compactTimerStartedAt = compactWallStartedAt
         let durationKey = "compact.duration.last.\(sessionId)"
         let globalDurationKey = "compact.duration.last.global"
-        let storedDuration = UserDefaults.standard.double(forKey: durationKey)
-        let previousDuration = storedDuration > 0
-            ? storedDuration
-            : UserDefaults.standard.double(forKey: globalDurationKey)
         self.compactStartedAt = compactTimerStartedAt
-        // [T-compact-eta] 预计时长要等 historyCount 算出来才能按"条数 → 耗时"
-        // 换算（见下面 `compactProgressTotal = historyCount` 处）。这里先留 nil：
-        // 没有条数就没有可信估计，宁可只显示已用时间。
-        self.compactExpectedDuration = nil
-        self.compactLastDuration = previousDuration > 0 ? previousDuration : nil
+        self.compactEstimate = CompactLiveEstimate()
         self.compactElapsedSeconds = 0
-        /// 本次真正参与压缩的历史条数，收尾时据此记一条"条数 → 耗时"样本。
-        /// 必须先声明：defer 在它赋值之前就已登记，Swift 允许闭包捕获到赋值之后。
-        var recordedHistoryCount = 0
-        var recordedHistoryTokens = 0
         isCompacting = true
         let compactTimer = Task { @MainActor [weak self] in
             while !Task.isCancelled {
                 do { try await Task.sleep(nanoseconds: 1_000_000_000) } catch { return }
                 guard let self, self.isCompacting, self.compactStartedAt == compactTimerStartedAt else { return }
-                let elapsed = max(0, ProcessInfo.processInfo.systemUptime - compactTimerStartedAt)
-                self.compactElapsedSeconds = Int(elapsed)
-                // A measured previous duration is a baseline, not a deadline.
-                // Once elapsed, add a 25% extension (at least 10s) and keep
-                // adapting in chunks until this run really finishes.
-                if let expected = self.compactExpectedDuration, Double(elapsed) >= expected {
-                    let addedTime = max(10, (self.compactLastDuration ?? expected) * 0.25)
-                    self.compactExpectedDuration = Double(elapsed) + addedTime
-                }
+                let now = ProcessInfo.processInfo.systemUptime
+                self.compactEstimate.tick(at: now, completed: self.compactProgressCompleted,
+                                          total: self.compactProgressTotal)
+                self.compactElapsedSeconds = Int(max(0, now - compactTimerStartedAt))
             }
         }
         let attentionSessionID = sessionId
@@ -1362,13 +1344,9 @@ extension AIChatViewModel {
                 // train the next ETA. Failed/cancelled runs are not estimates.
                 UserDefaults.standard.set(elapsed, forKey: durationKey)
                 UserDefaults.standard.set(elapsed, forKey: globalDurationKey)
-                // [T-compact-eta] 记一条"压了多少条 → 用了多久"的样本，下一次按
-                // 条数换算（见 CompactTimeEstimate）。条数为 0 时它自己跳过。
-                CompactTimeEstimate.record(count: recordedHistoryCount,
-                                            tokens: recordedHistoryTokens,
-                                            seconds: elapsed, scope: sessionId)
-                self.compactLastDuration = elapsed
-                self.compactExpectedDuration = elapsed
+                // Only after marker read-back. A successful first half of a
+                // failed batch must not train subsequent estimates.
+                self.compactEstimate.persist(scope: sessionId)
             }
             self.compactStartedAt = nil
             SessionAttentionCenter.shared.resolve(sessionID: attentionSessionID, kind: "compacting")
@@ -1384,7 +1362,6 @@ extension AIChatViewModel {
                         : (lastCompactAttemptDiagnostic ?? "原会话进度已保留，请打开查看详情。"),
                     key: "compact-result-" + compactAttentionID)
             }
-            compactSummaryStreaming = false
             // [T-compact-seamless-frozen] 见上面 wasProcessingOnEntry 的说明：
             // 只有本次压缩自己把 isProcessing 抬起来的，才有资格把它放下。
             // 无感压缩返回后循环还在跑，两者收尾顺序不定 —— 无条件回写会把
@@ -1428,16 +1405,8 @@ extension AIChatViewModel {
         let batchRowIDs = batch == nil ? nil : toCompact.map(\.dbMessageId)
         let historyCount = toCompact.count
         compactProgressTotal = historyCount
-        // [T-compact-eta] 现在知道要压多少条了：按历史样本换算本次预计总时长。
-        // 没有样本（首次压缩）就保持 nil，横幅只显示已用时间。
-        recordedHistoryCount = historyCount
-        // [T-compact-eta-tokens] token 口径：一条大工具输出抵几十条小消息，
-        // 按条数拟合会把"内容很少的一次"估成很久。这里量一次输入量，
-        // 下一次就按 token 换算预计时长。
-        let historyTokens = ContextSizeMeter.estimateTokens(toCompact)
-        recordedHistoryTokens = historyTokens
-        self.compactExpectedDuration = CompactTimeEstimate.estimate(
-            count: historyCount, tokens: historyTokens, scope: sessionId)
+        // Estimate the actual request below, after preview truncation,
+        // previous-summary merging, prompt construction and model selection.
         compactProgressPhase = "正在生成增量摘要…"
 
         // Merge-strategy previousSummary: the old summary (from the cached marker) is passed
@@ -1793,9 +1762,12 @@ extension AIChatViewModel {
 
         do {
             try Task.checkCancellation()
-            let result = try await generateCompactSummary(conversationText: conversationText, statusMsg: statusMsg)
+            let result = try await generateCompactSummary(conversationText: conversationText,
+                                                          segmentSize: messages.count, statusMsg: statusMsg)
             try Task.checkCancellation()
             compactProgressCompleted = min(compactProgressTotal, compactProgressCompleted + messages.count)
+            compactEstimate.finishSegment(at: ProcessInfo.processInfo.systemUptime,
+                                          completed: compactProgressCompleted, total: compactProgressTotal)
             compactProgressPhase = compactProgressCompleted < compactProgressTotal ? "正在压缩剩余分段…" : "摘要已生成，正在保存…"
             return result
         } catch let error where Self.isSegmentRetryableError(error) && messages.count >= 2 && depth < 3 {
@@ -1992,7 +1964,7 @@ extension AIChatViewModel {
     ///
     /// Each candidate gets its own attempt, so a model that dies first cannot
     /// consume the budget of the ones after it.
-    private func generateCompactSummary(conversationText: String, statusMsg: ChatMessage? = nil) async throws -> String {
+    private func generateCompactSummary(conversationText: String, segmentSize: Int, statusMsg: ChatMessage? = nil) async throws -> String {
         // Resolve the model entry the same way the chat path does — this falls back to the
         // default group when the session has no binding (e.g. sessions synced from iCloud on
         // another device, whose provider binding doesn't travel with the CloudKit record).
@@ -2017,7 +1989,7 @@ extension AIChatViewModel {
                     statusMsg?.content = "Compacting with \(entry.model.displayName)..."
                 }
                 let summary = try await generateCompactSummaryOnce(
-                    conversationText: conversationText, entry: entry, statusMsg: statusMsg)
+                    conversationText: conversationText, segmentSize: segmentSize, entry: entry, statusMsg: statusMsg)
                 if idx > 0 {
                     // Requirement 2: a fallback that SUCCEEDS becomes the
                     // session's effective model, exactly as the agent loop does
@@ -2046,6 +2018,7 @@ extension AIChatViewModel {
     /// One compact attempt against one specific entry.
     private func generateCompactSummaryOnce(
         conversationText: String,
+        segmentSize: Int,
         entry: ModelEntry,
         statusMsg: ChatMessage? = nil
     ) async throws -> String {
@@ -2142,6 +2115,14 @@ extension AIChatViewModel {
         framed as "what was discussed / what was done", NOT as an ongoing goal or todo list.
         """
 
+        let summarySessionID = sessionId
+        let tokens = ContextSizeMeter.estimateTokens(compactUserMessage) + ContextSizeMeter.estimateTokens(systemPrompt)
+        let requestStart = ProcessInfo.processInfo.systemUptime
+        compactEstimate.begin(scope: summarySessionID ?? "", model: entry.id, size: segmentSize,
+                              tokens: tokens, at: requestStart)
+        compactEstimate.tick(at: requestStart, completed: compactProgressCompleted, total: compactProgressTotal)
+        compactSummaryCharacters = compactEstimate.characters
+        compactProgressPhase = "正在等待摘要首字…"
         let stream = try await provider.streamMessage(
             messages: [LLMMessage(role: .user, content: compactUserMessage)],
             systemPrompt: systemPrompt,
@@ -2185,15 +2166,24 @@ extension AIChatViewModel {
         // a stretched sleep delays detection without corrupting the decision.
         let progress = CompactStreamProgress(overallLimit: 900, stallLimit: 120)
 
-        let summarySessionID = sessionId
-        compactSummaryCharacters = 0
-        compactSummaryStreaming = true
-        defer {
-            if sessionId == summarySessionID { compactSummaryStreaming = false }
-        }
+        // The first *text*, not stream construction or a heartbeat, starts
+        // the generation clock. The independent watchdog remains unchanged.
         let consumeTask = Task { @MainActor () -> String in
             var text = ""
-            var lastProgressUpdate = Date.distantPast
+            var lastProgressUpdate: TimeInterval?
+            @MainActor func report(at now: Double) {
+                guard self.sessionId == summarySessionID else { return }
+                self.compactEstimate.receive(characters: text.count, at: now)
+                self.compactEstimate.tick(at: now, completed: self.compactProgressCompleted,
+                                          total: self.compactProgressTotal)
+                if lastProgressUpdate == nil { self.compactProgressPhase = "正在生成摘要…" }
+                let chars = self.compactEstimate.characters
+                if chars != self.compactSummaryCharacters {
+                    self.compactSummaryCharacters = chars
+                    statusMsg?.content = "Compacting conversation... (\(chars) chars)"
+                }
+                lastProgressUpdate = now
+            }
             var didTag = false
             for try await chunk in stream {
                 try Task.checkCancellation()
@@ -2212,17 +2202,16 @@ extension AIChatViewModel {
                 #endif
                 switch chunk {
                 case .text(let delta):
+                    guard !delta.isEmpty else { continue }
                     text += delta
-                    statusMsg?.content = "Compacting conversation... (\(text.count) chars)"
-                    if self.sessionId == summarySessionID, Date().timeIntervalSince(lastProgressUpdate) >= 0.25 {
-                        self.compactSummaryCharacters = text.count
-                        lastProgressUpdate = Date()
-                    }
+                    // No full string scan or row publish per SSE fragment.
+                    let now = ProcessInfo.processInfo.systemUptime
+                    if now - (lastProgressUpdate ?? -.infinity) >= 0.5 { report(at: now) }
                 case .finished, .usage, .started:
                     break
                 }
             }
-            if self.sessionId == summarySessionID { self.compactSummaryCharacters = text.count }
+            if !text.isEmpty { report(at: ProcessInfo.processInfo.systemUptime) }
             return text
         }
 
