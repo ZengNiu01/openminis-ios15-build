@@ -76,6 +76,15 @@ import os.log
 
 private let logger = AppLogger(category: "AIChatVM")
 
+/// Keep fast output updates local to the counter. The chat view and the
+/// transcript must not subscribe to every digit; the status strip already
+/// reads the same accounting on its own one-second timeline.
+final class ReceivedOutputMeter: ObservableObject {
+    @Published var runID = UUID()
+    @Published var receivedOutputTokens = 0
+    @Published var receivedOutputEstimated = true
+}
+
 // MARK: - View Model
 
 @MainActor
@@ -844,7 +853,9 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
 
     // Status-strip accounting follows the existing received-output run boundary.
     var chatRunMetrics = ChatRunStatusMetrics()
-    @Published var receivedOutputTokens = 0
+    let outputMeter = ReceivedOutputMeter()
+    var receivedOutputTokens: Int { outputMeter.receivedOutputTokens }
+    var receivedOutputEstimated: Bool { outputMeter.receivedOutputEstimated }
     var taskAttentionRunID = UUID()
     var modelConnectionProbe: ModelConnectionProbe?
     var automaticRecoveryActive = false
@@ -862,10 +873,9 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     var agentContextCapacityReached = false
     var automaticCapacityCompactionFailed = false
     @Published var dismissedToolCountDiagnostic: String?
-    @Published var receivedOutputEstimated = true
     // Same accounting boundary as Apelin OutputTally: completed responses +
     // the response currently streaming. Message indexes are NOT response IDs.
-    var receivedOutputRunID = UUID()
+    var receivedOutputRunID: UUID { outputMeter.runID }
     var receivedOutputRunActive = false
     var receivedOutputEnded = 0
     var receivedOutputEndedEstimated = false
@@ -873,14 +883,14 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     func beginReceivedOutputRun() {
         guard !receivedOutputRunActive else { return }
         receivedOutputRunActive = true
-        receivedOutputRunID = UUID()
+        outputMeter.runID = UUID()
         chatRunMetrics.begin(run: receivedOutputRunID, existingTools: messages
             .filter { $0.role == .assistant }.flatMap { $0.blocks.filter { $0.toolStatus != nil } })
         receivedOutputEnded = 0
         receivedOutputEndedEstimated = false
         receivedOutputCompletedStreams.removeAll()
-        receivedOutputTokens = 0
-        receivedOutputEstimated = true
+        outputMeter.receivedOutputTokens = 0
+        outputMeter.receivedOutputEstimated = true
     }
     func recordReceivedOutput(run: UUID, stream: UUID, estimate: Int, reported: Int = 0, ended: Bool = false) {
         guard receivedOutputRunActive, run == receivedOutputRunID, !receivedOutputCompletedStreams.contains(stream) else { return }
@@ -897,10 +907,13 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
         // Provider correction/retry can lower the accounting total. Preserve
         // the visible high-water mark; usage/billing retains the exact figure.
         // No timer invents tokens while nothing is being received.
-        if total > receivedOutputTokens { receivedOutputTokens = total }
-        receivedOutputEstimated = receivedOutputEndedEstimated || !ended || receivedOutputTokens != total
+        if total > receivedOutputTokens { outputMeter.receivedOutputTokens = total }
+        let estimated = receivedOutputEndedEstimated || !ended || receivedOutputTokens != total
+        if estimated != receivedOutputEstimated { outputMeter.receivedOutputEstimated = estimated }
+        // Tool creation and transition to running register the actual blocks.
+        // Do not flatten the whole transcript on the 4 Hz token path.
         chatRunMetrics.record(run: run, tokens: receivedOutputTokens, estimated: receivedOutputEstimated)
-        chatRunMetrics.observeTools(toolPreviewBlocks)
+        if ended { chatRunMetrics.observeTools(toolPreviewBlocks) }
     }
     @Published var isProcessing = false {
         didSet {
@@ -1512,6 +1525,8 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
         let cacheAttributedString: Bool
     }
     var deferredStreamingTextUpdates: [DeferredStreamingTextUpdate] = []
+    // Weak references: resuming a detached turn must not retain its transcript.
+    let deferredThinkingBlocks = NSHashTable<AssistantBlock>.weakObjects()
     var streamingUIUpdatesSuspended = false
 
     /// Set when `isProcessing` transitions to false but `retrySnapshotReloadSignal`

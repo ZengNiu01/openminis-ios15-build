@@ -151,7 +151,9 @@ extension CollectionViewMessageListV3.Coordinator {
                 return "f:\(id.uuidString)"
             case .assistantBlock(let mid, let bid):
                 let block = msg(mid)?.blocks.first(where: { $0.id == bid })
-                let n = block?.content.count ?? 0
+                // Reuse the same grapheme count as the thinking header, even
+                // when this key is regenerated for a folded historical block.
+                let n = block.map { $0.kind == .thinking ? $0.thinkingCharacterCount : $0.content.count } ?? 0
                 return "b:\(mid.uuidString):\(bid.uuidString):\(n)"
             case .toolGroup(let mid, let first):
                 // Identity only — the list uses `itemContentKey`, which adds
@@ -301,9 +303,17 @@ extension CollectionViewMessageListV3.Coordinator {
                     }
                     let innerWidth = max(width - 24, 100)         // 12pt horizontal pad each side
                     let innerLineHeight: CGFloat = 13 * 1.4 + 3   // .lineSpacing(3) on 13pt font
+                    let cpl = max(1, innerWidth / 7)              // ~7pt per CJK/wide glyph at 13pt
+                    // Even a perfectly packed line can't account for more
+                    // than this many characters (including its newline).
+                    // Once the estimate must be capped, skip splitting the
+                    // full transcript, especially for expanded history.
+                    let cappedLines = ceil((300 - 10) / innerLineHeight)
+                    if CGFloat(block.thinkingCharacterCount) >= cappedLines * (ceil(cpl) + 1) {
+                        return headerH + 300
+                    }
                     let lines = block.content.split(separator: "\n", omittingEmptySubsequences: false)
                     var textH: CGFloat = 0
-                    let cpl = max(1, innerWidth / 7)              // ~7pt per CJK/wide glyph at 13pt
                     for line in lines {
                         let wrapped = max(1, ceil(CGFloat(line.count) / cpl))
                         textH += wrapped * innerLineHeight

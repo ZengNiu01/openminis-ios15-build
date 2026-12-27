@@ -491,68 +491,111 @@ enum ToolBlockStatus: Equatable {
     case cancelled
 }
 
+/// The visible tail is bounded independently of the canonical thinking text.
+/// Prepare the live slice on the SSE worker, not on every SwiftUI body pass.
+struct ThinkingWindow: Sendable {
+    let text: String
+    let total: Int
+    let shown: Int
+    let streaming: Bool
+
+    init(_ content: String, count: Int, streaming: Bool) {
+        total = count
+        self.streaming = streaming
+        let limit = streaming ? 2_000 : 8_000
+        guard count > limit else {
+            text = content
+            shown = count
+            return
+        }
+        // Move the live start in chunks instead of discarding one leading
+        // character every tick. TextKit can append until the next rollover.
+        let excess = count - limit
+        let length = streaming ? limit - (256 - excess % 256) % 256 : limit
+        // Only align to a nearby newline. A long paragraph ending in a
+        // newline must not erase almost the entire window.
+        let tail = content.suffix(length)
+        if let newline = tail.prefix(128).firstIndex(of: "\n") {
+            let start = tail.index(after: newline)
+            text = String(tail[start...])
+            shown = length - tail.distance(from: tail.startIndex, to: start)
+        } else {
+            text = String(tail)
+            shown = length
+        }
+    }
+
+    /// nil = replace the window, empty = no change. UTF-8 rather than
+    /// Character offsets keeps a split combining sequence intact.
+    func suffixToAppend(after previous: ThinkingWindow) -> String? {
+        guard total - shown == previous.total - previous.shown,
+              text.utf8.starts(with: previous.text.utf8) else { return nil }
+        return String(decoding: text.utf8.dropFirst(previous.text.utf8.count), as: UTF8.self)
+    }
+}
+
+/// One immutable, append-only snapshot per UI tick, never one per token.
+struct ThinkingFrame: Sendable {
+    let text: String
+    let window: ThinkingWindow
+
+    init(_ text: String) {
+        self.text = text
+        // Swift counts grapheme clusters, which may span delta boundaries.
+        // Count once per frame on the worker, never sum delta.count values.
+        window = ThinkingWindow(text, count: text.count, streaming: true)
+    }
+}
+
+/// Kept local to one contiguous thinking segment on the SSE worker.
+struct ThinkingFrameClock {
+    private var nextTick = Date.distantPast
+
+    mutating func frame(for text: String, at now: Date) -> ThinkingFrame? {
+        guard now >= nextTick, !text.isEmpty else { return nil }
+        let frame = ThinkingFrame(text)
+        nextTick = now.addingTimeInterval(AssistantBlock.thinkingFlushInterval(forLength: frame.window.total))
+        return frame
+    }
+}
+
 /// A single block within an assistant turn.
 final class AssistantBlock: Identifiable, ObservableObject {
     let id = UUID()
     @Published var kind: AssistantBlockKind
-    @Published var content: String
+    @Published var content: String {
+        didSet {
+            cachedThinkingCount = nil
+            cachedThinkingWindow = nil
+        }
+    }
 
     // MARK: Thinking block performance (T-thinking-render-perf-ios)
 
-    /// O(1) change counter — incremented on every thinking delta. Deliberately
-    /// NOT @Published [T-thinking-stream-jank]: as a published property every
-    /// token fired objectWillChange, so an EXPANDED thinking block re-ran its
-    /// SwiftUI body + animated scrollTo per delta (~60-105/s measured on
-    /// iPhone 11) even though `content` only flushes every 0.3s. The view now
-    /// keys its scroll/redraw off `content` (flush-paced); this counter stays
-    /// as a cheap diagnostic sequence.
-    var contentUpdateSeq: Int = 0
+    /// Not @Published: the single content assignment below invalidates the
+    /// row. Historical blocks pay the count cost only on first display.
+    private var cachedThinkingCount: Int?
+    private var cachedThinkingWindow: ThinkingWindow?
+    private var pendingThinking: ThinkingFrame?
+    private var thinkingDeferredSince: Date?
 
-    /// Non-published buffer for thinking content. During streaming the SSE handler
-    /// appends here; `@Published content` is only flushed periodically or when the
-    /// user expands the block, so collapsed thinking blocks don't trigger per-token
-    /// SwiftUI recomposition.
-    var thinkingContentBuffer: String = ""
-
-    // [T-thinkperf-release-displaylink] The ThinkPerf delta-rate instrumentation
-    // that used to live here has been removed outright, in Debug as well as
-    // Release. It ran on the hottest path in the app — `appendThinkingDelta`
-    // fires once per streamed reasoning token, measured at 60-105/s — and paid
-    // a `Date()` allocation plus two counter updates on every single one, to
-    // emit one line per second.
-    //
-    // It was written to diagnose T-thinking-stream-jank; that investigation
-    // concluded (see 7573e28b8: the per-delta body re-eval it was hunting was
-    // found and fixed by moving the follow trigger to flush pace). Keeping a
-    // permanent per-token probe to answer a question already answered is a
-    // standing tax on the exact path we now want to be cheap.
-
-    func appendThinkingDelta(_ delta: String) {
-        thinkingContentBuffer += delta
-        contentUpdateSeq += 1
+    var thinkingCharacterCount: Int {
+        if let cachedThinkingCount { return cachedThinkingCount }
+        let count = content.count
+        cachedThinkingCount = count
+        return count
     }
 
-    // [T-thinking-stream-jank] Adaptive flush throttle for streaming thinking
-    // content. Each flush costs a body re-eval + windowed Text re-layout + a
-    // nested animated scrollTo in the EXPANDED view, and that cost grows with
-    // rendered content while the user's need for per-word tracking shrinks —
-    // past a few K they only care that it's visibly moving. So the flush
-    // interval widens with the buffered length. Tiers are a table so they're
-    // easy to retune; lengths are characters of thinkingContentBuffer.
-    //   <1K  → 0.3s  (short content: responsiveness first, current behavior)
-    //   1-3K → 0.6s
-    //   ≥3K  → 1.0s  (cap: long content is about overall motion, not word
-    //                 tracking, but 1.0s keeps the tail visibly alive)
-    // Collapsed blocks are unaffected either way: deltas only append to the
-    // non-published buffer, and the flush this paces merely updates the pill's
-    // char counter when collapsed.
-    /// [T-thinking-smooth] 档位比之前密一倍。原来 0.3 / 0.6 / 1.0 秒在大段推理
-    /// 时是「一秒一大块」，看着像抖动；现在 0.15 / 0.25 / 0.4，配合视图上的缓动
-    /// 动画，出字是连续的。flush 本身只是字符串赋值，真正的开销在下游的 SwiftUI
-    /// 更新，加密一档换来的是可感知的平滑，不是白烧 CPU。
-    /// [T-thinking-flush-not-too-fine] 1.15.29 把它加密到 0.15/0.25/0.40 之后，
-    /// 每批只有一小段，读起来像「一个字一个字往外挤」。这里放宽一档：每批更大、
-    /// 视觉上更接近「一段一段出来」，同时仍比最初 0.3/0.6/1.0 平滑。
+    func thinkingWindow(streaming: Bool) -> ThinkingWindow {
+        if let cachedThinkingWindow, cachedThinkingWindow.streaming == streaming {
+            return cachedThinkingWindow
+        }
+        let window = ThinkingWindow(content, count: thinkingCharacterCount, streaming: streaming)
+        cachedThinkingWindow = window
+        return window
+    }
+
+    // Keep the existing display cadence. Only the SSE worker consults it.
     static let thinkingFlushTiers: [(maxLength: Int, interval: TimeInterval)] = [
         (1_500, 0.25),
         (4_000, 0.45),
@@ -567,16 +610,34 @@ final class AssistantBlock: Identifiable, ObservableObject {
         return thinkingFlushTiers[thinkingFlushTiers.count - 1].interval
     }
 
-    func flushThinkingBuffer() {
-        guard kind == .thinking, thinkingContentBuffer.count > content.count else { return }
-        // [T-thinkperf-release-displaylink] Timing removed with the rest of the
-        // ThinkPerf probes. The comment it carried is worth keeping, because it
-        // records what was learned: the assign below is a string copy, but the
-        // real cost of a flush lands in the SwiftUI update it triggers, not
-        // here — so timing this line measured the cheap half and logged a line
-        // per flush to say so.
-        content = thinkingContentBuffer
+    /// Always replace a deferred frame with the latest full snapshot. The 3s
+    /// escape hatch runs only if a suspend really lasts that long. A terminal
+    /// event (including cancellation) and an explicit expansion always drain.
+    @discardableResult
+    func receiveThinkingFrame(_ frame: ThinkingFrame, suspended: Bool, at now: Date) -> Bool {
+        guard kind == .thinking else { return false }
+        pendingThinking = frame
+        if suspended {
+            let since = thinkingDeferredSince ?? now
+            thinkingDeferredSince = since
+            if now.timeIntervalSince(since) < 3 { return true }
+        }
+        flushThinkingBuffer()
+        return false
     }
+
+    func flushThinkingBuffer() {
+        guard let frame = pendingThinking else { return }
+        pendingThinking = nil
+        thinkingDeferredSince = nil
+        // A combining mark may grow the UTF-8 buffer without adding a
+        // Character. A duplicate .done must not publish the same frame twice.
+        guard kind == .thinking, frame.text.utf8.count > content.utf8.count else { return }
+        content = frame.text
+        cachedThinkingCount = frame.window.total
+        cachedThinkingWindow = frame.window
+    }
+
     /// Status for tool blocks (nil for text blocks).
     @Published var toolStatus: ToolBlockStatus?
     /// Local file path for an image (e.g. browser screenshot).

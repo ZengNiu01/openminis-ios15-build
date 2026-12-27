@@ -40,8 +40,10 @@ private final class MinisHostingContentView<Content: View>: UIView, UIContentVie
         get { stored }
         set {
             guard let value = newValue as? MinisHostingConfiguration<Content> else { return }
+            let marginsChanged = stored.insets != value.insets
             stored = value; host.rootView = value.content
-            configureEdges(); invalidateIntrinsicContentSize(); host.view.invalidateIntrinsicContentSize()
+            if marginsChanged { configureEdges() }
+            invalidateIntrinsicContentSize(); host.view.invalidateIntrinsicContentSize()
         }
     }
     init(configuration: MinisHostingConfiguration<Content>) {

@@ -31,6 +31,13 @@ extension AIChatViewModel {
     private func clearStreamingUIUpdatesSuspended() {
         guard streamingUIUpdatesSuspended else { return }
         streamingUIUpdatesSuspended = false
+        // No new delta is guaranteed after a drag. Replay the newest frame
+        // before the collection view takes its deferred snapshot.
+        if deferredThinkingBlocks.count > 0 {
+            let pending = deferredThinkingBlocks.allObjects
+            deferredThinkingBlocks.removeAllObjects()
+            for block in pending { block.flushThinkingBuffer() }
+        }
         onStreamingUIUpdatesResumed?()
         if needsSnapshotReloadOnResume {
             needsSnapshotReloadOnResume = false

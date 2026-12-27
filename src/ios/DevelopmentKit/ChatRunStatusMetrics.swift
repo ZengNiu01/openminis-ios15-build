@@ -177,7 +177,11 @@ struct ChatRunStatusMetrics {
 
     func toolCounts(visible: [AssistantBlock], all: [AssistantBlock]) -> (completed: Int, total: Int) {
         if let frozenToolCounts { return frozenToolCounts }
-        let blocks = tools(visible: visible, all: all)
+        return toolCounts(for: tools(visible: visible, all: all))
+    }
+
+    func toolCounts(for blocks: [AssistantBlock]) -> (completed: Int, total: Int) {
+        if let frozenToolCounts { return frozenToolCounts }
         return (Self.completedCount(blocks), blocks.count)
     }
 
@@ -248,9 +252,12 @@ struct ChatRunStatusMetrics {
                 .filter { $0.role == .assistant }.flatMap { $0.blocks }.map(\.id))
             visible = toolPreviewBlocks.filter { ids.contains($0.id) }
         } else {
-            visible = toolPreviewBlocks
+            // With a run ID the ledger uses knownTools plus `all`, never
+            // the preview list. Avoid a second walk of the transcript.
+            visible = []
         }
-        let counts = chatRunMetrics.toolCounts(visible: visible, all: allTools)
+        let countedTools = chatRunMetrics.tools(visible: visible, all: allTools)
+        let counts = chatRunMetrics.toolCounts(for: countedTools)
         let completed = counts.completed
         let output = chatRunMetrics.output(now: now)
         let sid = sessionId
@@ -301,7 +308,7 @@ struct ChatRunStatusMetrics {
             state: state, completedTools: completed, totalTools: counts.total,
             contextFraction: context,
             toolCompletionFraction: ChatRunStatusMetrics.fraction(used: completed, total: counts.total),
-            codeChanges: chatRunMetrics.codeChanges(for: chatRunMetrics.tools(visible: visible, all: allTools)),
+            codeChanges: chatRunMetrics.codeChanges(for: countedTools),
             outputTokensPerSecond: output.speed, outputSpeedIsEstimated: output.estimated,
             outputTokens: output.tokens,
             elapsed: chatRunMetrics.runElapsed(now: now),

@@ -261,19 +261,13 @@ extension AIChatView {
     private var badgeOutputMetric: some View {
         if badgeOutputPlacement == .tokensInBadge {
             if outputTokensVisible {
-                MinisReceivedTokensView(tokens: vm.receivedOutputTokens,
-                                        runID: vm.receivedOutputRunID,
-                                        running: vm.isProcessing,
-                                        estimated: vm.receivedOutputEstimated)
-                    .frame(width: CGFloat(vm.receivedOutputTokens.formatted(.number).count) * 8 + 13,
-                           height: 20)
-                    .padding(.horizontal, 10).padding(.vertical, 4)
-                    .modifier(MinisProgressGlass(cornerRadius: 16))
-                    .accessibilityLabel("本轮收到输出Token，\(vm.receivedOutputEstimated ? "估算" : "服务商用量")，\(vm.receivedOutputTokens)")
+                MinisReceivedTokensView(vm: vm.outputMeter, running: vm.isProcessing)
             }
         } else if outputSpeedVisible {
-            let snapshot = ChatRunStatusMetrics.snapshot(
-                vm: vm, connection: vm.sessionId.map { SessionConnectionHealth.shared.status($0) })
+            // Speed reads the same run clock as the strip without rebuilding
+            // a full status snapshot (tools, questions and session history).
+            let output = vm.chatRunMetrics.output(now: Date())
+            let snapshot = (tokensPerSecond: output.speed, speedEstimated: output.estimated)
             Text(snapshot.tokensPerSecond.map { String(format: snapshot.speedEstimated ? "≈%.1f tok/s" : "%.1f tok/s", $0) } ?? "— tok/s")
                 .font(.system(size: 12, weight: .medium, design: .monospaced))
                 .monospacedDigit().lineLimit(1).fixedSize()
@@ -415,10 +409,27 @@ private struct SessionDisplayConnectionBadge: View {
     }
 }
 
+/// Only this leaf observes the fast counter; no transcript or toolbar update
+/// is needed when a new estimate arrives. Width still follows digit count.
+private struct MinisReceivedTokensView: View {
+    @ObservedObject var vm: ReceivedOutputMeter
+    let running: Bool
+
+    var body: some View {
+        ReceivedTokensLabelHost(tokens: vm.receivedOutputTokens, runID: vm.runID,
+                                running: running, estimated: vm.receivedOutputEstimated)
+            .frame(width: CGFloat(vm.receivedOutputTokens.formatted(.number).count) * 8 + 13,
+                   height: 20)
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .modifier(MinisProgressGlass(cornerRadius: 16))
+            .accessibilityLabel("本轮收到输出Token，\(vm.receivedOutputEstimated ? "估算" : "服务商用量")，\(vm.receivedOutputTokens)")
+    }
+}
+
 /// Apelin ReceivedTokensView/TokenClimb pacing without importing its UI-only
 /// Litext dependency. Interpolation is bounded by an actually received target;
 /// the timer stops at that target and never generates output tokens itself.
-private struct MinisReceivedTokensView: UIViewRepresentable {
+private struct ReceivedTokensLabelHost: UIViewRepresentable {
     let tokens: Int
     let runID: UUID
     let running: Bool
