@@ -42,11 +42,7 @@ struct AgentLiveActivityWidget: Widget {
                             Text("\(context.state.displayedActiveCount)")
                                 .font(.caption.bold())
                                 .contentTransition(.numericText())
-                            Text(context.state.displayedActiveCount == 1
-                                 ? String(localized: "live_activity.count.one", defaultValue: "session",
-                                          comment: "Dynamic Island count capsule, singular noun for the number of running tasks.")
-                                 : String(localized: "live_activity.count.other", defaultValue: "sessions",
-                                          comment: "Dynamic Island count capsule, plural noun for the number of running tasks."))
+                            Text(context.state.sessionCountUnitText)
                                 .font(.caption.bold())
                         }
                         .padding(.horizontal, 6)
@@ -473,6 +469,19 @@ extension AgentActivityAttributes.ContentState {
     /// while work is on screen.
     var displayedActiveCount: Int {
         max(activeSessionCount, sessions.filter { !$0.isCompleted }.count)
+    }
+
+    /// [T-live-activity-blank-card] Localized unit word beside the running-task
+    /// count. A property, not an inline ternary in the view: two `String(localized:)`
+    /// branches inside `Text(...)` is exactly the shape that once pushed the
+    /// type checker past its budget.
+    var sessionCountUnitText: String {
+        if displayedActiveCount == 1 {
+            return String(localized: "live_activity.count.one", defaultValue: "session",
+                          comment: "Dynamic Island count capsule, singular noun for the number of running tasks.")
+        }
+        return String(localized: "live_activity.count.other", defaultValue: "sessions",
+                      comment: "Dynamic Island count capsule, plural noun for the number of running tasks.")
     }
 
     /// [T-live-activity-blank-card] What the app is doing when there is no
