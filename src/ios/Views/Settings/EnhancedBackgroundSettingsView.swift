@@ -56,6 +56,12 @@ struct EnhancedBackgroundSettingsView: View {
                 Section {
                     Toggle("Live Activity", isOn: $keepAlive.liveActivityEnabled)
                         .focusHighlight(shouldFocus("liveActivityEnabled", current: keepAlive.liveActivityEnabled))
+                    if keepAlive.liveActivityEnabled && !AgentLiveActivityManager.systemLiveActivityEnabled {
+                        Text("系统未允许实时活动：请在 系统设置 → Minis → 实时活动 中开启。")
+                            .font(.footnote)
+                            .foregroundColor(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 } footer: {
                     // [T-keepalive-survival-tier] Nudge: without a keep-alive
                     // leg the app suspends ~30s after backgrounding and the

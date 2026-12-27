@@ -540,7 +540,11 @@ final class ShortcutNotificationDelegate: NSObject, UNUserNotificationCenterDele
         if notification.request.content.userInfo["minisAttentionId"] != nil {
             DispatchQueue.main.async {
                 let away = MainActor.assumeIsolated { BackgroundKeepAliveManager.shared.userIsAway }
-                completionHandler(away ? [.banner, .sound] : [])
+                // [T-notification-center-persistence] `.list` puts the notice in
+                // Notification Center as well as the banner: with only `.banner`
+                // a foreground-presented notification vanished the moment the
+                // banner timed out.
+                completionHandler(away ? [.banner, .sound, .list] : [])
             }
             return
         }
@@ -550,11 +554,11 @@ final class ShortcutNotificationDelegate: NSObject, UNUserNotificationCenterDele
         if notification.request.content.userInfo["userAskRequestId"] != nil {
             DispatchQueue.main.async {
                 let away = MainActor.assumeIsolated { BackgroundKeepAliveManager.shared.userIsAway }
-                completionHandler(away ? [.banner, .sound] : [])
+                completionHandler(away ? [.banner, .sound, .list] : [])
             }
             return
         }
-        completionHandler([.banner, .sound])
+        completionHandler([.banner, .sound, .list])
     }
 }
 

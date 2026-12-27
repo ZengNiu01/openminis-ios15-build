@@ -39,10 +39,14 @@ struct AgentLiveActivityWidget: Widget {
                         .padding(.trailing, 8)
                     } else {
                         HStack(spacing: 3) {
-                            Text("\(context.state.activeSessionCount)")
+                            Text("\(context.state.displayedActiveCount)")
                                 .font(.caption.bold())
                                 .contentTransition(.numericText())
-                            Text(context.state.activeSessionCount == 1 ? "session" : "sessions")
+                            Text(context.state.displayedActiveCount == 1
+                                 ? String(localized: "live_activity.count.one", defaultValue: "session",
+                                          comment: "Dynamic Island count capsule, singular noun for the number of running tasks.")
+                                 : String(localized: "live_activity.count.other", defaultValue: "sessions",
+                                          comment: "Dynamic Island count capsule, plural noun for the number of running tasks."))
                                 .font(.caption.bold())
                         }
                         .padding(.horizontal, 6)
@@ -62,8 +66,8 @@ struct AgentLiveActivityWidget: Widget {
                                 Text(session.title)
                                     .font(.callout.bold())
                                     .lineLimit(1)
-                                if context.state.activeSessionCount > 1 {
-                                    Text("\(context.state.carouselIndex + 1)/\(context.state.activeSessionCount)")
+                                if context.state.displayedActiveCount > 1 {
+                                    Text("\(context.state.carouselIndex + 1)/\(context.state.displayedActiveCount)")
                                         .font(.caption.monospacedDigit())
                                         .foregroundStyle(.tertiary)
                                         .padding(.leading, 4)
@@ -141,13 +145,29 @@ struct AgentLiveActivityWidget: Widget {
                         .padding(.leading, 8)
                         .padding(.trailing, 8)
                         .padding(.top, 4)
+                    } else if !context.state.allCompleted {
+                        // [T-live-activity-blank-card] Keep the expanded island
+                        // readable even when the payload has no session row.
+                        HStack(spacing: 5) {
+                            Image(systemName: "ellipsis.circle")
+                                .font(.caption)
+                                .foregroundStyle(.blue)
+                            Text(context.state.preparingStatusText)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.leading, 8)
+                        .padding(.trailing, 8)
+                        .padding(.top, 4)
                     }
                 }
             } compactLeading: {
                 HStack(spacing: 3) {
                     Image(systemName: "list.bullet.circle")
                         .font(.callout)
-                    Text("\(context.state.activeSessionCount)")
+                    Text("\(context.state.displayedActiveCount)")
                         .font(.callout.bold())
                         .contentTransition(.numericText())
                 }
@@ -248,7 +268,7 @@ struct AgentLockScreenView: View {
                         .padding(.vertical, 2)
                         .background(.green.opacity(0.18), in: Capsule())
                 } else {
-                    Text(doingSummary(state.activeSessionCount))
+                    Text(doingSummary(state.displayedActiveCount))
                         .font(.caption.bold())
                         .contentTransition(.numericText())
                         .padding(.horizontal, 6)
@@ -266,8 +286,8 @@ struct AgentLockScreenView: View {
                         Text(session.title)
                             .font(.subheadline.bold())
                             .lineLimit(1)
-                        if state.activeSessionCount > 1 {
-                            Text("\(state.carouselIndex + 1)/\(state.activeSessionCount)")
+                        if state.displayedActiveCount > 1 {
+                            Text("\(state.carouselIndex + 1)/\(state.displayedActiveCount)")
                                 .font(.caption2.monospacedDigit())
                                 .foregroundStyle(.tertiary)
                         }
@@ -328,6 +348,21 @@ struct AgentLockScreenView: View {
                         }
                     }
                 }
+            } else if !state.allCompleted {
+                // [T-live-activity-blank-card] A running activity with no card
+                // to show used to render as a bare "0 doing" capsule and
+                // nothing else. Say what the app is doing instead of leaving
+                // the Lock Screen blank.
+                HStack(spacing: 5) {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.caption)
+                        .foregroundStyle(.blue)
+                    Text(state.preparingStatusText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
             }
         }
         .padding()
@@ -355,7 +390,7 @@ struct MinimalIconView: View {
             ZStack {
                 Image(systemName: "list.bullet.circle")
                     .font(.caption)
-                Text("\(state.activeSessionCount)")
+                Text("\(state.displayedActiveCount)")
                     .font(.system(size: 7, weight: .bold).monospacedDigit())
                     .offset(x: 6, y: -6)
             }
@@ -430,6 +465,27 @@ extension AgentActivityAttributes.ContentState {
         guard !sessions.isEmpty else { return nil }
         let idx = carouselIndex % sessions.count
         return sessions[idx]
+    }
+
+    /// [T-live-activity-blank-card] The count the card should show. The manager
+    /// filters stale sessions, but an older payload or an empty
+    /// `activeSessionCount` beside real session rows must never render "0"
+    /// while work is on screen.
+    var displayedActiveCount: Int {
+        max(activeSessionCount, sessions.filter { !$0.isCompleted }.count)
+    }
+
+    /// [T-live-activity-blank-card] What the app is doing when there is no
+    /// session row to show (pure audio, or a payload that has not caught up).
+    var preparingStatusText: String {
+        if isAudioLoaded {
+            return String(localized: "live_activity.status.speaking",
+                          defaultValue: "Reading reply",
+                          comment: "Live Activity status while a reply is read aloud and no task row is shown.")
+        }
+        return String(localized: "live_activity.status.preparing",
+                      defaultValue: "Preparing…",
+                      comment: "Live Activity status when no task row is available yet.")
     }
 
     var distinctToolIcons: [String] {

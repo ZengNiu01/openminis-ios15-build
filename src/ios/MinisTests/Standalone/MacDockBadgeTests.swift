@@ -146,8 +146,13 @@ check("user_ask notifications post when away (incl. a Mac with another app in fr
       && askCenter.components(separatedBy: "if BackgroundKeepAliveManager.shared.userIsAway { postNotification(for: ask, sound: false) }").count == 3
       && !askCenter.contains("applicationState != .active"))
 check("…and are presented on a Mac when away, hidden when the card is on screen",
-      shortcut.contains("let away = MainActor.assumeIsolated { BackgroundKeepAliveManager.shared.userIsAway }\n                completionHandler(away ? [.banner, .sound] : [])")
+      shortcut.contains("let away = MainActor.assumeIsolated { BackgroundKeepAliveManager.shared.userIsAway }\n                completionHandler(away ? [.banner, .sound, .list] : [])")
       && shortcut.contains("DispatchQueue.main.async {\n                let away"))
+// [T-notification-center-persistence] `.list` is what keeps a foreground
+// banner in Notification Center; without it the notice vanished with the banner.
+check("…and stay in Notification Center (presentation includes .list)",
+      !shortcut.contains("[.banner, .sound]")
+      && shortcut.contains("completionHandler([.banner, .sound, .list])"))
 check("config-approval notification gates on userIsAway",
       gate.contains("guard BackgroundKeepAliveManager.shared.userIsAway else { return }")
       && !gate.contains("applicationState != .active"))

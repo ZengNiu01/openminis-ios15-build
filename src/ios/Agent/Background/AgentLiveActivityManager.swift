@@ -161,6 +161,18 @@ final class AgentLiveActivityManager {
     /// a switch that does nothing on their device. [T-ipad16-liveactivity-restore-crash]
     static var isLiveActivitySupported: Bool { isActivityKitAvailable }
 
+    /// [T-live-activity-toggle] Whether iOS itself allows Live Activities for
+    /// this app. The in-app switch cannot override a system-level denial, so
+    /// the settings page checks this and tells the user where to enable it
+    /// instead of letting the switch silently do nothing.
+    static var systemLiveActivityEnabled: Bool {
+        guard isActivityKitAvailable else { return false }
+        if #available(iOS 16.1, *) {
+            return ActivityAuthorizationInfo().areActivitiesEnabled
+        }
+        return false
+    }
+
     func cleanupStaleActivities(source: String = "?") {
         guard Self.isActivityKitAvailable else {
             logger.info("[LiveActivity][cleanup src=\(source)] skipped: ActivityKit unavailable")
@@ -543,7 +555,15 @@ final class AgentLiveActivityManager {
         // finished between snapshot and start. Completed carryover snapshots
         // stay for their UI card but must NOT be counted as running.
         let liveIds = SessionActivityTracker.shared.liveActivitySessions
-        let filteredInput = sessions.filter { liveIds.contains($0.sessionId) }
+        var filteredInput = sessions.filter { liveIds.contains($0.sessionId) }
+        if filteredInput.isEmpty, !sessions.isEmpty {
+            // The caller built the snapshots from the same tracker, so a total
+            // mismatch means the set changed in between (or a session is busy
+            // only through sub agents). Dropping every card here produced the
+            // blank "0 sessions" activity; what the caller saw is still real.
+            logger.info("[LiveActivity][start] tracker filter matched none of \(sessions.count) session(s) — keeping them")
+            filteredInput = sessions
+        }
         let activeSids = Set(filteredInput.map { $0.sessionId })
         for s in filteredInput where s.isScheduledWait {
             completedSessionSnapshots.removeValue(forKey: s.sessionId)
@@ -711,13 +731,26 @@ final class AgentLiveActivityManager {
             return
         }
 
+        // [T-live-activity-blank-card] Never publish an empty card: it renders
+        // as "0 sessions" with no title. The turn-end path soft-finishes the
+        // activity, and a session deletion ends it, so nothing is lost by
+        // keeping the last real state here.
+        if sessions.isEmpty, !Self.isAudioActive(), !awaitingDismissal {
+            logger.info("[LiveActivity][update] no sessions and no audio — keeping the current card instead of pushing an empty one")
+            return
+        }
+
         // [T-ios-live-activity-task-count] Trust the tracker for who's actually
         // running right now. The caller's `sessions` list is assembled upstream
         // and can carry entries whose tasks finished before this update landed;
         // if we forward them verbatim the Dynamic Island keeps showing a stale
         // running count (repro: 8 shown while only 2 isRunning).
         let liveIds = SessionActivityTracker.shared.liveActivitySessions
-        let filteredInput = sessions.filter { liveIds.contains($0.sessionId) }
+        var filteredInput = sessions.filter { liveIds.contains($0.sessionId) }
+        if filteredInput.isEmpty, !sessions.isEmpty {
+            logger.info("[LiveActivity][update] tracker filter matched none of \(sessions.count) session(s) — keeping them")
+            filteredInput = sessions
+        }
         let activeSids = Set(filteredInput.map { $0.sessionId })
         // [T-live-activity-scheduled] A conversation waiting for its next
         // scheduled run shows its waiting card, never an older "completed" one.

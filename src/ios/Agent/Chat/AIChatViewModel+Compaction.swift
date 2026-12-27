@@ -1291,7 +1291,7 @@ extension AIChatViewModel {
         let attentionSessionID = sessionId
         let compactAttentionID = UUID().uuidString
         SessionAttentionCenter.shared.publish(sessionID: attentionSessionID, kind: "compacting",
-            title: "正在压缩会话", message: "正在整理历史并生成摘要，完成后继续当前任务。", key: "compact-" + compactAttentionID)
+            title: "会话压缩已开始", message: "正在整理历史并生成摘要。", key: "compact-" + compactAttentionID)
         // [T-ios-inloop-compact-freeze] When invoked mid-agent-loop
         // (allowDuringProcessing=true) isProcessing is ALREADY true and must
         // stay true after compaction — the loop keeps running. The old
@@ -1349,7 +1349,8 @@ extension AIChatViewModel {
                 self.compactEstimate.persist(scope: sessionId)
             }
             self.compactStartedAt = nil
-            SessionAttentionCenter.shared.resolve(sessionID: attentionSessionID, kind: "compacting")
+            SessionAttentionCenter.shared.resolve(sessionID: attentionSessionID, kind: "compacting",
+                                                  removeSystem: false)
             // [T-compact-noop-not-failure] 无事可做不是失败：它连"失败"通知都不该发。
             // 否则用户在什么都没发生时收到"会话压缩未完成"，随后自动压缩又被暂停。
             let noOp = !success && lastCompactAttemptWasNoOp

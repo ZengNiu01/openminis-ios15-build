@@ -954,6 +954,16 @@ final class BackgroundKeepAliveManager: NSObject, ObservableObject, CLLocationMa
         if busyChanged {
             evaluateContinuedProcessing(caller: busy ? "runStart" : "runEnd")
         }
+
+        // [T-live-activity-toggle] The Live Activity switch is independent of
+        // the keep-alive master switch. With Enhanced Background off `isActive`
+        // never turns on, so the busy-set change that used to be the only start
+        // trigger never reached the manager: the switch did nothing. Start and
+        // refresh the card here for every busy-set change while the switch is
+        // on; the turn-end path already finishes it when the work is done.
+        if liveActivityEnabled, !isActive, !sessions.isEmpty {
+            updateLiveActivityIfNeeded(source: "busySessions")
+        }
     }
 
     // MARK: - App Icon Badge
@@ -1865,7 +1875,14 @@ final class BackgroundKeepAliveManager: NSObject, ObservableObject, CLLocationMa
     }
 
     func updateLiveActivityIfNeeded(source: String = "?") {
-        guard isActive else {
+        // [T-live-activity-toggle] The Live Activity switch stands on its own:
+        // when it is on and there is something to show (a live session, a
+        // conversation busy only through sub agents, or loaded audio), refresh
+        // the card even if keep-alive (`isActive`) is off. Otherwise turning
+        // the switch on with Enhanced Background off did nothing at all.
+        let liveActivityWanted = liveActivityEnabled
+            && (!SessionActivityTracker.shared.busySessions.isEmpty || AgentLiveActivityManager.isAudioActive())
+        guard isActive || liveActivityWanted else {
             let cnt = SessionActivityTracker.shared.liveActivitySessions.count
             if cnt > 0 {
                 logger.info("[LiveActivity][update] SKIP src=\(source) isActive=false tracker=\(cnt) session(s)")
@@ -1898,11 +1915,10 @@ final class BackgroundKeepAliveManager: NSObject, ObservableObject, CLLocationMa
     }
 
     private func buildSessionSnapshots() -> [LiveSessionSnapshot] {
-        guard #available(iOS 16.2, *) else { return [] }
         let tracker = SessionActivityTracker.shared
         let running = tracker.activeSessions.sorted().map { sid in
             let info = tracker.sessionToolInfo[sid]
-            let title = info?.title ?? ""
+            let title = snapshotTitle(tracker: tracker, sessionID: sid, info: info)
             let toolName = info?.toolName ?? ""
             let toolStatus = info?.toolStatus ?? ""
             let icon = AgentLiveActivityManager.sfSymbol(forTool: toolName)
@@ -1932,7 +1948,37 @@ final class BackgroundKeepAliveManager: NSObject, ObservableObject, CLLocationMa
         for card in waiting {
             logger.info("[LiveActivity][snapshot] sid=\(card.sessionId.prefix(8)) scheduled status=\(card.toolStatus) next=\(card.nextRunAt.map { String(Int($0.timeIntervalSinceNow)) } ?? "-")s")
         }
-        return running + waiting
+        if !running.isEmpty || !waiting.isEmpty {
+            return running + waiting
+        }
+        // [T-live-activity-blank-card] Nothing above produced a card even
+        // though the tracker still calls a conversation busy (e.g. it only has
+        // running sub agents, or its scheduled banner state is momentarily
+        // unavailable). An empty push rendered as "0 sessions" with no title at
+        // all; one honest placeholder card per busy conversation is better.
+        let fallback = tracker.busySessions.subtracting(tracker.scheduledSessions).sorted().map { sid in
+            let info = tracker.sessionToolInfo[sid]
+            let title = snapshotTitle(tracker: tracker, sessionID: sid, info: info)
+            logger.info("[LiveActivity][snapshot] sid=\(sid.prefix(8)) placeholder (no loop card) title=\(title.prefix(20))")
+            return LiveSessionSnapshot(
+                sessionId: sid,
+                title: title.isEmpty ? AppLocalized("Agent Task") : title,
+                toolIcon: "ellipsis.circle",
+                toolStatus: AppLocalized("Working..."),
+                loopIteration: info?.loopIteration ?? 0
+            )
+        }
+        return fallback
+    }
+
+    /// Title for a Live Activity card. The tool info is cleared the moment a
+    /// loop goes inactive, so fall back to the last title the tracker saw, and
+    /// only then to a generic label — never an empty line.
+    private func snapshotTitle(tracker: SessionActivityTracker,
+                               sessionID: String,
+                               info: SessionActivityTracker.SessionToolInfo?) -> String {
+        if let title = info?.title, !title.isEmpty { return title }
+        return tracker.knownTitles[sessionID] ?? ""
     }
 
     /// [T-la-refresh-5s] How often the Live Activity is refreshed by the
@@ -3089,22 +3135,33 @@ enum ContinuedCardStatus {
         for id in removed { dismiss(id) }
         save()
     }
-    func resolve(sessionID: String?, kind: String) {
+    /// - Parameter removeSystem: false keeps the delivered system notification
+    ///   in Notification Center and only drops the in-app card. A finished
+    ///   task's "started" notice is still true history — it should stay
+    ///   readable there next to the result notice.
+    func resolve(sessionID: String?, kind: String, removeSystem: Bool = true) {
         let ids = events.filter { $0.sessionID == sessionID && $0.kind == kind }.map(\.id)
         events.removeAll { ids.contains($0.id) }
-        let center = UNUserNotificationCenter.current()
-        center.removeDeliveredNotifications(withIdentifiers: ids.map { "attention-" + $0 })
-        center.removePendingNotificationRequests(withIdentifiers: ids.map { "attention-" + $0 })
+        if removeSystem {
+            let center = UNUserNotificationCenter.current()
+            center.removeDeliveredNotifications(withIdentifiers: ids.map { "attention-" + $0 })
+            center.removePendingNotificationRequests(withIdentifiers: ids.map { "attention-" + $0 })
+        }
         save()
     }
-    func resolveKey(sessionID: String?, key: String) {
-        dismiss((sessionID ?? "app") + ":" + key)
+    func resolveKey(sessionID: String?, key: String, removeSystem: Bool = true) {
+        dismiss((sessionID ?? "app") + ":" + key, removeSystem: removeSystem)
     }
     func dismiss(_ id: String) {
+        dismiss(id, removeSystem: true)
+    }
+    func dismiss(_ id: String, removeSystem: Bool) {
         dismissedIDs.insert(id)
         events.removeAll { $0.id == id }
-        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["attention-" + id])
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["attention-" + id])
+        if removeSystem {
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["attention-" + id])
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["attention-" + id])
+        }
         save()
     }
     func open(_ event: Event) {

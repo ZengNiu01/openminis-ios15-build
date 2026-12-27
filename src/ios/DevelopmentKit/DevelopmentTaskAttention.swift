@@ -62,7 +62,7 @@ final class DevelopmentTaskAttention {
             sessionID: track.sid,
             kind: startKind,
             title: track.label + "已开始" + (track.project.isEmpty ? "" : "：" + String(track.project.prefix(24))),
-            message: "原生任务已提交，完成或失败会再次通知。",
+            message: "任务已在后台开始运行。",
             key: "native-task-start-" + taskID,
             system: true,
             duration: 7
@@ -106,7 +106,8 @@ final class DevelopmentTaskAttention {
             // progress forever. Cleared on every exit path — terminal state,
             // a lost attach, or the deadline.
             SessionAttentionCenter.shared.resolveKey(sessionID: track.sid,
-                                                     key: "native-task-start-" + taskID)
+                                                     key: "native-task-start-" + taskID,
+                                                     removeSystem: false)
         }
     }
 
