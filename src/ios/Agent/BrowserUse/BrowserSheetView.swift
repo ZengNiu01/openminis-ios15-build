@@ -119,7 +119,7 @@ struct BrowserSheetView: View {
                     BrowserDownloadBanner(manager: manager)
                 }
 
-                if !isFullscreen {
+                if !isFullscreen && !safariFallback.isActive {
                     // Separator
                     Divider()
 
@@ -263,10 +263,8 @@ struct BrowserSheetView: View {
                 if !addressFocused {
                     addressText = newURL ?? ""
                 }
-                // [T-browser-safari-fallback] 代理导航等情况下 Safari 视图跟随当前网址。
-                if safariFallback.isActive, let newURL, let u = URL(string: newURL) {
-                    safariURL = u
-                }
+                // [T-browser-safari-fallback] 兜底模式下不再用 manager.currentURL 驱动 Safari 视图：
+                // WKWebView 本来就是坏的，它报的网址会在空值和网址之间来回跳，导致 Safari 视图反复重建。
             }
             .onChange(of: pool.selectedTabId) { _ in
                 addressText = manager?.currentURL ?? ""
