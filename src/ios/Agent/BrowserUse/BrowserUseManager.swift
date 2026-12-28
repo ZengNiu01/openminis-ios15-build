@@ -781,7 +781,23 @@ final class BrowserUseManager: NSObject, ObservableObject {
     /// the background (the app is kept alive by silent audio, so it is not
     /// suspended — but it IS throttled, which stretches Task timers). A GCD timer
     /// on a background queue is wall-clock and keeps firing on time regardless.
+    /// [T-ios16-webcontent-jbroot] JS 结果类型无法桥接（对象 / 函数 / undefined）时，
+    /// 改在 JS 侧 JSON.stringify 成字符串再解析，避免整条读取失败。
     private func evaluateJavaScriptBounded(_ js: String, timeout: TimeInterval = 10) async throws -> Any? {
+        do {
+            return try await evaluateJavaScriptRaw(js, timeout: timeout)
+        } catch let error as WKError where error.code == .javaScriptResultTypeIsUnsupported {
+            let wrapped = "(function(){try{var __v=(function(){return (" + js + ");})();return JSON.stringify(__v===undefined?null:__v);}catch(e){return JSON.stringify({error:String(e)});}})()"
+            let raw = try await evaluateJavaScriptRaw(wrapped, timeout: timeout)
+            if let s = raw as? String {
+                if let d = s.data(using: .utf8), let obj = try? JSONSerialization.jsonObject(with: d) { return obj }
+                return s
+            }
+            return raw
+        }
+    }
+
+    private func evaluateJavaScriptRaw(_ js: String, timeout: TimeInterval = 10) async throws -> Any? {
         // Bridge WKWebView's completion-handler API to a continuation, and race
         // it against a wall-clock GCD timer. The first to resume the continuation
         // wins; the loser's resume is dropped via the `done` flag (a continuation
