@@ -855,3 +855,167 @@ struct InputAttachment: Identifiable {
     }
 }
 
+
+// MARK: - [T-message-footer] 消息时间、引用与追加
+
+/// 消息底部的时间文案：中文按「2026年12月28日星期一晚上22点30分40秒」输出，
+/// 其他语言回退到系统的完整日期 + 中等时间格式。Formatter 缓存为静态属性，
+/// 列表每行都要调用，不能每次新建。
+enum MessageTimestamp {
+    private static let zhLocale = Locale(identifier: "zh_CN")
+
+    private static let zhDateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = zhLocale
+        f.calendar = Calendar(identifier: .gregorian)
+        f.dateFormat = "yyyy年M月d日EEEE"
+        return f
+    }()
+
+    private static let fallbackFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateStyle = .full
+        f.timeStyle = .medium
+        return f
+    }()
+
+    /// 小时段：0-4 凌晨、5-7 早上、8-11 上午、12 中午、13-17 下午、18-23 晚上。
+    static func period(for hour: Int) -> String {
+        switch hour {
+        case 0...4: return "凌晨"
+        case 5...7: return "早上"
+        case 8...11: return "上午"
+        case 12: return "中午"
+        case 13...17: return "下午"
+        default: return "晚上"
+        }
+    }
+
+    /// 发给模型的短时间戳，固定格式、不受界面语言影响。
+    static func modelString(for date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.calendar = Calendar(identifier: .gregorian)
+        f.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        return f.string(from: date)
+    }
+
+    static func string(for date: Date, locale: Locale = .current) -> String {
+        // `Locale.language` 是 iOS 16+；工程最低 iOS 15，用标识前缀判断。
+        if locale.identifier.lowercased().hasPrefix("zh") {
+            let comps = Calendar.current.dateComponents([.hour, .minute, .second], from: date)
+            let hour = comps.hour ?? 0
+            let minute = comps.minute ?? 0
+            let second = comps.second ?? 0
+            return zhDateFormatter.string(from: date)
+                + period(for: hour)
+                + String(format: "%d点%02d分%02d秒", hour, minute, second)
+        }
+        fallbackFormatter.locale = locale
+        return fallbackFormatter.string(from: date)
+    }
+}
+
+/// 一条引用：引用的是发送那一刻的快照，原消息后来被删也不影响。
+struct MessageQuote: Equatable {
+    /// 被引用消息的 id（用于点引用卡跳回原消息）。
+    let messageId: String
+    /// 展示用的角色文案：「用户」/「助手」。
+    let roleLabel: String
+    let date: Date
+    /// 引用片段（已截断）。
+    let snippet: String
+}
+
+/// 引用 / 追加都写进用户消息正文的标记里，和 `<user-attached-files>` 同一思路：
+/// 模型直接读到引用块与追加说明，界面显示时再剥掉并渲染成引用卡和「追加」标签。
+/// 这样不用改数据库结构，旧消息、同步、导出都自然兼容。
+enum UserMessageMarkers {
+    static let appendHeader = "[追加到上一条用户指令，不是新任务]"
+    static let quoteOpen = "<user-quote "
+    static let quoteClose = "</user-quote>"
+    /// 引用片段上限：够模型理解上下文，又不至于把一条长回复整段复制进去。
+    static let snippetLimit = 1500
+
+    /// 界面里展示的短片段（一行、最多 80 字）。
+    static func shortSnippet(_ text: String) -> String {
+        let oneLine = text.replacingOccurrences(of: "\n", with: " ")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return oneLine.count > 80 ? String(oneLine.prefix(80)) + "…" : oneLine
+    }
+
+    /// 从一条消息取引用片段。
+    static func snippet(of content: String) -> String {
+        let body = parse(content).body
+        return body.count > snippetLimit ? String(body.prefix(snippetLimit)) + "\n…" : body
+    }
+
+    /// 把引用与追加拼成真正发给模型的内容。
+    static func compose(quote: MessageQuote?, append: Bool, body: String) -> String {
+        var out = ""
+        if let q = quote {
+            let stamp = MessageTimestamp.modelString(for: q.date)
+            out += "\(quoteOpen)id=\"\(q.messageId)\" role=\"\(q.roleLabel)\" at=\"\(stamp)\">\n"
+            out += "[引用 \(q.roleLabel) \(stamp) 的消息]\n"
+            let quoted = q.snippet.split(separator: "\n", omittingEmptySubsequences: false)
+                .map { "> \($0)" }.joined(separator: "\n")
+            out += quoted + "\n\(quoteClose)\n\n"
+        }
+        if append { out += appendHeader + "\n" }
+        return out + body
+    }
+
+    /// 解析出引用 / 是否追加 / 干净正文。
+    static func parse(_ content: String) -> (quote: MessageQuote?, isAppend: Bool, body: String) {
+        var text = content
+        var quote: MessageQuote?
+        if let start = text.range(of: quoteOpen),
+           let end = text.range(of: quoteClose, range: start.upperBound..<text.endIndex) {
+            let header = String(text[start.upperBound..<end.lowerBound])
+            let lines = header.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false)
+            let attrs = attributeValue(header: String(lines.first ?? "").replacingOccurrences(of: ">", with: ""))
+            var snippetLines: [String] = []
+            if lines.count > 1 {
+                snippetLines = lines[1].split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+            }
+            // 第一行是给人看的 `[引用 助手 时间 的消息]` 说明，不进片段。
+            if let first = snippetLines.first, first.hasPrefix("[引用") { snippetLines.removeFirst() }
+            let snippet = snippetLines
+                .map { $0.hasPrefix("> ") ? String($0.dropFirst(2)) : $0 }
+                .joined(separator: "\n")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            quote = MessageQuote(messageId: attrs["id"] ?? "", roleLabel: attrs["role"] ?? "消息",
+                                 date: parseDate(attrs["at"]), snippet: snippet)
+            text = String(text[text.startIndex..<start.lowerBound] + text[end.upperBound...])
+        }
+        var append = false
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.hasPrefix(appendHeader) {
+            append = true
+            text = String(trimmed.dropFirst(appendHeader.count))
+        }
+        return (quote, append, text.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    /// 显示用正文：剥掉引用块与追加说明。
+    static func body(_ content: String) -> String { parse(content).body }
+
+    private static func attributeValue(header: String) -> [String: String] {
+        var out: [String: String] = [:]
+        for part in header.split(separator: " ") {
+            let kv = part.split(separator: "=", maxSplits: 1)
+            guard kv.count == 2 else { continue }
+            out[String(kv[0])] = kv[1].trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+        }
+        return out
+    }
+
+    private static func parseDate(_ raw: String?) -> Date {
+        guard let raw, !raw.isEmpty else { return Date(timeIntervalSince1970: 0) }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.calendar = Calendar(identifier: .gregorian)
+        f.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        return f.date(from: raw) ?? Date(timeIntervalSince1970: 0)
+    }
+}

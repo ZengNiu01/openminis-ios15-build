@@ -506,7 +506,8 @@ enum SystemReminderStripper {
     /// metadata block and every reminder, trimmed. The bubble and its height
     /// measurement both use this, so they cannot disagree.
     static func userBubbleText(_ content: String) -> String {
-        var text = content
+        // [T-message-footer] 引用块与追加说明是发给模型的标记，气泡里只显示正文。
+        var text = UserMessageMarkers.body(content)
         if let start = text.range(of: "<user-attached-files>") {
             let end = text.range(of: "</user-attached-files>")
             let endBound = end?.upperBound ?? text.endIndex

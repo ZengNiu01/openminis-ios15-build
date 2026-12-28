@@ -61,7 +61,15 @@ extension AIChatViewModel {
         // it — the same super-linear CoreText cost behind the 50KB tool-result
         // and 1M-char paste-preview watchdog kills. The model still sees the
         // text inline at the same position; only the local storage differs.
-        let text = (overrideText ?? inputText).trimmingCharacters(in: .whitespacesAndNewlines)
+        let rawText = (overrideText ?? inputText).trimmingCharacters(in: .whitespacesAndNewlines)
+        // [T-message-footer] 引用 / 追加只在用户亲手发送时拼进正文，并且只生效一次。
+        // 后台任务、快捷指令走的 overrideText 路径不带引用。
+        let pendingQuoteForSend = usingComposer ? pendingQuote : nil
+        let pendingAppendForSend = usingComposer && pendingAppendTarget != nil
+        let text = (pendingQuoteForSend == nil && !pendingAppendForSend)
+            ? rawText
+            : UserMessageMarkers.compose(quote: pendingQuoteForSend,
+                                         append: pendingAppendForSend, body: rawText)
         let instructionNeedsSession = usingComposer && sessionId == nil
         let pendingAttachments = attachments
         #if DEBUG
@@ -97,7 +105,7 @@ extension AIChatViewModel {
                                             userInfo: ["message": timing.notice])
             return
         }
-        guard !text.isEmpty || !pendingAttachments.isEmpty, !isProcessing else {
+        guard !rawText.isEmpty || !pendingAttachments.isEmpty, !isProcessing else {
             logger.warning("🔑DRAFT [vm=\(self.vmInstanceId)] send() GUARD FAILED — text.isEmpty=\(text.isEmpty) attachments.isEmpty=\(pendingAttachments.isEmpty) isProcessing=\(self.isProcessing)")
             return
         }
@@ -203,7 +211,11 @@ extension AIChatViewModel {
         userDidCancel = false
         delegationResultsMuted = false
 
-        if usingComposer { inputText = "" }
+        if usingComposer {
+            inputText = ""
+            // [T-message-footer] 引用 / 追加随这次发送一起消费掉，不残留到下一条。
+            clearPendingMessageRefs()
+        }
 
         // If editing a previous message, truncate conversation from that point first
         // [T-bubble-span] An edit is "delete from here" + an ordinary send:

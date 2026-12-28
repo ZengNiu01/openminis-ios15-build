@@ -128,6 +128,17 @@ extension AIChatView {
                         vm.removePastedText(id: id)
                     }
                 }
+                // [T-message-footer] 引用 / 追加 条：点 ✕ 取消，回到普通发送。
+                if let quote = vm.pendingQuote {
+                    PendingMessageRefChip(title: "引用 · \(quote.roleLabel)",
+                                          snippet: quote.snippet,
+                                          tint: .blue) { vm.pendingQuote = nil }
+                }
+                if let target = vm.pendingAppendTarget {
+                    PendingMessageRefChip(title: "追加到上一条指令",
+                                          snippet: target.snippet,
+                                          tint: .orange) { vm.pendingAppendTarget = nil }
+                }
                 // Attachment preview chips — 3 per row
                 if !vm.attachments.isEmpty || vm.loadingVideoCount > 0 {
                     ScrollView(.vertical, showsIndicators: true) {

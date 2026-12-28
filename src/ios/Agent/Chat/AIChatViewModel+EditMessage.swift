@@ -289,3 +289,36 @@ extension AIChatViewModel {
         return (span, keptEntry)
     }
 }
+
+// MARK: - [T-message-footer] 引用与追加
+
+extension AIChatViewModel {
+    /// 点击某条消息的「引用」：把它的片段放进引用条，等待用户输入。
+    /// 引用的是此刻的快照，原消息后来被删也不影响。
+    func beginQuote(_ message: ChatMessage) {
+        let snippet = UserMessageMarkers.snippet(of: message.content)
+        guard !snippet.isEmpty else { return }
+        pendingQuote = MessageQuote(messageId: message.id.uuidString,
+                                    roleLabel: message.role == .user ? "用户" : "助手",
+                                    date: message.timestamp,
+                                    snippet: snippet)
+        pendingAppendTarget = nil
+    }
+
+    /// 点击用户消息的「追加」：记下追加目标，输入框切到追加模式。
+    func beginAppend(_ message: ChatMessage) {
+        guard message.role == .user else { return }
+        let body = UserMessageMarkers.body(message.content)
+        guard !body.isEmpty else { return }
+        pendingAppendTarget = MessageQuote(messageId: message.id.uuidString, roleLabel: "用户",
+                                           date: message.timestamp,
+                                           snippet: UserMessageMarkers.shortSnippet(body))
+        pendingQuote = nil
+    }
+
+    /// 引用条 / 追加条上的 ✕，或者发送完成后调用。
+    func clearPendingMessageRefs() {
+        pendingQuote = nil
+        pendingAppendTarget = nil
+    }
+}

@@ -766,6 +766,10 @@ extension Notification.Name {
     /// fires. userInfo["text"] is the selected text to append. The active
     /// chat's AIChatView listens and forwards to `vm.appendToInputText`.
     static let chatInputAppendRequested = Notification.Name("chatInputAppendRequested")
+    /// [T-message-footer] 消息底部「引用」按钮。userInfo["messageId"] 是被引用消息的 id。
+    static let chatQuoteMessageRequested = Notification.Name("chatQuoteMessageRequested")
+    /// [T-message-footer] 用户消息底部「追加」按钮。userInfo["messageId"] 是追加目标。
+    static let chatAppendMessageRequested = Notification.Name("chatAppendMessageRequested")
     /// Posted when an inline media attachment (image / video thumbnail /
     /// audio waveform) finishes async loading and its intrinsic content
     /// size changes. The collection view listens and invalidates self-sizing
@@ -847,6 +851,20 @@ struct ChatInputAppendListener: ViewModifier {
             DispatchQueue.main.async {
                 inputFocused = true
             }
+        }
+        // [T-message-footer] 消息底部的「引用」「追加」按钮。按钮只发通知，
+        // 这里按 messageId 找到消息并交给视图模型，和「添加到输入框」同一套路。
+        .onReceive(NotificationCenter.default.publisher(for: .chatQuoteMessageRequested)) { note in
+            guard let id = note.userInfo?["messageId"] as? String,
+                  let msg = vm.messages.first(where: { $0.id.uuidString == id }) else { return }
+            vm.beginQuote(msg)
+            DispatchQueue.main.async { inputFocused = true }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .chatAppendMessageRequested)) { note in
+            guard let id = note.userInfo?["messageId"] as? String,
+                  let msg = vm.messages.first(where: { $0.id.uuidString == id }) else { return }
+            vm.beginAppend(msg)
+            DispatchQueue.main.async { inputFocused = true }
         }
     }
 }

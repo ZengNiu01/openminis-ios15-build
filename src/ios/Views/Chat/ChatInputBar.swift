@@ -2985,3 +2985,44 @@ private struct FlowLayout<Content: View>: View {
         }
     }
 }
+
+
+// MARK: - [T-message-footer] 引用 / 追加 条
+
+/// 输入框上方的引用条 / 追加条：说明这条消息会引用或追加哪段内容，✕ 取消。
+struct PendingMessageRefChip: View {
+    let title: String
+    let snippet: String
+    let tint: Color
+    let onRemove: () -> Void
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: title.hasPrefix("追加") ? "plus.bubble" : "quote.bubble")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(tint)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(ChatColors.secondaryText)
+                Text(snippet)
+                    .font(.system(size: 11))
+                    .foregroundStyle(ChatColors.tertiaryText)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            Button(action: onRemove) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 14))
+                    .foregroundStyle(ChatColors.tertiaryText)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("取消")
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(tint.opacity(0.10))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .padding(.horizontal, 16)
+    }
+}

@@ -900,7 +900,10 @@ struct AIChatView: View {
         let useCompat = compat || DocumentPickerCompatStore.enabled
         DocumentPickerPresenter.present(
             contentTypes: [.image, .pdf, .plainText, .json, .sourceCode,
-                           .presentation, .spreadsheet, .data],
+                           .presentation, .spreadsheet, .data,
+                           // [T-file-formats] 代码 / 网页 / 音视频 / 压缩包 / 电子书 / 表格
+                           .html, .xml, .commaSeparatedText, .epub,
+                           .movie, .audio, .archive, .zip],
             allowsMultipleSelection: true,
             asCopy: !useCompat,
             onPick: { urls in

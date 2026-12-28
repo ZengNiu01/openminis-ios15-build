@@ -505,6 +505,11 @@ struct ChatMessageRow: View {
                     QueuedAttachmentPreview(attachments: message.inputAttachments)
                 }
 
+                // [T-message-footer] 被引用的消息显示成一张引用卡。
+                if let quoted = UserMessageMarkers.parse(message.content).quote {
+                    UserQuoteCard(quote: quoted)
+                }
+
                 if !userDisplayText.isEmpty {
                     HStack(spacing: 6) {
                         SearchHighlightText(userDisplayText, key: searchKey())
@@ -526,6 +531,21 @@ struct ChatMessageRow: View {
                             }
                         }
                     }
+                }
+                // [T-message-footer] 用户指令底部：时间 + 复制 / 编辑 / 追加。
+                if !message.isQueued {
+                    MessageActionBar(
+                        date: message.timestamp,
+                        showsCopy: !userDisplayText.isEmpty,
+                        showsEdit: onEdit != nil,
+                        showsAppend: true,
+                        onCopy: { UIPasteboard.general.string = userDisplayText },
+                        onEdit: onEdit,
+                        onAppend: {
+                            NotificationCenter.default.post(name: .chatAppendMessageRequested, object: nil,
+                                                            userInfo: ["messageId": message.id.uuidString])
+                        }
+                    )
                 }
             }
             .modifier(MinisOpenURLHandler())
@@ -978,3 +998,80 @@ struct ChatMessageRow: View {
 }
 
 
+
+
+// MARK: - [T-message-footer] 消息底部操作栏
+
+/// 每条消息底部的操作栏：时间 + 操作按钮。
+/// 显示哪些按钮、点了做什么都由调用方决定，和长按菜单共用同一批动作。
+struct MessageActionBar: View {
+    let date: Date
+    var showsSpeak = false
+    var showsCopy = false
+    var showsQuote = false
+    var showsEdit = false
+    var showsAppend = false
+    var onSpeak: (() -> Void)?
+    var onCopy: (() -> Void)?
+    var onQuote: (() -> Void)?
+    var onEdit: (() -> Void)?
+    var onAppend: (() -> Void)?
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(MessageTimestamp.string(for: date))
+                .font(.system(size: 10.5))
+                .foregroundStyle(ChatColors.tertiaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Spacer(minLength: 8)
+            if showsSpeak, let onSpeak { iconButton("speaker.wave.2", "朗读", onSpeak) }
+            if showsCopy, let onCopy { iconButton("doc.on.doc", "复制", onCopy) }
+            if showsQuote, let onQuote { iconButton("quote.bubble", "引用", onQuote) }
+            if showsEdit, let onEdit { iconButton("pencil", "编辑", onEdit) }
+            if showsAppend, let onAppend { iconButton("plus.bubble", "追加", onAppend) }
+        }
+        .padding(.top, 1)
+    }
+
+    private func iconButton(_ symbol: String, _ title: String,
+                            _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(ChatColors.secondaryText)
+                .frame(width: 24, height: 22)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+    }
+}
+
+
+/// [T-message-footer] 用户消息上方显示的被引用片段。
+struct UserQuoteCard: View {
+    let quote: MessageQuote
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 6) {
+            Image(systemName: "quote.bubble")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(ChatColors.secondaryText)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("引用 · \(quote.roleLabel)")
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(ChatColors.secondaryText)
+                Text(quote.snippet)
+                    .font(.system(size: 12))
+                    .foregroundStyle(ChatColors.secondaryText)
+                    .lineLimit(2)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .frame(maxWidth: 260, alignment: .leading)
+        .background(ChatColors.secondaryText.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+}

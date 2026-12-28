@@ -47,7 +47,19 @@ struct BridgedAssistantFooterV3: View {
         let showError = message.error != nil
         let showResume = bridge.canResume && message.error == nil
         let showUsageRow = bridge.showUsage
-        return showTyping || showError || showResume || showUsageRow
+        // [T-message-footer] 助手消息始终带一条底部操作栏（时间 + 朗读/复制/引用）。
+        let showsActionBar = message.role == .assistant
+        return showTyping || showError || showResume || showUsageRow || showsActionBar
+    }
+
+    /// [T-message-footer] 朗读 / 复制 / 引用 用的纯文本；没有可操作文本时返回 nil。
+    private var plainTextForFooterAction: String? {
+        let text = message.blocks
+            .filter { if case .text = $0.kind { return true }; return false }
+            .map(\.content)
+            .joined(separator: "\n\n")
+        let body = text.isEmpty ? message.content : text
+        return body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : body
     }
 
     var body: some View {
@@ -105,6 +117,19 @@ struct BridgedAssistantFooterV3: View {
                             .opacity(bridge.usageContentVisible ? 1 : 0)
                     }
                 }
+            }
+
+            // [T-message-footer] 时间 + 朗读 / 复制 / 引用。
+            if message.role == .assistant {
+                MessageActionBar(
+                    date: message.completedAt ?? message.timestamp,
+                    showsSpeak: plainTextForFooterAction != nil && !vm.isProcessing,
+                    showsCopy: plainTextForFooterAction != nil,
+                    showsQuote: plainTextForFooterAction != nil,
+                    onSpeak: { if let text = plainTextForFooterAction { vm.speakText(text) } },
+                    onCopy: { if let text = plainTextForFooterAction { UIPasteboard.general.string = text } },
+                    onQuote: { vm.beginQuote(message) }
+                )
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

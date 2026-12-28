@@ -747,6 +747,10 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     /// One-shot request to move the caret to a specific offset. Cleared once
     /// the text view publishes a matching caret position via `inputCaret`.
     @Published var pendingCaret: Int?
+    /// [T-message-footer] 待发送的引用：输入栏显示引用条，send() 时拼进正文。
+    @Published var pendingQuote: MessageQuote?
+    /// [T-message-footer] 待发送的追加：输入栏显示「追加到…」条，send() 时加标记。
+    @Published var pendingAppendTarget: MessageQuote?
     /// Plain string capture of the vm state for diagnostic logging from deinit
     /// (which is nonisolated and can't touch @Published MainActor properties).
     /// Updated on every isProcessing flip and on send entry.
