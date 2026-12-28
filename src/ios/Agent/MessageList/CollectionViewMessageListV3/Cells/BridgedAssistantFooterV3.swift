@@ -128,11 +128,14 @@ struct BridgedAssistantFooterV3: View {
                     showsQuote: plainTextForFooterAction != nil,
                     showsRetry: bridge.onRetry != nil && !vm.isProcessing,
                     showsShare: bridge.onShareMessages != nil,
+                    showsFavorite: true,
+                    isFavorited: vm.isFavorited(message),
                     onSpeak: { if let text = plainTextForFooterAction { vm.speakText(text) } },
                     onCopy: { if let text = plainTextForFooterAction { UIPasteboard.general.string = text } },
                     onQuote: { vm.beginQuote(message) },
                     onRetry: { bridge.onRetry?() },
-                    onShare: { bridge.onShareMessages?() }
+                    onShare: { bridge.onShareMessages?() },
+                    onFavorite: { vm.toggleFavorite(message) }
                 )
             }
         }

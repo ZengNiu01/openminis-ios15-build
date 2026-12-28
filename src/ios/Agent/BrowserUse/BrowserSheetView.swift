@@ -10,6 +10,9 @@ struct BrowserSheetView: View {
     @State private var showHistory = false
     @State private var isFullscreen = false
     @FocusState private var addressFocused: Bool
+    /// [T-browser-safari-fallback] WKWebView 不可用的设备上改用 Safari 兜底。
+    @ObservedObject private var safariFallback = BrowserSafariFallback.shared
+    @State private var safariURL: URL?
 
     private var manager: BrowserUseManager? { pool.activeManager }
 
@@ -38,6 +41,12 @@ struct BrowserSheetView: View {
                                 guard !trimmed.isEmpty else { return }
                                 pool.touchActivity()
                                 manager?.loadURL(trimmed)
+                                // [T-browser-safari-fallback] 兜底模式下 Safari 视图自己跟随网址。
+                                if safariFallback.isActive {
+                                    var s = trimmed
+                                    if !s.contains("://") { s = "https://" + s }
+                                    safariURL = URL(string: s)
+                                }
                             }
 
                         if manager?.isLoading ?? false {
@@ -58,12 +67,19 @@ struct BrowserSheetView: View {
                 // Live webview + agent overlay
                 ZStack {
                     if let manager {
-                        BrowserWebView(manager: manager)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .id(pool.selectedTabId)
-                        // [T-ios-webview-error-ui] Safari-style error overlay for
-                        // agent/manual navigation failures (blank page otherwise).
-                        BrowserLoadErrorOverlay(manager: manager)
+                        if safariFallback.isActive {
+                            // [T-browser-safari-fallback] WKWebView 不可用的设备：
+                            // 用 SFSafariViewController 渲染，网址由地址栏自己跟随。
+                            SafariBrowserView(url: safariURL ?? URL(string: manager.currentURL))
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        } else {
+                            BrowserWebView(manager: manager)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .id(pool.selectedTabId)
+                            // [T-ios-webview-error-ui] Safari-style error overlay for
+                            // agent/manual navigation failures (blank page otherwise).
+                            BrowserLoadErrorOverlay(manager: manager)
+                        }
                     } else {
                         Color(UIColor.systemBackground)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -247,11 +263,18 @@ struct BrowserSheetView: View {
                 if !addressFocused {
                     addressText = newURL ?? ""
                 }
+                // [T-browser-safari-fallback] 代理导航等情况下 Safari 视图跟随当前网址。
+                if safariFallback.isActive, let newURL, let u = URL(string: newURL) {
+                    safariURL = u
+                }
             }
             .onChange(of: pool.selectedTabId) { _ in
                 addressText = manager?.currentURL ?? ""
+                safariURL = URL(string: manager?.currentURL ?? "")
                 manager?.recordSheetVisible()
             }
+            // [T-browser-safari-fallback] 首次打开浏览器时探测一次 WKWebView 是否可用。
+            .task { safariFallback.probeIfNeeded() }
         }
     }
 

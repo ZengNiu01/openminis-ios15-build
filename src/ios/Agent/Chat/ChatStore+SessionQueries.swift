@@ -548,3 +548,71 @@ extension ChatStore {
         return next
     }
 }
+
+// MARK: - [T-favorite] 消息级收藏（方案 A）
+
+extension ChatStore {
+    /// 收藏 / 取消收藏一条消息。`snippet` 是收藏那一刻的快照，
+    /// 原消息之后被删或被压缩，收藏内容仍在。
+    func setMessageFavorite(_ messageId: String, sessionId: String?, role: String,
+                            snippet: String, favorite: Bool) {
+        if favorite {
+            let sql = "INSERT OR REPLACE INTO message_favorites (message_id, session_id, role, snippet, created_at) VALUES (?, ?, ?, ?, ?)"
+            var stmt: OpaquePointer?
+            if sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK {
+                sqlite3_bind_text(stmt, 1, (messageId as NSString).utf8String, -1, nil)
+                if let sessionId {
+                    sqlite3_bind_text(stmt, 2, (sessionId as NSString).utf8String, -1, nil)
+                } else {
+                    sqlite3_bind_null(stmt, 2)
+                }
+                sqlite3_bind_text(stmt, 3, (role as NSString).utf8String, -1, nil)
+                sqlite3_bind_text(stmt, 4, (snippet as NSString).utf8String, -1, nil)
+                sqlite3_bind_double(stmt, 5, Date().timeIntervalSince1970)
+                sqlite3_step(stmt)
+            }
+            sqlite3_finalize(stmt)
+        } else {
+            let sql = "DELETE FROM message_favorites WHERE message_id = ?"
+            var stmt: OpaquePointer?
+            if sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK {
+                sqlite3_bind_text(stmt, 1, (messageId as NSString).utf8String, -1, nil)
+                sqlite3_step(stmt)
+            }
+            sqlite3_finalize(stmt)
+        }
+    }
+
+    /// 全部已收藏消息的 id（给界面显示星标状态）。
+    func favoriteMessageIds() -> Set<String> {
+        var out = Set<String>()
+        let sql = "SELECT message_id FROM message_favorites"
+        var stmt: OpaquePointer?
+        if sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK {
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                if let c = sqlite3_column_text(stmt, 0) { out.insert(String(cString: c)) }
+            }
+        }
+        sqlite3_finalize(stmt)
+        return out
+    }
+
+    /// 收藏列表，最新的在前。
+    func favoriteMessages() -> [(messageId: String, sessionId: String?, role: String, snippet: String, createdAt: Date)] {
+        var out: [(messageId: String, sessionId: String?, role: String, snippet: String, createdAt: Date)] = []
+        let sql = "SELECT message_id, session_id, role, snippet, created_at FROM message_favorites ORDER BY created_at DESC"
+        var stmt: OpaquePointer?
+        if sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK {
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                let id = sqlite3_column_text(stmt, 0).map { String(cString: $0) } ?? ""
+                let sid = sqlite3_column_text(stmt, 1).map { String(cString: $0) }
+                let role = sqlite3_column_text(stmt, 2).map { String(cString: $0) } ?? ""
+                let snippet = sqlite3_column_text(stmt, 3).map { String(cString: $0) } ?? ""
+                let created = Date(timeIntervalSince1970: sqlite3_column_double(stmt, 4))
+                out.append((id, sid, role, snippet, created))
+            }
+        }
+        sqlite3_finalize(stmt)
+        return out
+    }
+}

@@ -1281,6 +1281,8 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     let forceScrollToTop = PassthroughSubject<Void, Never>()
     /// [T-message-footer] 点引用卡跳回被引用的那条消息。
     let scrollToMessage = PassthroughSubject<UUID, Never>()
+    /// [T-favorite] 已收藏消息的 id 集合（界面显示星标状态）。
+    @Published var favoriteMessageIds: Set<String> = []
     /// Signal sent when a text block transitions from empty to non-empty content.
     /// The coordinator reconfigures the affected cell so UIHostingConfiguration
     /// re-measures its height (UIKit doesn't always trigger preferredLayoutAttributesFitting

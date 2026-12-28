@@ -1011,6 +1011,8 @@ struct MessageActionBar: View {
     var showsQuote = false
     var showsRetry = false
     var showsShare = false
+    var showsFavorite = false
+    var isFavorited = false
     var showsEdit = false
     var showsAppend = false
     var onSpeak: (() -> Void)?
@@ -1018,6 +1020,7 @@ struct MessageActionBar: View {
     var onQuote: (() -> Void)?
     var onRetry: (() -> Void)?
     var onShare: (() -> Void)?
+    var onFavorite: (() -> Void)?
     var onEdit: (() -> Void)?
     var onAppend: (() -> Void)?
 
@@ -1032,6 +1035,9 @@ struct MessageActionBar: View {
             if showsSpeak, let onSpeak { iconButton("speaker.wave.2", "朗读", onSpeak) }
             if showsCopy, let onCopy { iconButton("doc.on.doc", "复制", onCopy) }
             if showsQuote, let onQuote { iconButton("quote.bubble", "引用", onQuote) }
+            if showsFavorite, let onFavorite {
+                iconButton(isFavorited ? "star.fill" : "star", isFavorited ? "取消收藏" : "收藏", onFavorite)
+            }
             if showsRetry, let onRetry { iconButton("arrow.clockwise", "重新生成", onRetry) }
             if showsShare, let onShare { iconButton("square.and.arrow.up", "分享", onShare) }
             if showsEdit, let onEdit { iconButton("pencil", "编辑", onEdit) }

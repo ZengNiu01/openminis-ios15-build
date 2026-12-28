@@ -1,0 +1,64 @@
+"""消息级收藏（A）与 Safari 兜底（仅浏览器不可用的设备生效）。"""
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[4]
+IOS = ROOT / 'src/ios'
+SCHEMA = (IOS / 'Agent/Chat/ChatStore+Schema.swift').read_text(encoding='utf-8')
+QUERIES = (IOS / 'Agent/Chat/ChatStore+SessionQueries.swift').read_text(encoding='utf-8')
+VM = (IOS / 'Agent/Chat/AIChatViewModel.swift').read_text(encoding='utf-8')
+EDIT = (IOS / 'Agent/Chat/AIChatViewModel+EditMessage.swift').read_text(encoding='utf-8')
+FOOTER = (IOS / 'Agent/MessageList/CollectionViewMessageListV3/Cells/BridgedAssistantFooterV3.swift').read_text(encoding='utf-8')
+WEBVIEW = (IOS / 'Agent/BrowserUse/BrowserWebView.swift').read_text(encoding='utf-8')
+SHEET = (IOS / 'Agent/BrowserUse/BrowserSheetView.swift').read_text(encoding='utf-8')
+
+
+class MessageFavoriteTests(unittest.TestCase):
+    def test_favorites_table_exists(self):
+        self.assertIn('CREATE TABLE IF NOT EXISTS message_favorites', SCHEMA)
+        for col in ['message_id', 'session_id', 'role', 'snippet', 'created_at']:
+            self.assertIn(col, SCHEMA)
+
+    def test_store_can_set_list_and_delete(self):
+        self.assertIn('func setMessageFavorite(', QUERIES)
+        self.assertIn('func favoriteMessageIds() -> Set<String>', QUERIES)
+        self.assertIn('func favoriteMessages()', QUERIES)
+        self.assertIn('DELETE FROM message_favorites WHERE message_id = ?', QUERIES)
+
+    def test_view_model_toggles_and_persists(self):
+        self.assertIn('@Published var favoriteMessageIds: Set<String> = []', VM)
+        self.assertIn('func toggleFavorite(_ message: ChatMessage)', EDIT)
+        self.assertIn('await ChatStore.shared.setMessageFavorite(', EDIT)
+        self.assertIn('func loadFavoriteMessageIds()', EDIT)
+
+    def test_footer_has_star_button(self):
+        self.assertIn('showsFavorite: true', FOOTER)
+        self.assertIn('isFavorited: vm.isFavorited(message)', FOOTER)
+        self.assertIn('onFavorite: { vm.toggleFavorite(message) }', FOOTER)
+
+
+class SafariFallbackTests(unittest.TestCase):
+    def test_fallback_only_when_probe_fails(self):
+        self.assertIn('final class BrowserSafariFallback', WEBVIEW)
+        self.assertIn('func probeIfNeeded()', WEBVIEW)
+        self.assertIn('if !ok { self.activate() }', WEBVIEW)
+        # 探测超时也算不可用；正常设备 didFinish 后不会 activate。
+        self.assertIn('asyncAfter(deadline: .now() + 3)', WEBVIEW)
+        self.assertIn('guard !isActive, !probing else { return }', WEBVIEW)
+
+    def test_sheet_uses_safari_only_when_active(self):
+        self.assertIn('if safariFallback.isActive {', SHEET)
+        self.assertIn('SafariBrowserView(url: safariURL ?? URL(string: manager.currentURL))', SHEET)
+        self.assertIn('BrowserWebView(manager: manager)', SHEET)
+        self.assertIn('safariFallback.probeIfNeeded()', SHEET)
+
+    def test_normal_device_keeps_wkwebview(self):
+        # 未激活时仍走原来的 BrowserWebView + 错误浮层，行为不变。
+        body = SHEET[SHEET.index('if safariFallback.isActive {'):]
+        body = body[:body.index('} else {')]
+        self.assertNotIn('BrowserWebView', body)
+        self.assertIn('BrowserLoadErrorOverlay(manager: manager)', SHEET)
+
+
+if __name__ == '__main__':
+    unittest.main()

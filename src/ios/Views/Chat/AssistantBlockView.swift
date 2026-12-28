@@ -874,6 +874,8 @@ struct ChatInputAppendListener: ViewModifier {
                   let uuid = UUID(uuidString: id) else { return }
             vm.scrollToMessage.send(uuid)
         }
+        // [T-favorite] 进入会话时载入已收藏的消息 id。
+        .onAppear { vm.loadFavoriteMessageIds() }
     }
 }
 

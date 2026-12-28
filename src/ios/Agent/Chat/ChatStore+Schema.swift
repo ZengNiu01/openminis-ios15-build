@@ -213,6 +213,16 @@ extension ChatStore {
             )
         """)
         exec("CREATE INDEX IF NOT EXISTS idx_compact_markers_session ON compact_markers(session_id, created_at)")
+        // [T-favorite] 消息级收藏（方案 A）：存快照片段，原消息被删/压缩后收藏仍在。
+        exec("""
+            CREATE TABLE IF NOT EXISTS message_favorites (
+                message_id  TEXT PRIMARY KEY,
+                session_id  TEXT,
+                role        TEXT NOT NULL,
+                snippet     TEXT NOT NULL,
+                created_at  REAL NOT NULL
+            )
+        """)
         // Idempotent column migrations for compact_markers.
         addColumnIfMissing(table: "compact_markers", column: "ui_boundary_sort_order", definition: "INTEGER")
         addColumnIfMissing(table: "compact_markers", column: "boundary_message_id", definition: "TEXT")

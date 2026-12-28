@@ -322,3 +322,33 @@ extension AIChatViewModel {
         pendingAppendTarget = nil
     }
 }
+
+// MARK: - [T-favorite] 消息级收藏
+
+extension AIChatViewModel {
+    func isFavorited(_ message: ChatMessage) -> Bool {
+        favoriteMessageIds.contains(message.id.uuidString)
+    }
+
+    /// 收藏 / 取消收藏一条消息。先改内存（界面立即响应），再落库。
+    func toggleFavorite(_ message: ChatMessage) {
+        let id = message.id.uuidString
+        let next = !favoriteMessageIds.contains(id)
+        if next { favoriteMessageIds.insert(id) } else { favoriteMessageIds.remove(id) }
+        let body = message.role == .user ? UserMessageMarkers.body(message.content) : message.content
+        let snippet = String(body.prefix(2000))
+        let role = message.role == .user ? "user" : "assistant"
+        let sid = sessionId
+        Task {
+            await ChatStore.shared.setMessageFavorite(id, sessionId: sid, role: role,
+                                                      snippet: snippet, favorite: next)
+        }
+    }
+
+    /// 打开会话时载入收藏状态。
+    func loadFavoriteMessageIds() {
+        Task { @MainActor in
+            favoriteMessageIds = await ChatStore.shared.favoriteMessageIds()
+        }
+    }
+}
