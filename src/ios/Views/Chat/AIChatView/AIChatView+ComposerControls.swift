@@ -73,6 +73,8 @@ extension AIChatView {
         let row = HStack(spacing: 12) {
             attachmentMenuButton
             slashMenuButton
+            favoritesButton
+            photosButton
             if vm.editingMessageIndex != nil { editExitButton }
             Spacer()
             // Mutually exclusive with editExitButton: while editing a past
@@ -235,6 +237,34 @@ extension AIChatView {
                 .clipShape(Circle())
                 .overlay(Circle().stroke(ChatColors.inputIconBorder, lineWidth: 0.5))
         }
+    }
+
+    /// [T-favorite] 收藏列表面板入口。
+    private var favoritesButton: some View {
+        Button { showFavorites = true } label: {
+            Image(systemName: "star")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(ChatColors.secondaryText)
+                .frame(width: 34, height: 34)
+                .background(ChatColors.inputIconBg)
+                .clipShape(Circle())
+                .overlay(Circle().stroke(ChatColors.inputIconBorder, lineWidth: 0.5))
+        }
+        .accessibilityLabel("收藏")
+    }
+
+    /// 从相册直接选照片 / 视频作为附件。
+    private var photosButton: some View {
+        Button { showPhotoPicker = true } label: {
+            Image(systemName: "photo.on.rectangle")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(ChatColors.secondaryText)
+                .frame(width: 34, height: 34)
+                .background(ChatColors.inputIconBg)
+                .clipShape(Circle())
+                .overlay(Circle().stroke(ChatColors.inputIconBorder, lineWidth: 0.5))
+        }
+        .accessibilityLabel("从相册选择")
     }
 
     /// "Exit Edit Mode" capsule shown while editing a past message.

@@ -37,6 +37,21 @@ class MessageFavoriteTests(unittest.TestCase):
         self.assertIn('showsFavorite: true', (IOS / 'Views/Chat/ChatMessageViews.swift').read_text(encoding='utf-8'))
         self.assertIn('.chatFavoriteMessageRequested', (IOS / 'Views/Chat/AssistantBlockView.swift').read_text(encoding='utf-8'))
 
+    def test_favorites_panel_and_composer_buttons(self):
+        comp = (IOS / 'Views/Chat/AIChatView/AIChatView+ComposerControls.swift').read_text(encoding='utf-8')
+        chat = (IOS / 'Views/Chat/AIChatView/AIChatView.swift').read_text(encoding='utf-8')
+        self.assertIn('private var favoritesButton: some View', comp)
+        self.assertIn('private var photosButton: some View', comp)
+        self.assertIn('Button { showFavorites = true }', comp)
+        self.assertIn('Button { showPhotoPicker = true }', comp)
+        self.assertIn('favoritesButton\n            photosButton', comp)
+        self.assertIn('@State var showFavorites = false', chat)
+        self.assertIn('.sheet(isPresented: $showFavorites) { FavoritesListView() }', chat)
+        views = (IOS / 'Views/Chat/ChatMessageViews.swift').read_text(encoding='utf-8')
+        self.assertIn('struct FavoritesListView: View', views)
+        self.assertIn('ChatStore.shared.favoriteMessages()', views)
+        self.assertIn('.scrollToMessageRequested', views)
+
     def test_footer_has_star_button(self):
         self.assertIn('showsFavorite: true', FOOTER)
         self.assertIn('isFavorited: message.isFavorite', FOOTER)

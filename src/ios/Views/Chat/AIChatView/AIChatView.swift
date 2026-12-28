@@ -396,6 +396,8 @@ struct AIChatView: View {
     @State private var isDropTargeted = false
     @State var showCamera = false
     @State var showPhotoPicker = false
+    /// [T-favorite] 收藏列表面板。
+    @State var showFavorites = false
     @State var showDocumentPicker = false
     @State var showMoveToSheet = false
     @State var showClearChatConfirm = false
@@ -1449,6 +1451,8 @@ struct AIChatView: View {
         }
         .minisPhotosPicker(isPresented: $showPhotoPicker, selection: $selectedPhotoItems,
                       maxSelectionCount: 50, matching: .any(of: [.images, .videos]))
+        // [T-favorite] 收藏列表面板（点条目跳回原消息）。
+        .sheet(isPresented: $showFavorites) { FavoritesListView() }
         .onChange(of: selectedPhotoItems) { items in
             guard !items.isEmpty else { return }
             // [T-ios-photo-pick-placeholder] 1) Insert a loading placeholder chip

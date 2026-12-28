@@ -1104,3 +1104,77 @@ struct UserQuoteCard: View {
         .disabled(quote.messageId.isEmpty)
     }
 }
+
+
+// MARK: - [T-favorite] 收藏列表面板
+
+/// 收藏的消息列表：点一条 → 切到对应会话并跳回那条消息。
+struct FavoritesListView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var items: [(messageId: String, sessionId: String?, role: String, snippet: String, createdAt: Date)] = []
+    @State private var loaded = false
+
+    var body: some View {
+        MinisNavigationStack {
+            Group {
+                if !loaded {
+                    ProgressView()
+                } else if items.isEmpty {
+                    Text("还没有收藏的消息")
+                        .font(.system(size: 14))
+                        .foregroundStyle(ChatColors.secondaryText)
+                } else {
+                    List(items, id: \.messageId) { item in
+                        Button { open(item) } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack(spacing: 6) {
+                                    Image(systemName: item.role == "user" ? "person.fill" : "sparkles")
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(ChatColors.secondaryText)
+                                    Text(item.role == "user" ? "用户" : "助手")
+                                        .font(.system(size: 11, weight: .semibold))
+                                        .foregroundStyle(ChatColors.secondaryText)
+                                    Spacer()
+                                    Text(MessageTimestamp.string(for: item.createdAt))
+                                        .font(.system(size: 10.5))
+                                        .foregroundStyle(ChatColors.tertiaryText)
+                                }
+                                Text(item.snippet)
+                                    .font(.system(size: 13))
+                                    .foregroundStyle(ChatColors.primaryText)
+                                    .lineLimit(3)
+                            }
+                            .padding(.vertical, 2)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .navigationTitle("收藏")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("完成") { dismiss() }
+                }
+            }
+        }
+        .task {
+            items = await ChatStore.shared.favoriteMessages()
+            loaded = true
+        }
+    }
+
+    private func open(_ item: (messageId: String, sessionId: String?, role: String, snippet: String, createdAt: Date)) {
+        dismiss()
+        guard let sid = item.sessionId else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            NotificationCenter.default.post(name: .openSessionFromIntent, object: nil,
+                                            userInfo: ["sessionId": sid])
+            // 等会话加载完再滚动到那条消息。
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                NotificationCenter.default.post(name: .scrollToMessageRequested, object: nil,
+                                                userInfo: ["messageId": item.messageId])
+            }
+        }
+    }
+}
