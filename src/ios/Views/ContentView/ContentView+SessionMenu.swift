@@ -94,6 +94,12 @@ extension ContentView {
                     await ChatStore.shared.toggleSessionPin(sid)
                     refreshSessionList()
                 }
+            // [T-favorite] 会话级收藏。
+            case .toggleFavorite(let sid):
+                Task { @MainActor in
+                    await ChatStore.shared.toggleSessionFavorite(sid)
+                    refreshSessionList()
+                }
             case .exportJSON(let sid):
                 exportSessions(ids: [sid], format: .json)
             case .exportText(let sid):

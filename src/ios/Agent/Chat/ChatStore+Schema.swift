@@ -125,6 +125,9 @@ extension ChatStore {
         // simply ignores them.
         addColumnIfMissing(table: "sessions", column: "preview_text", definition: "TEXT")
         addColumnIfMissing(table: "sessions", column: "preview_sort_order", definition: "INTEGER")
+        // [T-favorite] 会话级收藏（方案 B）：整条会话加星，侧边栏单列一组。
+        // 只在本机生效，不进 iCloud 同步（和 preview_text 一样是设备本地状态）。
+        addColumnIfMissing(table: "sessions", column: "is_favorite", definition: "INTEGER NOT NULL DEFAULT 0")
         // Folder pinning (mirrors sessions.pinned_at). Also present in the
         // CREATE TABLE DDL above — per the add-column wipe trap, a new column
         // must exist in BOTH the initial DDL and the idempotent migration.

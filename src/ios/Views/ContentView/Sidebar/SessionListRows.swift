@@ -92,7 +92,7 @@ struct SessionStackRow: View {
         .contextMenu {
             // [T-ios-crash-contextmenu-uaf] Value-only menu view, no closure captures.
             SessionContextMenu(
-                key: MenuKey(sid: session.id, pinned: session.isPinned, title: session.title, filed: session.isFiled),
+                key: MenuKey(sid: session.id, pinned: session.isPinned, title: session.title, filed: session.isFiled, favorited: session.isFavorite),
                 actions: menuActions
             )
             .equatable()
@@ -143,7 +143,7 @@ struct SessionSplitRow: View {
         .contextMenu {
             if let menuSid {
                 SessionContextMenu(
-                    key: MenuKey(sid: menuSid, pinned: session.isPinned, title: session.title, filed: session.isFiled),
+                    key: MenuKey(sid: menuSid, pinned: session.isPinned, title: session.title, filed: session.isFiled, favorited: session.isFavorite),
                     actions: menuActions
                 )
                 .equatable()

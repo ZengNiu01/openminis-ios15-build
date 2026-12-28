@@ -51,6 +51,8 @@ enum SessionMenuAction {
     /// session as the only page on the stack (see SessionStackRow).
     case open(String)
     case togglePin(String)
+    /// [T-favorite] 会话级收藏开关。
+    case toggleFavorite(String)
     case exportJSON(String)
     case exportText(String)
     case editTitle(String)

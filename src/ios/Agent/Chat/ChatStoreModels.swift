@@ -68,6 +68,8 @@ struct ChatSession: Identifiable, Codable, Hashable {
     /// The parent's `delegate_task` tool_use id that spawned this child, or
     /// nil for a child created without a tool block (scheduled, P2).
     var parentToolUseId: String?
+    /// [T-favorite] 会话级收藏（方案 B）：用户给整条会话加星，侧边栏单列一组。
+    var isFavorite: Bool = false
 
     /// Whether this session is a hidden child of another session.
     var isChild: Bool { parentSessionId != nil }
@@ -115,6 +117,7 @@ struct ChatSession: Identifiable, Codable, Hashable {
             && lhs.title == rhs.title
             && lhs.category == rhs.category
             && lhs.source == rhs.source
+            && lhs.isFavorite == rhs.isFavorite
             && lhs.lastSyncedAt == rhs.lastSyncedAt
             && lhs.remoteDeviceId == rhs.remoteDeviceId
             && lhs.remoteDeviceName == rhs.remoteDeviceName

@@ -28,6 +28,7 @@ extension ContentView {
         let calendar = Calendar.current
         let now = Date()
         var buckets: [(label: String, sessions: [ChatSession])] = []
+        var favorites: [ChatSession] = []
         var pinned: [ChatSession] = []
         var today: [ChatSession] = []
         var yesterday: [ChatSession] = []
@@ -39,6 +40,11 @@ extension ContentView {
         let monthAgo = calendar.date(byAdding: .month, value: -1, to: now) ?? now
 
         for session in list {
+            // [T-favorite] 会话级收藏：单独归到最上面的「收藏」一组。
+            if session.isFavorite {
+                favorites.append(session)
+                continue
+            }
             if session.isPinned {
                 pinned.append(session)
                 continue
@@ -63,6 +69,7 @@ extension ContentView {
             return ($0.pinnedAt ?? .distantPast) > ($1.pinnedAt ?? .distantPast)
         }
 
+        if !favorites.isEmpty { buckets.append(("收藏", favorites)) }
         if !pinned.isEmpty    { buckets.append(("Pinned", pinned)) }
         if !today.isEmpty     { buckets.append(("Today", today)) }
         if !yesterday.isEmpty { buckets.append(("Yesterday", yesterday)) }

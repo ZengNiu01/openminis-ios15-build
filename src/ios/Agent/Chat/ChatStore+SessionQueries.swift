@@ -417,7 +417,7 @@ extension ChatStore {
     }
 
     func getSession(_ id: String) -> ChatSession? {
-        let sql = "SELECT id, title, model_id, created_at, updated_at, category, source, pinned_at, folder_id, parent_session_id, parent_tool_use_id FROM sessions WHERE id = ?"
+        let sql = "SELECT id, title, model_id, created_at, updated_at, category, source, pinned_at, folder_id, parent_session_id, parent_tool_use_id, is_favorite FROM sessions WHERE id = ?"
         var stmt: OpaquePointer?
         var session: ChatSession?
 
@@ -443,6 +443,7 @@ extension ChatStore {
                 )
                 session?.parentSessionId = parentSessionId
                 session?.parentToolUseId = parentToolUseId
+                session?.isFavorite = sqlite3_column_int(stmt, 11) != 0
             }
         }
         sqlite3_finalize(stmt)
@@ -517,5 +518,33 @@ extension ChatStore {
         sqlite3_finalize(stmt)
         markDirty(recordType: "Session", recordId: id)
         return newPinned
+    }
+
+    /// [T-favorite] 会话级收藏（方案 B）：整条会话加星，侧边栏单列一组。
+    /// 只写本地列，不进 iCloud 同步（设备本地状态）。
+    @discardableResult
+    func toggleSessionFavorite(_ id: String) -> Bool {
+        invalidateSessionListCache()
+        var current = false
+        let checkSql = "SELECT is_favorite FROM sessions WHERE id = ?"
+        var checkStmt: OpaquePointer?
+        if sqlite3_prepare_v2(db, checkSql, -1, &checkStmt, nil) == SQLITE_OK {
+            sqlite3_bind_text(checkStmt, 1, (id as NSString).utf8String, -1, nil)
+            if sqlite3_step(checkStmt) == SQLITE_ROW {
+                current = sqlite3_column_int(checkStmt, 0) != 0
+            }
+        }
+        sqlite3_finalize(checkStmt)
+
+        let next = !current
+        let sql = "UPDATE sessions SET is_favorite = ? WHERE id = ?"
+        var stmt: OpaquePointer?
+        if sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK {
+            sqlite3_bind_int(stmt, 1, next ? 1 : 0)
+            sqlite3_bind_text(stmt, 2, (id as NSString).utf8String, -1, nil)
+            sqlite3_step(stmt)
+        }
+        sqlite3_finalize(stmt)
+        return next
     }
 }

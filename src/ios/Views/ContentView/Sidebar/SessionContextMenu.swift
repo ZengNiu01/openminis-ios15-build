@@ -46,6 +46,13 @@ struct SessionContextMenu: View, Equatable {
             Label(LocalizedStringKey(key.pinned ? "Unpin" : "Pin"),
                   systemImage: key.pinned ? "pin.slash" : "pin")
         }
+        // [T-favorite] 会话级收藏开关。
+        Button {
+            actions.send(.toggleFavorite(key.sid))
+        } label: {
+            Label(key.favorited ? "取消收藏" : "收藏",
+                  systemImage: key.favorited ? "star.slash" : "star")
+        }
         Menu {
             Button {
                 actions.send(.exportJSON(key.sid))
@@ -166,4 +173,6 @@ struct MenuKey: Equatable {
     /// keeping this a pure value type — see the type comment above about the
     /// use-after-free that closures/reference captures caused here.
     let filed: Bool
+    /// [T-favorite] 会话是否已收藏，决定菜单显示「收藏」还是「取消收藏」。
+    let favorited: Bool
 }
