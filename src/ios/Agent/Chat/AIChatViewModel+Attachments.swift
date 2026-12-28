@@ -675,8 +675,9 @@ extension AIChatViewModel {
 
     private static func attachmentKind(for url: URL) -> InputAttachment.Kind {
         let ext = url.pathExtension.lowercased()
-        if ["jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "bmp", "tiff"].contains(ext) { return .image }
-        if ["mp4", "mov", "m4v", "avi", "mkv"].contains(ext) { return .video }
+        // [T-file-types] 图片 / 视频判断统一走注册表。
+        if FileTypeRegistry.isImage(ext) { return .image }
+        if FileTypeRegistry.isVideo(ext) { return .video }
         return .document
     }
 

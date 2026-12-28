@@ -899,11 +899,8 @@ struct AIChatView: View {
     func presentDocumentPicker(compat: Bool = false) {
         let useCompat = compat || DocumentPickerCompatStore.enabled
         DocumentPickerPresenter.present(
-            contentTypes: [.image, .pdf, .plainText, .json, .sourceCode,
-                           .presentation, .spreadsheet, .data,
-                           // [T-file-formats] 代码 / 网页 / 音视频 / 压缩包 / 电子书 / 表格
-                           .html, .xml, .commaSeparatedText, .epub,
-                           .movie, .audio, .archive, .zip],
+            // [T-file-types] 选择器类型统一由注册表提供，加类型只改注册表。
+            contentTypes: FileTypeRegistry.pickerContentTypes,
             allowsMultipleSelection: true,
             asCopy: !useCompat,
             onPick: { urls in

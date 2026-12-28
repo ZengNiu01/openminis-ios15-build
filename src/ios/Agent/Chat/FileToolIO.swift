@@ -636,3 +636,129 @@ enum FileToolIO {
         return "First 20 lines:\n\(preview)"
     }
 }
+
+
+// MARK: - [T-file-types] 统一文件类型注册表 / 预览路由表
+
+import UniformTypeIdentifiers
+
+/// 打开文件时用哪种查看器。
+enum FilePreviewRoute {
+    case image      // 图片查看器
+    case markdown   // markdown 预览
+    case html       // 内置 HTML 预览
+    case text       // 文本 / 代码查看
+    case quickLook  // PDF / Office / 电子书等，交给 QuickLook
+    case media      // 音频 / 视频播放器
+    case archive    // 压缩包（只列目录，不解压）
+    case none       // 不预览，交给系统分享
+}
+
+/// 注册表的一行：扩展名 → 图标 → 预览方式 → 能否给模型读 → 能否交付。
+/// 选择器、图标、预览路由、`minis-open` 都只读这张表，加新类型只改这一处。
+struct FileTypeEntry {
+    let extensions: [String]
+    let utType: UTType
+    let icon: String
+    let preview: FilePreviewRoute
+    /// 模型能不能直接读内容（文本类、PDF、Office 可以，音视频和压缩包不行）。
+    let modelReadable: Bool
+    /// 能不能作为交付产物直接给用户。
+    let deliverable: Bool
+}
+
+enum FileTypeRegistry {
+    /// 唯一的类型表。顺序即选择器里的分组顺序。
+    static let entries: [FileTypeEntry] = [
+        FileTypeEntry(extensions: ["jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "bmp", "tiff"],
+                      utType: .image, icon: "photo", preview: .image,
+                      modelReadable: true, deliverable: true),
+        FileTypeEntry(extensions: ["mp4", "mov", "m4v", "avi", "mkv"],
+                      utType: .movie, icon: "film", preview: .media,
+                      modelReadable: false, deliverable: true),
+        FileTypeEntry(extensions: ["mp3", "wav", "m4a", "aac", "flac"],
+                      utType: .audio, icon: "waveform", preview: .media,
+                      modelReadable: false, deliverable: true),
+        FileTypeEntry(extensions: ["pdf"],
+                      utType: .pdf, icon: "doc.richtext", preview: .quickLook,
+                      modelReadable: true, deliverable: true),
+        FileTypeEntry(extensions: ["doc", "docx", "pages", "rtf"],
+                      utType: UTType(filenameExtension: "docx") ?? .data, icon: "doc.richtext",
+                      preview: .quickLook, modelReadable: true, deliverable: true),
+        FileTypeEntry(extensions: ["xls", "xlsx", "numbers", "csv"],
+                      utType: UTType(filenameExtension: "xlsx") ?? .spreadsheet, icon: "tablecells",
+                      preview: .quickLook, modelReadable: true, deliverable: true),
+        FileTypeEntry(extensions: ["ppt", "pptx", "key"],
+                      utType: UTType(filenameExtension: "pptx") ?? .presentation, icon: "rectangle.on.rectangle",
+                      preview: .quickLook, modelReadable: true, deliverable: true),
+        FileTypeEntry(extensions: ["md", "markdown", "mdown", "mkd"],
+                      utType: UTType(filenameExtension: "md") ?? .plainText, icon: "doc.text",
+                      preview: .markdown, modelReadable: true, deliverable: true),
+        FileTypeEntry(extensions: ["html", "htm", "xhtml"],
+                      utType: .html, icon: "chevron.left.forwardslash.chevron.right", preview: .html,
+                      modelReadable: true, deliverable: true),
+        FileTypeEntry(extensions: ["txt", "log", "json", "xml", "yaml", "yml", "toml", "ini", "conf",
+                                   "cfg", "sh", "bash", "zsh", "py", "rb", "js", "mjs", "cjs", "ts",
+                                   "tsx", "jsx", "swift", "c", "cc", "cpp", "cxx", "h", "hh", "hpp",
+                                   "m", "mm", "go", "rs", "java", "kt", "kts", "css", "scss", "less",
+                                   "vue", "svelte", "dart", "php", "pl", "lua", "r", "sql", "tsv",
+                                   "env", "patch", "diff"],
+                      utType: .plainText, icon: "doc.text", preview: .text,
+                      modelReadable: true, deliverable: true),
+        FileTypeEntry(extensions: ["epub"],
+                      utType: UTType(filenameExtension: "epub") ?? .data, icon: "book",
+                      preview: .quickLook, modelReadable: true, deliverable: true),
+        FileTypeEntry(extensions: ["zip", "tar", "gz", "tgz", "7z", "rar", "xz", "txz", "bz2"],
+                      utType: .archive, icon: "doc.zipper", preview: .archive,
+                      modelReadable: true, deliverable: true),
+    ]
+
+    /// 没有扩展名但确定是文本的文件名。
+    private static let textFileNames: Set<String> = [
+        "dockerfile", "makefile", "readme", "license", "licence", "changelog",
+        "authors", "copying", "notice", "todo",
+    ]
+
+    static func entry(forExtension ext: String) -> FileTypeEntry? {
+        let lower = ext.lowercased()
+        return entries.first { $0.extensions.contains(lower) }
+    }
+
+    /// [T-file-types] 预览路由：扩展名 → 用哪个查看器。
+    static func previewRoute(for url: URL) -> FilePreviewRoute {
+        let ext = url.pathExtension.lowercased()
+        if let entry = entry(forExtension: ext) { return entry.preview }
+        if ext.isEmpty, textFileNames.contains(url.lastPathComponent.lowercased()) { return .text }
+        return .quickLook
+    }
+
+    /// [T-file-types] 附件图标：唯一来源，替代各处硬编码的扩展名判断。
+    static func icon(forFileName name: String) -> String {
+        let ext = (name as NSString).pathExtension.lowercased()
+        return entry(forExtension: ext)?.icon ?? "doc.fill"
+    }
+
+    static func isImage(_ ext: String) -> Bool {
+        entry(forExtension: ext)?.preview == .image
+    }
+
+    static func isVideo(_ ext: String) -> Bool {
+        guard let entry = entry(forExtension: ext) else { return false }
+        return entry.preview == .media && entry.utType == .movie
+    }
+
+    /// [T-file-types] 选择器接受的全部类型（去重，保持注册表顺序）。
+    static var pickerContentTypes: [UTType] {
+        var seen = Set<String>()
+        var out: [UTType] = []
+        for entry in entries where seen.insert(entry.utType.identifier).inserted {
+            out.append(entry.utType)
+        }
+        return out
+    }
+
+    /// 模型能直接读的扩展名，拼进系统提示。
+    static var modelReadableExtensions: [String] {
+        entries.filter(\.modelReadable).flatMap(\.extensions)
+    }
+}

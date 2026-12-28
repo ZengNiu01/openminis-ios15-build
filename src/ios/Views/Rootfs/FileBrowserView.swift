@@ -381,32 +381,14 @@ private enum RichPreviewKind {
 private func richPreviewKind(for item: FileItem) -> RichPreviewKind {
     if item.isDirectory { return .info }
     let url = item.isSymlink ? item.url.resolvingSymlinksInPath() : item.url
-    let ext = url.pathExtension.lowercased()
-    switch ext {
-    case "md", "markdown", "mdown", "mkd":
-        return .markdown
-    case "html", "htm", "xhtml":
-        return .html
-    case "txt", "log", "json", "xml", "yaml", "yml", "toml", "ini", "conf", "cfg",
-         "sh", "bash", "zsh", "fish", "py", "rb", "js", "mjs", "cjs", "ts", "tsx",
-         "jsx", "swift", "c", "cc", "cpp", "cxx", "h", "hh", "hpp", "m", "mm",
-         "go", "rs", "java", "kt", "kts", "gradle", "groovy", "scala", "clj",
-         "php", "pl", "lua", "r", "sql", "css", "scss", "less", "vue", "svelte",
-         "dart", "ex", "exs", "erl", "hs", "ml", "fs", "fsx", "csv", "tsv",
-         "env", "dockerfile", "makefile", "mk", "cmake", "patch", "diff":
-        return .text
-    default:
-        // Files with no extension often are text (Dockerfile, Makefile, README, LICENSE).
-        if ext.isEmpty {
-            let name = url.lastPathComponent.lowercased()
-            if ["dockerfile", "makefile", "readme", "license", "licence",
-                "changelog", "authors", "copying", "notice", "todo"].contains(name) {
-                return .text
-            }
-        }
-        if QLPreviewController.canPreview(url as NSURL) {
-            return .quickLook
-        }
+    // [T-file-types] 预览路由统一走 FileTypeRegistry，不再各处硬编码扩展名。
+    switch FileTypeRegistry.previewRoute(for: url) {
+    case .markdown: return .markdown
+    case .html: return .html
+    case .text: return .text
+    case .image, .media, .archive, .quickLook:
+        return QLPreviewController.canPreview(url as NSURL) ? .quickLook : .info
+    case .none:
         return .info
     }
 }
