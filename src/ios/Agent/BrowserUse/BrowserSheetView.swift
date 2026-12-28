@@ -119,7 +119,7 @@ struct BrowserSheetView: View {
                     BrowserDownloadBanner(manager: manager)
                 }
 
-                if !isFullscreen && !safariFallback.isActive {
+                if !isFullscreen {
                     // Separator
                     Divider()
 
