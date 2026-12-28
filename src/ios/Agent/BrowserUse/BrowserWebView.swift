@@ -96,9 +96,16 @@ final class BrowserSafariFallback: ObservableObject {
                 self.probing = false
                 self.probeView = nil
                 self.probeDelegate = nil
-                self.activate()
+                // 超时不算不可用：既没成功回调也没失败回调，多半是探测本身不具代表性。
             }
         }
+    }
+
+    /// [T-browser-safari-fallback] 真实导航成功过 → WKWebView 可用，清掉兜底标记。
+    func noteRealNavigationSucceeded() {
+        guard isActive else { return }
+        isActive = false
+        UserDefaults.standard.removeObject(forKey: Self.defaultsKey)
     }
 
     func activate() {

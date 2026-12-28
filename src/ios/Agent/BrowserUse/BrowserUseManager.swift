@@ -2595,6 +2595,7 @@ extension BrowserUseManager: WKNavigationDelegate {
     }
 
     nonisolated func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        Task { @MainActor in BrowserSafariFallback.shared.noteRealNavigationSucceeded() }
         Task { @MainActor in
             guard webView === self.webView else { return }
             self.isLoading = false
