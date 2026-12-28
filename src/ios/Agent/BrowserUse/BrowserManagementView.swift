@@ -35,6 +35,7 @@ struct BrowserManagementView: View {
             viewportSection
             cookiesSection
             domainListSection
+            fallbackSection
         }
         .searchable(text: $searchText, prompt: "Filter by domain")
         .navigationTitle("Browser Settings")
@@ -53,6 +54,26 @@ struct BrowserManagementView: View {
         }
         .task {
             await loadCookies()
+        }
+    }
+
+    // MARK: - [T-browser-safari-fallback] Safari 兜底
+
+    private var fallbackSection: some View {
+        Section {
+            HStack {
+                Text("当前浏览器")
+                Spacer()
+                Text(BrowserSafariFallback.shared.isActive ? "Safari 兜底" : "内置 WKWebView")
+                    .foregroundStyle(.secondary)
+            }
+            Button(role: .destructive) {
+                BrowserSafariFallback.shared.reset()
+            } label: {
+                Text("重置浏览器兜底")
+            }
+        } footer: {
+            Text("内置浏览器不可用时（如越狱设备）会自动切到 Safari 兜底。重置后下次打开浏览器会重新探测一次。")
         }
     }
 
