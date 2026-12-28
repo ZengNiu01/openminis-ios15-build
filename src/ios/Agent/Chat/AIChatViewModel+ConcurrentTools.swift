@@ -1071,6 +1071,15 @@ extension AIChatViewModel {
                 }
             }
 
+        // [T-web-fetch] 只读抓取：浏览器不可用的设备上也能让模型读网页。
+        case "web_fetch":
+            let fetched = await Self.performWebFetch(from: argsJson)
+            if msgIdx < messages.count, blockIdx < messages[msgIdx].blocks.count {
+                messages[msgIdx].blocks[blockIdx].content = fetched.output
+            }
+            toolOutput = fetched.output
+            toolSuccess = fetched.success
+
         case "memory_write":
             let memResult = executeMemoryWrite(from: argsJson)
             if msgIdx < messages.count, blockIdx < messages[msgIdx].blocks.count {
@@ -1545,3 +1554,65 @@ enum BatchToolOrder {
     }
 }
 // END BatchToolOrder
+
+
+// MARK: - [T-web-fetch] 只读抓取
+
+extension AIChatViewModel {
+    /// URLSession 取网页 → 去脚本样式 → 标签转文本。不能交互，也不需要 WKWebView。
+    static func performWebFetch(from argsJson: String) async -> (output: String, success: Bool) {
+        guard let data = argsJson.data(using: .utf8),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let raw = obj["url"] as? String, !raw.isEmpty else {
+            return ("web_fetch: 缺少 url 参数", false)
+        }
+        var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !s.contains("://") { s = "https://" + s }
+        guard let url = URL(string: s) else { return ("web_fetch: 无效的网址 \(raw)", false) }
+
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 20
+        request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", forHTTPHeaderField: "User-Agent")
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            let http = response as? HTTPURLResponse
+            let status = http?.statusCode ?? 0
+            let body = String(data: data.prefix(400_000), encoding: .utf8)
+                ?? String(data: data.prefix(400_000), encoding: .isoLatin1)
+            guard let body else { return ("web_fetch: 响应无法解码", false) }
+            let contentType = http?.value(forHTTPHeaderField: "Content-Type")?.lowercased() ?? ""
+            let isHTML = contentType.contains("html") || body.looksLikeHTML
+            let text = isHTML ? htmlToText(body) : body
+            let limit = 20_000
+            let clipped = text.count > limit ? String(text.prefix(limit)) + "\n…（已截断）" : text
+            return ("HTTP \(status) · \(url.absoluteString)\n\n\(clipped)", (200..<400).contains(status))
+        } catch {
+            return ("web_fetch 失败：\(error.localizedDescription)", false)
+        }
+    }
+
+    /// 粗粒度 HTML → 文本：去脚本/样式，块级标签换行，其余标签替换为空格。
+    static func htmlToText(_ html: String) -> String {
+        var s = html
+        for tag in ["script", "style", "noscript", "svg"] {
+            s = s.replacingOccurrences(of: "(?is)<\(tag)[^>]*>.*?</\(tag)>", with: " ", options: .regularExpression)
+        }
+        s = s.replacingOccurrences(of: "(?is)<br\\s*/?>", with: "\n", options: .regularExpression)
+        s = s.replacingOccurrences(of: "(?is)</(p|div|li|h[1-6]|tr|section|article)>", with: "\n", options: .regularExpression)
+        s = s.replacingOccurrences(of: "(?is)<[^>]+>", with: " ", options: .regularExpression)
+        for (entity, char) in [("&nbsp;", " "), ("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"),
+                               ("&quot;", "\""), ("&#39;", "'")] {
+            s = s.replacingOccurrences(of: entity, with: char)
+        }
+        s = s.replacingOccurrences(of: "[ \\t]+", with: " ", options: .regularExpression)
+        s = s.replacingOccurrences(of: "\\n{3,}", with: "\n\n", options: .regularExpression)
+        return s.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+private extension String {
+    var looksLikeHTML: Bool {
+        let head = prefix(512).lowercased()
+        return head.contains("<html") || head.contains("<!doctype html")
+    }
+}

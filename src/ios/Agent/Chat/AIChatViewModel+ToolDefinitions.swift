@@ -133,6 +133,17 @@ extension AIChatViewModel {
         ]
 
         if includeMemoryTools {
+            // [T-web-fetch] 只读抓取：浏览器不可用的设备上也能让模型读网页。
+            tools.append(AgentToolDefinition(
+                name: "web_fetch",
+                description: "Read-only web page fetch. Downloads a URL with URLSession and returns its text (HTML is stripped to readable text). Works even when the in-app browser cannot render. It cannot click, run page JavaScript or fill forms — use browser_use for interaction when it is available.",
+                parameters: [
+                    "tool_title": AgentToolParam(type: .string, description: "A concise 5-10 word summary of what this tool call does, shown to the user (e.g. 'Fetch example.com homepage'). Use the same language as the user."),
+                    "url": AgentToolParam(type: .string, description: "http(s) URL to fetch."),
+                ],
+                required: ["tool_title", "url"],
+                propertyOrdering: ["tool_title", "url"]
+            ))
             tools.append(AgentToolDefinition(
                 name: "memory_write",
                 description: "Write a memory entry to today's daily log (YYYY-MM-DD.md). Memories persist across all sessions. Each entry is prepended with a timestamp. Save: user preferences, recurring patterns, key facts, project conventions, reusable knowledge. Avoid saving passwords, API keys, tokens, or secrets unless the user explicitly confirms after being warned. Keep entries concise and general-purpose. GLOBAL.md is read-only (user-maintained via Settings).",
