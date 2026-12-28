@@ -1,0 +1,70 @@
+name: Minis iOS 15 DEB
+
+on:
+  push:
+    branches: [minis-1.15.67]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 120
+    env:
+      CLOUD_BOOTSTRAP: roothide
+      CLOUD_MINIMUM_IOS: "15.0"
+      CLOUD_PACKAGE_VERSION: "1.15.92"
+      MINIS_ENGINE_CACHE: cloud-output/engine-cache
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app
+          xcodebuild -version
+          xcrun swiftc --version
+
+      - name: Install build tools
+        run: |
+          set -euo pipefail
+          brew install dpkg ldid zstd ripgrep meson ninja go pkg-config llvm lld libarchive
+          for t in dpkg-deb ldid zstd rg meson ninja go pkg-config; do
+            command -v "$t" >/dev/null || { echo "missing $t"; exit 1; }
+          done
+
+      - name: Provision Metal toolchain
+        run: |
+          set -euo pipefail
+          sudo xcodebuild -runFirstLaunch || true
+          if ! xcrun --sdk iphoneos metal --version; then
+            xcodebuild -downloadComponent MetalToolchain || true
+          fi
+          xcrun --sdk iphoneos metal --version
+
+      - name: Restore engine cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            cloud-output/engine-cache
+            cloud-output/work/app-derived/CompilationCache.noindex
+            cloud-output/work/swift-runtime-arm64
+            cloud-output/work/vad-cache
+            cloud-output/work/native-stamp
+            cloud-output/work/source/deps/libs
+            cloud-output/work/source/deps/frameworks
+            cloud-output/work/source/deps/include
+          key: minis-engine-${{ hashFiles('scripts/cloud-build.sh', 'scripts/cloud-native.sh') }}
+
+      - name: Build Minis and package the DEB
+        run: bash scripts/cloud-build.sh
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: minis-deb
+          path: |
+            cloud-output/packages/*.deb
+            cloud-output/logs/**
+            cloud-output/evidence/**
