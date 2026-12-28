@@ -503,11 +503,15 @@ private struct AttachmentChip: View {
     private var fileIconName: String {
         let ext = attachment.cacheURL.pathExtension.lowercased()
         if ["pdf", "doc", "docx", "pages"].contains(ext) { return "doc.richtext" }
+        if ["xls", "xlsx", "numbers"].contains(ext) { return "tablecells" }
+        if ["ppt", "pptx", "key"].contains(ext) { return "rectangle.on.rectangle" }
         if ["txt", "log", "csv"].contains(ext) { return "doc.text" }
         if ["md", "markdown"].contains(ext) { return "doc.text" }
-        if ["mp4", "mov", "avi", "mkv"].contains(ext) { return "film" }
-        if ["mp3", "wav", "m4a", "aac"].contains(ext) { return "waveform" }
-        if ["zip", "tar", "gz", "7z"].contains(ext) { return "doc.zipper" }
+        if ["html", "htm", "xml", "json", "js", "ts", "css", "py", "swift"].contains(ext) { return "chevron.left.forwardslash.chevron.right" }
+        if ["epub"].contains(ext) { return "book" }
+        if ["mp4", "mov", "avi", "mkv", "m4v"].contains(ext) { return "film" }
+        if ["mp3", "wav", "m4a", "aac", "flac"].contains(ext) { return "waveform" }
+        if ["zip", "tar", "gz", "7z", "rar", "xz"].contains(ext) { return "doc.zipper" }
         return "doc.fill"
     }
 }
@@ -960,11 +964,15 @@ struct UserAttachmentList: View {
     private func fileIconName(for fileName: String) -> String {
         let ext = (fileName as NSString).pathExtension.lowercased()
         if ["pdf", "doc", "docx", "pages"].contains(ext) { return "doc.richtext" }
+        if ["xls", "xlsx", "numbers"].contains(ext) { return "tablecells" }
+        if ["ppt", "pptx", "key"].contains(ext) { return "rectangle.on.rectangle" }
         if ["txt", "log", "csv"].contains(ext) { return "doc.text" }
         if ["md", "markdown"].contains(ext) { return "doc.text" }
-        if ["mp4", "mov", "avi", "mkv"].contains(ext) { return "film" }
-        if ["mp3", "wav", "m4a", "aac"].contains(ext) { return "waveform" }
-        if ["zip", "tar", "gz", "7z"].contains(ext) { return "doc.zipper" }
+        if ["html", "htm", "xml", "json", "js", "ts", "css", "py", "swift"].contains(ext) { return "chevron.left.forwardslash.chevron.right" }
+        if ["epub"].contains(ext) { return "book" }
+        if ["mp4", "mov", "avi", "mkv", "m4v"].contains(ext) { return "film" }
+        if ["mp3", "wav", "m4a", "aac", "flac"].contains(ext) { return "waveform" }
+        if ["zip", "tar", "gz", "7z", "rar", "xz"].contains(ext) { return "doc.zipper" }
         return "doc.fill"
     }
 }
