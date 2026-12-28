@@ -209,7 +209,9 @@ struct ChatSendButton: View {
                         .font(.system(size: 34))
                         .foregroundStyle(canSend ? ChatColors.sendButton : ChatColors.sendButtonDisabled)
                 }
-                .accessibilityLabel(Text("Send", comment: "VoiceOver label for the send button"))
+                .accessibilityLabel(vm.pendingAppendTarget != nil
+                    ? Text("Append and send", comment: "VoiceOver label for the send button while appending to the previous instruction")
+                    : Text("Send", comment: "VoiceOver label for the send button"))
             }
         }
         // [T-stop-confirm] Close the confirmation when what it would stop

@@ -1009,11 +1009,15 @@ struct MessageActionBar: View {
     var showsSpeak = false
     var showsCopy = false
     var showsQuote = false
+    var showsRetry = false
+    var showsShare = false
     var showsEdit = false
     var showsAppend = false
     var onSpeak: (() -> Void)?
     var onCopy: (() -> Void)?
     var onQuote: (() -> Void)?
+    var onRetry: (() -> Void)?
+    var onShare: (() -> Void)?
     var onEdit: (() -> Void)?
     var onAppend: (() -> Void)?
 
@@ -1028,6 +1032,8 @@ struct MessageActionBar: View {
             if showsSpeak, let onSpeak { iconButton("speaker.wave.2", "朗读", onSpeak) }
             if showsCopy, let onCopy { iconButton("doc.on.doc", "复制", onCopy) }
             if showsQuote, let onQuote { iconButton("quote.bubble", "引用", onQuote) }
+            if showsRetry, let onRetry { iconButton("arrow.clockwise", "重新生成", onRetry) }
+            if showsShare, let onShare { iconButton("square.and.arrow.up", "分享", onShare) }
             if showsEdit, let onEdit { iconButton("pencil", "编辑", onEdit) }
             if showsAppend, let onAppend { iconButton("plus.bubble", "追加", onAppend) }
         }
@@ -1053,25 +1059,36 @@ struct MessageActionBar: View {
 struct UserQuoteCard: View {
     let quote: MessageQuote
 
+    /// [T-message-footer] 点引用卡跳回被引用的那条消息（还在列表里时）。
+    private func jumpToOriginal() {
+        guard !quote.messageId.isEmpty else { return }
+        NotificationCenter.default.post(name: .scrollToMessageRequested, object: nil,
+                                        userInfo: ["messageId": quote.messageId])
+    }
+
     var body: some View {
-        HStack(alignment: .top, spacing: 6) {
-            Image(systemName: "quote.bubble")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(ChatColors.secondaryText)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("引用 · \(quote.roleLabel)")
-                    .font(.system(size: 10.5, weight: .semibold))
+        Button(action: jumpToOriginal) {
+            HStack(alignment: .top, spacing: 6) {
+                Image(systemName: "quote.bubble")
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(ChatColors.secondaryText)
-                Text(quote.snippet)
-                    .font(.system(size: 12))
-                    .foregroundStyle(ChatColors.secondaryText)
-                    .lineLimit(2)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("引用 · \(quote.roleLabel)")
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .foregroundStyle(ChatColors.secondaryText)
+                    Text(quote.snippet)
+                        .font(.system(size: 12))
+                        .foregroundStyle(ChatColors.secondaryText)
+                        .lineLimit(2)
+                }
             }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .frame(maxWidth: 260, alignment: .leading)
+            .background(ChatColors.secondaryText.opacity(0.08))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .frame(maxWidth: 260, alignment: .leading)
-        .background(ChatColors.secondaryText.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .buttonStyle(.plain)
+        .disabled(quote.messageId.isEmpty)
     }
 }

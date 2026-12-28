@@ -302,6 +302,32 @@ extension AIChatView {
     /// `AgentJobRegistry` without adding another `@StateObject` to
     /// `AIChatView` — the same reason `SessionLockGateOverlay` was split out
     /// (this body's generic depth already blew iOS 26's metadata budget once).
+    /// [T-message-footer] 引用 / 追加模式下输入框的提示文案。
+    private var composerPlaceholder: String {
+        if vm.pendingAppendTarget != nil {
+            return AppLocalized("Append to the previous instruction…")
+        }
+        if vm.pendingQuote != nil {
+            return AppLocalized("Ask about the quoted message…")
+        }
+        return AppLocalized("Message \(soulName) (@ to mention files)")
+    }
+
+    /// [T-message-footer] 引用 / 追加模式下不轮播功能提示，避免盖掉当前模式说明。
+    private var composerPlaceholderRotation: [String] {
+        if vm.pendingAppendTarget != nil || vm.pendingQuote != nil { return [] }
+        return [
+            AppLocalized("Try @ to mention files for \(soulName) to read"),
+            AppLocalized("Type / for SKILLs and quick commands"),
+            AppLocalized("Try dragging text into the chat to send it"),
+            AppLocalized("Long-press anywhere in a reply to select and copy it all"),
+            // Unlike the hints above, this one points at a Setting rather
+            // than an in-composer gesture, and so takes no soul name — the
+            // Return Key preference (Settings -> Appearance) is global.
+            AppLocalized("Minis can make the Return key send or insert a newline"),
+        ]
+    }
+
     private var sendButton: some View {
         ChatSendButton(vm: vm,
                        canSend: canSend,
@@ -393,22 +419,13 @@ extension AIChatView {
             // `%@` form ("Message %@ (@ to mention files)") as the lookup
             // key in Localizable.xcstrings, so translators get one
             // parameterized entry per locale instead of one per soul name.
-            placeholder: AppLocalized("Message \(soulName) (@ to mention files)"),
+            placeholder: composerPlaceholder,
             // [T-ios-composer-placeholder-rotation] Feature hints cycled
             // while the composer sits empty. Same parameterized-`%@` rule as
             // the default above: the soul name is interpolated INTO the
             // localized key, never concatenated onto it, so each hint stays
             // one translatable entry rather than one per soul name.
-            placeholderRotation: [
-                AppLocalized("Try @ to mention files for \(soulName) to read"),
-                AppLocalized("Type / for SKILLs and quick commands"),
-                AppLocalized("Try dragging text into the chat to send it"),
-                AppLocalized("Long-press anywhere in a reply to select and copy it all"),
-                // Unlike the hints above, this one points at a Setting rather
-                // than an in-composer gesture, and so takes no soul name — the
-                // Return Key preference (Settings -> Appearance) is global.
-                AppLocalized("Minis can make the Return key send or insert a newline"),
-            ],
+            placeholderRotation: composerPlaceholderRotation,
             // [T-ios-composer-placeholder-rotation] Rotate on the very first
             // focus too, but only when there is already a conversation to
             // apply the hints to. In an empty session the default ("Message

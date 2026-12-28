@@ -216,6 +216,14 @@ extension CollectionViewMessageListV3.Coordinator {
                 }
                 .store(in: &subscriptions)
 
+            // 2b'. [T-message-footer] 点引用卡跳回被引用的消息。
+            vm.scrollToMessage
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] id in
+                    self?.scrollToMessage(id: id)
+                }
+                .store(in: &subscriptions)
+
             // 2c. Up-button: walk back one user turn at a time. Browse action —
             // do NOT re-enable auto-scroll (leave scrollMode as-is so streaming
             // doesn't yank the user back down after they jump up).

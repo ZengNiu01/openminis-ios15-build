@@ -770,6 +770,8 @@ extension Notification.Name {
     static let chatQuoteMessageRequested = Notification.Name("chatQuoteMessageRequested")
     /// [T-message-footer] 用户消息底部「追加」按钮。userInfo["messageId"] 是追加目标。
     static let chatAppendMessageRequested = Notification.Name("chatAppendMessageRequested")
+    /// [T-message-footer] 点引用卡跳回被引用的消息。userInfo["messageId"] 是目标消息 id。
+    static let scrollToMessageRequested = Notification.Name("scrollToMessageRequested")
     /// Posted when an inline media attachment (image / video thumbnail /
     /// audio waveform) finishes async loading and its intrinsic content
     /// size changes. The collection view listens and invalidates self-sizing
@@ -865,6 +867,12 @@ struct ChatInputAppendListener: ViewModifier {
                   let msg = vm.messages.first(where: { $0.id.uuidString == id }) else { return }
             vm.beginAppend(msg)
             DispatchQueue.main.async { inputFocused = true }
+        }
+        // [T-message-footer] 点引用卡：滚到被引用的那条消息。
+        .onReceive(NotificationCenter.default.publisher(for: .scrollToMessageRequested)) { note in
+            guard let id = note.userInfo?["messageId"] as? String,
+                  let uuid = UUID(uuidString: id) else { return }
+            vm.scrollToMessage.send(uuid)
         }
     }
 }

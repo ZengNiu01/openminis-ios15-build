@@ -536,4 +536,18 @@ extension CollectionViewMessageListV3.Coordinator {
             let atTop = isAtContentTop()
             if vm.isAtFirstTurn != atTop { vm.isAtFirstTurn = atTop }
         }
+
+        /// [T-message-footer] 把列表滚到指定消息（点引用卡时用）。
+        /// 只做一次定位，不改变自动跟随状态：和搜索跳转一样，跳完就是用户在浏览。
+        func scrollToMessage(id: UUID) {
+            guard let cv = viewController?.collectionView, let ds = dataSource else { return }
+            let snapshot = ds.snapshot()
+            guard let item = snapshot.itemIdentifiers.first(where: { Self.messageId(of: $0) == id }),
+                  let idx = snapshot.indexOfItem(item) else { return }
+            if scrollMode == .autoScrolling { scrollMode = .userBrowsing }
+            clampAfterSessionLoad = false
+            lastJumpedUserId = nil
+            cv.scrollToItem(at: IndexPath(item: idx, section: 0), at: .centeredVertically, animated: true)
+            syncScrollFlags()
+        }
 }

@@ -108,3 +108,46 @@ print("ok")
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class MessageFooterFollowUpTests(unittest.TestCase):
+    COMPOSER = (IOS / 'Views/Chat/AIChatView/AIChatView+ComposerControls.swift').read_text(encoding='utf-8')
+    SEND_BTN = (IOS / 'Views/Chat/AIChatView/Composer/ChatSendButton.swift').read_text(encoding='utf-8')
+    VM = (IOS / 'Agent/Chat/AIChatViewModel.swift').read_text(encoding='utf-8')
+    SCROLL = (IOS / 'Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+Scroll.swift').read_text(encoding='utf-8')
+    BIND = (IOS / 'Agent/MessageList/CollectionViewMessageListV3/Coordinator/MessageListV3Coordinator+Bindings.swift').read_text(encoding='utf-8')
+    PROMPT = (IOS / 'Agent/Chat/AIChatViewModel+SystemPrompt.swift').read_text(encoding='utf-8')
+
+    def test_composer_placeholder_switches_by_mode(self):
+        self.assertIn('private var composerPlaceholder: String {', self.COMPOSER)
+        self.assertIn('if vm.pendingAppendTarget != nil {', self.COMPOSER)
+        self.assertIn('AppLocalized("Append to the previous instruction…")', self.COMPOSER)
+        self.assertIn('AppLocalized("Ask about the quoted message…")', self.COMPOSER)
+        self.assertIn('placeholder: composerPlaceholder,', self.COMPOSER)
+        self.assertIn('placeholderRotation: composerPlaceholderRotation,', self.COMPOSER)
+        self.assertIn('if vm.pendingAppendTarget != nil || vm.pendingQuote != nil { return [] }', self.COMPOSER)
+
+    def test_send_button_says_append_in_append_mode(self):
+        self.assertIn('vm.pendingAppendTarget != nil', self.SEND_BTN)
+        self.assertIn('Text("Append and send"', self.SEND_BTN)
+
+    def test_quote_card_jumps_to_original(self):
+        self.assertIn('let scrollToMessage = PassthroughSubject<UUID, Never>()', self.VM)
+        self.assertIn('func scrollToMessage(id: UUID)', self.SCROLL)
+        self.assertIn('vm.scrollToMessage', self.BIND)
+        self.assertIn('.scrollToMessageRequested', BLOCK_VIEW)
+        self.assertIn('Button(action: jumpToOriginal)', FOOTER)
+        self.assertIn('userInfo: ["messageId": quote.messageId]', FOOTER)
+
+    def test_assistant_footer_has_retry_and_share(self):
+        self.assertIn('showsRetry: bridge.onRetry != nil && !vm.isProcessing', BRIDGED)
+        self.assertIn('showsShare: bridge.onShareMessages != nil', BRIDGED)
+        self.assertIn('onRetry: { bridge.onRetry?() }', BRIDGED)
+        self.assertIn('onShare: { bridge.onShareMessages?() }', BRIDGED)
+        self.assertIn('iconButton("arrow.clockwise", "重新生成", onRetry)', FOOTER)
+        self.assertIn('iconButton("square.and.arrow.up", "分享", onShare)', FOOTER)
+
+    def test_system_prompt_prefers_direct_delivery(self):
+        self.assertIn('File delivery:', self.PROMPT)
+        self.assertIn('do NOT copy it into workspace/attachments first', self.PROMPT)
+        self.assertIn('Prefer the built-in previewer', self.PROMPT)

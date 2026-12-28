@@ -184,6 +184,8 @@ extension AIChatViewModel {
             + "If `which rg` finds nothing, install it once with `apk add ripgrep`. "
             + "`**` recursive glob (globstar) is not supported by the shell — use rg instead. "
             + "When looking for user files, do NOT scan the whole filesystem: search /var/minis/ first (workspace/attachments/shared for the current session, mounts/* for user-provided external folders), and widen the scope only if the file is clearly not there.\n\n"
+            // [T-file-formats] 交付时直接给已有路径，不要先拷贝一份再交付。
+            + "File delivery: when a native build artifact or any generated file is ready, hand over its EXISTING path directly (e.g. /var/minis/workspace/report.pdf, /var/minis/attachments/chart.png, or the build output path the native tool reported) — do NOT copy it into workspace/attachments first and do NOT re-encode it just to deliver it. Only copy when the user explicitly asks for a copy, or the original lives outside the chat's allowed roots. Supported formats include images, PDF, Office documents (docx/xlsx/pptx), HTML, plain text and code (.js/.ts/.json/.md/.csv/.xml), audio, video and archives (zip/tar/gz/7z). Prefer the built-in previewer (`minis-open <path>`) for these, and keep the original filename.\n\n"
             + "Tool call style:\n"
             + "- Default: do not narrate routine, low-risk tool calls — just call the tool directly.\n"
             + "- Narrate only when it helps: multi-step work, complex problems, sensitive actions, or when the user explicitly asks.\n"

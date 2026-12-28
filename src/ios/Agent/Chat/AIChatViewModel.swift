@@ -1279,6 +1279,8 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     /// first message" button — a counterpart to forceScrollToBottom that does
     /// NOT change auto-scroll mode (jumping to the top is always a browse action).
     let forceScrollToTop = PassthroughSubject<Void, Never>()
+    /// [T-message-footer] 点引用卡跳回被引用的那条消息。
+    let scrollToMessage = PassthroughSubject<UUID, Never>()
     /// Signal sent when a text block transitions from empty to non-empty content.
     /// The coordinator reconfigures the affected cell so UIHostingConfiguration
     /// re-measures its height (UIKit doesn't always trigger preferredLayoutAttributesFitting

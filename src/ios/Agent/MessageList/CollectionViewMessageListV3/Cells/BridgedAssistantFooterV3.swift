@@ -126,9 +126,13 @@ struct BridgedAssistantFooterV3: View {
                     showsSpeak: plainTextForFooterAction != nil && !vm.isProcessing,
                     showsCopy: plainTextForFooterAction != nil,
                     showsQuote: plainTextForFooterAction != nil,
+                    showsRetry: bridge.onRetry != nil && !vm.isProcessing,
+                    showsShare: bridge.onShareMessages != nil,
                     onSpeak: { if let text = plainTextForFooterAction { vm.speakText(text) } },
                     onCopy: { if let text = plainTextForFooterAction { UIPasteboard.general.string = text } },
-                    onQuote: { vm.beginQuote(message) }
+                    onQuote: { vm.beginQuote(message) },
+                    onRetry: { bridge.onRetry?() },
+                    onShare: { bridge.onShareMessages?() }
                 )
             }
         }
