@@ -1109,10 +1109,14 @@ struct UserQuoteCard: View {
 // MARK: - [T-favorite] 收藏列表面板
 
 /// 收藏的消息列表：点一条 → 切到对应会话并跳回那条消息。
+/// 左滑可以加自定义备注或删除（删除要二次确认）。
 struct FavoritesListView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var items: [(messageId: String, sessionId: String?, role: String, snippet: String, createdAt: Date)] = []
+    @State private var items: [FavoriteMessageItem] = []
     @State private var loaded = false
+    @State private var pendingDelete: FavoriteMessageItem?
+    @State private var noteTarget: FavoriteMessageItem?
+    @State private var noteDraft = ""
 
     var body: some View {
         MinisNavigationStack {
@@ -1124,29 +1128,25 @@ struct FavoritesListView: View {
                         .font(.system(size: 14))
                         .foregroundStyle(ChatColors.secondaryText)
                 } else {
-                    List(items, id: \.messageId) { item in
-                        Button { open(item) } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack(spacing: 6) {
-                                    Image(systemName: item.role == "user" ? "person.fill" : "sparkles")
-                                        .font(.system(size: 11))
-                                        .foregroundStyle(ChatColors.secondaryText)
-                                    Text(item.role == "user" ? "用户" : "助手")
-                                        .font(.system(size: 11, weight: .semibold))
-                                        .foregroundStyle(ChatColors.secondaryText)
-                                    Spacer()
-                                    Text(MessageTimestamp.string(for: item.createdAt))
-                                        .font(.system(size: 10.5))
-                                        .foregroundStyle(ChatColors.tertiaryText)
+                    List {
+                        ForEach(items) { item in
+                            Button { open(item) } label: { row(item) }
+                                .buttonStyle(.plain)
+                                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                    Button(role: .destructive) {
+                                        pendingDelete = item
+                                    } label: {
+                                        Label("删除", systemImage: "trash")
+                                    }
+                                    Button {
+                                        noteTarget = item
+                                        noteDraft = item.note ?? ""
+                                    } label: {
+                                        Label("备注", systemImage: "square.and.pencil")
+                                    }
+                                    .tint(.blue)
                                 }
-                                Text(item.snippet)
-                                    .font(.system(size: 13))
-                                    .foregroundStyle(ChatColors.primaryText)
-                                    .lineLimit(3)
-                            }
-                            .padding(.vertical, 2)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -1157,6 +1157,28 @@ struct FavoritesListView: View {
                     Button("完成") { dismiss() }
                 }
             }
+            // 备注编辑
+            .alert("自定义备注", isPresented: Binding(
+                get: { noteTarget != nil },
+                set: { if !$0 { noteTarget = nil } }
+            )) {
+                TextField("备注", text: $noteDraft)
+                Button("保存") { saveNote() }
+                Button("清除备注", role: .destructive) { clearNote() }
+                Button("取消", role: .cancel) { noteTarget = nil }
+            } message: {
+                Text("清除备注后恢复显示默认内容。")
+            }
+            // 删除二次确认
+            .alert("删除这条收藏？", isPresented: Binding(
+                get: { pendingDelete != nil },
+                set: { if !$0 { pendingDelete = nil } }
+            )) {
+                Button("取消", role: .cancel) { pendingDelete = nil }
+                Button("删除", role: .destructive) { confirmDelete() }
+            } message: {
+                Text("删除后这条消息不再出现在收藏列表里。")
+            }
         }
         .task {
             items = await ChatStore.shared.favoriteMessages()
@@ -1164,7 +1186,76 @@ struct FavoritesListView: View {
         }
     }
 
-    private func open(_ item: (messageId: String, sessionId: String?, role: String, snippet: String, createdAt: Date)) {
+    @ViewBuilder
+    private func row(_ item: FavoriteMessageItem) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Image(systemName: item.role == "user" ? "person.fill" : "sparkles")
+                    .font(.system(size: 11))
+                    .foregroundStyle(ChatColors.secondaryText)
+                Text(item.role == "user" ? "用户" : "助手")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(ChatColors.secondaryText)
+                if item.note?.isEmpty == false {
+                    Image(systemName: "pencil")
+                        .font(.system(size: 9))
+                        .foregroundStyle(ChatColors.tertiaryText)
+                }
+                Spacer()
+                Text(MessageTimestamp.string(for: item.createdAt))
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(ChatColors.tertiaryText)
+            }
+            if let note = item.note, !note.isEmpty {
+                Text(note)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(ChatColors.primaryText)
+                    .lineLimit(2)
+                Text(item.snippet)
+                    .font(.system(size: 12))
+                    .foregroundStyle(ChatColors.tertiaryText)
+                    .lineLimit(1)
+            } else {
+                Text(item.snippet)
+                    .font(.system(size: 13))
+                    .foregroundStyle(ChatColors.primaryText)
+                    .lineLimit(3)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    private func saveNote() {
+        guard let target = noteTarget else { return }
+        let trimmed = noteDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        noteTarget = nil
+        Task {
+            await ChatStore.shared.setFavoriteNote(target.messageId, note: trimmed)
+            items = await ChatStore.shared.favoriteMessages()
+        }
+    }
+
+    private func clearNote() {
+        guard let target = noteTarget else { return }
+        noteTarget = nil
+        Task {
+            await ChatStore.shared.setFavoriteNote(target.messageId, note: nil)
+            items = await ChatStore.shared.favoriteMessages()
+        }
+    }
+
+    private func confirmDelete() {
+        guard let target = pendingDelete else { return }
+        pendingDelete = nil
+        Task {
+            await ChatStore.shared.setMessageFavorite(target.messageId, sessionId: target.sessionId,
+                                                      role: target.role, snippet: target.snippet,
+                                                      favorite: false)
+            items = await ChatStore.shared.favoriteMessages()
+        }
+    }
+
+    private func open(_ item: FavoriteMessageItem) {
         dismiss()
         guard let sid = item.sessionId else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {

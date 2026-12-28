@@ -223,6 +223,8 @@ extension ChatStore {
                 created_at  REAL NOT NULL
             )
         """)
+        // [T-favorite-note] 收藏的自定义备注；NULL = 显示默认片段。
+        addColumnIfMissing(table: "message_favorites", column: "note", definition: "TEXT")
         // Idempotent column migrations for compact_markers.
         addColumnIfMissing(table: "compact_markers", column: "ui_boundary_sort_order", definition: "INTEGER")
         addColumnIfMissing(table: "compact_markers", column: "boundary_message_id", definition: "TEXT")

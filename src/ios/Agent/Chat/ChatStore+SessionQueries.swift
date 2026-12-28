@@ -598,9 +598,9 @@ extension ChatStore {
     }
 
     /// 收藏列表，最新的在前。
-    func favoriteMessages() -> [(messageId: String, sessionId: String?, role: String, snippet: String, createdAt: Date)] {
-        var out: [(messageId: String, sessionId: String?, role: String, snippet: String, createdAt: Date)] = []
-        let sql = "SELECT message_id, session_id, role, snippet, created_at FROM message_favorites ORDER BY created_at DESC"
+    func favoriteMessages() -> [FavoriteMessageItem] {
+        var out: [FavoriteMessageItem] = []
+        let sql = "SELECT message_id, session_id, role, snippet, created_at, note FROM message_favorites ORDER BY created_at DESC"
         var stmt: OpaquePointer?
         if sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK {
             while sqlite3_step(stmt) == SQLITE_ROW {
@@ -609,10 +609,41 @@ extension ChatStore {
                 let role = sqlite3_column_text(stmt, 2).map { String(cString: $0) } ?? ""
                 let snippet = sqlite3_column_text(stmt, 3).map { String(cString: $0) } ?? ""
                 let created = Date(timeIntervalSince1970: sqlite3_column_double(stmt, 4))
-                out.append((id, sid, role, snippet, created))
+                let note = sqlite3_column_text(stmt, 5).map { String(cString: $0) }
+                out.append(FavoriteMessageItem(messageId: id, sessionId: sid, role: role,
+                                               snippet: snippet, createdAt: created, note: note))
             }
         }
         sqlite3_finalize(stmt)
         return out
     }
+
+    /// [T-favorite-note] 设置 / 清除收藏的备注。传 nil 或空串即清除（恢复默认显示）。
+    func setFavoriteNote(_ messageId: String, note: String?) {
+        let trimmed = note?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let sql = "UPDATE message_favorites SET note = ? WHERE message_id = ?"
+        var stmt: OpaquePointer?
+        if sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK {
+            if trimmed.isEmpty {
+                sqlite3_bind_null(stmt, 1)
+            } else {
+                sqlite3_bind_text(stmt, 1, (trimmed as NSString).utf8String, -1, nil)
+            }
+            sqlite3_bind_text(stmt, 2, (messageId as NSString).utf8String, -1, nil)
+            sqlite3_step(stmt)
+        }
+        sqlite3_finalize(stmt)
+    }
+}
+
+/// [T-favorite] 收藏列表的一行。
+struct FavoriteMessageItem: Identifiable, Hashable {
+    let messageId: String
+    let sessionId: String?
+    let role: String
+    let snippet: String
+    let createdAt: Date
+    var note: String?
+
+    var id: String { messageId }
 }
