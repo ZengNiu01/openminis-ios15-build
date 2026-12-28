@@ -223,20 +223,19 @@ extension AIChatView {
                 return .handled
             }
             withAnimation {
-                if minisImageExtensions.contains(ext) {
-                    previewImageFile = fileURL
-                } else if minisVideoExtensions.contains(ext) {
-                    previewVideoFile = fileURL
-                } else if minisAudioExtensions.contains(ext) {
-                    previewAudioFile = fileURL
-                } else if minisMarkdownExtensions.contains(ext) {
-                    previewMarkdownFile = fileURL
-                } else if minisTextExtensions.contains(ext) {
-                    previewTextFile = fileURL
-                } else if minisHTMLExtensions.contains(ext) {
-                    previewHTMLFile = fileURL
-                } else if minisDocumentExtensions.contains(ext) {
-                    previewDocumentFile = fileURL
+                // [T-file-types] 预览路由统一走 FileTypeRegistry，和选择器、图标、根目录浏览器同一张表。
+                if let entry = FileTypeRegistry.entry(forExtension: ext) {
+                    switch entry.preview {
+                    case .image: previewImageFile = fileURL
+                    case .media:
+                        if FileTypeRegistry.isVideo(ext) { previewVideoFile = fileURL }
+                        else { previewAudioFile = fileURL }
+                    case .markdown: previewMarkdownFile = fileURL
+                    case .text: previewTextFile = fileURL
+                    case .html: previewHTMLFile = fileURL
+                    case .quickLook, .archive: previewDocumentFile = fileURL
+                    case .none: openMinisFolderOrShare(url: url, fileURL: fileURL)
+                    }
                 } else {
                     // No known extension: usually a folder (the agent wrote
                     // minis://workspace/dir), otherwise an unknown file type.
