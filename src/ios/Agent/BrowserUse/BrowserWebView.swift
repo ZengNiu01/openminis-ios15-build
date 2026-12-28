@@ -171,3 +171,47 @@ struct SafariBrowserView: UIViewControllerRepresentable {
         vc.didMove(toParent: host)
     }
 }
+
+
+// MARK: - [T-ios16-webcontent-jbroot] UIWebView 探测
+
+/// 在 WKWebView 起不来的设备（jbroot）上，验证 in-process 的 `UIWebView`
+/// 能不能加载页面并执行 JS。只做探测，不接自动化；结果写日志。
+@MainActor
+final class UIWebViewProbe: NSObject, UIWebViewDelegate {
+    static let shared = UIWebViewProbe()
+    private(set) var canRender = false
+    private(set) var canRunJS = false
+    private(set) var finished = false
+    private var view: UIWebView?
+    private var started = false
+
+    func probe(timeout: TimeInterval = 4) {
+        guard !started else { return }
+        started = true
+        let v = UIWebView(frame: CGRect(x: 0, y: 0, width: 1, height: 1))
+        view = v
+        v.delegate = self
+        v.loadHTMLString("<html><body><p id='t'>minis</p></body></html>", baseURL: nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + timeout) { [weak self] in
+            guard let self, !self.finished else { return }
+            self.finished = true
+            AppLogger(category: "UIWebViewProbe").info("[UIWebViewProbe] timeout render=false js=false")
+        }
+    }
+
+    func webViewDidFinishLoad(_ webView: UIWebView) {
+        guard !finished else { return }
+        finished = true
+        canRender = true
+        let r = webView.stringByEvaluatingJavaScript(from: "document.getElementById('t').textContent")
+        canRunJS = (r == "minis")
+        AppLogger(category: "UIWebViewProbe").info("[UIWebViewProbe] render=\(canRender) js=\(canRunJS) result=\(r ?? "nil")")
+    }
+
+    func webView(_ webView: UIWebView, didFailLoadWithError error: Error?) {
+        guard !finished else { return }
+        finished = true
+        AppLogger(category: "UIWebViewProbe").info("[UIWebViewProbe] fail \(error?.localizedDescription ?? "unknown")")
+    }
+}

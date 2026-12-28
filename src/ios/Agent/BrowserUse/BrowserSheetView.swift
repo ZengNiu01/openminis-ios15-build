@@ -274,7 +274,11 @@ struct BrowserSheetView: View {
                 manager?.recordSheetVisible()
             }
             // [T-browser-safari-fallback] 首次打开浏览器时探测一次 WKWebView 是否可用。
-            .task { safariFallback.probeIfNeeded() }
+            .task {
+                safariFallback.probeIfNeeded()
+                // [T-ios16-webcontent-jbroot] WKWebView 不可用的设备上，再验证 in-process 的 UIWebView 能否替代。
+                if safariFallback.isActive { UIWebViewProbe.shared.probe() }
+            }
         }
     }
 
