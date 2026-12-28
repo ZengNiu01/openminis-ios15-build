@@ -770,6 +770,8 @@ extension Notification.Name {
     static let chatQuoteMessageRequested = Notification.Name("chatQuoteMessageRequested")
     /// [T-message-footer] 用户消息底部「追加」按钮。userInfo["messageId"] 是追加目标。
     static let chatAppendMessageRequested = Notification.Name("chatAppendMessageRequested")
+    /// [T-favorite] 用户消息底部「收藏」星标。userInfo["messageId"] 是目标消息 id。
+    static let chatFavoriteMessageRequested = Notification.Name("chatFavoriteMessageRequested")
     /// [T-message-footer] 点引用卡跳回被引用的消息。userInfo["messageId"] 是目标消息 id。
     static let scrollToMessageRequested = Notification.Name("scrollToMessageRequested")
     /// Posted when an inline media attachment (image / video thumbnail /
@@ -873,6 +875,12 @@ struct ChatInputAppendListener: ViewModifier {
             guard let id = note.userInfo?["messageId"] as? String,
                   let uuid = UUID(uuidString: id) else { return }
             vm.scrollToMessage.send(uuid)
+        }
+        // [T-favorite] 用户消息星标：按 messageId 找到消息并切换收藏。
+        .onReceive(NotificationCenter.default.publisher(for: .chatFavoriteMessageRequested)) { note in
+            guard let id = note.userInfo?["messageId"] as? String,
+                  let msg = vm.messages.first(where: { $0.id.uuidString == id }) else { return }
+            vm.toggleFavorite(msg)
         }
         // [T-favorite] 进入会话时载入已收藏的消息 id。
         .onAppear { vm.loadFavoriteMessageIds() }

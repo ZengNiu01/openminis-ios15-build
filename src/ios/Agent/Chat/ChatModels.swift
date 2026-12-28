@@ -118,6 +118,8 @@ final class ChatMessage: Identifiable, ObservableObject {
     /// already on screen keeps its pre-completion render until some other
     /// change happens to repaint it.
     @Published var completedAt: Date?
+    /// [T-favorite] 这条消息是否已收藏（界面显示星标状态）。
+    @Published var isFavorite: Bool = false
 
     init(role: ChatMessageRole, content: String, blocks: [AssistantBlock] = [], isQueued: Bool = false) {
         self.role = role

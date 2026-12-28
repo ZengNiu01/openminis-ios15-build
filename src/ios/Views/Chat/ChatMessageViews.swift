@@ -537,9 +537,15 @@ struct ChatMessageRow: View {
                     MessageActionBar(
                         date: message.timestamp,
                         showsCopy: !userDisplayText.isEmpty,
+                        showsFavorite: true,
+                        isFavorited: message.isFavorite,
                         showsEdit: onEdit != nil,
                         showsAppend: true,
                         onCopy: { UIPasteboard.general.string = userDisplayText },
+                        onFavorite: {
+                            NotificationCenter.default.post(name: .chatFavoriteMessageRequested, object: nil,
+                                                            userInfo: ["messageId": message.id.uuidString])
+                        },
                         onEdit: onEdit,
                         onAppend: {
                             NotificationCenter.default.post(name: .chatAppendMessageRequested, object: nil,

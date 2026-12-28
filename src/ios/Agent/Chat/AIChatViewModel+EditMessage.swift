@@ -335,6 +335,7 @@ extension AIChatViewModel {
         let id = message.id.uuidString
         let next = !favoriteMessageIds.contains(id)
         if next { favoriteMessageIds.insert(id) } else { favoriteMessageIds.remove(id) }
+        message.isFavorite = next
         let body = message.role == .user ? UserMessageMarkers.body(message.content) : message.content
         let snippet = String(body.prefix(2000))
         let role = message.role == .user ? "user" : "assistant"
@@ -345,10 +346,12 @@ extension AIChatViewModel {
         }
     }
 
-    /// 打开会话时载入收藏状态。
+    /// 打开会话时载入收藏状态，并同步到每条消息上。
     func loadFavoriteMessageIds() {
         Task { @MainActor in
-            favoriteMessageIds = await ChatStore.shared.favoriteMessageIds()
+            let ids = await ChatStore.shared.favoriteMessageIds()
+            favoriteMessageIds = ids
+            for msg in messages { msg.isFavorite = ids.contains(msg.id.uuidString) }
         }
     }
 }

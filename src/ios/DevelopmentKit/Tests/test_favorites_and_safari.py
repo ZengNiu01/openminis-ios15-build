@@ -31,9 +31,15 @@ class MessageFavoriteTests(unittest.TestCase):
         self.assertIn('await ChatStore.shared.setMessageFavorite(', EDIT)
         self.assertIn('func loadFavoriteMessageIds()', EDIT)
 
+    def test_user_row_has_star_and_message_state(self):
+        self.assertIn('@Published var isFavorite: Bool = false', (IOS / 'Agent/Chat/ChatModels.swift').read_text(encoding='utf-8'))
+        self.assertIn('message.isFavorite = next', EDIT)
+        self.assertIn('showsFavorite: true', (IOS / 'Views/Chat/ChatMessageViews.swift').read_text(encoding='utf-8'))
+        self.assertIn('.chatFavoriteMessageRequested', (IOS / 'Views/Chat/AssistantBlockView.swift').read_text(encoding='utf-8'))
+
     def test_footer_has_star_button(self):
         self.assertIn('showsFavorite: true', FOOTER)
-        self.assertIn('isFavorited: vm.isFavorited(message)', FOOTER)
+        self.assertIn('isFavorited: message.isFavorite', FOOTER)
         self.assertIn('onFavorite: { vm.toggleFavorite(message) }', FOOTER)
 
 
