@@ -32,7 +32,7 @@ jobs:
           # Every formula below has an arm64 bottle on macOS 15, so nothing
           # compiles from source (Intel had no x86_64_darwin bottles and
           # hung during source builds — the reason we moved off macos-15-intel).
-          brew install dpkg ldid ripgrep meson llvm lld libarchive
+          brew install dpkg ldid ripgrep meson llvm lld libarchive go
           for t in dpkg-deb ldid zstd rg meson ninja go pkg-config; do
             command -v "$t" >/dev/null || { echo "missing $t"; exit 1; }
           done
