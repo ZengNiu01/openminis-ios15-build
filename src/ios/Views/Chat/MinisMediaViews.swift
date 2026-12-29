@@ -197,12 +197,10 @@ let mediaPlaceholderHeight: CGFloat = 200
 let minisAudioExtensions: Set<String> = ["mp3", "m4a", "wav", "aac", "ogg", "flac"]
 let minisVideoExtensions: Set<String> = ["mp4", "mov", "m4v", "avi", "mkv", "webm"]
 let minisImageExtensions: Set<String> = ["png", "jpg", "jpeg", "gif", "webp", "bmp", "tiff"]
-let minisTextExtensions: Set<String> = [
-    "txt", "log", "json", "yaml", "yml", "toml", "xml", "plist",
-    "csv", "tsv", "py", "swift", "js", "ts", "jsx", "tsx", "c", "cpp",
-    "h", "rs", "go", "java", "rb", "sh", "bash", "zsh", "css", "sql",
-    "conf", "ini", "cfg", "env", "gitignore", "dockerfile"
-]
+// Keep legacy callers aligned with the registry; retain their extra filenames.
+let minisTextExtensions: Set<String> = Set(
+    FileTypeRegistry.entries.filter { $0.preview == .text }.flatMap(\.extensions)
+).union(["csv", "gitignore", "dockerfile"])
 let minisMarkdownExtensions: Set<String> = ["md", "markdown"]
 let minisHTMLExtensions: Set<String> = ["html", "htm", "svg"]
 let minisDocumentExtensions: Set<String> = [
@@ -970,14 +968,33 @@ struct MinisTextPreviewView: View {
 
     private func loadFileContent() async {
         let url = fileURL
-        let content: String = await Task.detached(priority: .userInitiated) {
-            guard let data = try? Data(contentsOf: url) else {
-                return "Unable to read file."
+        let content: String
+        do {
+            content = try await FileToolIO.run("Previewing \(url.lastPathComponent)", url: url) { cancellation in
+                let document = try FileToolIO.readTextDocument(url, cancellation: cancellation)
+                switch document.content {
+                case let .text(text, note):
+                    let limit = 200_000
+                    var display = String(text.prefix(limit))
+                    if text.count > limit {
+                        display += "\n\n[Preview truncated at \(limit) characters. Use file_read for paged reading; original file unchanged.]"
+                    }
+                    if let note { display = "[\(note)]\n\n" + display }
+                    return display
+                case .binary:
+                    return "This file contains binary data and cannot be shown as text. Original file unchanged."
+                case .invalidEncoding:
+                    return "Unable to decode file content as UTF-8 or UTF-16/32 with BOM."
+                case .invalidPropertyList:
+                    return "Unable to decode this binary property list. Original file unchanged."
+                case .tooLarge:
+                    return "File exceeds safe preview limits (8 MiB input/expanded text, 2 MiB binary plist). Use a shell tool to read a smaller portion. Original file unchanged."
+                }
             }
-            return String(data: data, encoding: .utf8)
-                ?? String(data: data, encoding: .ascii)
-                ?? "Unable to decode file content."
-        }.value
+        } catch {
+            content = "Unable to read file: \(error.localizedDescription)"
+        }
+        guard !Task.isCancelled else { return }
         await MainActor.run {
             text = content
             isLoading = false

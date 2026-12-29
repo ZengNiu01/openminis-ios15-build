@@ -2,6 +2,7 @@ name: Minis iOS 15 DEB
 
 on:
   push:
+    # Attachment branch is push-only until the user explicitly starts a build.
     branches: [minis-1.15.67, fix/minis-webkit-1.15.93]
   workflow_dispatch:
 
@@ -12,7 +13,7 @@ jobs:
     env:
       CLOUD_BOOTSTRAP: roothide
       CLOUD_MINIMUM_IOS: "15.0"
-      CLOUD_PACKAGE_VERSION: "1.15.93"
+      CLOUD_PACKAGE_VERSION: "1.15.94"
       MINIS_ENGINE_CACHE: cloud-output/engine-cache
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
@@ -34,6 +35,14 @@ jobs:
         run: |
           python3 src/ios/DevelopmentKit/Tests/test_favorites_and_safari.py SafariFallbackTests
           xcrun swiftc -frontend -parse src/ios/Agent/BrowserUse/Browser{WebView,SheetView,UseManager,ManagementView}.swift
+
+      - name: Check attachment formats and read-only decoding
+        run: |
+          python3 src/ios/DevelopmentKit/Tests/test_attachment_formats.py || {
+            echo '::error title=Attachment regression::Attachment format or Swift decoder checks failed; see this step output.'
+            exit 1
+          }
+          xcrun swiftc -frontend -parse src/ios/Agent/Chat/FileToolIO.swift src/ios/Agent/Chat/AIChatViewModel+FileTools.swift src/ios/Views/Chat/MinisMediaViews.swift
 
       - name: Install build tools
         run: |

@@ -1,5 +1,99 @@
 import Foundation
 
+/// Shared, read-only decoding for attachment previews and file_read.
+/// Diagnostic JSON/JSONL is kept verbatim; no schema, HTML or script is executed.
+enum FileTextDecoder {
+    static let maxBytes = 8 * 1024 * 1024
+    static let maxPropertyListBytes = 2 * 1024 * 1024
+    private static let propertyListExtensions: Set<String> = ["plist", "strings", "stringsdict", "entitlements"]
+
+    enum Content: Sendable, Equatable {
+        case text(String, note: String?)
+        case binary
+        case invalidEncoding
+        case invalidPropertyList
+        case tooLarge
+    }
+
+    static func decode(_ data: Data, fileExtension: String) -> Content {
+        guard data.count <= maxBytes else { return .tooLarge }
+        let ext = fileExtension.lowercased()
+        if data.starts(with: Array("bplist00".utf8)) {
+            guard propertyListExtensions.contains(ext) else { return .binary }
+            guard data.count <= maxPropertyListBytes else { return .tooLarge }
+            guard let value = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) else {
+                return .invalidPropertyList
+            }
+            // Binary plists can reuse objects. Bound depth and expanded content,
+            // not only input bytes, before asking Foundation to serialize XML.
+            var budget = maxBytes
+            guard fitsPropertyListBudget(value, depth: 0, remaining: &budget) else { return .tooLarge }
+            guard let xml = try? PropertyListSerialization.data(fromPropertyList: value, format: .xml, options: 0),
+                  xml.count <= maxBytes, let text = String(data: xml, encoding: .utf8) else {
+                return .invalidPropertyList
+            }
+            return .text(text, note: "Read-only XML representation of a binary property list; line offsets refer to this representation. Original file unchanged; file_edit cannot edit the binary original.")
+        }
+        // UTF-32 LE shares the UTF-16 LE prefix: inspect the longer BOM first.
+        let encodings: [([UInt8], String.Encoding, String)] = [
+            ([0xff, 0xfe, 0x00, 0x00], .utf32LittleEndian, "UTF-32LE"),
+            ([0x00, 0x00, 0xfe, 0xff], .utf32BigEndian, "UTF-32BE"),
+            ([0xff, 0xfe], .utf16LittleEndian, "UTF-16LE"),
+            ([0xfe, 0xff], .utf16BigEndian, "UTF-16BE"),
+            ([0xef, 0xbb, 0xbf], .utf8, "UTF-8 BOM"),
+        ]
+        for (bom, encoding, label) in encodings where data.starts(with: bom) {
+            return decoded(String(data: Data(data.dropFirst(bom.count)), encoding: encoding),
+                           note: "Decoded from \(label); original file unchanged.")
+        }
+        // Some Apple text plists/strings omit a BOM. Only infer UTF-16 for
+        // those extensions, with a strong alternating-NUL signal; never make
+        // arbitrary binaries look readable by decoding them as Latin-1.
+        if propertyListExtensions.contains(ext), data.count >= 8, data.count.isMultiple(of: 2) {
+            let sample = Array(data.prefix(512))
+            let pairs = sample.count / 2
+            let evenZeros = stride(from: 0, to: pairs * 2, by: 2).filter { sample[$0] == 0 }.count
+            let oddZeros = stride(from: 1, to: pairs * 2, by: 2).filter { sample[$0] == 0 }.count
+            if oddZeros * 5 >= pairs * 3, evenZeros * 10 <= pairs {
+                return decoded(String(data: data, encoding: .utf16LittleEndian), note: "Decoded from UTF-16LE (no BOM); original file unchanged.")
+            }
+            if evenZeros * 5 >= pairs * 3, oddZeros * 10 <= pairs {
+                return decoded(String(data: data, encoding: .utf16BigEndian), note: "Decoded from UTF-16BE (no BOM); original file unchanged.")
+            }
+        }
+        if data.contains(0) { return .binary }
+        return decoded(String(data: data, encoding: .utf8), note: nil)
+    }
+
+    private static func decoded(_ text: String?, note: String?) -> Content {
+        guard let text else { return .invalidEncoding }
+        guard !text.contains("\0") else { return .binary }
+        guard text.utf8.count <= maxBytes else { return .tooLarge }
+        return .text(text, note: note)
+    }
+
+    private static func fitsPropertyListBudget(_ value: Any, depth: Int, remaining: inout Int) -> Bool {
+        guard depth <= 64, remaining >= 128 else { return false }
+        remaining -= 128  // XML tags, indentation and scalar overhead.
+        if let text = value as? String {
+            let size = text.utf8.count
+            guard size <= remaining / 6 else { return false } // XML escaping.
+            remaining -= size * 6
+        } else if let data = value as? Data {
+            guard data.count <= remaining / 2 else { return false }
+            remaining -= data.count * 2
+        } else if let array = value as? [Any] {
+            for item in array where !fitsPropertyListBudget(item, depth: depth + 1, remaining: &remaining) { return false }
+        } else if let dict = value as? [String: Any] {
+            for (key, item) in dict {
+                guard fitsPropertyListBudget(key, depth: depth + 1, remaining: &remaining),
+                      fitsPropertyListBudget(item, depth: depth + 1, remaining: &remaining) else { return false }
+            }
+        }
+        return true
+    }
+}
+
 /// [T-filetool-io-offmain] The blocking half of file_read / file_write /
 /// file_edit, kept off the main thread.
 ///
@@ -328,6 +422,44 @@ enum FileToolIO {
     static func readData(_ url: URL, cancellation: Cancellation) throws -> Data {
         if let local = directLocalRead(url) { return local }
         return try coordinatedRead(url, cancellation: cancellation) { try Data(contentsOf: $0) }
+    }
+
+    struct TextDocument: Sendable {
+        let byteCount: Int
+        let content: FileTextDecoder.Content
+        let hexPreview: String
+    }
+
+    /// Bounded reading AND decoding stay on the I/O runner, never the UI actor.
+    static func readTextDocument(_ url: URL, cancellation: Cancellation) throws -> TextDocument {
+        func load(_ source: URL) throws -> TextDocument {
+            guard !cancellation.isCancelled else { throw CocoaError(.userCancelled) }
+            if let size = (try? source.resourceValues(forKeys: [.fileSizeKey]))?.fileSize,
+               size > FileTextDecoder.maxBytes {
+                return TextDocument(byteCount: size, content: .tooLarge, hexPreview: "")
+            }
+            let handle = try FileHandle(forReadingFrom: source)
+            defer { try? handle.close() }
+            var data = Data()
+            while data.count <= FileTextDecoder.maxBytes {
+                guard !cancellation.isCancelled else { throw CocoaError(.userCancelled) }
+                let count = min(256 * 1024, FileTextDecoder.maxBytes + 1 - data.count)
+                guard let chunk = try handle.read(upToCount: count), !chunk.isEmpty else { break }
+                data.append(chunk)
+            }
+            return TextDocument(byteCount: data.count,
+                                content: FileTextDecoder.decode(data, fileExtension: url.pathExtension),
+                                hexPreview: data.prefix(64).map { String(format: "%02x", $0) }.joined(separator: " "))
+        }
+        // Preserve the existing direct-local workaround for materialized cloud
+        // files, but do not call the unbounded readData / Data(contentsOf:).
+        if isCloudBacked(url), !url.lastPathComponent.hasSuffix(".icloud") {
+            let status = cloudValues(url)?.ubiquitousItemDownloadingStatus
+            if status == nil || status == .current || status == .downloaded {
+                if let local = try? load(url), local.byteCount > 0 { return local }
+            }
+        }
+        return try coordinatedRead(url, cancellation: cancellation, load)
     }
 
     /// file_write: write or append `data`, creating the parent directory if
@@ -702,7 +834,9 @@ enum FileTypeRegistry {
                                    "tsx", "jsx", "swift", "c", "cc", "cpp", "cxx", "h", "hh", "hpp",
                                    "m", "mm", "go", "rs", "java", "kt", "kts", "css", "scss", "less",
                                    "vue", "svelte", "dart", "php", "pl", "lua", "r", "sql", "tsv",
-                                   "env", "patch", "diff"],
+                                   "env", "patch", "diff", "ips", "crash", "panic", "spin", "hang",
+                                   "stacktrace", "jsonl", "ndjson", "har", "plist", "strings", "stringsdict",
+                                   "entitlements", "xcconfig"],
                       utType: .plainText, icon: "doc.text", preview: .text,
                       modelReadable: true, deliverable: true),
         FileTypeEntry(extensions: ["epub"],
@@ -751,8 +885,16 @@ enum FileTypeRegistry {
     static var pickerContentTypes: [UTType] {
         var seen = Set<String>()
         var out: [UTType] = []
-        for entry in entries where seen.insert(entry.utType.identifier).inserted {
-            out.append(entry.utType)
+        for entry in entries {
+            if seen.insert(entry.utType.identifier).inserted { out.append(entry.utType) }
+            // A group's plainText type does not cover .ips/.har dynamic UTIs,
+            // nor binary property lists. Include each extension's actual types
+            // without opening the picker to every public.data document.
+            for ext in entry.extensions {
+                var types = UTType.types(tag: ext, tagClass: .filenameExtension, conformingTo: nil)
+                if let inferred = UTType(filenameExtension: ext) { types.append(inferred) }
+                for type in types where seen.insert(type.identifier).inserted { out.append(type) }
+            }
         }
         return out
     }

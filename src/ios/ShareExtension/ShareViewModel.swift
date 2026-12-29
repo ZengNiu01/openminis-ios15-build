@@ -34,6 +34,9 @@ final class ShareViewModel {
             currentGroup = group
 
             for provider in attachments {
+                // Keep named diagnostic/configuration documents as files, not
+                // inline text. Some providers advertise both plainText and data.
+                if await processDeveloperDocument(provider) { continue }
                 if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
                     await processURL(provider)
                 } else if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) {
@@ -106,6 +109,58 @@ final class ShareViewModel {
 
     // MARK: - Processors
 
+    /// Mirror the imported declarations in the app Info.plist. The share
+    /// target does not link FileToolIO; regression tests enforce this list.
+    private static let developerDocumentExtensions: Set<String> = [
+        "ips", "crash", "panic", "spin", "hang", "stacktrace", "jsonl", "ndjson", "har",
+        "plist", "strings", "stringsdict", "entitlements", "xcconfig",
+    ]
+
+    private func processDeveloperDocument(_ provider: NSItemProvider) async -> Bool {
+        let suggested = ((provider.suggestedName ?? "") as NSString).lastPathComponent
+        let suggestedExt = (suggested as NSString).pathExtension.lowercased()
+        let types = provider.registeredTypeIdentifiers.filter { identifier in
+            guard let type = UTType(identifier) else { return false }
+            let ext = type.preferredFilenameExtension?.lowercased() ?? ""
+            return Self.developerDocumentExtensions.contains(ext)
+                || (Self.developerDocumentExtensions.contains(suggestedExt) && type.conforms(to: .data))
+        }
+        guard !types.isEmpty, let directory = SharedContainerStore.sharedFileDirectory else { return false }
+        for type in types {
+            let ext = Self.developerDocumentExtensions.contains(suggestedExt)
+                ? suggestedExt : (UTType(type)?.preferredFilenameExtension ?? "txt")
+            let name = suggested.isEmpty ? "document.\(ext)"
+                : ((suggested as NSString).pathExtension.isEmpty ? suggested + "." + ext : suggested)
+            let storedName = "shared-\(UUID().uuidString.prefix(8))_\(name)"
+            let destination = directory.appendingPathComponent(storedName)
+            // The provider's temporary URL is valid only inside its callback:
+            // copy there, before resuming, rather than returning that URL.
+            let copied: Bool = await withCheckedContinuation { continuation in
+                provider.loadFileRepresentation(forTypeIdentifier: type) { url, _ in
+                    guard let url else { continuation.resume(returning: false); return }
+                    do {
+                        try FileManager.default.copyItem(at: url, to: destination)
+                        continuation.resume(returning: true)
+                    } catch {
+                        continuation.resume(returning: false)
+                    }
+                }
+            }
+            if copied { add(.attachment, storedName); return true }
+            // Data-only text providers still retain the original filename and
+            // bytes; do not JSON-parse, install or log the payload.
+            if let data = try? await provider.loadDataRepresentation(forTypeIdentifier: type),
+               data.count <= 8 * 1024 * 1024 {
+                do {
+                    try data.write(to: destination, options: .atomic)
+                    add(.attachment, storedName)
+                    return true
+                } catch { /* try the next registered representation */ }
+            }
+        }
+        return false
+    }
+
     private func processURL(_ provider: NSItemProvider) async {
         guard let item = try? await provider.loadItem(forTypeIdentifier: UTType.url.identifier),
               let url = item as? URL else { return }
@@ -139,18 +194,27 @@ final class ShareViewModel {
             return
         }
 
-        // General file copy
+        // General file copy: only publish a candidate after a real copy.
         let fileName = "shared-\(UUID().uuidString.prefix(8))_\(url.lastPathComponent)"
         if let dir = SharedContainerStore.sharedFileDirectory {
             let destURL = dir.appendingPathComponent(fileName)
-            try? FileManager.default.copyItem(at: url, to: destURL)
-            add(.attachment, fileName)
+            do {
+                try FileManager.default.copyItem(at: url, to: destURL)
+                add(.attachment, fileName)
+            } catch {
+                try? FileManager.default.removeItem(at: destURL)
+                NSLog("[ShareExt] file copy failed: %@", error.localizedDescription)
+            }
         }
     }
 
     private func processText(_ provider: NSItemProvider) async {
-        guard let item = try? await provider.loadItem(forTypeIdentifier: UTType.plainText.identifier),
-              let text = item as? String else { return }
+        guard let item = try? await provider.loadItem(forTypeIdentifier: UTType.plainText.identifier) else { return }
+        if let url = item as? URL, url.isFileURL {
+            await copyFileToShared(from: url)
+            return
+        }
+        guard let text = item as? String else { return }
 
         // Long text becomes a file in `finalizeItems`, after the rules ran.
         add(.text, text)
@@ -199,15 +263,6 @@ final class ShareViewModel {
     private func processFile(_ provider: NSItemProvider) async {
         guard let item = try? await provider.loadItem(forTypeIdentifier: UTType.item.identifier),
               let url = item as? URL else { return }
-
-        let accessed = url.startAccessingSecurityScopedResource()
-        defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-
-        let fileName = "shared-\(UUID().uuidString.prefix(8))_\(url.lastPathComponent)"
-        if let dir = SharedContainerStore.sharedFileDirectory {
-            let destURL = dir.appendingPathComponent(fileName)
-            try? FileManager.default.copyItem(at: url, to: destURL)
-            add(.attachment, fileName)
-        }
+        await copyFileToShared(from: url)
     }
 }

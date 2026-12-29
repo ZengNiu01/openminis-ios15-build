@@ -3,7 +3,7 @@ name: Minis 1.15.27 current-source cloud build
 on:
   workflow_dispatch:
   push:
-    branches-ignore: [fix/minis-webkit-1.15.93]
+    branches-ignore: [fix/minis-webkit-1.15.93, fix/minis-attachments-1.15.94]
     paths:
       - '.github/workflows/cloud-round7.yml'
       - 'src/ios/**'

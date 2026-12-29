@@ -15,10 +15,16 @@ private final class CloudAttachmentImportRegistry: @unchecked Sendable {
     private var finished: Set<UUID> = []
 
     func remember(_ url: URL, for id: UUID) {
-        lock.lock(); urls[id] = url; cancelled.remove(id); finished.remove(id); lock.unlock()
+        lock.lock()
+        SharedContainerStore.retainForImport(url, owner: id)
+        urls[id] = url; cancelled.remove(id); finished.remove(id)
+        lock.unlock()
     }
     func url(for id: UUID) -> URL? { lock.lock(); defer { lock.unlock() }; return urls[id] }
-    func forgetURL(_ id: UUID) { lock.lock(); urls.removeValue(forKey: id); lock.unlock() }
+    func forgetURL(_ id: UUID) {
+        lock.lock(); let url = urls.removeValue(forKey: id); lock.unlock()
+        if let url { SharedContainerStore.releaseAfterImport(url, owner: id) }
+    }
     func set(_ task: Task<Void, Never>, for id: UUID) {
         lock.lock(); let discard = cancelled.contains(id) || finished.contains(id)
         if !discard { tasks[id] = task }
@@ -38,9 +44,10 @@ private final class CloudAttachmentImportRegistry: @unchecked Sendable {
     func cancel(_ id: UUID) {
         lock.lock(); cancelled.insert(id)
         let task = tasks.removeValue(forKey: id); let cancellation = cancellations.removeValue(forKey: id)
-        urls.removeValue(forKey: id); lock.unlock()
+        let url = urls.removeValue(forKey: id); lock.unlock()
         task?.cancel()
         cancellation?.cancel()
+        if let url { SharedContainerStore.releaseAfterImport(url, owner: id) }
     }
 }
 
@@ -586,11 +593,16 @@ extension AIChatViewModel {
     private func startFileAttachmentImport(_ sourceURL: URL, id: UUID, originalDate: Date? = nil) {
         let name = sourceURL.lastPathComponent
         let task = Task { [weak self] in
-            guard let self else { return }
             let accessed = sourceURL.startAccessingSecurityScopedResource()
             defer {
                 if accessed { sourceURL.stopAccessingSecurityScopedResource() }
                 CloudAttachmentImportRegistry.shared.finish(id)
+            }
+            guard let self else {
+                // A failed task can retry while its chat still owns it. Once
+                // the chat is gone there is no retry owner, so release now.
+                CloudAttachmentImportRegistry.shared.forgetURL(id)
+                return
             }
             do {
                 let data = try await FileToolIO.run(
@@ -612,7 +624,9 @@ extension AIChatViewModel {
                 }
                 try Task.checkCancellation()
                 self.cachePickedFile(data: data, fileName: name, id: id, originalDate: originalDate)
-                CloudAttachmentImportRegistry.shared.forgetURL(id)
+                if self.attachments.first(where: { $0.id == id })?.loadState == .ready {
+                    CloudAttachmentImportRegistry.shared.forgetURL(id)
+                }
             } catch is CancellationError {
                 // Explicit removal/user stop: do not turn cancellation into a
                 // failed chip or leave a cache file behind.

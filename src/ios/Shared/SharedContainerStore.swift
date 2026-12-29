@@ -6,6 +6,30 @@ enum SharedContainerStore {
     static let appGroupID = "group.com.zengniu.minis.app"
 
     private static let pendingShareKey = "pendingShare"
+    private static let importLock = NSLock()
+    private static var importingFiles: [String: Set<UUID>] = [:]
+
+    /// A placeholder is not a copied attachment. Keep shared sources alive
+    /// through asynchronous import (and retry); never retain arbitrary URLs.
+    static func retainForImport(_ url: URL, owner: UUID) {
+        guard let dir = sharedFileDirectory,
+              url.deletingLastPathComponent().standardizedFileURL == dir.standardizedFileURL else { return }
+        importLock.lock(); defer { importLock.unlock() }
+        importingFiles[url.standardizedFileURL.path, default: []].insert(owner)
+    }
+
+    static func releaseAfterImport(_ url: URL, owner: UUID) {
+        let path = url.standardizedFileURL.path
+        importLock.lock(); defer { importLock.unlock() }
+        guard var owners = importingFiles[path] else { return }
+        owners.remove(owner)
+        if owners.isEmpty {
+            importingFiles.removeValue(forKey: path)
+            try? FileManager.default.removeItem(at: url)
+        } else {
+            importingFiles[path] = owners
+        }
+    }
 
     static var sharedDefaults: UserDefaults? {
         UserDefaults(suiteName: appGroupID)
@@ -45,12 +69,17 @@ enum SharedContainerStore {
         sharedDefaults?.synchronize()
     }
 
-    /// Remove all files from the shared transfer directory.
+    /// Remove transfer files, excluding sources owned by an async import or
+    /// an unconsumed pending share. A newer share must not be wiped by an older one.
     static func cleanSharedFiles() {
         guard let dir = sharedFileDirectory else { return }
+        let pendingNames = Set((loadPendingShare()?.items ?? [])
+            .filter { $0.kind == .attachment }.map(\.value))
         let fm = FileManager.default
+        importLock.lock(); defer { importLock.unlock() }
         if let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
-            for file in files {
+            for file in files where importingFiles[file.standardizedFileURL.path] == nil
+                && !pendingNames.contains(file.lastPathComponent) {
                 try? fm.removeItem(at: file)
             }
         }

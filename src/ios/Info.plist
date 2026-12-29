@@ -33,6 +33,31 @@
 				<string>com.zengniu.minis.app.minisbak</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Diagnostics and Developer Documents</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.zengniu.minis.app.attachment.ips</string>
+				<string>com.zengniu.minis.app.attachment.crash</string>
+				<string>com.zengniu.minis.app.attachment.panic</string>
+				<string>com.zengniu.minis.app.attachment.spin</string>
+				<string>com.zengniu.minis.app.attachment.hang</string>
+				<string>com.zengniu.minis.app.attachment.stacktrace</string>
+				<string>com.zengniu.minis.app.attachment.jsonl</string>
+				<string>com.zengniu.minis.app.attachment.ndjson</string>
+				<string>com.zengniu.minis.app.attachment.har</string>
+				<string>com.zengniu.minis.app.attachment.plist</string>
+				<string>com.zengniu.minis.app.attachment.strings</string>
+				<string>com.zengniu.minis.app.attachment.stringsdict</string>
+				<string>com.zengniu.minis.app.attachment.entitlements</string>
+				<string>com.zengniu.minis.app.attachment.xcconfig</string>
+			</array>
+		</dict>
 	</array>
 	<key>CFBundleIcons</key>
 	<dict>
@@ -251,6 +276,247 @@
 		<string>fetch</string>
 		<string>location</string>
 		<string>remote-notification</string>
+	</array>
+	<key>UTImportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.zengniu.minis.app.attachment.ips</string>
+			<key>UTTypeDescription</key>
+			<string>IPS Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>ips</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.zengniu.minis.app.attachment.crash</string>
+			<key>UTTypeDescription</key>
+			<string>CRASH Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>crash</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.zengniu.minis.app.attachment.panic</string>
+			<key>UTTypeDescription</key>
+			<string>PANIC Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>panic</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.zengniu.minis.app.attachment.spin</string>
+			<key>UTTypeDescription</key>
+			<string>SPIN Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>spin</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.zengniu.minis.app.attachment.hang</string>
+			<key>UTTypeDescription</key>
+			<string>HANG Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>hang</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.zengniu.minis.app.attachment.stacktrace</string>
+			<key>UTTypeDescription</key>
+			<string>STACKTRACE Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>stacktrace</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.zengniu.minis.app.attachment.jsonl</string>
+			<key>UTTypeDescription</key>
+			<string>JSONL Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>jsonl</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.zengniu.minis.app.attachment.ndjson</string>
+			<key>UTTypeDescription</key>
+			<string>NDJSON Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>ndjson</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.zengniu.minis.app.attachment.har</string>
+			<key>UTTypeDescription</key>
+			<string>HAR Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>har</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.zengniu.minis.app.attachment.plist</string>
+			<key>UTTypeDescription</key>
+			<string>PLIST Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>plist</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.zengniu.minis.app.attachment.strings</string>
+			<key>UTTypeDescription</key>
+			<string>STRINGS Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>strings</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.zengniu.minis.app.attachment.stringsdict</string>
+			<key>UTTypeDescription</key>
+			<string>STRINGSDICT Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>stringsdict</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.zengniu.minis.app.attachment.entitlements</string>
+			<key>UTTypeDescription</key>
+			<string>ENTITLEMENTS Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>entitlements</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.zengniu.minis.app.attachment.xcconfig</string>
+			<key>UTTypeDescription</key>
+			<string>XCCONFIG Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>xcconfig</string>
+				</array>
+			</dict>
+		</dict>
 	</array>
 	<key>UTExportedTypeDeclarations</key>
 	<array>

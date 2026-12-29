@@ -306,9 +306,9 @@ extension AIChatViewModel {
         // iCloud file is downloaded first and read under file coordination.
         // A plain read() of a not-yet-downloaded iCloud file froze the main
         // thread until the watchdog killed the app (see FileToolIO).
-        let fileData: Data
+        let document: FileToolIO.TextDocument
         do {
-            fileData = try await FileToolIO.run("Reading \(path)", url: hostURL) { try FileToolIO.readData(hostURL, cancellation: $0) }
+            document = try await FileToolIO.run("Reading \(path)", url: hostURL) { try FileToolIO.readTextDocument(hostURL, cancellation: $0) }
         } catch let ioError as FileToolIO.IOError {
             AppLogger(category: "FileTool").warning("[FileTool] read failed path=\(path): \(ioError)")
             return FileToolResult(output: "Error reading \(path): \(ioError)", success: false)
@@ -316,20 +316,23 @@ extension AIChatViewModel {
             return FileToolResult(output: "Error reading \(path): \(error.localizedDescription)", success: false)
         }
 
-        // Check for binary content (null bytes in first 512 bytes)
-
-        let sampleSize = min(fileData.count, 512)
-        let sample = fileData.prefix(sampleSize)
-        if sample.contains(0) {
-            let hexPreview = fileData.prefix(64).map { String(format: "%02x", $0) }.joined(separator: " ")
+        let fullText: String
+        let representationNote: String?
+        switch document.content {
+        case let .text(text, note):
+            fullText = text
+            representationNote = note
+        case .binary:
             return FileToolResult(
-                output: "[\(path) | \(fileData.count) bytes | binary file]\nHex preview: \(hexPreview)",
+                output: "[\(path) | \(document.byteCount) bytes | binary file]\nHex preview: \(document.hexPreview)",
                 success: true
             )
-        }
-
-        guard let fullText = String(data: fileData, encoding: .utf8) else {
-            return FileToolResult(output: "Error: \(path) is not valid UTF-8 text", success: false)
+        case .invalidEncoding:
+            return FileToolResult(output: "Error: \(path) is not valid supported text (UTF-8 or UTF-16/32 with BOM)", success: false)
+        case .invalidPropertyList:
+            return FileToolResult(output: "Error: \(path) is not a valid binary property list. Original file unchanged.", success: false)
+        case .tooLarge:
+            return FileToolResult(output: "Error: \(path) exceeds safe text-reading limits (8 MiB input/expanded text, 2 MiB binary plist). Read a smaller portion using a shell tool. Original file unchanged.", success: false)
         }
 
         let allLines = fullText.components(separatedBy: "\n")
@@ -403,7 +406,7 @@ extension AIChatViewModel {
         }
 
         let rangeInfo = "showing lines \(effectiveStart)-\(effectiveEnd) of \(totalLines)"
-        var header = "[\(path) | \(fileData.count) bytes | \(totalLines) lines | \(rangeInfo)"
+        var header = "[\(path) | \(document.byteCount) bytes | \(totalLines) lines | \(rangeInfo)"
         if wasTruncated {
             header += " | truncated at \(maxLength) chars"
             if let nextOffset {
@@ -416,7 +419,9 @@ extension AIChatViewModel {
         }
         header += "]"
 
-        var output = "\(header)\n\(content)"
+        var output = "\(header)\n"
+        if let representationNote { output += "[\(representationNote)]\n" }
+        output += content
         if let minisURL = linuxPathToMinisURL(path) {
             output += "\nminis_url: \(minisURL)"
         }
