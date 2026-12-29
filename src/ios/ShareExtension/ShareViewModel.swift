@@ -149,8 +149,12 @@ final class ShareViewModel {
             if copied { add(.attachment, storedName); return true }
             // Data-only text providers still retain the original filename and
             // bytes; do not JSON-parse, install or log the payload.
-            if let data = try? await provider.loadDataRepresentation(forTypeIdentifier: type),
-               data.count <= 8 * 1024 * 1024 {
+            let fallback: Data? = await withCheckedContinuation { continuation in
+                _ = provider.loadDataRepresentation(forTypeIdentifier: type) { data, error in
+                    continuation.resume(returning: error == nil ? data : nil)
+                }
+            }
+            if let data = fallback, data.count <= 8 * 1024 * 1024 {
                 do {
                     try data.write(to: destination, options: .atomic)
                     add(.attachment, storedName)

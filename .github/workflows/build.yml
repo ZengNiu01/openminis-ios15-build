@@ -56,6 +56,25 @@ jobs:
           fi
           xcrun swiftc -frontend -parse src/ios/Agent/Chat/FileToolIO.swift src/ios/Agent/Chat/AIChatViewModel+FileTools.swift src/ios/Views/Chat/MinisMediaViews.swift
 
+      - name: Type-check MinisShare with the iOS 15 deployment target
+        run: |
+          set -euo pipefail
+          sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
+          log="$RUNNER_TEMP/minis-share-typecheck.log"
+          if ! xcrun --sdk iphoneos swiftc -typecheck -sdk "$sdk" \
+            -target arm64-apple-ios15.0 -module-name MinisShare -swift-version 5 \
+            src/ios/ShareExtension/ShareViewController.swift src/ios/ShareExtension/ShareViewModel.swift \
+            src/ios/Shared/PendingShare.swift src/ios/Shared/SharedContainerStore.swift 2>&1 | tee "$log"; then
+            python3 - "$log" <<'PY'
+          import sys
+          from pathlib import Path
+          errors = [s for s in Path(sys.argv[1]).read_text(errors='replace').splitlines() if 'error:' in s]
+          for error in errors[:8] or ['MinisShare type check failed; see step output']:
+              print('::error title=MinisShare::' + error[:600].replace('%', '%25'))
+          PY
+            exit 1
+          fi
+
       - name: Check Swift syntax before installing build tools
         run: |
           set -euo pipefail
