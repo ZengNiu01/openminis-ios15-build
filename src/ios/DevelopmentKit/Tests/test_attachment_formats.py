@@ -200,8 +200,20 @@ class AttachmentFormatTests(unittest.TestCase):
     def test_version_and_workflow_scope(self):
         workflow = (ROOT / '.github/workflows/build.yml').read_text()
         other = (ROOT / '.github/workflows/cloud-round7.yml').read_text()
-        self.assertIn('CLOUD_PACKAGE_VERSION: "1.15.96"', workflow)
-        self.assertNotIn('fix/minis-attachments-1.15.94', workflow.split('workflow_dispatch:', 1)[0])
+        # Check the first opt-in release without pinning every subsequent patch.
+        patches = re.findall(r'(?m)^      CLOUD_PACKAGE_VERSION: "1\.15\.([0-9]+)"$', workflow)
+        self.assertEqual(len(patches), 1)
+        self.assertGreaterEqual(int(patches[0]), 97)
+        branch = 'fix/minis-attachments-1.15.94'
+        branches = re.search(r'(?m)^  push:\n    branches: \[([^\n]+)\]$', workflow)
+        self.assertIsNotNone(branches)
+        self.assertIn(branch, [item.strip() for item in branches[1].split(',')])
+        # Only marked pushes on this branch can run the build job.
+        gate = ("github.event_name != 'push' || "
+                f"github.ref != 'refs/heads/{branch}' || "
+                "contains(github.event.head_commit.message, '[build-deb]')")
+        header = workflow.split('\n  build:\n', 1)[1].split('    steps:', 1)[0]
+        self.assertEqual(re.findall(r'(?m)^    if: (.+)$', header), [gate])
         self.assertIn('workflow_dispatch:', workflow)
         self.assertIn('runs-on: macos-15\n', workflow)
         self.assertIn('test_attachment_formats.py', workflow)
