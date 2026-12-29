@@ -54,7 +54,10 @@ jobs:
             cloud-output/work/source/deps/libs
             cloud-output/work/source/deps/frameworks
             cloud-output/work/source/deps/include
-          key: minis-engine-${{ hashFiles('scripts/cloud-build.sh', 'scripts/cloud-native.sh') }}
+          key: minis-engine-${{ hashFiles('scripts/cloud-build.sh', 'scripts/cloud-native.sh', 'scripts/cloud-package.py', 'scripts/cloud-thin.py') }}
+          restore-keys: |
+            minis-engine-
+            minis-engine-${{ hashFiles('scripts/cloud-build.sh', 'scripts/cloud-native.sh') }}
 
       - name: Build Minis and package the DEB
         run: bash scripts/cloud-build.sh
