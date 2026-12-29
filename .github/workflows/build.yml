@@ -28,7 +28,12 @@ jobs:
       - name: Install build tools
         run: |
           set -euo pipefail
-          brew install dpkg ldid zstd ripgrep meson ninja go pkg-config llvm lld libarchive
+          brew install dpkg ldid zstd ripgrep meson ninja go pkg-config llvm lld libarchive || {
+            # macos-15-intel images ship openssl@1.1; upgrading openssl@3 collides.
+            brew unlink openssl@1.1 2>/dev/null || true
+            brew link --overwrite openssl@3 2>/dev/null || true
+            brew install dpkg ldid zstd ripgrep meson ninja go pkg-config llvm lld libarchive
+          }
           for t in dpkg-deb ldid zstd rg meson ninja go pkg-config; do
             command -v "$t" >/dev/null || { echo "missing $t"; exit 1; }
           done
