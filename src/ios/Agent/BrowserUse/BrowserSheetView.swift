@@ -12,6 +12,7 @@ struct BrowserSheetView: View {
     @FocusState private var addressFocused: Bool
     /// [T-browser-safari-fallback] WKWebView 不可用的设备上改用 Safari 兜底。
     @ObservedObject private var safariFallback = BrowserSafariFallback.shared
+    @Environment(\.scenePhase) private var browserScenePhase
     @State private var safariURL: URL?
 
     private var manager: BrowserUseManager? { pool.activeManager }
@@ -40,12 +41,11 @@ struct BrowserSheetView: View {
                                 let trimmed = addressText.trimmingCharacters(in: .whitespacesAndNewlines)
                                 guard !trimmed.isEmpty else { return }
                                 pool.touchActivity()
-                                manager?.loadURL(trimmed)
+                                if !safariFallback.isActive { manager?.loadURL(trimmed) }
                                 // [T-browser-safari-fallback] 兜底模式下 Safari 视图自己跟随网址。
                                 if safariFallback.isActive {
-                                    var s = trimmed
-                                    if !s.contains("://") { s = "https://" + s }
-                                    safariURL = URL(string: s)
+                                    let parsed = URL(string: trimmed)
+                                    safariURL = parsed?.scheme == nil ? URL(string: "https://" + trimmed) : parsed
                                 }
                             }
 
@@ -70,7 +70,7 @@ struct BrowserSheetView: View {
                         if safariFallback.isActive {
                             // [T-browser-safari-fallback] WKWebView 不可用的设备：
                             // 用 SFSafariViewController 渲染，网址由地址栏自己跟随。
-                            SafariBrowserView(url: safariURL ?? URL(string: manager.currentURL))
+                            SafariBrowserView(url: safariURL)
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                         } else {
                             BrowserWebView(manager: manager)
@@ -273,9 +273,15 @@ struct BrowserSheetView: View {
             }
             // [T-browser-safari-fallback] 首次打开浏览器时探测一次 WKWebView 是否可用。
             .task {
+                safariURL = URL(string: manager?.currentURL ?? "")
                 safariFallback.probeIfNeeded()
-                // [T-ios16-webcontent-jbroot] WKWebView 不可用的设备上，再验证 in-process 的 UIWebView 能否替代。
-                if safariFallback.isActive { UIWebViewProbe.shared.probe() }
+            }
+            .onChange(of: safariFallback.isActive) { active in
+                if active { safariURL = URL(string: manager?.currentURL ?? "") }
+            }
+            .onChange(of: browserScenePhase) { phase in
+                if phase == .active { safariFallback.probeIfNeeded() }
+                else { safariFallback.backgrounded() }
             }
         }
     }

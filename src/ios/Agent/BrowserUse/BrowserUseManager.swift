@@ -83,6 +83,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
     /// rebuilt the WebView, and the replacement's WebContent died on arrival,
     /// which called straight back into the delegate: 520 attempts on device.
     private var recoveryExhausted = false
+    private var navigationWaitID = UUID()
     /// Navigation milestones for the current page. A -3001 that arrives with
     /// neither set means the WebContent process never answered the load at all
     /// — it was never given the chance to render, which is a different fault
@@ -964,11 +965,19 @@ final class BrowserUseManager: NSObject, ObservableObject {
         }
 
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: Self.navigationTimeout)
+        guard navigationContinuation == nil else { return .error("Navigation already pending") }
+        if recoveryExhausted {
+            recoveryExhausted = false
+            terminationRecoveryAttempts = 0
+            firstWebContentTerminationContext = nil
+        }
+        let waitID = UUID()
+        navigationWaitID = waitID
         beginNavigationDiagnostics(to: url, source: "agent")
         loadError = nil                 // clear any prior failure overlay
         // [T-webkit-real-home] WebContent 在首次加载时才被 launchd 拉起，WebKit 那一刻
         // 才读 HOME/TMPDIR，所以窗口必须盖住 load，而不只是创建视图。
-        WebKitContainerEnvironment.withRealContainerEnvironment { webView.load(request) }
+        // Arm the continuation before loading so early failures cannot be lost.
         isLoading = true
 
         // Wait for navigation to complete
@@ -988,6 +997,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         // 30s nav bound overrun the pool's 60s serial wait and even the CLI's
         // 90s ceiling — reintroducing the pile-up this fix exists to prevent.
         let navTimer = DispatchSource.makeTimerSource(queue: .global(qos: .utility))
+        defer { navTimer.cancel() }
         navTimer.schedule(deadline: .now() + Self.navigationTimeout)
 
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
@@ -995,6 +1005,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
 
             navTimer.setEventHandler {
                 Task { @MainActor in
+                    guard self.navigationWaitID == waitID else { return }
                     if let cont = self.navigationContinuation {
                         self.navigationContinuation = nil
                         self.isLoading = false
@@ -1009,8 +1020,11 @@ final class BrowserUseManager: NSObject, ObservableObject {
                 }
             }
             navTimer.resume()
+            WebKitContainerEnvironment.withRealContainerEnvironment { webView.load(request) }
         }
-        navTimer.cancel()
+        if timedOut && !sawCommit {
+            return .error("Navigation timed out before WebKit committed the page; the previous document is not the result.")
+        }
 
         let navDoneMs = Int((CFAbsoluteTimeGetCurrent() - navStart) * 1000)
         logger.info("[NavTiming] wait_returned elapsed=\(navDoneMs)ms url=\(url.absoluteString.prefix(100))")
@@ -2595,12 +2609,15 @@ extension BrowserUseManager: WKNavigationDelegate {
     }
 
     nonisolated func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        Task { @MainActor in BrowserSafariFallback.shared.noteRealNavigationSucceeded() }
         Task { @MainActor in
             guard webView === self.webView else { return }
             self.isLoading = false
             self.sawFinish = true
             self.recordLifecycleEvent("didFinish")
+            if let url = webView.url, let scheme = url.scheme?.lowercased(),
+               ["http", "https", "minis"].contains(scheme), url.host?.isEmpty == false {
+                BrowserSafariFallback.shared.noteRealNavigationSucceeded()
+            }
             // Refund the recovery budget only when the page has actually stayed
             // up. A WebContent that finishes loading and dies seconds later has
             // to keep spending that budget — clearing it unconditionally here is
@@ -2844,48 +2861,7 @@ extension BrowserUseManager: WKNavigationDelegate {
             let attempt = self.terminationRecoveryAttempts
             let target = self.recoveryURL
             BrowserResourceMonitor.shared.webContentProcessDidTerminate(tabId: self.tabIdProvider?(), url: target?.absoluteString)
-            // [T-webkit-xpc-domain] 域里根本没有 com.apple.WebKit.WebContent：
-            // 这不是"进程被系统杀了"，重建多少次都不会起来（1.15.68 报告实测
-            // WebContent服务=域里没有该服务 · Connection invalid）。直接给结论，
-            // 不烧两轮重建、不留一个会反复死掉的页面。
-            //
-            // 只在 iOS 16+ 且 jbroot（deb）安装上生效：
-            // - iOS 15 的 WebContent 由 posix_spawn 拉起，**本来就没有这个 XPC
-            //   服务**，探针必然报"域里没有"，照判会把 15 上本来能用的浏览器禁掉。
-            // - TrollStore 装的包本来就能用，宁可让它照旧重试，也不能因为一次
-            //   探针误报把浏览器禁掉。
-            let inJbrootInstall = Bundle.main.bundlePath.contains(".jbroot-")
-            let webContentUsesXPC = ProcessInfo.processInfo.isOperatingSystemAtLeast(
-                OperatingSystemVersion(majorVersion: 16, minorVersion: 0, patchVersion: 0))
-            if inJbrootInstall, webContentUsesXPC,
-               WebContentXPCDomainProbe.latestVerdict == .serviceAbsent {
-                self.recoveryExhausted = true
-                let message = "此安装方式下 WebKit 无法启动网页进程（网页进程服务不在本应用的 launchd 域里）。请改用 TrollStore 安装同版本 IPA，deb 安装的包不能使用内置浏览器。"
-                let error = NSError(domain: "BrowserUse", code: -3001,
-                                    userInfo: [NSLocalizedDescriptionKey: message])
-                self.lastRequestedURL = target
-                self.currentURL = target?.absoluteString ?? ""
-                self.replaceWebView(profile: self.currentProfile, customString: webView.customUserAgent,
-                                    url: target, autoLoad: false, reason: "error-card-replacement")
-                let snapshot = BrowserResourceMonitor.shared.snapshot()
-                let diagnostic = BrowserDiagnostics.terminationReport(
-                    attempts: attempt, interval: interval,
-                    poolRotated: poolWasRotated, snapshot: snapshot,
-                    context: failingContext,
-                    firstContext: self.firstWebContentTerminationContext)
-                self.loadError = WebLoadError(title: "此安装方式不支持内置浏览器", message: message,
-                                              systemImage: "exclamationmark.triangle",
-                                              failedURL: target, diagnostic: diagnostic)
-                if let cont = self.navigationContinuation {
-                    self.navigationContinuation = nil
-                    cont.resume(throwing: error)
-                }
-                return
-            }
-            // Recover by itself instead of leaving a dead page and waiting for
-            // a manual retry — but only a bounded number of times. Past the
-            // budget the page stays down on purpose: a WebContent that keeps
-            // dying would otherwise rebuild forever and pin the CPU.
+            // Use the same bounded recovery budget on all supported installations.
             if let target, attempt <= Self.maxAutoRecoveries {
                 self.lastRequestedURL = target
                 self.currentURL = target.absoluteString

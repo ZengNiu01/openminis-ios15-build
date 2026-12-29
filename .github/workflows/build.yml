@@ -2,7 +2,7 @@ name: Minis iOS 15 DEB
 
 on:
   push:
-    branches: [minis-1.15.67]
+    branches: [minis-1.15.67, fix/minis-webkit-1.15.93]
   workflow_dispatch:
 
 jobs:
@@ -12,7 +12,7 @@ jobs:
     env:
       CLOUD_BOOTSTRAP: roothide
       CLOUD_MINIMUM_IOS: "15.0"
-      CLOUD_PACKAGE_VERSION: "1.15.92"
+      CLOUD_PACKAGE_VERSION: "1.15.93"
       MINIS_ENGINE_CACHE: cloud-output/engine-cache
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
@@ -29,6 +29,11 @@ jobs:
           done
           xcodebuild -version
           xcrun swiftc --version
+
+      - name: Check browser recovery and Safari input
+        run: |
+          python3 src/ios/DevelopmentKit/Tests/test_favorites_and_safari.py SafariFallbackTests
+          xcrun swiftc -frontend -parse src/ios/Agent/BrowserUse/Browser{WebView,SheetView,UseManager,ManagementView}.swift
 
       - name: Install build tools
         run: |

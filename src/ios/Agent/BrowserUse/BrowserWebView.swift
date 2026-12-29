@@ -61,85 +61,100 @@ final class BrowserSafariFallback: ObservableObject {
     static let shared = BrowserSafariFallback()
     private static let defaultsKey = "browser.safariFallback.v1"
 
-    /// true = WKWebView 不可用，内置浏览器走 Safari 兜底。
-    @Published private(set) var isActive: Bool =
-        UserDefaults.standard.bool(forKey: BrowserSafariFallback.defaultsKey)
+    // A previous process's failure must never disable a new renderer.
+    @Published private(set) var isActive = false
+    @Published private(set) var status = "尚未检测"
+    private var settled = false
+    private var probe: WKWebView?
+    private var delegate: SafariProbeDelegate?
 
-    private var probing = false
-    private var probeView: WKWebView?
-    private var probeDelegate: SafariProbeDelegate?
-
-    private init() {}
-
-    /// 首次打开浏览器时探测一次：加载本地 HTML，3 秒内没完成就判定不可用。
-    /// 只探测一次并缓存结果，之后不再影响正常设备。
-    func probeIfNeeded() {
-        guard !isActive, !probing else { return }
-        probing = true
-        let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 1, height: 1))
-        probeView = view
-        let delegate = SafariProbeDelegate { [weak self] ok in
-            Task { @MainActor in
-                guard let self, self.probing else { return }
-                self.probing = false
-                self.probeView = nil
-                self.probeDelegate = nil
-                if !ok { self.activate() }
-            }
-        }
-        probeDelegate = delegate
-        view.navigationDelegate = delegate
-        view.loadHTMLString("<html><body>minis</body></html>", baseURL: nil)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
-            Task { @MainActor in
-                guard let self, self.probing else { return }
-                self.probing = false
-                self.probeView = nil
-                self.probeDelegate = nil
-                // 超时不算不可用：既没成功回调也没失败回调，多半是探测本身不具代表性。
-            }
-        }
+    private init() {
+        UserDefaults.standard.removeObject(forKey: Self.defaultsKey)
     }
 
-    /// [T-browser-safari-fallback] 真实导航成功过 → WKWebView 可用，清掉兜底标记。
+    private func clearProbe() {
+        probe?.navigationDelegate = nil
+        probe?.stopLoading()
+        probe = nil
+        delegate = nil
+    }
+
+    func backgrounded() {
+        guard probe != nil else { return }
+        clearProbe()
+        status = "已暂停，等待前台重试"
+    }
+
+    func probeIfNeeded() {
+        guard !settled, probe == nil, UIApplication.shared.applicationState == .active else { return }
+        let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 8, height: 8), configuration: WKWebViewConfiguration())
+        probe = view
+        status = "正在检测本地 HTML"
+        let listener = SafariProbeDelegate { [weak self, weak view] result in
+            guard let self, let view, self.probe === view else { return }
+            guard UIApplication.shared.applicationState == .active else { self.backgrounded(); return }
+            self.clearProbe()
+            switch result {
+            case .success: self.noteRealNavigationSucceeded()
+            case .terminated: self.activate()
+            case .uncertain(let reason): self.status = reason
+            }
+            let pid = ProcessInfo.processInfo.processIdentifier
+            AppLogger(category: "BrowserProbe").info("[WKProbe] pid=\(pid) \(self.status)")
+        }
+        delegate = listener
+        view.navigationDelegate = listener
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak listener] in
+            listener?.finish(.uncertain("本地检测超时，未切换浏览器"))
+        }
+        view.loadHTMLString("<html><body>minis</body></html>", baseURL: nil)
+    }
+
     func noteRealNavigationSucceeded() {
-        guard isActive else { return }
+        clearProbe()
+        settled = true
         isActive = false
-        UserDefaults.standard.removeObject(forKey: Self.defaultsKey)
+        status = "WKWebView 可用"
     }
 
     func activate() {
-        guard !isActive else { return }
+        clearProbe()
+        settled = true
         isActive = true
-        UserDefaults.standard.set(true, forKey: Self.defaultsKey)
+        status = "网页进程已终止；本次使用 Safari"
     }
 
-    /// 调试 / 重置用。
     func reset() {
+        clearProbe()
+        settled = false
         isActive = false
-        UserDefaults.standard.removeObject(forKey: Self.defaultsKey)
+        status = "已重置，等待检测"
     }
 }
 
-/// 探测用的导航代理：didFinish → 可用，任何失败 / 进程终止 → 不可用。
+@MainActor
 private final class SafariProbeDelegate: NSObject, WKNavigationDelegate {
-    private let done: (Bool) -> Void
-    private var finished = false
-
-    init(done: @escaping (Bool) -> Void) { self.done = done }
-
-    private func finish(_ ok: Bool) {
-        guard !finished else { return }
-        finished = true
-        done(ok)
+    enum Result { case success, terminated, uncertain(String) }
+    private let done: (Result) -> Void
+    init(done: @escaping (Result) -> Void) { self.done = done }
+    func finish(_ value: Result) { done(value) }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        webView.evaluateJavaScript("6*7") { [weak self] value, error in
+            let ok = error == nil && (value as? NSNumber)?.intValue == 42
+            self?.finish(ok ? .success : .uncertain("本地 HTML 成功，脚本未通过"))
+        }
     }
-
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { finish(true) }
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { finish(false) }
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        finish(false)
+    private func fail(_ error: Error) {
+        let e = error as NSError
+        if e.domain == WKError.errorDomain && e.code == WKError.Code.webContentProcessTerminated.rawValue {
+            finish(.terminated)
+        } else {
+            finish(.uncertain("本地导航未完成 (\(e.code))"))
+        }
     }
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { finish(false) }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { fail(error) }
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { fail(error) }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { finish(.terminated) }
 }
 
 /// [T-browser-safari-fallback] 把 `SFSafariViewController` 嵌进 SwiftUI。
@@ -158,14 +173,25 @@ struct SafariBrowserView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ host: UIViewController, context: Context) {
-        guard let url, context.coordinator.loaded != url else { return }
+        guard context.coordinator.loaded != url || host.children.isEmpty else { return }
         context.coordinator.loaded = url
         for child in host.children {
             child.willMove(toParent: nil)
             child.view.removeFromSuperview()
             child.removeFromParent()
         }
-        let vc = SFSafariViewController(url: url)
+        let vc: UIViewController
+        if let url, let scheme = url.scheme?.lowercased(),
+           ["http", "https"].contains(scheme), url.host?.isEmpty == false {
+            vc = SFSafariViewController(url: url)
+        } else {
+            vc = UIViewController()
+            let label = UILabel()
+            label.numberOfLines = 0
+            label.textAlignment = .center
+            label.text = "Safari 仅支持 HTTP / HTTPS 网页。\n本地资源需要内置浏览器。"
+            vc.view = label
+        }
         host.addChild(vc)
         vc.view.translatesAutoresizingMaskIntoConstraints = false
         host.view.addSubview(vc.view)

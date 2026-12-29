@@ -5,6 +5,7 @@ struct BrowserManagementView: View {
     @ObservedObject var pool: BrowserTabPool
     @Environment(\.dismiss) private var dismiss
 
+    @ObservedObject private var fallback = BrowserSafariFallback.shared
     @State private var cookieCount: Int = 0
     @State private var cookies: [HTTPCookie] = []
     @State private var showClearConfirm = false
@@ -64,16 +65,18 @@ struct BrowserManagementView: View {
             HStack {
                 Text("当前浏览器")
                 Spacer()
-                Text(BrowserSafariFallback.shared.isActive ? "Safari 兜底" : "内置 WKWebView")
+                Text(fallback.isActive ? "Safari 兜底" : "内置 WKWebView")
                     .foregroundStyle(.secondary)
             }
-            Button(role: .destructive) {
-                BrowserSafariFallback.shared.reset()
+            Text(fallback.status).font(.footnote)
+            Button {
+                fallback.reset()
+                fallback.probeIfNeeded()
             } label: {
-                Text("重置浏览器兜底")
+                Text("重置并检测内置浏览器")
             }
         } footer: {
-            Text("内置浏览器不可用时（如越狱设备）会自动切到 Safari 兜底。重置后下次打开浏览器会重新探测一次。")
+            Text("内置浏览器不可用时（如越狱设备）会自动切到 Safari 兜底。重置仅重新测试本地网页和脚本，不清除浏览数据。")
         }
     }
 

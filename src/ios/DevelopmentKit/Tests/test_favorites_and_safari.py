@@ -62,14 +62,36 @@ class SafariFallbackTests(unittest.TestCase):
     def test_fallback_only_when_probe_fails(self):
         self.assertIn('final class BrowserSafariFallback', WEBVIEW)
         self.assertIn('func probeIfNeeded()', WEBVIEW)
-        self.assertIn('if !ok { self.activate() }', WEBVIEW)
-        # 探测超时也算不可用；正常设备 didFinish 后不会 activate。
-        self.assertIn('asyncAfter(deadline: .now() + 3)', WEBVIEW)
-        self.assertIn('guard !isActive, !probing else { return }', WEBVIEW)
+        self.assertIn('self.probe === view', WEBVIEW)
+        self.assertIn('UIApplication.shared.applicationState == .active', WEBVIEW)
+        self.assertIn('case .terminated: self.activate()', WEBVIEW)
+        self.assertNotIn('UserDefaults.standard.bool(forKey:', WEBVIEW)
+        self.assertIn('listener?.finish(.uncertain', WEBVIEW)
+        self.assertIn('evaluateJavaScript("6*7")', WEBVIEW)
+
+    def test_safari_requires_web_url(self):
+        body = WEBVIEW[WEBVIEW.index('struct SafariBrowserView'):]
+        self.assertLess(body.index('["http", "https"].contains(scheme)'), body.index('SFSafariViewController(url: url)'))
+        self.assertLess(body.index('url.host?.isEmpty == false'), body.index('SFSafariViewController(url: url)'))
+        self.assertIn('if !safariFallback.isActive { manager?.loadURL(trimmed) }', SHEET)
+
+    def test_single_probe_and_failure_budget(self):
+        self.assertEqual(WEBVIEW.count("class SafariProbeDelegate:"), 1)
+        self.assertEqual(WEBVIEW.count("func noteRealNavigationSucceeded()"), 1)
+        code = (IOS / "Agent/BrowserUse/BrowserUseManager.swift").read_text()
+        self.assertIn("timedOut && !sawCommit", code)
+        self.assertNotIn("WebContentXPCDomainProbe.latestVerdict == .serviceAbsent", code)
+        self.assertIn("attempt <= Self.maxAutoRecoveries", code)
+
+    def test_no_stale_finish(self):
+        code = (IOS / 'Agent/BrowserUse/BrowserUseManager.swift').read_text()
+        finish = code[code.index('didFinish navigation:'):]
+        self.assertLess(finish.index('guard webView === self.webView'), finish.index('noteRealNavigationSucceeded()'))
+        self.assertIn('safariFallback.backgrounded()', SHEET)
 
     def test_sheet_uses_safari_only_when_active(self):
         self.assertIn('if safariFallback.isActive {', SHEET)
-        self.assertIn('SafariBrowserView(url: safariURL ?? URL(string: manager.currentURL))', SHEET)
+        self.assertIn('SafariBrowserView(url: safariURL)', SHEET)
         self.assertIn('BrowserWebView(manager: manager)', SHEET)
         self.assertIn('safariFallback.probeIfNeeded()', SHEET)
 
