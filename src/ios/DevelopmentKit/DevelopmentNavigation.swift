@@ -6,7 +6,7 @@ import ApelinProtocol
     var fabOnLeft: Bool = false
     @ObservedObject private var workspace = DevelopmentWorkspaceStore.shared
     @ObservedObject private var badges = SessionBadgeStore.shared
-    @ObservedObject private var activity = SessionActivityTracker.shared
+    @ObservedObject private var activity = SidebarActivityState.shared
     @State private var allProjects = false
     @State private var creating = false
     var body: some View {
@@ -58,7 +58,7 @@ import ApelinProtocol
         }) } }
         .task {
             while !Task.isCancelled {
-                await workspace.reload()
+                await workspace.reload(silently: true)
                 do { try await Task.sleep(nanoseconds: 5_000_000_000) } catch { break }
             }
         }

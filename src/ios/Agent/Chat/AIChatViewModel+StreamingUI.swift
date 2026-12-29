@@ -114,6 +114,14 @@ extension AIChatViewModel {
         // can run at once now, each pre-rendering every text block at every
         // tool boundary and turn end. The markdown parse is kept.
         if helperConfig != nil, let sid = sessionId, !ViewModelCache.shared.isOnScreen(sid) { return }
+        // Streaming/tool boundaries have already committed the text and parse.
+        // Leave cold-load prewarming alone. Never keep a rendered prefix when
+        // the final flush happened off screen; the reader renders on demand.
+        if isProcessing, block.cachedMarkdown != nil, let sid = sessionId,
+           !ViewModelCache.shared.isOnScreen(sid) {
+            if block.cachedAttributedString != nil { block.cachedAttributedString = nil }
+            return
+        }
         // [T-ios-markdown-rerender-burst] Persist the parsed MarkdownContent back
         // onto the block, not just the rendered attributed string. Previously
         // this parsed `MarkdownContent(prepared)` to render the attributed

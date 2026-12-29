@@ -200,7 +200,7 @@ class AttachmentFormatTests(unittest.TestCase):
     def test_version_and_workflow_scope(self):
         workflow = (ROOT / '.github/workflows/build.yml').read_text()
         other = (ROOT / '.github/workflows/cloud-round7.yml').read_text()
-        self.assertIn('CLOUD_PACKAGE_VERSION: "1.15.95"', workflow)
+        self.assertIn('CLOUD_PACKAGE_VERSION: "1.15.96"', workflow)
         self.assertNotIn('fix/minis-attachments-1.15.94', workflow.split('workflow_dispatch:', 1)[0])
         self.assertIn('workflow_dispatch:', workflow)
         self.assertIn('runs-on: macos-15\n', workflow)

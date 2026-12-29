@@ -113,7 +113,7 @@ struct SessionRow: View, Equatable {
     // whole-struct input being compared per transaction × visible rows.
     // Comparing only the rendered fields (all short) collapses that to a handful
     // of cheap, short-circuiting comparisons. The @ObservedObject trackers below
-    // still drive in-place re-eval on running/lock/font changes (Equatable only
+    // still drive in-place re-eval on badge/lock/font changes (Equatable only
     // gates the parent-push path, not observed-object invalidation).
     static func == (lhs: SessionRow, rhs: SessionRow) -> Bool {
         lhs.session.id == rhs.session.id
@@ -127,8 +127,8 @@ struct SessionRow: View, Equatable {
             && lhs.isHighlighted == rhs.isHighlighted
             && lhs.highlightQuery == rhs.highlightQuery
             && lhs.matchSnippet == rhs.matchSnippet
-            && lhs.isActiveOverride == rhs.isActiveOverride
-            && lhs.isSuspendedOverride == rhs.isSuspendedOverride
+            && lhs.isActive == rhs.isActive
+            && lhs.isSuspended == rhs.isSuspended
     }
 
     let session: ChatSession
@@ -140,15 +140,10 @@ struct SessionRow: View, Equatable {
     /// title matches keep the highlighted title in the title slot and fall
     /// back to `lastMessage` below. (T-search-highlight 8edb74f2)
     var matchSnippet: String? = nil
-    /// Running / suspended state passed in as VALUES by the sidebar list so a
-    /// flip changes this view's value and re-evaluates `body` in place (same
-    /// ForEach identity — no cell rebuild / scroll jump). When nil (e.g. the
-    /// bare `SessionRow(session:)` call site) we fall back to reading the
-    /// observed trackers directly. [T-ios-ipad-sidebar-running-indicator-stale]
-    var isActiveOverride: Bool? = nil
-    var isSuspendedOverride: Bool? = nil
-    @ObservedObject private var activityTracker = SessionActivityTracker.shared
-    @ObservedObject private var concurrencyManager = SessionConcurrencyManager.shared
+    // Every caller supplies these. A fallback @ObservedObject would still
+    // subscribe even when overridden, bypassing this row's Equatable gate.
+    let isActive: Bool
+    let isSuspended: Bool
     @ObservedObject private var lockStore = SessionLockStore.shared
     // [T-ios-session-paused-badge] Observe the badge-state queue so a session's
     // "!" paused badge appears/clears in place (same row identity) when the
@@ -162,24 +157,16 @@ struct SessionRow: View, Equatable {
 
     init(session: ChatSession,
          isHighlighted: Bool = false,
-         isActive: Bool? = nil,
-         isSuspended: Bool? = nil,
+         isActive: Bool,
+         isSuspended: Bool,
          highlightQuery: String? = nil,
          matchSnippet: String? = nil) {
         self.session = session
         self.isHighlighted = isHighlighted
-        self.isActiveOverride = isActive
-        self.isSuspendedOverride = isSuspended
+        self.isActive = isActive
+        self.isSuspended = isSuspended
         self.highlightQuery = highlightQuery
         self.matchSnippet = matchSnippet
-    }
-
-    private var isActive: Bool {
-        isActiveOverride ?? activityTracker.isActive(session.id)
-    }
-
-    private var isSuspended: Bool {
-        isSuspendedOverride ?? concurrencyManager.isSuspended(session.id)
     }
 
     /// True when the row should render the lock affordance — global

@@ -37,9 +37,28 @@ class ProjectPickerDeletion(unittest.TestCase):
         self.assertIn('.developmentProjectListRequested', select)
         self.assertIn('workspace.select(project.id); dismiss()', self.picker)
         handler = self.content.split('publisher(for: .developmentProjectListRequested)', 1)[1].split('.onChange(of: developmentWorkspace', 1)[0]
-        for text in ['activeToolSheet = nil', 'pendingBackgroundNavigation = nil', 'pendingNewChatAfterPop = false', 'selectedSessionId = nil', 'currentStackSessionId = nil', 'navigationPath = MinisNavigationPath()']:
+        for text in ['activeToolSheet = nil', 'pendingBackgroundNavigation = nil', 'pendingNewChatAfterPop = false', 'applyProjectSwitch()']:
             self.assertIn(text, handler)
         self.assertNotIn('handleNewChatRequest()', handler)
+        self.assertNotIn('Date()', handler)
+        reset = self.content.split('func applyProjectSwitch() {', 1)[1].split('var body:', 1)[0]
+        for text in ['runningReturn = nil', 'selectedSessionId = nil', 'currentStackSessionId = nil', 'navigationPath = MinisNavigationPath()', 'dockedChatForProject(']:
+            self.assertIn(text, reset)
+        self.assertNotIn('handleNewChatRequest()', reset)
+
+    def test_jump_does_not_request_a_pop(self):
+        selection = self.store.split('func selectForChat(', 1)[1].split('/// Apelin', 1)[0]
+        self.assertIn('selectedProjectID = projectID', selection)
+        self.assertNotIn('.developmentProjectListRequested', selection)
+        self.assertIn('if key == (newProject ?? "") { return }', self.content)
+        navigation = (R / 'src/ios/Views/ContentView/ContentView+Navigation.swift').read_text()
+        self.assertIn('developmentWorkspace.selectForChat(projectID)', navigation)
+        self.assertIn('selectProjectKeepingRoute(destination)', navigation)
+        self.assertIn('switchToSession(id, animated: true)', navigation)
+        restore = navigation.split('func finishRunningShortcutIfNeeded', 1)[1]
+        for guard in ['route != visit.session', 'navigationPath.isEmpty', 'pendingBackgroundNavigation == nil',
+                      'selectedProjectID == visit.destination', 'deletingProjectIDs.contains(origin)']:
+            self.assertLess(restore.index(guard), restore.index('selectProjectKeepingRoute(visit.origin)'))
 
     def test_creation_handshake_is_preserved(self):
         self.assertIn('queueFirstPrompt(prompt, projectID: project.id)', self.picker)
@@ -106,6 +125,62 @@ class ProjectPickerDeletion(unittest.TestCase):
         self.assertIn('.modifier(DevelopmentProjectMenuOrder())', menu)
         self.assertIn('if #available(iOS 16.0, *) { content.menuOrder(.fixed) }', self.nav)
         self.assertIn('workspace.select(id)', self.nav)
+
+class RunningSidebarContracts(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cv = R / 'src/ios/Views/ContentView'
+        cls.listing = (cv / 'ContentView+SessionList.swift').read_text()
+        cls.state = (cv / 'Sidebar/SidebarGroups.swift').read_text().split('// BEGIN sidebar activity decisions', 1)[1]
+        cls.view = (cv / 'ContentView.swift').read_text()
+        cls.row = (cv / 'Sidebar/SessionRow.swift').read_text()
+        cls.refresh = (cv / 'ContentView+SessionRefresh.swift').read_text()
+
+    def test_only_membership_drives_list(self):
+        for field in ['activeSessions', 'busySessions', 'delegatingSessions', 'draftAliases', 'suspendedSessions']:
+            self.assertIn('$' + field, self.state)
+        for field in ['sessionToolInfo', 'currentToolStatus', 'objectWillChange']:
+            self.assertNotIn(field, self.state)
+        self.assertIn('if next != snapshot { snapshot = next }', self.state)
+        for view in [self.row, self.view, (D / 'DevelopmentNavigation.swift').read_text()]:
+            self.assertNotIn('= SessionActivityTracker.shared', view)
+        self.assertIn('lhs.isActive == rhs.isActive', self.row)
+        self.assertIn('lhs.isSuspended == rhs.isSuspended', self.row)
+
+    def test_running_is_not_timer_or_draft_badge(self):
+        self.assertIn('loops.subtracting(waiting).union(parents)', self.state)
+        self.assertIn('busy: tracker.resolvedBusySessionIds', self.state)
+        self.assertIn('for id in live.running { retiring[id] = nil }', self.state)
+        self.assertIn('self.retiring[id] == token', self.state)
+        self.assertIn('self.update(expiring: id)', self.state)
+        self.assertNotIn('Timer.', self.state)
+
+    def test_both_layouts_and_empty_scope(self):
+        self.assertEqual(self.listing.count('SidebarRunningCard(items: shortcuts'), 2)
+        self.assertEqual(self.listing.count('visibleRows.isEmpty && shortcuts.isEmpty'), 2)
+        self.assertEqual(self.listing.count('groupedSessionIDs(visibleRows)'), 2)
+        card = self.listing.split('private var runningShortcuts:', 1)[1]
+        for token in ['!showSearchBar, !isSelecting', 'sessionsByIdCache[id]', '!chat.isChild', '!chat.isRemote',
+                      'deletingProjectIDs.contains(projectID)', 'expanded = false', 'locks.isVisuallyLocked(item.id)',
+                      'if !locked', 'actions.send(.openRunning(id))']:
+            self.assertIn(token, card)
+        for token in ['.tag(', 'filteredSessions', 'listSessions()', 'sessionForRow(']:
+            self.assertNotIn(token, card)
+        self.assertIn('if a.current != b.current { return a.current }', self.state)
+        self.assertNotIn('updatedAt', self.state)
+
+    def test_covered_preview_and_idle_workspace(self):
+        self.assertIn('activeToolSheet != nil || showTerminal', self.refresh)
+        self.assertIn('coveredPreviewPending, activeToolSheet == nil, !showTerminal', self.refresh)
+        self.assertEqual(self.view.count('resumeCoveredPreviewIfNeeded()'), 2)
+        self.assertIn('if folders != visible', self.refresh)
+        self.assertIn('await workspace.reload(silently: true)', (D / 'DevelopmentNavigation.swift').read_text())
+        self.assertIn('if projects != visible', (D / 'DevelopmentWorkspaceStore.swift').read_text())
+        render = (R / 'src/ios/Agent/Chat/AIChatViewModel+StreamingUI.swift').read_text().split('func cacheAttributedString(', 1)[1]
+        guard = render.split('if isProcessing, block.cachedMarkdown != nil', 1)[1].split('let content = block.cachedMarkdown', 1)[0]
+        for token in ['!ViewModelCache.shared.isOnScreen(sid)', 'block.cachedAttributedString = nil', 'return']:
+            self.assertIn(token, guard)
+        self.assertNotIn('block.content =', guard)
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

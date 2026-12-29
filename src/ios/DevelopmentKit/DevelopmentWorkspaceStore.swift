@@ -41,8 +41,12 @@ struct DevelopmentProject: Codable, Identifiable, Equatable {
         projects.sorted { (interactions[$0.id] ?? $0.created ?? 0) > (interactions[$1.id] ?? $1.created ?? 0) }
     }
     func select(_ projectID: String?) {
-        selectedProjectID = projectID
+        selectForChat(projectID)
         NotificationCenter.default.post(name: .developmentProjectListRequested, object: nil)
+    }
+    // Change scope and recency without broadcasting a request to close a chat.
+    func selectForChat(_ projectID: String?) {
+        selectedProjectID = projectID
         if let projectID { interactions[projectID] = Date().timeIntervalSince1970; UserDefaults.standard.set(interactions, forKey: "developmentKit.projectInteractions") }
     }
     /// Apelin's menu number is STOPPED + UNREAD chats, never all chats or files.
@@ -99,14 +103,20 @@ struct DevelopmentProject: Codable, Identifiable, Equatable {
         else { projects.append(project) }
     }
     private var reloadWaiters: [CheckedContinuation<Void, Never>] = []
-    func reload() async {
-        if loading {
+    // A periodic refresh must not flash a loading indicator or invalidate
+    // every chat observing the workspace. Explicit callers can join in flight.
+    private var reloadInFlight = false
+    func reload(silently: Bool = false) async {
+        if reloadInFlight {
+            if !silently && !loading { loading = true }
             await withCheckedContinuation { reloadWaiters.append($0) }
             return
         }
-        loading = true
+        reloadInFlight = true
+        if !silently { loading = true }
         defer {
-            loading = false
+            reloadInFlight = false
+            if loading { loading = false }
             let waiters = reloadWaiters; reloadWaiters.removeAll()
             for waiter in waiters { waiter.resume() }
         }
@@ -114,12 +124,14 @@ struct DevelopmentProject: Codable, Identifiable, Equatable {
             let reply = try await DevelopmentAPI.sendRaw(operation: "projectList", payload: [:])
             let bytes = try JSONSerialization.data(withJSONObject: reply["projects"] ?? [])
             let loaded = try JSONCoding.decode([DevelopmentProject].self, from: bytes)
-            projects = loaded.filter { !deletedProjectIDs.contains($0.id) }
-            error = (reply["skipped"] as? Int ?? 0) > 0 ? "部分目录不是有效项目，已跳过。" : nil
+            let visible = loaded.filter { !deletedProjectIDs.contains($0.id) }
+            if projects != visible { projects = visible }
+            let warning = (reply["skipped"] as? Int ?? 0) > 0 ? "部分目录不是有效项目，已跳过。" : nil
+            if error != warning { error = warning }
             // A failed transport never erases project links. A confirmed missing project returns to general chat.
             if let selectedProjectID, !projects.contains(where: { $0.id == selectedProjectID }) { self.selectedProjectID = nil }
         } catch is CancellationError { }
-        catch { self.error = error.localizedDescription }
+        catch { if self.error != error.localizedDescription { self.error = error.localizedDescription } }
     }
     /// Shared by picker swipe/context menus and the development detail page.
     /// The host validates id + folder and closes native sessions using its own

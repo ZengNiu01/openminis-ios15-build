@@ -512,20 +512,23 @@ extension ContentView {
     /// link. Opening it without moving the selection leaves the user reading a
     /// conversation whose project's session list does not contain it.
     ///
-    /// `navigatingSessionID` is what lets the project switch carry a navigation
-    /// instead of cancelling it: both the `selectedProjectID` observer and the
-    /// `.developmentProjectListRequested` receiver check it and leave the route
-    /// alone for this one pass.
+    /// Keep the incoming route alive without masking an unrelated picker action.
     func alignListProjectWithSession(_ id: String) {
         guard !id.hasPrefix("remote:") else { return }
         guard let projectID = developmentWorkspace.projectID(for: id),
               projectID != developmentWorkspace.selectedProjectID else { return }
-        projectSwitchKeepsRouteUntil = Date().addingTimeInterval(0.6)
-        developmentWorkspace.select(projectID)
+        selectProjectKeepingRoute(projectID)
+    }
+
+    private func selectProjectKeepingRoute(_ projectID: String?) {
+        guard projectID != developmentWorkspace.selectedProjectID else { return }
+        routedProjectKey = projectID ?? ""
+        developmentWorkspace.selectForChat(projectID)
         // Folders are project-scoped, and the switch's usual rebuild is skipped
         // along with the route reset — do it here so the sidebar is complete.
         Task { @MainActor in
             let all = await ChatStore.shared.listFolders()
+            guard developmentWorkspace.selectedProjectID == projectID else { return }
             folders = all.filter { $0.scope == nil || $0.scope == projectID }
         }
     }
@@ -627,5 +630,57 @@ extension ContentView {
                 }
             }
         }
+    }
+}
+
+// A shortcut is a visit, not a request to permanently move the compact list.
+struct RunningShortcutReturn {
+    let session: String
+    let origin: String?
+    let destination: String?
+}
+
+extension ContentView {
+    func openRunningShortcut(_ id: String) {
+        guard !isSelecting, !showSearchBar, !Self.isNewSessionId(id),
+              !id.hasPrefix("remote:"), sidebarActivityTracker.snapshot.running.contains(id),
+              let chat = sessionsByIdCache[id], !chat.isChild, !chat.isRemote else { return }
+        let origin = developmentWorkspace.selectedProjectID
+        let destination = developmentWorkspace.projectID(for: id)
+        if let destination, developmentWorkspace.deletingProjectIDs.contains(destination) { return }
+        // Don't tear down a selected, newly promoted draft for its real-ID shortcut.
+        if newSessionRealId == id, let selected = selectedSessionId,
+           Self.isNewSessionId(selected), isWideLayout { return }
+        if !isWideLayout, let draft = compactChatRouteID, Self.isNewSessionId(draft),
+           SessionActivityTracker.shared.draftAliases[draft] == id {
+            switchToSession(draft, animated: true)
+            return
+        }
+        if let visit = runningReturn, visit.session == id, visit.destination == origin,
+           compactChatRouteID == id {
+            switchToSession(id, animated: true)
+            return
+        }
+        runningReturn = nil
+        if destination != origin {
+            if !isWideLayout {
+                runningReturn = RunningShortcutReturn(session: id, origin: origin, destination: destination)
+            }
+            selectProjectKeepingRoute(destination)
+        }
+        switchToSession(id, animated: true)
+    }
+
+    func finishRunningShortcutIfNeeded(_ route: String?) {
+        guard let visit = runningReturn, route != visit.session else { return }
+        runningReturn = nil
+        guard route == nil, navigationPath.isEmpty, !isWideLayout,
+              pendingBackgroundNavigation == nil, !pendingNewChatAfterPop,
+              developmentWorkspace.selectedProjectID == visit.destination else { return }
+        if let origin = visit.origin {
+            guard !developmentWorkspace.deletingProjectIDs.contains(origin),
+                  developmentWorkspace.projects.contains(where: { $0.id == origin }) else { return }
+        }
+        selectProjectKeepingRoute(visit.origin)
     }
 }

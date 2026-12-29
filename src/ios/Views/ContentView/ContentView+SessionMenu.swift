@@ -84,6 +84,8 @@ extension ContentView {
     func wireMenuActions() {
         menuActions.handler = { [self] action in
             switch action {
+            case .openRunning(let sid):
+                openRunningShortcut(sid)
             case .open(let sid):
                 // [T-nav-row-push-animation] A row tap keeps the push animation
                 // its NavigationLink used to give it (only when the stack is

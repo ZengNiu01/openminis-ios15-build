@@ -118,9 +118,6 @@ extension ContentView {
         // formerly unioned in here from the registry), or a scheduled
         // follow-up still due — the same set keep-alive and Stop read.
         let activeIds = sidebarActivityTracker.resolvedBusySessionIds
-        // [T-ios-listsessions-perf] Same set the rows need; publish it so each
-        // row is an O(1) lookup instead of two per-row tracker queries.
-        noteRunningSessionIds(activeIds)
         let key = SidebarGroupsMemoKey(
             sessions: list.map {
                 SidebarSessionKey(

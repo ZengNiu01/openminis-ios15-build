@@ -10,6 +10,7 @@
 //
 
 import SwiftUI
+import Combine
 
 /// One sidebar section: a date bucket (folderId == nil) or a folder section.
 /// Equatable and cheap on purpose — the sidebar ForEach diffs this on every
@@ -187,4 +188,104 @@ struct SidebarGroupsMemoKey: Equatable {
 final class SidebarGroupsMemo {
     var key: SidebarGroupsMemoKey?
     var groups: [SidebarGroup] = []
+}
+
+// MARK: - Sidebar membership only (no tool text, progress or token events)
+
+// BEGIN sidebar activity decisions
+struct SidebarActivitySnapshot: Equatable {
+    let busy: Set<String>
+    let suspended: Set<String>
+    let running: Set<String>
+
+    // The existing badges include timers and draft aliases. Shortcuts instead
+    // name real conversations working now, once per parent, not future timers.
+    static func working(loops: Set<String>, parents: Set<String>, waiting: Set<String>) -> Set<String> {
+        loops.subtracting(waiting).union(parents)
+    }
+}
+
+struct SidebarRunningItem: Identifiable {
+    let id: String
+    let title: String
+    let project: String
+    let current: Bool
+    let created: Date
+
+    static func ordered(_ a: Self, _ b: Self) -> Bool {
+        if a.current != b.current { return a.current }
+        if a.project != b.project { return a.project < b.project }
+        if a.created != b.created { return a.created > b.created }
+        return a.id < b.id
+    }
+}
+// END sidebar activity decisions
+
+@MainActor
+final class SidebarActivityState: ObservableObject {
+    static let shared = SidebarActivityState()
+    @Published private(set) var snapshot: SidebarActivitySnapshot
+    private var subscriptions = Set<AnyCancellable>()
+    private var queued = false
+    private var retiring: [String: UUID] = [:]
+
+    var resolvedBusySessionIds: Set<String> { snapshot.busy }
+    func isSuspended(_ id: String) -> Bool { snapshot.suspended.contains(id) }
+
+    private static func read() -> SidebarActivitySnapshot {
+        let tracker = SessionActivityTracker.shared
+        let waiting = Set(SessionConcurrencyManager.shared.suspendedSessions)
+        let running = SidebarActivitySnapshot.working(loops: tracker.activeSessions,
+            parents: tracker.delegatingSessions, waiting: waiting)
+        return SidebarActivitySnapshot(busy: tracker.resolvedBusySessionIds,
+                                       suspended: waiting, running: running)
+    }
+
+    private init() {
+        snapshot = Self.read()
+        let tracker = SessionActivityTracker.shared
+        observe(tracker.$activeSessions)
+        observe(tracker.$busySessions)
+        observe(tracker.$delegatingSessions)
+        observe(tracker.$draftAliases)
+        observe(SessionConcurrencyManager.shared.$suspendedSessions)
+    }
+
+    private func observe<Value>(_ source: Published<Value>.Publisher) {
+        source.dropFirst().sink { [weak self] _ in self?.scheduleRead() }
+            .store(in: &subscriptions)
+    }
+
+    // Published fires in willSet. Read a coherent snapshot on the next main
+    // turn, coalescing loop + job + alias changes from the same transition.
+    private func scheduleRead() {
+        guard !queued else { return }
+        queued = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.queued = false
+            self.update()
+        }
+    }
+
+    private func update(expiring: String? = nil) {
+        let live = Self.read()
+        for id in live.running { retiring[id] = nil }
+        var displayed = live.running
+        // Only the shortcut is held over very short gaps between rounds.
+        // Never delay the real busy/suspended flags or a different chat's exit.
+        for id in snapshot.running.subtracting(live.running) where id != expiring {
+            displayed.insert(id)
+            guard retiring[id] == nil else { continue }
+            let token = UUID()
+            retiring[id] = token
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+                guard let self, self.retiring[id] == token else { return }
+                self.retiring[id] = nil
+                self.update(expiring: id)
+            }
+        }
+        let next = SidebarActivitySnapshot(busy: live.busy, suspended: live.suspended, running: displayed)
+        if next != snapshot { snapshot = next }
+    }
 }

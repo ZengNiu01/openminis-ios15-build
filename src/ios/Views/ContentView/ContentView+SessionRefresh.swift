@@ -12,6 +12,23 @@
 import SwiftUI
 
 extension ContentView {
+    @MainActor
+    func requestSessionPreviewRefresh() {
+        if activeToolSheet != nil || showTerminal {
+            if !coveredPreviewPending { coveredPreviewPending = true }
+            return
+        }
+        if coveredPreviewPending { coveredPreviewPending = false }
+        refreshSessionList()
+    }
+
+    @MainActor
+    func resumeCoveredPreviewIfNeeded() {
+        guard coveredPreviewPending, activeToolSheet == nil, !showTerminal else { return }
+        coveredPreviewPending = false
+        scheduleOutgoingPreviewRefresh()
+    }
+
     /// [T-ios-session-coldload-listsessions-block] Refresh the session list to
     /// pick up any preview change in the session the user just left, but only
     /// AFTER the incoming session's loadSession() has claimed and released the
@@ -44,7 +61,7 @@ extension ContentView {
             return
         }
         guard !sessionRefreshInFlight else {
-            sessionRefreshPending = true
+            if !sessionRefreshPending { sessionRefreshPending = true }
             return
         }
 
@@ -77,8 +94,10 @@ extension ContentView {
             // runs on every list-affecting change, so the snapshot tracks the
             // sidebar rather than going stale after the first load.
             ViewModelCache.noteSessionsLoaded(sessions)
+            let all = await ChatStore.shared.listFolders()
             let folderScope = developmentWorkspace.selectedProjectID
-        folders = (await ChatStore.shared.listFolders()).filter { $0.scope == nil || $0.scope == folderScope }
+            let visible = all.filter { $0.scope == nil || $0.scope == folderScope }
+            if folders != visible { folders = visible }
             sessionRefreshInFlight = false
             lastRefreshFinishedAt = Date()
             if sessionRefreshPending {

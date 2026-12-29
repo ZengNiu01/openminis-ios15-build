@@ -120,74 +120,25 @@ struct ContentView: View {
     /// dropped.
     @ObservedObject var developmentWorkspace = DevelopmentWorkspaceStore.shared
     @ObservedObject private var quickActionRouter = QuickActionRouter.shared
-    // [T-ios-ipad-sidebar-running-indicator-stale] Observe the activity /
-    // concurrency trackers AT THE LIST LEVEL too (SessionRow already observes
-    // them, but the #584 id-list ForEach reuses an already-materialized cell
-    // for the running session and swallows the row's @ObservedObject change
-    // when only the running flag flips — id list & resolved ChatSession value
-    // are unchanged). Observing here re-evaluates the list body when
-    // activeSessions / suspended flips, which regenerates each row's composite
-    // diff key (see sessionRowKeys) so the ForEach can't skip re-materializing
-    // the row whose running state changed.
-    @ObservedObject var sidebarActivityTracker = SessionActivityTracker.shared
+    // Observe membership, never the tracker’s live tool text. A change still
+    // reaches both list layouts even when all row IDs stay the same.
+    @ObservedObject var sidebarActivityTracker = SidebarActivityState.shared
     // Folder-header aggregates (anyUnread / anyPaused) read the badge store
     // during sidebarGroups; observing it here is what re-derives those
     // aggregates when a badge flips. Row-level observation alone would only
     // refresh the rows, not the header pass.
     @ObservedObject var sidebarBadgeStore = SessionBadgeStore.shared
-    @ObservedObject var sidebarConcurrencyManager = SessionConcurrencyManager.shared
-    /// [T-sidebar-subagent-running] Is this conversation busy, by the same
-    /// rule the composer uses (`AIChatView.isBusy`)?
-    ///
-    /// `SessionActivityTracker` only knows about a session's OWN agent loop.
-    /// When a turn delegates to background sub agents the parent's loop ends
-    /// while they work, so the row went back to looking idle even though the
-    /// composer still showed Stop and results were still on their way. The two
-    /// surfaces have to answer this the same way.
-    /// [T-ios-listsessions-perf] Every session id currently running work, as
-    /// ONE set built per body pass.
-    ///
-    /// This used to be two calls per row per body pass —
-    /// `SessionActivityTracker.isActive(id)` plus
-    /// `AgentJobRegistry.hasActiveChildren(parent: id)`, the latter of which
-    /// scans the job registry for a matching parent. The CPU Profiler trace
-    /// measured 8.4 G cycles in that pair alone (inside 28.6 G of total
-    /// `erasedSessionRow` work), because the cost is O(rows x registry) on a
-    /// path that re-runs whenever ANY tracked activity ticks.
-    ///
-    /// Both underlying properties are already materialised sets — the folder
-    /// header aggregate in `sidebarGroups` computes exactly this union — so
-    /// gathering them once per pass and letting each row do a hash lookup
-    /// makes the row side O(1) and the pass O(rows + registry).
-    ///
-    /// Held as @State rather than recomputed per row: the two ForEach bodies
-    /// that build rows would each pay the union again, which is the cost this
-    /// removes. `sidebarGroups` already builds the same union for its folder
-    /// aggregates and publishes it here (see `noteRunningSessionIds`), so the
-    /// set costs nothing extra to maintain.
-    @State private var runningSessionIds: Set<String> = []
-
-    /// Publish the running-id set computed by the groups pass. Assigns only on
-    /// a real change: Set == is O(n) but the sets are small, and an
-    /// unconditional write would invalidate the sidebar on every activity tick
-    /// even when nothing started or stopped.
-    func noteRunningSessionIds(_ ids: Set<String>) {
-        guard ids != runningSessionIds else { return }
-        DispatchQueue.main.async { runningSessionIds = ids }
-    }
-
     func sessionIsRunning(_ id: String) -> Bool {
-        runningSessionIds.contains(id)
+        sidebarActivityTracker.resolvedBusySessionIds.contains(id)
     }
 
     /// [T-home-list-pass-trigger] The list inputs of this body pass, in
-    /// HomeListPassInputs.names order. Lives here because runningSessionIds is
-    /// private to this file. All O(1) except the small Set hashes.
+    /// HomeListPassInputs.names order. All O(1) except the small Set hashes.
     var homeListPassInputs: HomeListPassInputs {
         let sessionsIdentity = sessions.withUnsafeBufferPointer { Int(bitPattern: $0.baseAddress) } ^ sessions.count
         return HomeListPassInputs(values: [
             sessionsIdentity,
-            runningSessionIds.hashValue,
+            sidebarActivityTracker.resolvedBusySessionIds.hashValue,
             navigationPath.count,
             selectedSessionId?.hashValue ?? 0,
             isSearching ? searchQuery.hashValue : 0,
@@ -349,6 +300,7 @@ struct ContentView: View {
     // array, so this mainly prevents redundant Task churn.
     @State var sessionRefreshInFlight = false
     @State var sessionRefreshPending = false
+    @State var coveredPreviewPending = false
     /// [T-ios-listsessions-perf] When the last refresh FINISHED. The cooldown
     /// is measured from completion, not from the notification that triggered
     /// it — see `SessionRefreshScheduler`.
@@ -385,13 +337,10 @@ struct ContentView: View {
     // Multi-select
     @State var isSelecting = false
     @State var selectedIds: Set<String> = []
-    /// Until when a project switch must leave the navigation route alone: set
-    /// by a session jump that had to move the selection with it. A time window,
-    /// not a one-shot flag, because the two handlers for the switch — the
-    /// `selectedProjectID` observer and the `.developmentProjectListRequested`
-    /// receiver — run on different turns and the late one must still see it.
-    /// The window is short and expires by itself, so it can never stay stuck.
-    @State var projectSwitchKeepsRouteUntil: Date = .distantPast
+    @State var runningReturn: RunningShortcutReturn?
+    // A project selected as part of opening a chat isn't a request to pop it.
+    // nil = no pending jump; "" = General Chat (same key as draftProjects).
+    @State var routedProjectKey: String?
     /// Transient banner shown after a Force Sync action runs against
     /// a selection. Cleared after a few seconds via DispatchQueue.
     @State var forceSyncToast: String? = nil
@@ -610,6 +559,8 @@ struct ContentView: View {
     /// takes over — a strip that can never show a chat is a dead end, and the
     /// user asked for the list in exactly that case.
     func applyProjectSwitch() {
+        routedProjectKey = nil
+        runningReturn = nil
         isSelecting = false
         selectedIds.removeAll()
         guard !isWideLayout, stowState.motion.isDocked else {
@@ -659,7 +610,7 @@ struct ContentView: View {
                 isWideLayout = newWide
                 // iPad width-mode switches never carry a compact drag/dock
                 // into the independent split sidebar/detail columns.
-                if newWide { stowState.activate(nil) }
+                if newWide { runningReturn = nil; stowState.activate(nil) }
             }
             .onAppear {
                 isWideLayout = wide
@@ -676,6 +627,7 @@ struct ContentView: View {
             // handled on read (the caller supplies `isKnown`), so a removed
             // session just falls back to the project's first one.
             .onChange(of: compactChatRouteID) { route in
+                finishRunningShortcutIfNeeded(route)
                 guard let route, !route.hasPrefix("remote:") else { return }
                 StowLastSessionMemory.remember(route, for: developmentWorkspace.projectID(for: route))
                 compactRouteSeenInSessions = sessions.contains { $0.id == route }
@@ -705,18 +657,15 @@ struct ContentView: View {
             activeToolSheet = nil
             pendingBackgroundNavigation = nil
             pendingNewChatAfterPop = false; pendingNewChatTargetId = nil
-            // A cross-project session jump selects the project BECAUSE the chat
-            // it is opening lives there; wiping the route here would throw that
-            // navigation away and leave the user on the list instead.
-            if Date() < projectSwitchKeepsRouteUntil {
-                isSelecting = false
-                selectedIds.removeAll()
-                return
-            }
+            // Only an explicit list request gets here. It wins even if the user
+            // taps the same project immediately after taking a shortcut.
             applyProjectSwitch()
         }
         .onChange(of: developmentWorkspace.selectedProjectID) { newProject in
-            if Date() < projectSwitchKeepsRouteUntil { return }
+            if let key = routedProjectKey {
+                routedProjectKey = nil
+                if key == (newProject ?? "") { return }
+            }
             if let target = SessionAttentionCenter.shared.navigatingSessionID,
                developmentWorkspace.matchesSelection(sessionID: target) {
                 // Notification navigation, unlike manual project selection,
@@ -729,13 +678,13 @@ struct ContentView: View {
             // works in (list left, preview right); a project switch keeps it.
             // `newProject` is only a trigger — applyProjectSwitch reads the
             // workspace itself so both entry points agree.
-            let _ = newProject
             applyProjectSwitch()
             // Selecting an existing project lands on its session list; do not auto-open a chat.
             // Folders are project-scoped now, so the list must be rebuilt.
             let scope = developmentWorkspace.selectedProjectID
             Task { @MainActor in
                 let all = await ChatStore.shared.listFolders()
+                guard developmentWorkspace.selectedProjectID == scope else { return }
                 folders = all.filter { $0.scope == nil || $0.scope == scope }
             }
         }
@@ -803,8 +752,12 @@ struct ContentView: View {
                 flushPendingBackgroundNavigation()
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .sessionDidCreate)) { note in
-            guard isWideLayout, let newId = note.object as? String else { return }
+        .onReceive(NotificationCenter.default.publisher(for: .sessionDidCreate).receive(on: RunLoop.main)) { note in
+            guard let newId = note.object as? String else { return }
+            guard isWideLayout else {
+                if sessionsByIdCache[newId] == nil { requestSessionPreviewRefresh() }
+                return
+            }
             let noteDraftId = (note.userInfo as? [String: String])?["draftId"]
             draftLog.info("🔑DRAFT sessionDidCreate realId=\(newId) noteDraftId=\(noteDraftId ?? "nil") selId=\(selectedSessionId ?? "nil") curReal=\(newSessionRealId ?? "nil") curDraft=\(activeDraftId ?? "nil")")
             // Verify this notification came from the currently active draft.
@@ -853,10 +806,7 @@ struct ContentView: View {
             // refreshSessionList (SessionRefreshScheduler).
                 .throttle(for: .seconds(1), scheduler: RunLoop.main, latest: true)
         ) { _ in
-            // [T-ios-state-publish-offmain-crash] force main-thread @State write
-            Task { @MainActor in
-                refreshSessionList()
-            }
+            Task { @MainActor in requestSessionPreviewRefresh() }
         }
         // [T-ios-listsessions-perf] The refresh cooldown timer. See
         // `sessionRefreshCooldownDeadline` for why this is a task keyed on a
@@ -931,10 +881,12 @@ struct ContentView: View {
         // [T-crash-breadcrumbs] Toolbar sheets and the terminal cover: which
         // one is up (an enum name), and when it goes away.
         .onChange(of: activeToolSheet) { sheet in
+            if sheet == nil { resumeCoveredPreviewIfNeeded() }
             CrashBreadcrumbs.record(sheet == nil ? "sheet.hide" : "sheet.show", detail: sheet?.rawValue ?? "")
             CrashBreadcrumbs.setSlot("sheet", value: sheet?.rawValue ?? "none")
         }
         .onChange(of: showTerminal) { shown in
+            if !shown { resumeCoveredPreviewIfNeeded() }
             CrashBreadcrumbs.record(shown ? "sheet.show" : "sheet.hide", detail: "terminal")
             CrashBreadcrumbs.setSlot("sheet", value: shown ? "terminal" : "none")
         }
@@ -1493,8 +1445,9 @@ struct ContentView: View {
         // but no folders shows a flat list and the folder cards only
         // "appear after a while" (whenever refreshSessionList next ran —
         // the exact symptom reported from the Mac build).
+        let allFolders = await ChatStore.shared.listFolders()
         let folderScope = developmentWorkspace.selectedProjectID
-        folders = (await ChatStore.shared.listFolders()).filter { $0.scope == nil || $0.scope == folderScope }
+        folders = allFolders.filter { $0.scope == nil || $0.scope == folderScope }
         let shareAlreadyHandled = shareCoordinator.bufferVersion > 0
         // A Home Screen Quick Action that fired during launch will
         // open the right session itself via `quickActionRouter.newChatTrigger`.

@@ -50,6 +50,7 @@ enum SessionMenuAction {
     /// [T-nav-ghost-row-link] A tap on an iPhone home-list row: open that
     /// session as the only page on the stack (see SessionStackRow).
     case open(String)
+    case openRunning(String)
     case togglePin(String)
     /// [T-favorite] 会话级收藏开关。
     case toggleFavorite(String)

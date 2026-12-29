@@ -26,7 +26,8 @@ extension ContentView {
                 Image(systemName: selectedIds.contains(session.id) ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 22))
                     .foregroundStyle(selectedIds.contains(session.id) ? Color.accentColor : Color(UIColor.tertiaryLabel))
-                SessionRow(session: session)
+                SessionRow(session: session, isActive: sessionIsRunning(session.id),
+                           isSuspended: sidebarActivityTracker.isSuspended(session.id))
             }
             .padding(.leading, 16)
         }

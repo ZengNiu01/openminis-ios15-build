@@ -109,7 +109,7 @@ extension ContentView {
         return SessionStackRow(
             session: session,
             isActive: sessionIsRunning(sessionId),
-            isSuspended: sidebarConcurrencyManager.isSuspended(sessionId),
+            isSuspended: sidebarActivityTracker.isSuspended(sessionId),
             highlightQuery: isSearching ? searchQuery : nil,
             matchSnippet: isSearching ? searchMatchSnippets[sessionId] : nil,
             isRegeneratingTitle: regeneratingTitleSessionId == sessionId,
@@ -130,7 +130,7 @@ extension ContentView {
             session: session,
             isHighlighted: isSessionHighlighted(session.id),
             isActive: sessionIsRunning(session.id),
-            isSuspended: sidebarConcurrencyManager.isSuspended(session.id),
+            isSuspended: sidebarActivityTracker.isSuspended(session.id),
             highlightQuery: isSearching ? searchQuery : nil,
             matchSnippet: isSearching ? searchMatchSnippets[session.id] : nil,
             isRegeneratingTitle: regeneratingTitleSessionId == session.id,
@@ -209,13 +209,16 @@ extension ContentView {
     /// `toolbar`) is instantiated separately from the list's own generic tree
     /// rather than wrapping it.
     private func stackListBody(scrollProxy: ScrollViewProxy) -> AnyView {
-        AnyView(
+        let perfStart = HomeListPerf.passBegin()
+        let visibleRows = filteredSessions
+        let shortcuts = runningShortcuts
+        let listIsEmpty = visibleRows.isEmpty && shortcuts.isEmpty
+        return AnyView(
         List {
             // [T-ios-session-list-equatable-jank] id-list projection — see splitList.
             // [T-home-list-perf-diag] Times the grouping and opens a pass
             // for the row lookups that follow; see HomeListPerf.
-            let perfStart = HomeListPerf.passBegin()
-            let groups = groupedSessionIDs(filteredSessions)
+            let groups = groupedSessionIDs(visibleRows)
             let _ = HomeListPerf.passEnd(site: "sidebar", start: perfStart, groups: groups, sessions: sessions.count,
                                         inputs: homeListPassInputs)
             // [T-ios-foreach-lazyedits-dup-guard] Record the identity sequence
@@ -226,6 +229,12 @@ extension ContentView {
             #if DEBUG
             let _ = SidebarIdentityTracer.note(groups, site: "sidebar")
             #endif
+            if !shortcuts.isEmpty {
+                SidebarRunningCard(items: shortcuts, actions: menuActions)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .modifier(SelectionDisabledIfAvailable())
+            }
             ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
                 Section {
                     // Folder card as the section's FIRST ROW, not its header:
@@ -287,11 +296,11 @@ extension ContentView {
         .modifier(ScrollPhaseProbe())
         #endif
         .opacity(didInitialLoad ? 1 : 0)
-        .overlay { if didInitialLoad, filteredSessions.isEmpty, !isSearching { emptyState } }
+        .overlay { if didInitialLoad, listIsEmpty, !isSearching { emptyState } }
         .overlay(alignment: .top) { folderMiniBarOverlay(scrollProxy) }
         .safeAreaInset(edge: .bottom) {
             if isSelecting { selectionToolbar }
-            else if !hidesFABForOnboarding(listIsEmpty: filteredSessions.isEmpty) { fabRow }
+            else if !hidesFABForOnboarding(listIsEmpty: listIsEmpty) { fabRow }
         }
         // [T-home-fab-keyboard-inset] Mirror of the voice panel's structural
         // immunity (604a9947 / T-voice-bg-fg-gap): with the inline search bar
@@ -309,15 +318,18 @@ extension ContentView {
     /// Selection-bound List for split (iPad) layout.
     /// ScrollViewReader: same mini-bar jump wiring as stackList.
     private var splitList: some View {
-        ScrollViewReader { scrollProxy in
+        let perfStart = HomeListPerf.passBegin()
+        let visibleRows = displaySessions
+        let shortcuts = runningShortcuts
+        let listIsEmpty = visibleRows.isEmpty && shortcuts.isEmpty
+        return ScrollViewReader { scrollProxy in
         List(selection: $selectedSessionId) {
             // [T-ios-session-list-equatable-jank] Diff a (label, ids) projection
             // so SwiftUI compares a [String] id list, not a [ChatSession] value
             // array. Rows resolve the model via displaySessionsById.
             // [T-home-list-perf-diag] Times the grouping and opens a pass
             // for the row lookups that follow; see HomeListPerf.
-            let perfStart = HomeListPerf.passBegin()
-            let groups = groupedSessionIDs(displaySessions)
+            let groups = groupedSessionIDs(visibleRows)
             let _ = HomeListPerf.passEnd(site: "selection", start: perfStart, groups: groups, sessions: sessions.count,
                                         inputs: homeListPassInputs)
             // [T-ios-foreach-lazyedits-dup-guard] See the sidebar list above.
@@ -326,6 +338,12 @@ extension ContentView {
             #if DEBUG
             let _ = SidebarIdentityTracer.note(groups, site: "selection")
             #endif
+            if !shortcuts.isEmpty {
+                SidebarRunningCard(items: shortcuts, actions: menuActions)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .modifier(SelectionDisabledIfAvailable())
+            }
             ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
                 Section {
                     // Folder card as first row — see the sidebar list's
@@ -379,11 +397,11 @@ extension ContentView {
         // of sessionList) is unaffected and does not get it.
         .modifier(MacOS27OpaqueNavigationBar(background: Material.bar))
         .opacity(didInitialLoad ? 1 : 0)
-        .overlay { if didInitialLoad, displaySessions.isEmpty, !isSearching { emptyState } }
+        .overlay { if didInitialLoad, listIsEmpty, !isSearching { emptyState } }
         .overlay(alignment: .top) { folderMiniBarOverlay(scrollProxy) }
         .safeAreaInset(edge: .bottom) {
             if isSelecting { selectionToolbar }
-            else if !hidesFABForOnboarding(listIsEmpty: displaySessions.isEmpty) { fabRow }
+            else if !hidesFABForOnboarding(listIsEmpty: listIsEmpty) { fabRow }
         }
         // [T-home-fab-keyboard-inset] Same structural immunity as the compact
         // list above — see that call site for the full rationale. On iPad the
@@ -393,5 +411,90 @@ extension ContentView {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { sidebarToolbarContent }
         }
+    }
+}
+
+
+extension ContentView {
+    private var runningShortcuts: [SidebarRunningItem] {
+        guard !showSearchBar, !isSelecting else { return [] }
+        let workspace = developmentWorkspace
+        let ids = sidebarActivityTracker.snapshot.running
+        guard !ids.isEmpty else { return [] }
+        var result: [SidebarRunningItem] = []
+        for id in ids {
+            guard !Self.isNewSessionId(id), !id.hasPrefix("remote:"),
+                  let chat = sessionsByIdCache[id], !chat.isChild, !chat.isRemote else { continue }
+            let projectID = workspace.projectID(for: id)
+            if let projectID, workspace.deletingProjectIDs.contains(projectID) { continue }
+            let project = workspace.project(for: id)?.title ?? (projectID == nil ? "通用聊天" : "项目未加载")
+            let title = chat.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let item = SidebarRunningItem(id: id, title: title.isEmpty ? "新会话" : title,
+                project: project, current: projectID == workspace.selectedProjectID, created: chat.createdAt)
+            result.append(item)
+        }
+        return result.sorted(by: SidebarRunningItem.ordered)
+    }
+}
+
+private struct SidebarRunningCard: View {
+    let items: [SidebarRunningItem]
+    let actions: SessionMenuActionChannel
+    @State private var expanded = false
+    @ObservedObject private var locks = SessionLockStore.shared
+
+    init(items: [SidebarRunningItem], actions: SessionMenuActionChannel) {
+        self.items = items
+        self.actions = actions
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Button { expanded.toggle() } label: {
+                HStack(spacing: 9) {
+                    Image(systemName: "waveform.path.ecg").foregroundStyle(Color.accentColor)
+                    Text("运行中").font(.subheadline.weight(.semibold))
+                    Text(String(items.count)).font(.caption.weight(.semibold)).monospacedDigit()
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(Color.accentColor.opacity(0.14), in: Capsule())
+                    Spacer(minLength: 4)
+                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                }
+                .frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("运行中，\(items.count) 个会话"))
+            .accessibilityValue(Text(expanded ? "已展开" : "已折叠"))
+            if expanded {
+                ForEach(items) { item in
+                    Divider()
+                    shortcut(item)
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+        .background(Color(UIColor.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private func shortcut(_ item: SidebarRunningItem) -> some View {
+        let locked = locks.isVisuallyLocked(item.id)
+        return Button { [actions, id = item.id] in actions.send(.openRunning(id)) } label: {
+            HStack(spacing: 10) {
+                Image(systemName: locked ? "lock.fill" : "bubble.left")
+                    .foregroundStyle(.secondary).frame(width: 20)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(locked ? "已锁定会话" : item.title).font(.body).lineLimit(2)
+                    if !locked {
+                        Text(item.current ? "当前 · " + item.project : item.project)
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 7).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
