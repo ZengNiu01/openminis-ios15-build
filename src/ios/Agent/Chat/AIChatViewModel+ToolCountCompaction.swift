@@ -193,6 +193,12 @@ extension AIChatViewModel {
             defer {
                 self.seamlessCompactionScheduled = false
                 self.compactTask = nil
+                if self.drainAfterSeamless {
+                    self.drainAfterSeamless = false
+                    if !Task.isCancelled, !self.userDidCancel, self.sessionId == batch.sessionID {
+                        self.startDrainIfIdle(reason: "after-seamless")
+                    }
+                }
             }
             guard !Task.isCancelled, self.sessionId == batch.sessionID,
                   self.cachedLatestMarker?.id == batch.previousMarkerID else { return }
@@ -234,19 +240,44 @@ extension AIChatViewModel {
                                   forKey: ToolCountAutomationMode.modeKey(scope: automationScope))
         if mode == .off { toolContinuationPending = false }
     }
+    // 手动压缩和新会话续接共用一个批次边界，先排队的请求优先。
+    var toolBoundaryRequestPending: Bool {
+        toolCountManualCompactPending || toolContinuationPending
+    }
+
+    func clearQueuedToolCompactionRequests() {
+        if toolCountManualCompactPending { toolCountManualCompactPending = false }
+        if toolContinuationPending { toolContinuationPending = false }
+    }
+
     func requestToolContinuation() {
-        guard !isCompacting, !seamlessCompactionScheduled, !compactEntryLocked, !toolContinuationBusy else { return }
+        guard !isCompacting, !seamlessCompactionScheduled, !compactEntryLocked,
+              !toolContinuationBusy, !toolBoundaryRequestPending else { return }
         resetToolCountCompactionSuppression()
-        toolContinuationPending = true
-        if !isProcessing {
+        if isProcessing {
+            toolContinuationPending = true
+            transientNotice = "已安排新会话续接，当前处理完成后执行。"
+        } else {
+            guard compactTask == nil, let sid = sessionId else { return }
+            toolContinuationPending = true
             startCompactTask(origin: .slashCommand) { [self] in
+                // An invalid boundary must not leave both buttons disabled.
+                let owner = compactTask
+                defer {
+                    if let owner, compactTask == owner {
+                        if sessionId == sid { toolContinuationPending = false }
+                        compactTask = nil
+                    }
+                }
+                guard !Task.isCancelled, sessionId == sid, toolContinuationPending else { return }
                 do { _ = try await compactToolCountBoundaryIfNeeded() }
                 catch { appendSystemInfo(error.localizedDescription, icon: "exclamationmark.triangle") }
             }
-        } else { transientNotice = "已安排新会话续接，当前处理完成后执行。" }
+        }
     }
     func requestToolbarCompaction() {
-        guard !isCompacting, !seamlessCompactionScheduled, !compactEntryLocked, !toolContinuationBusy else { return }
+        guard !isCompacting, !seamlessCompactionScheduled, !compactEntryLocked,
+              !toolContinuationBusy, !toolBoundaryRequestPending else { return }
         resetToolCountCompactionSuppression()
         if isProcessing {
             toolCountManualCompactPending = true
@@ -259,7 +290,7 @@ extension AIChatViewModel {
     func compactToolCountBoundaryIfNeeded() async throws -> Bool {
         guard !isCompacting, !compactEntryLocked, !seamlessCompactionScheduled,
               !toolContinuationBusy, !isHelper, let sid = sessionId else { return false }
-        let requested = toolCountManualCompactPending || toolContinuationPending
+        let requested = toolBoundaryRequestPending
         if !requested {
             guard !toolCountAutomaticCompactionSuppressed else { return false }
             let threshold = toolAutomationMode.threshold(scope: automationScope)
@@ -281,17 +312,16 @@ extension AIChatViewModel {
         let batch = CompactBatchBoundary(sessionID: sid, previousMarkerID: cachedLatestMarker?.id, endID: endID)
         let continueAfter = !toolCountManualCompactPending && (toolContinuationPending || toolAutomationMode.continuesInNewSession)
         let mode = toolAutomationMode
-        let wasAutomatic = !toolCountManualCompactPending && !toolContinuationPending
-        toolCountManualCompactPending = false
-        toolContinuationPending = false
+        clearQueuedToolCompactionRequests()
         toolContinuationBusy = continueAfter
         defer { toolContinuationBusy = false }
 
-        // [T-compact-seamless] 自动档且不续接：压缩放到后台跑，循环立刻继续。
-        // 只有手动压缩、或需要新会话续接时才等它完成（这两种本来就要等结果）。
+        // [T-compact-seamless-manual] 无感开启且不续接时，自动压缩和运行中
+        // 手动压缩都放到后台跑，循环立刻继续。只有需要新会话续接时才等默认
+        // 压缩完成。手动请求不能因为排队到轮次边界就被误判为非无感。
         // [T-compact-seamless-fallback] 前台/后台都走无感，不再因为切到后台
         // 强制改回默认（阻塞）压缩；只有无感压缩真正失败后才切默认方式。
-        if wasAutomatic, !continueAfter,
+        if !continueAfter,
            ToolCountAutomationMode.seamless(scope: automationScope),
            !ToolCountAutomationMode.seamlessFallback(scope: automationScope) {
             startSeamlessCompaction(anchor: anchor, batch: batch)
@@ -342,7 +372,7 @@ extension AIChatViewModel {
             }
             Text("/").foregroundStyle(ChatColors.secondaryText)
             Button { vm.requestToolbarCompaction() } label: { Text("手动").foregroundStyle(ChatColors.secondaryText) }
-                .disabled(vm.isCompacting || vm.toolCountManualCompactPending)
+                .disabled(vm.isCompacting || vm.toolContinuationBusy || vm.toolBoundaryRequestPending)
                 .accessibilityLabel("手动压缩一次")
         }
         .font(.system(size: 10))
@@ -372,6 +402,9 @@ extension AIChatViewModel {
     /// 无感开关的说明。长三元直接写在 Text 里会让类型检查超时（1.15.82 构建
     /// 就是死在这一行），提出来单独给类型检查器一个短表达式。
     private var seamlessHint: String {
+        if seamlessEnabled && ToolCountAutomationMode.seamlessFallback(scope: vm.automationScope) {
+            return "上次无感压缩未完成，本会话暂用默认压缩。关闭再打开此开关可重试无感压缩。"
+        }
         if seamlessEnabled {
             return "到阈值后在后台压缩：会话照常继续，顶部横幅显示用时与预计剩余。前台与后台都走无感，手动压缩也走无感；无感失败时自动切换为默认压缩。"
         }
@@ -455,16 +488,16 @@ extension AIChatViewModel {
                 row(.off)
             }
             Section("当前会话自动压缩") {
-                Toggle(isOn: $seamlessEnabled) {
+                Toggle(isOn: Binding(get: { seamlessEnabled }, set: { value in
+                    seamlessEnabled = value
+                    ToolCountAutomationMode.setSeamless(value, scope: vm.automationScope)
+                })) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("无感压缩")
                         Text(seamlessHint)
                             .font(.caption).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                }
-                .onChange(of: seamlessEnabled) { value in
-                    ToolCountAutomationMode.setSeamless(value, scope: vm.automationScope)
                 }
                 customRow
                 ForEach(ToolCountAutomationMode.allCases.filter {
@@ -516,7 +549,7 @@ extension AIChatViewModel {
                 ForEach(ToolCountAutomationMode.allCases.filter { $0.continuesInNewSession }, id: \.rawValue) { row($0) }
             }
             Section {
-                Text("到达设定轮数后，先等本批工具执行完再压缩。无感压缩在前台运行时生效，生成摘要期间的新回复计入下一段。上下文接近容量时可能提前压缩。")
+                Text("到达设定轮数后，先等本批工具执行完再压缩。无感压缩期间的新回复计入下一段。新会话续接需等待压缩完成。上下文接近容量时可能提前压缩。")
                     .font(.footnote).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let entry = vm.resolveCurrentEntry(),
@@ -533,7 +566,7 @@ extension AIChatViewModel {
                     }
                 }
                 Button("新会话续接") { vm.requestToolContinuation(); dismiss() }
-                    .disabled(vm.toolContinuationBusy || vm.isCompacting)
+                    .disabled(vm.isCompacting || vm.toolContinuationBusy || vm.toolBoundaryRequestPending)
             }
         }
         .navigationTitle("自压缩设置")

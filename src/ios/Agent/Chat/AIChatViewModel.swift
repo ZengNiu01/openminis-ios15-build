@@ -960,6 +960,8 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                 // elsewhere — and correlate with the content being rendered.
                 StreamingHangLogger.shared.acquire(reason: "isProcessing=true session=\(sessionId ?? "nil")")
             } else if !isProcessing && oldValue {
+                // A stopped or failed run must not replay its toolbar action on the next turn.
+                clearQueuedToolCompactionRequests()
                 if !isCompacting, let sid = sessionId { DevelopmentApprovalGate.shared.finishInstruction(sid) }
                 // Keep the last figure visible at rest. Only the NEXT real
                 // run resets it; continuous tools/queued prompts keep growing.
@@ -1024,7 +1026,11 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                 // cancel() owns its own resume (resumeQueueAfterCancel) and
                 // sets userDidCancel first, so it is excluded here.
                 if !promptQueue.isEmpty && !userDidCancel {
-                    startDrainIfIdle(reason: "loop-ended-with-queued-prompts")
+                    if seamlessCompactionScheduled && isCompacting {
+                        drainAfterSeamless = true
+                    } else {
+                        startDrainIfIdle(reason: "loop-ended-with-queued-prompts")
+                    }
                 }
                 // [T-ios-ui-frozen-on-tool-while-loop-runs] Force one snapshot
                 // re-apply from the CURRENT in-memory messages at loop end.
@@ -1655,6 +1661,8 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             // to remember to do it.
             openCodeSessionBox.value = sessionId
             if sessionId != oldValue {
+                // Keep draft promotion, but never move a queued action between chats.
+                if oldValue != nil { clearQueuedToolCompactionRequests() }
                 if oldValue == nil, let sid = sessionId {
                     ChatExecutionControl.shared.migrate(from: "execution-draft-\(vmInstanceId)", to: sid)
                     // [T-compact-per-session] 草稿期（draftId / unsaved）设置的档位要带到
@@ -1992,6 +2000,8 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     /// schedulers (compactBefore's success tail + compactAndSend's failure
     /// backstop) can't spawn two racing drain tasks for the same compact.
     var postCompactDrainPending = false
+    // Only retry a drain explicitly deferred by this session's seamless run.
+    var drainAfterSeamless = false
     /// When non-nil, the next send() acts as an edit: truncates conversation from this
     /// message index and re-sends. Cleared after the edit is applied.
     @Published var editingMessageIndex: Int?

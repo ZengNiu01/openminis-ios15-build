@@ -83,6 +83,11 @@ func rows(_ turns: Int, offset: Int = 0) -> [AgentMessage] {
     var cachedLatestMarker: CompactMarker?
     var transientNotice: String?
     var compactCalls = 0, continuationCalls = 0, resumes = 0
+    var seamlessCalls = 0
+    var drainAfterSeamless = false, idleDrains = 0
+    func startDrainIfIdle(reason: String) {
+        if !isProcessing && !isCompacting && !queuedPrompts.isEmpty { idleDrains += 1 }
+    }
     var succeed = false, cancelSummary = false
     var history: [AgentMessage] { agentHistory }
     var queuedPrompts = ["queued prompt"]
@@ -90,7 +95,7 @@ func rows(_ turns: Int, offset: Int = 0) -> [AgentMessage] {
     func compactBefore(_ id: UUID, allowDuringProcessing: Bool,
                        seamless: Bool = false, batch: CompactBatchBoundary? = nil) async {
         compactCalls += 1
-        if seamless { await Task.yield() }
+        if seamless { seamlessCalls += 1; await Task.yield() }
         if noOp { lastCompactAttemptWasNoOp = true; return }
         if cancelSummary { lastCompactAttemptWasCancelled = true; return }
         if let batch, succeed {
@@ -100,7 +105,9 @@ func rows(_ turns: Int, offset: Int = 0) -> [AgentMessage] {
         }
     }
     func continueToolTaskInNewSession(mode: ToolCountAutomationMode) async throws { continuationCalls += 1 }
-    func startCompactTask(origin: Origin, _ body: @escaping () async -> Void) {}
+    func startCompactTask(origin: Origin, _ body: @escaping @MainActor () async -> Void) {
+        compactTask = Task { @MainActor in await body() }
+    }
     func appendSystemInfo(_ text: String, icon: String) {}
     func compactAll() {}
     func settlePendingStop(before: String) {}
@@ -158,6 +165,91 @@ func verify(_ value: Bool, _ message: String = "fixture assertion failed") {
         continuation.resetToolCountCompactionSuppression(); continuation.succeed = true
         verify(try await continuation.compactToolCountBoundaryIfNeeded())
         verify(continuation.continuationCalls == 1)
+
+        // A manual request queued while processing must still use seamless mode.
+        let manualSeamless = AIChatViewModel()
+        manualSeamless.toolAutomationMode = .off
+        ToolCountAutomationMode.setSeamless(true, scope: manualSeamless.automationScope)
+        manualSeamless.succeed = true
+        manualSeamless.appendDuringSummary = 1
+        manualSeamless.requestToolbarCompaction()
+        manualSeamless.requestToolbarCompaction()
+        manualSeamless.requestToolContinuation()
+        verify(manualSeamless.toolCountManualCompactPending && !manualSeamless.toolContinuationPending)
+        verify(manualSeamless.compactCalls == 0 && manualSeamless.compactTask == nil)
+        let manualEnd = manualSeamless.agentHistory.last!.dbMessageId
+        verify(try await !manualSeamless.compactToolCountBoundaryIfNeeded(),
+               "manual seamless compaction must not block the running loop")
+        guard let scheduled = manualSeamless.compactTask else { preconditionFailure("not scheduled") }
+        verify(manualSeamless.seamlessCompactionScheduled && !manualSeamless.toolBoundaryRequestPending)
+        manualSeamless.requestToolbarCompaction()
+        verify(!manualSeamless.toolBoundaryRequestPending)
+        await scheduled.value
+        verify(manualSeamless.seamlessCalls == 1 && manualSeamless.compactTask == nil)
+        verify(manualSeamless.modelReplyTurnCount == 1, "keep post-snapshot replies")
+        verify(manualSeamless.compactCalls == 1 && manualSeamless.continuationCalls == 0)
+        verify(manualSeamless.cachedLatestMarker?.lastCompactedMessageId == manualEnd)
+        verify(!manualSeamless.seamlessCompactionScheduled && !manualSeamless.toolCountAutomaticCompactionSuppressed)
+        verify(!ToolCountAutomationMode.seamlessFallback(scope: manualSeamless.automationScope))
+
+        let manualFallback = AIChatViewModel()
+        manualFallback.toolAutomationMode = .off
+        ToolCountAutomationMode.setSeamless(true, scope: manualFallback.automationScope)
+        ToolCountAutomationMode.setSeamlessFallback(true, scope: manualFallback.automationScope)
+        manualFallback.succeed = true
+        manualFallback.requestToolbarCompaction()
+        verify(try await manualFallback.compactToolCountBoundaryIfNeeded())
+        verify(manualFallback.seamlessCalls == 0 && !manualFallback.toolBoundaryRequestPending)
+        verify(manualFallback.compactTask == nil && manualFallback.compactCalls == 1,
+               "an explicit seamless fallback must remain blocking")
+
+        let disabled = AIChatViewModel()
+        disabled.toolAutomationMode = .off
+        disabled.succeed = true
+        disabled.requestToolbarCompaction()
+        verify(try await disabled.compactToolCountBoundaryIfNeeded())
+        verify(disabled.seamlessCalls == 0 && disabled.compactCalls == 1 && disabled.compactTask == nil)
+
+        let handoff = AIChatViewModel()
+        handoff.toolAutomationMode = .off
+        handoff.succeed = true
+        ToolCountAutomationMode.setSeamless(true, scope: handoff.automationScope)
+        handoff.requestToolContinuation()
+        handoff.requestToolbarCompaction()
+        verify(handoff.toolContinuationPending && !handoff.toolCountManualCompactPending)
+        verify(try await handoff.compactToolCountBoundaryIfNeeded())
+        verify(handoff.seamlessCalls == 0 && handoff.continuationCalls == 1 && handoff.compactTask == nil)
+
+        let retry = AIChatViewModel()
+        retry.toolAutomationMode = .continue300
+        retry.succeed = true
+        ToolCountAutomationMode.setSeamless(true, scope: retry.automationScope)
+        retry.requestToolbarCompaction()
+        retry.clearQueuedToolCompactionRequests()
+        verify(try await !retry.compactToolCountBoundaryIfNeeded())
+        verify(!retry.toolBoundaryRequestPending && retry.compactTask == nil && retry.compactCalls == 0)
+        retry.requestToolbarCompaction()
+        verify(try await !retry.compactToolCountBoundaryIfNeeded())
+        await retry.compactTask?.value
+        verify(retry.seamlessCalls == 1 && retry.continuationCalls == 0)
+
+        let idle = AIChatViewModel()
+        idle.isProcessing = false
+        idle.agentHistory = []
+        idle.requestToolContinuation()
+        await idle.compactTask?.value
+        verify(!idle.toolBoundaryRequestPending && idle.compactTask == nil && idle.continuationCalls == 0)
+
+        let late = AIChatViewModel()
+        late.succeed = true
+        ToolCountAutomationMode.setSeamless(true, scope: late.automationScope)
+        late.requestToolbarCompaction()
+        verify(try await !late.compactToolCountBoundaryIfNeeded())
+        late.isProcessing = false
+        late.drainAfterSeamless = true
+        await late.compactTask?.value
+        verify(late.idleDrains == 1 && !late.drainAfterSeamless)
+        verify(manualSeamless.idleDrains == 0)
 
         let cancelled = AIChatViewModel(); cancelled.cancelSummary = true
         do { _ = try await cancelled.compactToolCountBoundaryIfNeeded(); preconditionFailure("Must stop") }

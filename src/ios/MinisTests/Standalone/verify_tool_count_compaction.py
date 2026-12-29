@@ -22,6 +22,31 @@ def check(label, ok):
     assert ok, label
     print('PASS:', label)
 
+# These checks also run when the host has no Swift compiler.
+route = boundary.split('func compactToolCountBoundaryIfNeeded()', 1)[1].split('let before = cachedLatestMarker', 1)[0]
+check('queued manual uses the same seamless route unless continuing or falling back',
+      'if !continueAfter, ToolCountAutomationMode.seamless(scope: automationScope), '
+      '!ToolCountAutomationMode.seamlessFallback(scope: automationScope) { '
+      'startSeamlessCompaction(anchor: anchor, batch: batch) return false' in ' '.join(route.split())
+      and 'wasAutomatic' not in route)
+check('manual and continuation cannot both claim a running batch',
+      boundary.count('!toolContinuationBusy, !toolBoundaryRequestPending else { return }') == 2 and
+      route.index('let continueAfter = !toolCountManualCompactPending') < route.index('clearQueuedToolCompactionRequests()'))
+check('turn end and change of an existing session discard queued requests',
+      'clearQueuedToolCompactionRequests()' in state.split('else if !isProcessing && oldValue {', 1)[1][:220] and
+      'if oldValue != nil { clearQueuedToolCompactionRequests() }' in state)
+check('late or idle seamless summary never owns foreground processing',
+      'let ownsProcessing = !seamless && !isProcessing' in compact and
+      all('if ownsProcessing { isProcessing = ' + flag + ' }' in compact for flag in ['true', 'false']))
+check('opening the settings sheet does not clear seamless fallback',
+      '.onChange(of: seamlessEnabled)' not in boundary and
+      'ToolCountAutomationMode.setSeamless(value, scope: vm.automationScope)' in boundary)
+
+check('a send queued during seamless compaction is handed off only after release',
+      'if seamlessCompactionScheduled { drainAfterSeamless = true return }' in ' '.join(compact.split()) and
+      'if !Task.isCancelled, !self.userDidCancel, self.sessionId == batch.sessionID' in boundary and
+      boundary.index('self.seamlessCompactionScheduled = false') < boundary.index('self.startDrainIfIdle(reason: "after-seamless")'))
+
 start = boundary.index('guard cachedLatestMarker?.id != before else {')
 end = boundary.index('resetToolCountCompactionSuppression()', start)
 failed = boundary[start:end]

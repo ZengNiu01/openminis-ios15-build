@@ -531,6 +531,13 @@ extension AIChatViewModel {
         messages.append(chatMsg)
         scrollToBottomSignal.send()
 
+        // Reuse the in-flight summary. A second startCompactTask would be
+        // rejected after the send was queued, with no owner left to drain it.
+        if seamlessCompactionScheduled {
+            drainAfterSeamless = true
+            return
+        }
+
         // Find the last active non-queued message as compact target
         let activeMessages = messages.filter {
             $0.role != .compactDivider && $0.role != .systemInfo && !$0.isCompactedHistory && !$0.isQueued
@@ -1309,12 +1316,14 @@ extension AIChatViewModel {
         // for a *background* run: seamless compaction returns to the caller
         // immediately while the loop keeps going, and the two can finish in
         // either order. If the loop finishes first (isProcessing → false) and
-        // the compaction's defer then writes `wasProcessingOnEntry` (true) back,
+        // the compaction's defer then restores the original true value,
         // nothing will ever clear it again — the UI sits in "处理中" forever and
         // Stop has nothing to cancel. So only a run that RAISED isProcessing
         // may lower it again; a run that found it already true leaves it alone.
-        let wasProcessingOnEntry = isProcessing
-        if !wasProcessingOnEntry { isProcessing = true }
+        // A seamless summary can start after the loop ended (or from idle).
+        // Only a blocking summary may take ownership of the send state.
+        let ownsProcessing = !seamless && !isProcessing
+        if ownsProcessing { isProcessing = true }
 
         // Sweep stale compact-status rows from prior attempts (e.g. a leftover
         // "Compaction failed: ..." or "Compaction cancelled." systemInfo from
@@ -1363,11 +1372,11 @@ extension AIChatViewModel {
                         : (lastCompactAttemptDiagnostic ?? "原会话进度已保留，请打开查看详情。"),
                     key: "compact-result-" + compactAttentionID)
             }
-            // [T-compact-seamless-frozen] 见上面 wasProcessingOnEntry 的说明：
+            // [T-compact-seamless-frozen] 见上面 ownsProcessing 的说明：
             // 只有本次压缩自己把 isProcessing 抬起来的，才有资格把它放下。
             // 无感压缩返回后循环还在跑，两者收尾顺序不定 —— 无条件回写会把
             // 循环已经置好的 false 覆盖成 true，界面从此卡在"处理中"。
-            if !wasProcessingOnEntry { isProcessing = false }
+            if ownsProcessing { isProcessing = false }
             isCompacting = false
             compactTask = nil
         }
@@ -1700,7 +1709,7 @@ extension AIChatViewModel {
         // injection points, and schedulePostCompactDrain would overwrite
         // `currentTask` (the loop's task handle — Stop would then cancel the
         // drain instead of the loop) and run a second loop concurrently.
-        if !wasProcessingOnEntry {
+        if ownsProcessing {
             schedulePostCompactDrain()
         }
     }
