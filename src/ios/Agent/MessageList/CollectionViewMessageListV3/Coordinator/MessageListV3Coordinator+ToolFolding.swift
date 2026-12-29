@@ -69,6 +69,10 @@ extension CollectionViewMessageListV3.Coordinator {
             let browsing = scrollMode == .userBrowsing
             let runningId = vm.toolFoldRunningMessageId
             var runsByMessage: [UUID: [ToolFoldRun]] = [:]
+            var reportEdges = Set<UUID>()
+            for report in messages {
+                if let after = report.liveCallbackAnchor?.after { reportEdges.insert(after) }
+            }
             var deferred = false
             // [T-fold-browse-hold] The rows on the list before this plan, built
             // only when a not-yet-folded run is met while browsing (never on
@@ -88,6 +92,8 @@ extension CollectionViewMessageListV3.Coordinator {
                 guard !folded.isEmpty else { continue }
                 var runs: [ToolFoldRun] = []
                 for run in folded {
+                    // Never bury a report between two members of one folded row.
+                    if !reportEdges.isEmpty, run.memberIds.dropLast().contains(where: reportEdges.contains) { continue }
                     if ToolFoldPlanner.holdsBack(browsing: browsing,
                                                  alreadyFolded: presentedToolGroupKeys.contains(run.key),
                                                  inRunningMessage: isRunning,

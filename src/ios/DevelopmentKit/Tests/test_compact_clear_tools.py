@@ -23,6 +23,28 @@ class ClearToolCountsTests(unittest.TestCase):
         tail = COMP[COMP.index(marker):COMP.index(marker) + 400]
         self.assertIn('clearRunToolCounts()', tail)
 
+    def test_only_terminal_blocks_retire_on_verified_seamless_commit(self):
+        committed = COMP.index('compactProgressCommitted = true')
+        self.assertLess(COMP.index('persistedMarker.summary == marker.summary'), committed)
+        tail = COMP[committed:COMP.index('self.cachedLatestMarker = marker', committed)]
+        self.assertIn('if seamless {', tail)
+        self.assertNotIn('Task.isCancelled', tail)
+        self.assertLess(COMP.index('if seamless && Task.isCancelled'), COMP.index('await ChatStore.shared.insertCompactMarker(marker)'))
+        self.assertIn('frozenToolCounts = pending ? nil', METRICS)
+        loop = (ROOT / 'src/ios/Agent/Chat/AIChatViewModel+AgentLoop.swift').read_text()
+        self.assertEqual(loop.count('chatRunMetrics.forgetDiscardedTools(discarded)'), 3)
+        self.assertEqual(COMP.count('commitSeamlessToolCutoff('), 1)
+        self.assertIn('chatRunMetrics.commitSeamlessToolCutoff(preview)', tail)
+        code = METRICS.split('mutating func commitSeamlessToolCutoff', 1)[1].split('private var knownTools', 1)[0]
+        done, live = code.split('case .running?, .streaming?:')
+        for word in ['.success?', '.failed?', '.cancelled?', 'baselineToolIDs.insert(id)', 'knownTools.removeValue', 'clearedPreviewIDs.insert(id)']:
+            self.assertIn(word, done)
+        self.assertIn('carriedPreviewIDs.insert(id)', live)
+        self.assertIn('frozenToolCounts = nil', live)
+        self.assertNotIn('baselineToolIDs.insert', live)
+        self.assertNotIn('block.toolStatus =', code)
+        self.assertIn('chatRunMetrics.showsPreview(block.id, inHistory: message.isCompactedHistory)', TOOL)
+
     def test_no_new_session_hint_in_settings(self):
         self.assertNotIn('仍需新会话续接', TOOL)
         self.assertNotIn('仍需新会话续接', COMP)

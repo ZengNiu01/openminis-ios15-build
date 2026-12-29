@@ -2,18 +2,19 @@ name: Minis iOS 15 DEB
 
 on:
   push:
-    # Attachment branch is push-only until the user explicitly starts a build.
-    branches: [minis-1.15.67, fix/minis-webkit-1.15.93]
+    branches: [minis-1.15.67, fix/minis-webkit-1.15.93, fix/minis-attachments-1.15.94]
   workflow_dispatch:
 
 jobs:
   build:
+    # Ordinary pushes to the attachment branch must stay source-only.
+    if: github.event_name != 'push' || github.ref != 'refs/heads/fix/minis-attachments-1.15.94' || contains(github.event.head_commit.message, '[build-deb]')
     runs-on: macos-15
     timeout-minutes: 120
     env:
       CLOUD_BOOTSTRAP: roothide
       CLOUD_MINIMUM_IOS: "15.0"
-      CLOUD_PACKAGE_VERSION: "1.15.96"
+      CLOUD_PACKAGE_VERSION: "1.15.97"
       MINIS_ENGINE_CACHE: cloud-output/engine-cache
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
@@ -82,8 +83,35 @@ jobs:
             minis-engine-
             minis-engine-${{ hashFiles('scripts/cloud-build.sh', 'scripts/cloud-native.sh') }}
 
+      - name: Check status strip and queued callbacks
+        run: python3 src/ios/DevelopmentKit/Tests/test_run_status_strip.py
+
       - name: Build Minis and package the DEB
         run: bash scripts/cloud-build.sh
+
+      - name: Verify single roothide DEB
+        run: |
+          set -euo pipefail
+          cd cloud-output/packages
+          set -- ./*.deb
+          test "$#" -eq 1 && test -s "$1" || exit 1
+          test "$(dpkg-deb -f "$1" Version)" = "$CLOUD_PACKAGE_VERSION"
+          test "$(dpkg-deb -f "$1" Architecture)" = iphoneos-arm64e
+          shasum -a 256 -c SHA256SUMS
+          echo "::notice title=Verified DEB::$(shasum -a 256 "$1")"
+
+      - name: Report Swift diagnostics
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          log = Path('cloud-output/logs/app-build.log')
+          if log.exists():
+              with log.open(errors='replace') as lines:
+                  errors = dict.fromkeys(line.strip() for line in lines if '.swift:' in line and ': error:' in line)
+              for message in list(errors)[:12]:
+                  print('::error title=Swift::' + message[:600].replace('%', '%25'))
+          PY
 
       - name: Upload artifacts
         if: always()
@@ -92,5 +120,6 @@ jobs:
           name: minis-deb
           path: |
             cloud-output/packages/*.deb
+            cloud-output/packages/SHA256SUMS
             cloud-output/logs/**
             cloud-output/evidence/**

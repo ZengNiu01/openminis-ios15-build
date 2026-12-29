@@ -155,6 +155,8 @@ struct ModelPickerConfig {
     /// 切换组合的「全局」开关：打开后所有会话都能用这条组合。
     var onSetCustomCombinationGlobal: ((String, Bool) -> Void)?
 
+    var checksProviders = false
+
     enum Mode { case single, multi }
     enum GroupScope {
         case all
@@ -303,7 +305,7 @@ struct ModelPickerConfig {
 
 // MARK: - UnifiedModelPicker
 
-struct UnifiedModelPicker: View {
+@MainActor struct UnifiedModelPicker: View {
     let config: ModelPickerConfig
     @ObservedObject private var store = ProviderConfigStore.shared
     /// Observed so the System voice rows rebuild when the available-voices roster
@@ -381,6 +383,8 @@ struct UnifiedModelPicker: View {
     // from. `nil` means "nothing computed yet" — only then does the list show a
     // spinner. A warm cache renders on the FIRST frame, so the sheet is never
     // waiting on the model list.
+    @State private var checks = PickerChecks()
+    @State private var recentIDs: [String: String] = [:]
     @State private var sections: [InstanceSection]?
     /// The `configRevision` the current `sections` were built from, so a refresh
     /// that produces identical input can skip re-publishing (and re-rendering).
@@ -417,7 +421,7 @@ struct UnifiedModelPicker: View {
         let prefs = (config.effectivePreferModality ?? []).map { String(describing: $0) }.sorted().joined(separator: ",")
         let existing = config.existingIds?().sorted().joined(separator: ",") ?? ""
         let hasFilter = config.candidateFilter != nil ? "f" : "-"
-        return "\(config.title)|\(config.mode)|\(prefs)|\(hasFilter)|\(existing.hashValue)|\(systemVoiceRoster.revision)|\(ProviderModelRecency.revision)"
+        return "\(config.title)|\(config.mode)|\(prefs)|\(hasFilter)|\(existing.hashValue)|\(config.checksProviders)|\(systemVoiceRoster.revision)|\(ProviderModelRecency.revision)"
     }
 
     private var isMulti: Bool { config.mode == .multi || multiSelectToggle }
@@ -619,8 +623,7 @@ struct UnifiedModelPicker: View {
     /// and because entries inside each one are already relevance-sorted, what
     /// survives truncation is the most relevant part rather than an arbitrary
     /// slice.
-    private var cappedEntriesByInstance: [InstanceSection] {
-        let all = filteredEntriesByInstance
+    private func capped(_ all: [InstanceSection]) -> [InstanceSection] {
         guard !debouncedSearch.isEmpty else { return all }
         var remaining = Self.maxSearchResults
         var out: [InstanceSection] = []
@@ -635,11 +638,6 @@ struct UnifiedModelPicker: View {
             }
         }
         return out
-    }
-
-    /// Total matches before the cap — drives the "showing N of M" footer.
-    private var totalSearchMatches: Int {
-        filteredEntriesByInstance.reduce(0) { $0 + $1.entries.count }
     }
 
     // MARK: - Groups
@@ -668,7 +666,11 @@ struct UnifiedModelPicker: View {
     // MARK: - Body
 
     var body: some View {
-        List {
+        let matched = filteredEntriesByInstance
+        let cappedEntriesByInstance = capped(matched)
+        let totalSearchMatches = debouncedSearch.isEmpty ? 0 : matched.reduce(0) { $0 + $1.entries.count }
+        let groups = visibleGroups
+        return List {
             if let note = config.headerNote {
                 Section {
                     HStack(alignment: .top, spacing: 8) {
@@ -685,9 +687,9 @@ struct UnifiedModelPicker: View {
             // System now renders through the generic instanceSection loop below
             // (its synthetic instance leads entriesByInstance) — no parallel section.
 
-            if config.showGroups && !visibleGroups.isEmpty {
+            if config.showGroups && !groups.isEmpty {
                 Section {
-                    ForEach(visibleGroups) { group in
+                    ForEach(groups) { group in
                         groupRow(group)
                         if expandedGroupIds.contains(group.id) {
                             groupMemberRows(group)
@@ -727,6 +729,11 @@ struct UnifiedModelPicker: View {
 
             // [T-picker-search-cap] Render the capped list; the footer below
             // says so when matches were truncated.
+            if config.checksProviders, let all = sections, !all.isEmpty {
+                Section {
+                    PickerCheckButton(checks: checks, id: nil) { checks.start(all) }
+                }
+            }
             ForEach(cappedEntriesByInstance, id: \.instance.id) { item in
                 instanceSection(item)
             }
@@ -759,7 +766,7 @@ struct UnifiedModelPicker: View {
                     }
                     .padding(.vertical, 8)
                 }
-            } else if visibleGroups.isEmpty && cappedEntriesByInstance.isEmpty {
+            } else if groups.isEmpty && cappedEntriesByInstance.isEmpty {
                 emptySection
             }
 
@@ -815,13 +822,21 @@ struct UnifiedModelPicker: View {
                     selectedComboId = inferredComboId(for: seed)
                 }
             }
+            if config.checksProviders { checks.restore(store) }
             loadSections()
             seedCollapse()
-            SystemVoiceCatalog.startObservingVoiceChanges()
+            if !config.checksProviders { SystemVoiceCatalog.startObservingVoiceChanges() }
         }
-        .onDisappear { refreshTask?.cancel() }
+        .onDisappear {
+            refreshTask?.cancel()
+            checks.cancel()
+        }
+        .onChange(of: store.authRevision) { _ in checks.invalidate() }
         .onChange(of: sections == nil) { _ in seedCollapse() }
-        .onChange(of: store.configRevision) { _ in loadSections() }
+        .onChange(of: store.configRevision) { _ in
+            checks.prune(store.instances)
+            loadSections()
+        }
         .onChange(of: systemVoiceRoster.revision) { _ in
             sectionsRevision = nil
             loadSections()
@@ -1609,7 +1624,7 @@ struct UnifiedModelPicker: View {
         // model's (or its account's) quota sits right after the name, before the
         // Active badge; tap → quota sheet.
         if !isSystem {
-            ModelQuotaMemberPill(instanceId: entry.providerInstanceId,
+            ModelQuotaMemberPill(instanceId: entry.providerInstanceId, watchOnAppearance: !config.checksProviders,
                                  modelId: entry.baseModel.id) {
                 quotaDetailProvider = ProviderEditTarget(id: entry.providerInstanceId)
             }
@@ -1729,7 +1744,8 @@ struct UnifiedModelPicker: View {
         // this section) rather than blindly the first — so the active model stays
         // visible with its checkmark even while the section is folded.
         let collapsedEntry: [ModelEntry] = {
-            if let lastID = ProviderModelRecency.lastID(for: item.instance.id),
+            guard isCollapsed else { return [] }
+            if let lastID = recentIDs[item.instance.id],
                let last = item.entries.first(where: { $0.id == lastID }) { return [last] }
             if !isMulti, config.currentGroupId?() == nil, let eid = config.currentEntryId?() {
                 // System selection may be the bare sentinel — match by row key.
@@ -1737,7 +1753,8 @@ struct UnifiedModelPicker: View {
                    let sel = item.entries.first(where: { Self.systemRowKey($0.id) == Self.systemRowKey(eid) }) {
                     return [sel]
                 }
-                if let selected = item.entries.first(where: { $0.id == eid }) {
+                if (!config.checksProviders || eid.hasPrefix(item.instance.id + "/")),
+                   let selected = item.entries.first(where: { $0.id == eid }) {
                     return [selected]
                 }
             }
@@ -1764,60 +1781,68 @@ struct UnifiedModelPicker: View {
                 }
             }
         } header: {
-            HStack(spacing: 8) {
-                // [T-picker-provider-edit] A long provider name truncates rather
-                // than pushing the two fixed-size buttons off the row.
-                Text(item.instance.label)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                // [T-provider-quota P2] The account's balance / quota, the only
-                // place a shared pool is shown in the picker. Empty without data.
-                QuotaSectionHeaderBadge(instanceId: item.instance.id) {
-                    quotaDetailProvider = ProviderEditTarget(id: item.instance.id)
-                }
-                Spacer(minLength: 8)
-                if let target = Self.providerEditTarget(forSectionInstanceId: item.instance.id,
-                                                        storedInstanceIds: store.instances.map(\.id)) {
-                    // [T-picker-provider-edit] Edit sits LEFT of the chevron and is
-                    // its own plain button, so a tap here never folds the section.
-                    // [T-picker-provider-edit-text] Styled exactly like the Model
-                    // Groups header's "Edit" link (caption text, tint, plain) so
-                    // the page has one edit idiom; the spoken label still names
-                    // the provider. One line and fixedSize, so a long provider
-                    // name truncates instead of wrapping or hiding it.
-                    Button {
-                        editingProvider = target
-                    } label: {
-                        Text("Edit")
-                            .font(.caption)
-                            .textCase(nil)
-                            .lineLimit(1)
+            VStack(alignment: .leading, spacing: 2) {
+                if config.checksProviders {
+                    PickerCheckButton(checks: checks, id: item.instance.id) {
+                        guard let full = sections?.first(where: { $0.instance.id == item.instance.id }) else { return }
+                        checks.start([full])
                     }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.tint)
-                    .fixedSize()
-                    .accessibilityLabel(Text("Edit \(item.instance.label)"))
                 }
-                if searchText.isEmpty && item.entries.count > 1 {
-                    let collapsed = collapsedInstanceIds.contains(item.instance.id)
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            if collapsed {
-                                _ = collapsedInstanceIds.remove(item.instance.id)
-                            } else {
-                                collapsedInstanceIds.insert(item.instance.id)
-                            }
+                HStack(spacing: 8) {
+                    // [T-picker-provider-edit] A long provider name truncates rather
+                    // than pushing the two fixed-size buttons off the row.
+                    Text(item.instance.label)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    // [T-provider-quota P2] The account's balance / quota, the only
+                    // place a shared pool is shown in the picker. Empty without data.
+                    QuotaSectionHeaderBadge(instanceId: item.instance.id, watchOnAppearance: !config.checksProviders) {
+                        quotaDetailProvider = ProviderEditTarget(id: item.instance.id)
+                    }
+                    Spacer(minLength: 8)
+                    if let target = Self.providerEditTarget(forSectionInstanceId: item.instance.id,
+                                                            storedInstanceIds: store.instances.map(\.id)) {
+                        // [T-picker-provider-edit] Edit sits LEFT of the chevron and is
+                        // its own plain button, so a tap here never folds the section.
+                        // [T-picker-provider-edit-text] Styled exactly like the Model
+                        // Groups header's "Edit" link (caption text, tint, plain) so
+                        // the page has one edit idiom; the spoken label still names
+                        // the provider. One line and fixedSize, so a long provider
+                        // name truncates instead of wrapping or hiding it.
+                        Button {
+                            editingProvider = target
+                        } label: {
+                            Text("Edit")
+                                .font(.caption)
+                                .textCase(nil)
+                                .lineLimit(1)
                         }
-                    } label: {
-                        Image(systemName: collapsed ? "chevron.down" : "chevron.up")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(.secondary)
-                            .frame(width: 28, height: 28)
-                            .background(Color(UIColor.tertiarySystemFill))
-                            .clipShape(Circle())
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.tint)
+                        .fixedSize()
+                        .accessibilityLabel(Text("Edit \(item.instance.label)"))
                     }
-                    .buttonStyle(.plain)
-                    .textCase(nil)
+                    if searchText.isEmpty && item.entries.count > 1 {
+                        let collapsed = collapsedInstanceIds.contains(item.instance.id)
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                if collapsed {
+                                    _ = collapsedInstanceIds.remove(item.instance.id)
+                                } else {
+                                    collapsedInstanceIds.insert(item.instance.id)
+                                }
+                            }
+                        } label: {
+                            Image(systemName: collapsed ? "chevron.down" : "chevron.up")
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 28, height: 28)
+                                .background(Color(UIColor.tertiarySystemFill))
+                                .clipShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .textCase(nil)
+                    }
                 }
             }
         } footer: {
@@ -1869,6 +1894,9 @@ struct UnifiedModelPicker: View {
                            config.currentEntryId?() == entry.id {
                             activeBadge
                         }
+                    }
+                    if config.checksProviders {
+                        PickerModelStatus(checks: checks, entry: entry)
                     }
                     // [T-model-row-premature-wrap] The id line has the same trap as
                     // the group rows' name line: in one HStack the fixed-width tags
@@ -2081,13 +2109,41 @@ struct UnifiedModelPicker: View {
     /// rows), then recompute off the main actor and publish only if the result
     /// actually differs. With no cache, `sections` stays nil and the list shows
     /// its loading row until the first compute lands.
+    /// Value snapshots only; no SwiftUI, credentials, preferences or live store on the worker.
+    nonisolated private static func sessionSections(_ entries: [ModelEntry],
+                                                      instances: [ProviderInstance],
+                                                      recent: [String: String]) -> [InstanceSection] {
+        let enabled = instances.filter(\.isEnabled)
+        let ids = Set(enabled.map(\.id))
+        var groups: [String: [ModelEntry]] = [:]
+        for entry in entries where !entry.isHidden && ids.contains(entry.providerInstanceId) {
+            if Task.isCancelled { return [] }
+            groups[entry.providerInstanceId, default: []].append(entry)
+        }
+        var result: [InstanceSection] = []
+        for type in ProviderType.allCases {
+            for instance in enabled where instance.providerType == type {
+                if Task.isCancelled { return [] }
+                guard let group = groups.removeValue(forKey: instance.id) else { continue }
+                var ordered = ProviderConfigStore.sortedByReleaseRank(group)
+                if let id = recent[instance.id], let i = ordered.firstIndex(where: { $0.id == id }), i > 0 {
+                    let last = ordered.remove(at: i)
+                    ordered.insert(last, at: 0)
+                }
+                result.append((instance, ordered))
+            }
+        }
+        return result
+    }
+
     private func loadSections() {
         let revision = store.configRevision
         let key = cacheKey
+        recentIDs = UserDefaults.standard.dictionary(forKey: ProviderModelRecency.key) as? [String: String] ?? [:]
 
         // Warm path — no spinner, no work on the presentation frame.
         if let cached = SectionCache.read(key: key, revision: revision) {
-            if sections == nil { sections = cached; sectionsRevision = revision }
+            if sectionsRevision != revision || sections == nil { sections = cached; sectionsRevision = revision; seedCollapse() }
         }
         // Already current for this revision: nothing to recompute.
         if sectionsRevision == revision, sections != nil { return }
@@ -2099,14 +2155,26 @@ struct UnifiedModelPicker: View {
             // even on the cold path.
             await Task.yield()
             guard !Task.isCancelled else { return }
-            let rebuilt = buildSections()
-            guard !Task.isCancelled else { return }
+            let rebuilt: [InstanceSection]
+            if config.checksProviders {
+                let rows = store.config.modelEntries
+                let providers = store.instances
+                let recents = recentIDs
+                let job = Task.detached(priority: .userInitiated) {
+                    Self.sessionSections(rows, instances: providers, recent: recents)
+                }
+                rebuilt = await withTaskCancellationHandler(operation: { await job.value }, onCancel: { job.cancel() })
+            } else {
+                rebuilt = buildSections()
+            }
+            guard !Task.isCancelled, revision == store.configRevision, key == cacheKey else { return }
             SectionCache.write(key: key, revision: revision, value: rebuilt)
             // Skip a no-op publish so a refresh that changes nothing does not
             // re-render the list under the user.
             if sectionsRevision != revision || !sameSections(sections, rebuilt) {
                 sections = rebuilt
                 sectionsRevision = revision
+                seedCollapse()
             }
         }
     }
@@ -2150,5 +2218,188 @@ struct UnifiedModelPicker: View {
             ids.insert(item.instance.id)
         }
         collapsedInstanceIds = ids
+    }
+}
+
+
+// MARK: - Explicit, read-only provider checks
+
+@MainActor private final class PickerChecks: ObservableObject {
+    enum Status: String {
+        case listed = "已列出"
+        case missing = "供应商未列出"
+        case denied = "不可用"
+        case unknown = "未核实"
+    }
+    struct Report {
+        let instance: ProviderInstance
+        var rows: [String: Status] = [:]
+        var note: String
+    }
+    private static var last: [String: Report] = [:]
+    private static var authRevision: UInt?
+    @Published private(set) var reports: [String: Report] = [:]
+    func restore(_ store: ProviderConfigStore) {
+        if Self.authRevision != store.authRevision { Self.last = [:] }
+        reports = Self.last.filter { store.instance(for: $0.key) == $0.value.instance }
+    }
+    @Published private(set) var progress: (id: String, text: String)?
+    private var task: Task<Void, Never>?
+    private var generation = UUID()
+
+    func cancel() {
+        generation = UUID()
+        task?.cancel()
+        task = nil
+        progress = nil
+    }
+    func invalidate() {
+        // Token renewal also publishes an auth revision. Do not abort the
+        // rest of the ordered queue or discard its verified rows mid-run.
+        if task == nil { reports.removeAll() }
+    }
+    func prune(_ providers: [ProviderInstance]) {
+        let kept = reports.filter { providers.contains($0.value.instance) }
+        if kept.count != reports.count { reports = kept }
+    }
+
+    func start(_ sections: [UnifiedModelPicker.InstanceSection]) {
+        guard task == nil, !sections.isEmpty else { return }
+        let ticket = UUID()
+        generation = ticket
+        task = Task { @MainActor in
+            defer { if generation == ticket { progress = nil; task = nil } }
+            let store = ProviderConfigStore.shared
+            let quota = QuotaStore.shared
+            var refreshed = Set<QuotaSubjectID>()
+            for (i, section) in sections.enumerated() {
+                guard !Task.isCancelled, ticket == generation else { return }
+                let instance = section.instance
+                let id = instance.id
+                guard instance.isEnabled, store.instance(for: id) == instance else { continue }
+                progress = (id, "正在刷新 \(i + 1)/\(sections.count) · \(instance.label)")
+                var report = await check(instance, entries: section.entries)
+                guard !Task.isCancelled, ticket == generation else { return }
+                guard store.instance(for: id) == instance else { continue }
+                // Only requery an actual displayed prepaid balance. A limit or
+                // a percentage isn't a balance, and aliases share one account.
+                if let subject = quota.subjectId(for: id), quota.visibleBalance(id) != nil,
+                   let head = quota.headline(instanceId: id), head.pool.kind == .prepaidBalance,
+                   QuotaPickerHintRules.headerText(pool: head.pool, status: head.status) != nil,
+                   refreshed.insert(subject).inserted {
+                    let outcome = await quota.refresh(instanceId: id, forced: true, reason: "pickerBalanceTap")
+                    switch outcome {
+                    case .refreshed: break
+                    case .blocked: report.note += " · 余额刷新受限"
+                    case .failed: report.note += " · 余额刷新失败"
+                    default: break
+                    }
+                }
+                guard !Task.isCancelled, ticket == generation else { return }
+                if store.instance(for: id) == instance {
+                    reports[id] = report
+                    Self.last = reports
+                    Self.authRevision = store.authRevision
+                }
+                await Task.yield()
+            }
+        }
+    }
+
+    private func check(_ instance: ProviderInstance, entries: [ModelEntry]) async -> Report {
+        let unknown = Report(instance: instance, note: "未能核实模型目录，请稍后重试")
+        if instance.azureMode { return Report(instance: instance, note: "此端点不支持在线目录核验") }
+        switch (instance.providerType, instance.credentialType) {
+        case (.antigravity, .apiKey), (.openAIResponses, .oauth), (.unsupported, _):
+            return Report(instance: instance, note: "不支持在线目录核验")
+        default: break
+        }
+        do {
+            let directory = LiveModelDirectory()
+            try await LiveModelDirectory.$current.withValue(directory) {
+                _ = try await ProviderConfigStore.fetchModelsForInstance(instance, forceRefresh: true)
+            }
+            let snapshot = await directory.result
+            guard !Task.isCancelled, !snapshot.listed.isEmpty || !snapshot.denied.isEmpty else { return unknown }
+            var report = Report(instance: instance, note: "")
+            var listed = 0, missing = 0, denied = 0, unsure = 0
+            for (index, entry) in entries.enumerated() {
+                if index.isMultiple(of: 128) {
+                    await Task.yield()
+                    if Task.isCancelled { return unknown }
+                }
+                let id = entry.baseModel.id
+                if snapshot.denied.contains(id) {
+                    report.rows[entry.id] = .denied
+                    denied += 1
+                } else if snapshot.listed.contains(id) {
+                    report.rows[entry.id] = .listed
+                    listed += 1
+                } else if snapshot.complete {
+                    report.rows[entry.id] = .missing
+                    missing += 1
+                } else {
+                    report.rows[entry.id] = .unknown
+                    unsure += 1
+                }
+            }
+            report.note = "已列出 \(listed)"
+            if missing > 0 { report.note += " · 供应商未列出 \(missing)" }
+            if denied > 0 { report.note += " · 不可用 \(denied)" }
+            if unsure > 0 { report.note += " · 未核实 \(unsure)" }
+            return report
+        } catch {
+            switch error {
+            case LiveModelDirectory.Failure.unsupported:
+                return Report(instance: instance, note: "不支持在线目录核验")
+            case LiveModelDirectory.Failure.access, LLMError.invalidAPIKey:
+                return Report(instance: instance, note: "目录访问被拒绝，模型状态未核实")
+            case ModelRefreshError.noCredential:
+                return Report(instance: instance, note: "缺少凭据，模型状态未核实")
+            default: return unknown
+            }
+        }
+    }
+}
+
+@MainActor private struct PickerCheckButton: View {
+    @ObservedObject var checks: PickerChecks
+    let id: String?
+    let start: () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button(action: start) {
+                HStack(spacing: 5) {
+                    Image(systemName: "arrow.clockwise")
+                    Text(verbatim: id == nil ? "一键刷新服务商模型可用状态与可用余额" : "单独刷新可用状态与余额")
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .font(id == nil ? .subheadline.weight(.medium) : .caption)
+                .foregroundStyle(.tint)
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(checks.progress != nil)
+            if let current = checks.progress, id == nil || id == current.id {
+                Text(verbatim: current.text).font(.caption2).foregroundStyle(.secondary)
+            } else if let id, let report = checks.reports[id] {
+                Text(verbatim: report.note).font(.caption2).foregroundStyle(.secondary)
+            }
+        }
+        .textCase(nil)
+    }
+}
+
+@MainActor private struct PickerModelStatus: View {
+    @ObservedObject var checks: PickerChecks
+    let entry: ModelEntry
+    var body: some View {
+        let result = checks.reports[entry.providerInstanceId]?.rows[entry.id]
+        if let status = result ?? (entry.isUnavailableFromProvider ? .missing : nil) {
+            Text(verbatim: status.rawValue)
+                .font(.caption2.weight(.medium))
+                .foregroundColor(status == .listed ? .green : status == .denied ? .red : .orange)
+        }
     }
 }

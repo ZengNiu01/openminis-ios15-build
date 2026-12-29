@@ -255,6 +255,8 @@ struct AIChatView: View {
     @ObservedObject private var fontSettings = FontSettings.shared
     @ObservedObject private var deepLink = DeepLinkCoordinator.shared
     @State var inputFocused: Bool = false
+    @State var composerFocusEpoch: UInt = 0
+    @State private var dismissedDuringReply = false
     /// [T-in-chat-search] The search bar is open (mirrors vm.chatSearch.isActive):
     /// it shows under the navigation bar and the composer is hidden.
     @State var isChatSearchActive = false
@@ -1292,12 +1294,8 @@ struct AIChatView: View {
             })
         }
         .sheet(isPresented: $showModelPicker) {
-            MinisNavigationStack {
-                SessionModelPicker(sessionId: vm.sessionId) {
-                    await vm.ensureSessionReturningId()
-                }
-            }
-            .minisPresentationDetents([.large])
+            ChatModelPickerHost(vm: vm, sessionId: vm.sessionId).equatable()
+                .minisPresentationDetents([.large])
         }
         .sheet(isPresented: $showTokenUsage) {
             TokenUsageSheet(vm: cached.vm)
@@ -1666,7 +1664,9 @@ struct AIChatView: View {
             } else {
                 minisLogger.info("🔄SESSION AIChatView.onAppear nil sessionId — draft mode")
                 // Draft session — auto-focus input for immediate typing
+                let ticket = composerFocusEpoch
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    guard ticket == composerFocusEpoch, !inputFocused else { return }
                     guard !hasOverlayPresented, canRunDelayedComposerFocus("draft") else { return }
                     inputFocused = true
                 }
@@ -1747,6 +1747,7 @@ struct AIChatView: View {
         AnyView(bodyStage11
         .background(ViewWillDisappearHook(action: { [composerActions, pageLeaveLatch] in
             pageLeaveLatch.markLeaving()
+            composerFocusEpoch &+= 1
             _ = composerActions.send(.releaseFocus)
             let keyWindow = UIApplication.shared.connectedScenes
                 .compactMap { $0 as? UIWindowScene }
@@ -1885,6 +1886,7 @@ struct AIChatView: View {
         // keyboard, no inset to ignore), and every docked appearance posts a
         // frame change that clears it.
         .onChange(of: scenePhase) { phase in
+            if phase != .active { composerFocusEpoch &+= 1 }
             if phase == .active {
                 // [T-voice-inputbar-fg-stale-debounce] iOS changes safe area
                 // insets while backgrounded, causing onGeometryChange to fire
@@ -2022,7 +2024,15 @@ struct AIChatView: View {
             if vm.errorMessage != nil { return .failed }
             return .finished
         }
+        .onChange(of: inputFocused) { focused in
+            // Invalidate delayed requests on both an explicit tap and a drag
+            // dismissal. Do not raise the keyboard again at this turn's end.
+            composerFocusEpoch &+= 1
+            if !focused && vm.isProcessing { dismissedDuringReply = true }
+        }
         .onChange(of: vm.isProcessing) { processing in
+            composerFocusEpoch &+= 1
+            if processing { dismissedDuringReply = false }
             if !processing {
                 // Reply reading is handled INCREMENTALLY during streaming (the
                 // SSE loop splits into sentences/titles + tool announcements and
@@ -2066,12 +2076,14 @@ struct AIChatView: View {
                 // Consumed like `wasRetry` so it governs exactly one turn.
                 let wasSilent = vm.turnWasSilentProgrammatic
                 vm.turnWasSilentProgrammatic = false
-                guard !wasSilent else { return }
+                guard !wasSilent, !dismissedDuringReply, !inputFocused else { return }
                 if GCKeyboard.coalesced != nil {
                     AppLogger(category: "ContextUsageHint").info("[AutoFocus] immediate (hardware keyboard) → inputFocused=true")
                     inputFocused = true
                 } else {
+                    let ticket = composerFocusEpoch
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                        guard ticket == composerFocusEpoch, !inputFocused else { return }
                         guard !hasOverlayPresented, canRunDelayedComposerFocus("after-reply") else { return }
                         guard !vm.isProcessing, vm.promptQueue.isEmpty else { return }
                         // Re-check: a retry started during the 1.5s window would

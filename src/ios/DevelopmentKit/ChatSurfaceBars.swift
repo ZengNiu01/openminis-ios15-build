@@ -119,9 +119,7 @@ struct ChatContextProgressBar: View {
                 .accessibilityLabel("上下文占用 \(Int(fraction * 100))%，已用 \(usage.usedTokens) Token，上限 \(usage.windowTokens) Token")
                 .sheet(isPresented: $showControlPanel) { ChatRunControlPanel(vm: vm) }
                 .sheet(isPresented: $showModelPicker) {
-                    SessionModelPicker(sessionId: vm.sessionId) {
-                        await vm.ensureSessionReturningId()
-                    }
+                    ChatModelPickerHost(vm: vm, sessionId: vm.sessionId).equatable()
                 }
             }
         }

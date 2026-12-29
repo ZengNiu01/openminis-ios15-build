@@ -28,7 +28,7 @@ struct ChatRunStatusSnapshot: Equatable {
     let outputTokens: Int?
     /// Seconds since this run started; nil when there is no trustworthy clock.
     let elapsed: TimeInterval?
-    /// Prompts waiting behind the current turn.
+    /// Pending badge count, excluding completed child reports awaiting delivery.
     let queuedPrompts: Int
     /// When the open question expires, so the strip can count down.
     let awaitingDeadline: Date?
@@ -73,7 +73,44 @@ struct ChatRunStatusMetrics {
     /// 快照每秒取一次：只有活跃运行才需要扫全量 blocks，其余情况跳过。
     var isActive: Bool { active }
     private var baselineToolIDs: Set<UUID> = []
+    // Unlike a run baseline these survive the next prompt in the same VM.
+    private var clearedPreviewIDs = Set<UUID>()
+    private var carriedPreviewIDs = Set<UUID>()
+
+    func showsPreview(_ id: UUID, inHistory: Bool) -> Bool {
+        !clearedPreviewIDs.contains(id) && (!inHistory || carriedPreviewIDs.contains(id))
+    }
+
+    /// Take the cutoff at commit, not at summary start. Keep the real block
+    /// references so a pending tool can finish and increment the new count.
+    mutating func commitSeamlessToolCutoff(_ preview: [AssistantBlock]) {
+        var candidates = knownTools
+        for block in preview { candidates[block.id] = block }
+        for (id, block) in candidates {
+            switch block.toolStatus {
+            case .success?, .failed?, .cancelled?:
+                clearedPreviewIDs.insert(id)
+                carriedPreviewIDs.remove(id)
+                baselineToolIDs.insert(id)
+                knownTools.removeValue(forKey: id)
+            case .running?, .streaming?:
+                carriedPreviewIDs.insert(id)
+                if active && !baselineToolIDs.contains(id) { knownTools[id] = block }
+            case nil: break
+            }
+        }
+        // A run may have finished while its summary was still in flight.
+        // No new blocks enter a finished run; the retained ones stay live.
+        frozenToolCounts = nil
+    }
     // Hold actual blocks across context compaction, without manufacturing terminal states.
+    mutating func forgetDiscardedTools(_ discarded: [UUID]) {
+        for id in discarded {
+            knownTools.removeValue(forKey: id)
+            carriedPreviewIDs.remove(id)
+        }
+    }
+
     private var knownTools: [UUID: AssistantBlock] = [:]
     private var clocks: [UUID: StreamClock] = [:]
     private var tokens: Int?
@@ -170,7 +207,15 @@ struct ChatRunStatusMetrics {
             clocks[id]?.end = max(clock.start, date)
         }
         let blocks = Array(knownTools.values)
-        frozenToolCounts = (Self.completedCount(blocks), blocks.count)
+        // Retained tools can finish just after cancellation closes the run.
+        let pending = blocks.contains { block in
+            guard carriedPreviewIDs.contains(block.id) else { return false }
+            switch block.toolStatus {
+            case .running?, .streaming?: return true
+            default: return false
+            }
+        }
+        frozenToolCounts = pending ? nil : (Self.completedCount(blocks), blocks.count)
         frozenCodeChanges = codeChanges(for: blocks)
         active = false
     }
@@ -232,6 +277,22 @@ struct ChatRunStatusMetrics {
 }
 
 @MainActor extension AIChatViewModel {
+    /// The parent may not consume a report until the current turn finishes.
+    /// Only live progress from that specific child counts toward the badge.
+    private func pendingStripPromptCount(sessionID: String?) -> Int {
+        var count = 0
+        for prompt in promptQueue {
+            if let report = prompt.subagentReport {
+                guard report.kind == .progress, let sessionID,
+                      let job = AgentJobRegistry.shared.job(id: report.jobID),
+                      job.target.parentSessionId == sessionID,
+                      job.state == .running || job.state == .pending else { continue }
+            }
+            count += 1
+        }
+        return count
+    }
+
     /// Poll from a modest TimelineView (e.g. 1Hz) while visible, or observe the
     /// VM, nested blocks, UserAskCenter and SessionConnectionHealth. VM alone
     /// does not forward all nested @Published changes. No click action is installed.
@@ -312,7 +373,7 @@ struct ChatRunStatusMetrics {
             outputTokensPerSecond: output.speed, outputSpeedIsEstimated: output.estimated,
             outputTokens: output.tokens,
             elapsed: chatRunMetrics.runElapsed(now: now),
-            queuedPrompts: promptQueue.count,
+            queuedPrompts: pendingStripPromptCount(sessionID: sid),
             awaitingDeadline: UserAskCenter.shared.pendingAsks(inSession: sid ?? "").first?.expiresAt)
     }
 }

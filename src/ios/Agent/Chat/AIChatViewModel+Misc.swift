@@ -124,10 +124,16 @@ extension AIChatViewModel {
         var prompt = QueuedPrompt(text: text, attachments: pendingAttachments,
                                   pastePlan: pastePlanned.plan)
         prompt.deferUntilIdle = deferUntilIdle
-        promptQueue.append(prompt)
-        // Show in chat immediately with queued styling
+        // Only job-originated reports are special; user input can contain XML.
         let chatMsg = ChatMessage(role: .user, content: text, isQueued: true)
         chatMsg.queuedPromptId = prompt.id
+        if deferUntilIdle, let report = chatMsg.agentCallback, report.kind != .scheduled {
+            prompt.subagentReport = (report.kind, report.jobId)
+            if let parent = messages.last(where: { $0.role == .assistant && !$0.isCompactedHistory }) {
+                chatMsg.liveCallbackAnchor = (parent.id, parent.blocks.last?.id)
+            }
+        }
+        promptQueue.append(prompt)
         chatMsg.inputAttachments = pendingAttachments
         chatMsg.attachments = pastePlanned.metas
         messages.append(chatMsg)

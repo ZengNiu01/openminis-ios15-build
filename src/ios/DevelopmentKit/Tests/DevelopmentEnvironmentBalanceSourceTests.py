@@ -17,17 +17,22 @@ class DevelopmentBalanceSourceTests(unittest.TestCase):
     def test_real_observable_subscription_not_snapshot_only(self):
         source = BALANCE.read_text()
         self.assertIn('@ObservedObject private var quota = QuotaStore.shared', source)
-        self.assertIn('.quotaWatch(instanceId: instanceId', source)
-        self.assertIn('quota.subjectId(for: instanceId)', source)
-        self.assertIn('quota.pools(of: subject)', source)
+        self.assertIn('.task(id: refreshTaskKey)', source)
+        self.assertIn('quota.visibleBalance(instanceId)', source)
+        self.assertIn('subjectId(for: id)', source)
+        self.assertIn('pools(of: subject)', source)
+        self.assertIn('Button(action: refreshNow)', source)
+        self.assertIn('forced: true, reason: "chatNavBarBalanceTap"', source)
+        self.assertIn('automaticInterval: 60', source)
+        self.assertIn('while !Task.isCancelled, scenePhase == .active', source)
 
     def test_exact_missing_balance_and_original_quota_semantics(self):
         source = BALANCE.read_text()
         self.assertIn('("余额不可用", .normal)', source)
-        self.assertIn('QuotaFormat.amount(amount, unit: headline.pool.unit)', source)
-        self.assertIn('QuotaToneRules.tone(headline.status)', source)
+        self.assertIn('QuotaFormat.amount(amount, unit: head.pool.unit)', source)
+        self.assertIn('QuotaToneRules.tone(head.status)', source)
         self.assertIn('$0.kind == .prepaidBalance', source)
-        self.assertIn('headline.status.freshness != .expired', source)
+        self.assertIn('head.status.freshness != .expired', source)
         self.assertNotIn('QuotaFormat.percent', source)
         self.assertNotIn('Double(', source)
 

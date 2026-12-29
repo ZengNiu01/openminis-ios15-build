@@ -18,10 +18,12 @@ enum AntigravityModelsAPI {
             do {
                 let models = try await fetchFromEndpoint(baseURL: baseURL, token: oauthToken)
                 if !models.isEmpty {
+                    if LiveModelDirectory.current != nil { return models }
                     AntigravityModelsCache.save(models, credential: oauthToken)
                     return models
                 }
             } catch {
+                if LiveModelDirectory.current != nil { throw error }
                 logger.warning("fetchAvailableModels failed for \(baseURL): \(error.localizedDescription)")
             }
         }
@@ -55,6 +57,7 @@ enum AntigravityModelsAPI {
 
         logger.info("POST \(urlString)")
 
+        if let check = LiveModelDirectory.current { return try await check.read(request, source: .antigravity) }
         let (data, response) = try await URLSession.shared.data(for: request)
         let http = response as? HTTPURLResponse
         let statusCode = http?.statusCode ?? -1

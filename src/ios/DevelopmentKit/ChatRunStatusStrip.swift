@@ -239,9 +239,7 @@ private struct RunStripIdealWidthKey: PreferenceKey {
         .sheet(isPresented: $showDetails) { details }
         .sheet(isPresented: $showControlPanel) { ChatRunControlPanel(vm: vm) }
         .sheet(isPresented: $showModelPicker) {
-            SessionModelPicker(sessionId: vm.sessionId) {
-                await vm.ensureSessionReturningId()
-            }
+            ChatModelPickerHost(vm: vm, sessionId: vm.sessionId).equatable()
         }
         .sheet(isPresented: $showAutoCompactionSettings) {
             MinisNavigationStack { ToolAutomationModeSheet(vm: vm) }

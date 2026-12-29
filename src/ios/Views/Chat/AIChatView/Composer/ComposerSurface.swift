@@ -111,11 +111,14 @@ struct FloatingCircleButtonSurface: ViewModifier {
 /// fill and BOTH shadows byte-for-byte, including the dark-mode-only top shadow
 /// that lifts the bar off the message list.
 struct ComposerSurface: ViewModifier {
+    // Keep the same responder subtree; only change the rounded paint layer.
+    var editing: Bool = false
     @AppStorage(ChatSurfacePreferences.composerSurfaceModeKey) private var surfaceMode = ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue
     @AppStorage("chat.background.revision") private var wallpaperRevision = 0
 
     private var wallpaperOpacity: Double {
-        surfaceMode == ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue
+        if editing { return 1 }
+        return surfaceMode == ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue
             ? ChatSurfacePreferences.wallpaperSurfaceOpacity : 1
     }
     private var followsWallpaper: Bool { surfaceMode == ChatSurfacePreferences.SurfaceMode.wallpaper.rawValue }
@@ -135,6 +138,7 @@ struct ComposerSurface: ViewModifier {
             } else {
                 content
                     .glassEffect(.regular, in: shape)
+                    .background(shape.fill(ChatColors.inputBg.opacity(editing ? 1 : 0)))
                     .clipShape(shape)
             }
         } else {

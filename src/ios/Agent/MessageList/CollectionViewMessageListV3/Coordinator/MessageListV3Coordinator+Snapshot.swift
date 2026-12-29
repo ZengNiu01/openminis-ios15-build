@@ -122,6 +122,36 @@ extension CollectionViewMessageListV3.Coordinator {
             return unique
         }
 
+        /// Place live callback cards at the block boundary observed on arrival.
+        /// Preserve messageIndex, queued delivery, and the original row identity.
+        /// Missing/retried anchors fall back to their ordinary whole-message row.
+        private func liveReportRows(_ messages: [ChatMessage], excluding orphan: UUID?)
+            -> (rows: [UUID: [Int: [UUID]]], moved: Set<UUID>) {
+            var rows: [UUID: [Int: [UUID]]] = [:]
+            var moved = Set<UUID>()
+            var offsets: [UUID: [UUID: Int]] = [:]
+            for (index, report) in messages.enumerated() {
+                guard let anchor = report.liveCallbackAnchor, report.id != orphan,
+                      !report.isCompactedHistory, let p = messageIndex[anchor.message], p < index else { continue }
+                let parent = messages[p]
+                guard !parent.isCompactedHistory, parent.role == .assistant else { continue }
+                let position: Int
+                if let previous = anchor.after {
+                    if offsets[parent.id] == nil {
+                        var map: [UUID: Int] = [:]
+                        for (i, block) in parent.blocks.enumerated() { map[block.id] = i + 1 }
+                        offsets[parent.id] = map
+                    }
+                    guard let edge = offsets[parent.id]?[previous] else { continue }
+                    position = edge
+                } else { position = 0 }
+                guard position < parent.blocks.count else { continue }
+                rows[parent.id, default: [:]][position, default: []].append(report.id)
+                moved.insert(report.id)
+            }
+            return (rows, moved)
+        }
+
         func applySnapshot(messages rawMessages: [ChatMessage], caller: String = "?") {
             guard let vm, !vm.isLoadingSession else { return }
 
@@ -379,8 +409,10 @@ extension CollectionViewMessageListV3.Coordinator {
             // systemInfo are not turns, so they leave the state untouched.
             // The first message of a transcript gets a header (nothing to
             // compare against).
+            let inlineReports = liveReportRows(messages, excluding: orphanTailUserId)
             var lastSpeakerWasUser = true
             for message in messages {
+                if inlineReports.moved.contains(message.id) { continue }
                 switch message.role {
                 case .user, .compactDivider, .systemInfo:
                     newItems.append(.wholeMessage(message.id))
@@ -410,7 +442,11 @@ extension CollectionViewMessageListV3.Coordinator {
                     var nextRun = 0
                     var bi = 0
                     let blocks = message.blocks
+                    let reports = inlineReports.rows[message.id]
                     while bi < blocks.count {
+                        if let cards = reports?[bi] {
+                            for id in cards { newItems.append(.wholeMessage(id)) }
+                        }
                         if nextRun < runs.count, runs[nextRun].firstBlockId == blocks[bi].id {
                             let run = runs[nextRun]
                             nextRun += 1

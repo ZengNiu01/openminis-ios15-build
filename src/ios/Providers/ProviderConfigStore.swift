@@ -1727,7 +1727,7 @@ final class ProviderConfigStore: ObservableObject {
     /// same keys, same `baseModel.id` tiebreak, so the order stays total and the
     /// list cannot jitter. Fewer than two elements return as-is so a device with
     /// no models never triggers a catalog parse just to sort nothing.
-    static func sortedByReleaseRank(_ entries: [ModelEntry]) -> [ModelEntry] {
+    nonisolated static func sortedByReleaseRank(_ entries: [ModelEntry]) -> [ModelEntry] {
         guard entries.count > 1 else { return entries }
         return entries
             .map { entry in

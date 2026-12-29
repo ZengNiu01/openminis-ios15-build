@@ -16,7 +16,7 @@ class Compaction(unittest.TestCase):
  def test_after_success_counter_rearms(self):self.assertFalse(due(True,0))
  def test_preview_filter_is_not_the_reply_threshold(self):
   s=(R/'Agent/Chat/AIChatViewModel+ToolCountCompaction.swift').read_text()
-  for x in ['$0.role == .assistant && !$0.isCompactedHistory','$0.toolStatus != nil','CompactTurnWindow.count(in: agentHistory, after: cachedLatestMarker)','let turns = modelReplyTurnCount','turnThresholdHit']:self.assertIn(x,s)
+  for x in ['message.role == .assistant','block.toolStatus != nil','chatRunMetrics.showsPreview(block.id, inHistory: message.isCompactedHistory)','CompactTurnWindow.count(in: agentHistory, after: cachedLatestMarker)','let turns = modelReplyTurnCount','turnThresholdHit']:self.assertIn(x,s)
   self.assertNotIn('activeToolPreviewCount',s.split('func compactToolCountBoundaryIfNeeded()')[1].split('@MainActor struct')[0])
  def test_no_task_cancel_or_duplicate_send(self):
   s=(R/'Agent/Chat/AIChatViewModel+ToolCountCompaction.swift').read_text()

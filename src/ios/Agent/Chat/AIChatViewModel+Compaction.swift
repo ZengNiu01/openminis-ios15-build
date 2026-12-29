@@ -1567,6 +1567,12 @@ extension AIChatViewModel {
         )
         logger.info("[Compact] Persisting v2 marker: id=\(marker.id.prefix(8)) lcmId=\(lastCompactedMessageId.prefix(8)) lcmHistoryIdx=\(lcmHistoryIdx ?? -1)/agentHistory.count=\(self.agentHistory.count) historyCount=\(historyCount) includesBoundary=\(includesBoundary)")
         compactProgressPhase = "正在保存摘要…"
+        if seamless && Task.isCancelled {
+            lastCompactAttemptWasCancelled = true
+            statusMsg.content = "压缩已取消"
+            statusMsg.isCompactLoading = false
+            return
+        }
         await ChatStore.shared.insertCompactMarker(marker)
         guard let persistedMarker = await ChatStore.shared.getCompactMarker(id: marker.id),
               persistedMarker.summary == marker.summary,
@@ -1579,9 +1585,12 @@ extension AIChatViewModel {
         guard self.sessionId == sessionId, cachedLatestMarker?.id == previousMarkerID else { return }
         compactProgressCommitted = true
         compactProgressPhase = "压缩已完成"
-        // [T-compact-seamless-clear-tools] 压缩成功（无感/阻塞/手动都走这里）：
-        // 状态条的工具计数归零，摘要前的工具不再算进"本轮"。
-        clearRunToolCounts()
+        if seamless {
+            let preview = toolPreviewBlocks
+            chatRunMetrics.commitSeamlessToolCutoff(preview)
+        } else {
+            clearRunToolCounts()
+        }
 
         // Phase B: update cache so effectiveAgentHistory() starts using the new summary immediately.
         self.cachedLatestMarker = marker

@@ -47,8 +47,15 @@ struct CompactBatchBoundary {
 extension AIChatViewModel {
     // Tool preview counts tools; it is deliberately independent of reply turns.
     var toolPreviewBlocks: [AssistantBlock] {
-        messages.filter { $0.role == .assistant && !$0.isCompactedHistory }
-            .flatMap { $0.blocks.filter { $0.toolStatus != nil } }
+        var preview: [AssistantBlock] = []
+        for message in messages where message.role == .assistant {
+            for block in message.blocks where block.toolStatus != nil {
+                if chatRunMetrics.showsPreview(block.id, inHistory: message.isCompactedHistory) {
+                    preview.append(block)
+                }
+            }
+        }
+        return preview
     }
     var activeToolPreviewCount: Int { toolPreviewBlocks.count }
     var totalToolCount: Int {

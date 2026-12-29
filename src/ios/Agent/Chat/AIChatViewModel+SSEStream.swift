@@ -911,7 +911,7 @@ extension AIChatViewModel {
                         #endif
                     }
                     if !remainingTextForTool.isEmpty { self.speakQueued(remainingTextForTool) }
-                    // Read a spoken announcement for the tool — e.g. "正在执行脚本:…"
+                    // Read a spoken announcement for the tool — e.g. "安装依赖"
                     // — instead of the terse on-screen preview, so listeners get a
                     // natural cue about what's running. Queued (ordered) so it
                     // follows any preceding text and precedes the next text.
@@ -1130,7 +1130,7 @@ extension AIChatViewModel {
 
     /// Create initial display content from tool name and parsed arguments.
     /// A natural spoken announcement for a tool that just started running, e.g.
-    /// "正在执行脚本:安装依赖". Follows the reply's language (Chinese when the
+    /// "安装依赖". Follows the reply's language (Chinese when the
     /// model-provided title contains Han characters, else English). The detail is
     /// kept short — filename only for paths, a truncated command for shells.
     nonisolated static func makeToolSpeech(name: String, args: [String: Any], title: String?) -> String {
@@ -1149,7 +1149,7 @@ extension AIChatViewModel {
         switch name {
         case "shell_execute":
             let d = detail ?? clip(args["command"] as? String, 40) ?? ""
-            return zh ? "正在执行脚本:\(d)" : "Executing script: \(d)"
+            return zh ? d : "Executing script: \(d)"
         case "file_read":
             let d = detail ?? fileName(args["path"] as? String)
             return zh ? "正在读取文件:\(d)" : "Reading file: \(d)"

@@ -90,6 +90,9 @@ final class ChatMessage: Identifiable, ObservableObject {
     var lastSourceSortOrder: Int?
     /// Links back to the QueuedPrompt so we can withdraw it.
     var queuedPromptId: UUID?
+    /// UI only. The assistant keeps appending to one message while callbacks
+    /// wait in the queue. Keep the arrival boundary, not a mutable array index.
+    var liveCallbackAnchor: (message: UUID, after: UUID?)?
     /// [T-edit-anchor-link] `AgentMessage.anchorId` of the agentHistory entry
     /// this user bubble became. Several bubbles share one id when a queue drain
     /// merged them into one entry. In memory only. nil = not linked (yet).
@@ -230,6 +233,9 @@ struct QueuedPrompt: Identifiable {
     /// model this queued sub-agent result exists (QueuedCallbackReminder).
     /// In memory only; a queued prompt is listed in at most one reminder.
     var reminderSent: Bool = false
+    /// Display only. Reuse the enqueue-time parse rather than parsing long
+    /// result bodies on every status-strip update. Never controls delivery.
+    var subagentReport: (kind: AgentCallback.Kind, jobID: String)? = nil
 }
 
 /// Token usage for the current assistant turn.

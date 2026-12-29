@@ -51,6 +51,7 @@ extension ViewDimensions {
 /// stays gray; only its text turns orange / red for a warning, never green.
 struct QuotaSectionHeaderBadge: View {
     let instanceId: String
+    var watchOnAppearance = true
     var onTap: (() -> Void)? = nil
     @ObservedObject private var quota = QuotaStore.shared
 
@@ -93,7 +94,7 @@ struct QuotaSectionHeaderBadge: View {
                 .accessibilityHint(Text("Shows quota details"))
             }
         }
-        .quotaWatch(instanceId: instanceId, reason: "pickerAppeared")
+        .quotaWatch(instanceId: watchOnAppearance ? instanceId : nil, reason: "pickerAppeared")
     }
 }
 
@@ -105,6 +106,7 @@ struct QuotaSectionHeaderBadge: View {
 /// the name keeps its room; gray capsule, orange / red text only for a warning.
 struct ModelQuotaMemberPill: View {
     let instanceId: String
+    var watchOnAppearance = true
     let modelId: String
     let onTap: () -> Void
     @ObservedObject private var quota = QuotaStore.shared
@@ -145,7 +147,7 @@ struct ModelQuotaMemberPill: View {
                 .accessibilityHint(Text("Shows quota details"))
             }
         }
-        .quotaWatch(instanceId: instanceId, reason: "groupMemberAppeared")
+        .quotaWatch(instanceId: watchOnAppearance ? instanceId : nil, reason: "groupMemberAppeared")
     }
 
     static func spoken(_ p: QuotaPickerHintRules.MemberPill) -> String {

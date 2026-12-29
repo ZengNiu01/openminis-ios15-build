@@ -18,6 +18,15 @@ enum OpenRouterModelsAPI {
         // only chat models; speech and transcription models are listed solely
         // by their output_modalities filters. Fetch all three at once and tag
         // each model with the list it came from.
+        if let check = LiveModelDirectory.current {
+            let primary = try await fetchList(path: "/models", apiKey: apiKey)
+            for extra in ["speech", "transcription"] {
+                try Task.checkCancellation()
+                do { _ = try await fetchList(path: "/models?output_modalities=" + extra, apiKey: apiKey) }
+                catch { await check.markIncomplete() }
+            }
+            return primary
+        }
         async let defaultList = fetchList(path: "/models", apiKey: apiKey)
         async let speechList = fetchList(path: "/models?output_modalities=speech", apiKey: apiKey)
         async let transcriptionList = fetchList(path: "/models?output_modalities=transcription", apiKey: apiKey)
@@ -54,6 +63,7 @@ enum OpenRouterModelsAPI {
         request.setValue("Minis App", forHTTPHeaderField: "X-Title")
         logger.info("Fetching OpenRouter models \(path)")
 
+        if let check = LiveModelDirectory.current { return try await check.read(request, source: .openRouter) }
         let (data, response) = try await URLSession.shared.data(for: request)
         let http = response as? HTTPURLResponse
         let statusCode = http?.statusCode ?? -1

@@ -90,6 +90,7 @@ enum CopilotModelsAPI {
         for (k, v) in CopilotConstants.baseHeaders { req.setValue(v, forHTTPHeaderField: k) }
         req.timeoutInterval = 30
 
+        if let check = LiveModelDirectory.current { return try await check.read(req, source: .copilot) }
         let (data, response) = try await URLSession.shared.data(for: req)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200...299).contains(code) else {

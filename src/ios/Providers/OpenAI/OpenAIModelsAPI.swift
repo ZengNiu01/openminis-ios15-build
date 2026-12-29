@@ -32,6 +32,7 @@ enum OpenAIModelsAPI {
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         if let ua = userAgent { request.setValue(ua, forHTTPHeaderField: "User-Agent") }
         logger.info("Fetching OpenAI models (API key auth, custom base: \(isCustomBase), appendV1: \(appendV1Suffix))")
+        if let check = LiveModelDirectory.current { return try await check.read(request, source: .openAI) }
         let models = try await performFetch(request, filterOpenAIOnly: !isCustomBase)
         OpenAIModelsCache.save(models, credential: apiKey)
         return models
@@ -78,6 +79,7 @@ enum OpenAIModelsAPI {
             }
 
             let fresh = try await fetchCodexBackendModels(token: token, accountId: accountId)
+            if LiveModelDirectory.current != nil { return fresh }
             if !fresh.isEmpty {
                 // Fill only the gaps the endpoint left. `ModelsDevAPI.enrichModels`
                 // treats models.dev as the source of truth and OVERWRITES
@@ -118,6 +120,7 @@ enum OpenAIModelsAPI {
             // Silently degrading to a stale/built-in list here would show the
             // user a healthy-looking catalog for an account that can no longer
             // call anything — the failure has to surface at refresh time.
+            if LiveModelDirectory.current != nil { throw error }
             if case .invalidAPIKey = error { throw error }
             logger.warning("Codex discovery failed (\(error.localizedDescription)) — falling back")
             if let cached = OpenAIModelsCache.load(credential: lastKnownGoodKey(instanceId: instanceId, accountId: resolvedAccountId)) {
@@ -125,6 +128,7 @@ enum OpenAIModelsAPI {
                 return cached
             }
         } catch {
+            if LiveModelDirectory.current != nil { throw error }
             logger.warning("Codex discovery failed (\(error.localizedDescription)) — falling back")
             if let cached = OpenAIModelsCache.load(credential: lastKnownGoodKey(instanceId: instanceId, accountId: resolvedAccountId)) {
                 logger.info("Codex discovery: serving \(cached.count) previously cached models")
@@ -229,6 +233,7 @@ enum OpenAIModelsAPI {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let accountId { request.setValue(accountId, forHTTPHeaderField: "Chatgpt-Account-Id") }
 
+        if let check = LiveModelDirectory.current { return try await check.read(request, source: .codex) }
         let (data, response) = try await URLSession.shared.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? -1
         guard (200..<300).contains(status) else {
@@ -642,3 +647,107 @@ enum ModelListParsing {
     }
 }
 // END ModelListParsing
+
+
+/// Scoped to a manual picker check. Normal imports keep their original caches,
+/// fallbacks and filters. Only successful, live catalog responses are evidence.
+actor LiveModelDirectory {
+    @TaskLocal static var current: LiveModelDirectory?
+    struct Result: Sendable {
+        var listed = Set<String>()
+        var denied = Set<String>()
+        var complete = true
+    }
+    enum Source { case openAI, codex, anthropic, gemini, copilot, antigravity, openRouter }
+    enum Failure: Error { case incomplete, unsupported, access }
+    private(set) var result = Result()
+    func markIncomplete() { result.complete = false }
+
+    /// Use the provider's already authenticated list request, without saving
+    /// the response as a replacement roster or invoking a model for inference.
+    func read(_ original: URLRequest, source: Source) async throws -> [LLMModel] {
+        var request = original
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.timeoutInterval = 20
+        var tokens = Set<String>()
+        var pageIDs = [String]()
+        while true {
+            try Task.checkCancellation()
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse else { throw Failure.incomplete }
+            if http.statusCode == 401 || http.statusCode == 403 { throw Failure.access }
+            guard http.statusCode == 200 else { throw Failure.incomplete }
+            let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+            guard root["error"] == nil || root["error"] is NSNull else { throw Failure.incomplete }
+            guard root["success"] as? Bool != false else { throw Failure.incomplete }
+            let items: [Any]
+            if source == .antigravity, let byID = root["models"] as? [String: Any] {
+                items = byID.map { id, raw -> [String: Any] in
+                    var item = raw as? [String: Any] ?? [:]
+                    item["id"] = id
+                    return item
+                }
+            } else if let rows = ModelListParsing.modelArray(data) {
+                items = rows
+            } else { throw Failure.incomplete }
+            guard !items.isEmpty else { throw Failure.incomplete }
+            for raw in items {
+                let item = raw as? [String: Any] ?? [:]
+                let field = ModelListParsing.entry(raw)
+                let name = item["name"] as? String
+                let rawID: String?
+                switch source {
+                case .codex: rawID = (item["id"] as? String) ?? (item["slug"] as? String) ?? field?.id
+                case .gemini: rawID = name ?? field?.id
+                case .antigravity: rawID = (item["id"] as? String) ?? (item["modelId"] as? String) ?? name
+                default: rawID = field?.id
+                }
+                guard var id = rawID?.trimmingCharacters(in: .whitespacesAndNewlines), !id.isEmpty else {
+                    result.complete = false
+                    continue
+                }
+                if (source == .gemini || source == .antigravity) && id.hasPrefix("models/") {
+                    id = String(id.dropFirst(7))
+                }
+                guard !id.isEmpty else { result.complete = false; continue }
+                let status = (item["status"] as? String)?.lowercased() ?? ""
+                let disabled = !OpenAIModelsAPI.isListedInCodexCatalog(item)
+                    || item["model_picker_enabled"] as? Bool == false
+                    || item["disabled"] as? Bool == true
+                    || ["disabled", "unavailable", "inactive", "retired", "blocked"].contains(status)
+                if disabled { result.denied.insert(id) } else { result.listed.insert(id) }
+                pageIDs.append(id)
+            }
+            // Never follow a provider-supplied URL with account headers. Carry
+            // only the known cursor on the original endpoint, with a hard cap.
+            let more = root["has_more"] as? Bool == true || root["hasMore"] as? Bool == true
+            let pageToken = root["nextPageToken"] as? String
+            let cursor: (String, String)?
+            if source == .gemini, let token = pageToken, !token.isEmpty {
+                cursor = ("pageToken", token)
+            } else if source == .anthropic, more, let token = root["last_id"] as? String {
+                cursor = ("after_id", token)
+            } else {
+                if more || (pageToken?.isEmpty == false) || (root["next"] as? String)?.isEmpty == false
+                    || (root["next_cursor"] as? String)?.isEmpty == false
+                    || (root["total"] as? Int ?? 0) > pageIDs.count {
+                    result.complete = false
+                }
+                break
+            }
+            guard let (key, value) = cursor, !value.isEmpty, tokens.count < 32,
+                  tokens.insert(value).inserted, let url = original.url,
+                  var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+                result.complete = false
+                break
+            }
+            var query = (parts.queryItems ?? []).filter { $0.name != key }
+            query.append(URLQueryItem(name: key, value: value))
+            parts.queryItems = query
+            guard let next = parts.url else { throw Failure.incomplete }
+            request.url = next
+        }
+        guard !pageIDs.isEmpty else { throw Failure.incomplete }
+        return pageIDs.map { LLMModel(id: $0, displayName: $0, provider: String(describing: source)) }
+    }
+}

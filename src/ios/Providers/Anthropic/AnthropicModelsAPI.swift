@@ -72,6 +72,7 @@ enum AnthropicModelsAPI {
             guard let url = URL(string: URLBuilding.join(base, v1Path, "/models?limit=512")) else { continue }
             var request = URLRequest(url: url)
             applyAuth(&request)
+            if let check = LiveModelDirectory.current { return try await check.read(request, source: .anthropic) }
             do {
                 let models = try await performFetch(request)
                 ModelsCache.save(models, credential: credential)

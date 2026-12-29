@@ -1192,7 +1192,7 @@ class PastableUITextView: UITextView, UIDropInteractionDelegate {
     // stays shut.
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let hit = super.hitTest(point, with: event)
-        if hit === self || (hit.map { $0.isDescendant(of: self) } ?? false) {
+        if event?.type == .touches, hit === self || (hit.map { $0.isDescendant(of: self) } ?? false) {
             allowsFirstResponder = true
         }
         return hit
@@ -2017,12 +2017,22 @@ struct PastableTextView: UIViewRepresentable {
         let hasFocus = tv.isFirstResponder
         let requestChanged = context.coordinator.lastRequestedFocus != wantsFocus
         context.coordinator.lastRequestedFocus = wantsFocus
+        if requestChanged {
+            context.coordinator.focusEpoch &+= 1
+            context.coordinator.isSyncingFocus = false
+        }
         if requestChanged && wantsFocus != hasFocus {
+            let ticket = context.coordinator.focusEpoch
             pasteLog.debug("[updateUIView] focus sync: wantsFocus=\(wantsFocus) hasFocus=\(hasFocus)")
             let coordinator = context.coordinator
             coordinator.isSyncingFocus = true
             if wantsFocus {
                 DispatchQueue.main.async {
+                    guard coordinator.focusEpoch == ticket else { return }
+                    guard coordinator.parent.isFocused, !tv.isFirstResponder else {
+                        coordinator.isSyncingFocus = false
+                        return
+                    }
                     // Only become first responder when no sheet /
                     // fullScreenCover is presented above this view.
                     // SwiftUI sheets share the same window on iOS, so
@@ -2098,6 +2108,11 @@ struct PastableTextView: UIViewRepresentable {
                 }
             } else {
                 DispatchQueue.main.async {
+                    guard coordinator.focusEpoch == ticket else { return }
+                    guard !coordinator.parent.isFocused else {
+                        coordinator.isSyncingFocus = false
+                        return
+                    }
                     pasteLog.debug("[updateUIView] calling resignFirstResponder")
                     // [T-voice-text-switch-autofocus-race] Re-close the gate on
                     // resign so a later unsolicited chain hand-off (if UIKit
@@ -2177,6 +2192,7 @@ struct PastableTextView: UIViewRepresentable {
         var parent: PastableTextView
         /// Guard flag to prevent focus feedback loop between UIKit delegate → SwiftUI → updateUIView
         var isSyncingFocus = false
+        var focusEpoch: UInt = 0
         /// [T-pop-keyboard-flash-home] Last `isFocused` value the focus sync
         /// acted on; nil forces the next update to act (initial focus, retry).
         var lastRequestedFocus: Bool?
@@ -2830,6 +2846,7 @@ struct PastableTextView: UIViewRepresentable {
             // Focus is back (user tap or restore): no transition hold applies.
             holdFocusForTransition = false
             if !isSyncingFocus {
+                lastRequestedFocus = true
                 parent.isFocused = true
             }
             // [T-ios-composer-placeholder-rotation] Focus gain is the sole
@@ -2847,7 +2864,12 @@ struct PastableTextView: UIViewRepresentable {
             // responder) is reported to SwiftUI, even mid-sync: a binding left
             // at true while unfocused made later `inputFocused = true`
             // requests no-ops under the edge-triggered sync.
+            // Shut the gate on UIKit-initiated dismissals too. A fresh touch
+            // or a new explicit request reopens it, not a late responder handoff.
+            (textView as? PastableUITextView)?.allowsFirstResponder = false
             if !isResigningForSync {
+                focusEpoch &+= 1
+                isSyncingFocus = false
                 if parent.isFocused { parent.isFocused = false }
                 lastRequestedFocus = false
                 // Resigned because the page is being swiped away: if the swipe

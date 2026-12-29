@@ -45,6 +45,7 @@ enum GeminiModelsAPI {
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         logger.info("Fetching Gemini models (API key auth)")
+        if let check = LiveModelDirectory.current { return try await check.read(request, source: .gemini) }
         let models = try await performFetch(request)
         GeminiModelsCache.save(models, credential: apiKey)
         return models
@@ -73,6 +74,7 @@ enum GeminiModelsAPI {
         logger.info("Fetching Gemini models (OAuth auth)")
         // [T-log-redaction] Length only - never a token prefix.
         logger.debug("OAuth token \(LogRedaction.secret(oauthToken))")
+        if let check = LiveModelDirectory.current { return try await check.read(request, source: .gemini) }
         do {
             let models = try await performFetch(request)
             GeminiModelsCache.save(models, credential: oauthToken)
@@ -92,8 +94,9 @@ enum GeminiModelsAPI {
     static func fetchModels(oauthToken: String, gcpProjectID: String, customBaseURL: String? = nil) async throws -> [LLMModel] {
         if let customBaseURL, !customBaseURL.isEmpty {
             logger.info("OAuth + Cloud Code: custom base URL set, attempting real fetch")
-            return try await fetchModels(oauthToken: oauthToken, customBaseURL: customBaseURL)
+            return try await fetchModels(oauthToken: oauthToken, customBaseURL: customBaseURL, forceRefresh: LiveModelDirectory.current != nil)
         }
+        if LiveModelDirectory.current != nil { throw LiveModelDirectory.Failure.unsupported }
         logger.info("Using built-in Gemini model list (OAuth + Cloud Code Assist)")
         return LLMModel.allGemini
     }

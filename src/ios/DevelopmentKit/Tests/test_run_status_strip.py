@@ -32,6 +32,26 @@ class RunStripTests(unittest.TestCase):
         self.assertIn('percentage(snapshot.contextFraction)', SOURCE)
         self.assertEqual(SOURCE.count('let snapshot = state\n'), 1)
 
+    def test_badge_preserves_real_input_and_scheduled_jobs(self):
+        ios = Path(__file__).resolve().parents[2]
+        source = (ios / 'Agent/Chat/AIChatViewModel+Misc.swift').read_text()
+        tag = source.index('if deferUntilIdle, let report = chatMsg.agentCallback, report.kind != .scheduled')
+        mark = source.index('prompt.subagentReport = (report.kind, report.jobId)', tag)
+        self.assertLess(mark, source.index('promptQueue.append(prompt)'))
+        self.assertIn('if snapshot.queuedPrompts > 0', SOURCE)
+
+    def test_badge_ignores_results_and_stale_progress_without_draining(self):
+        source = (Path(__file__).resolve().parents[1] / 'ChatRunStatusMetrics.swift').read_text()
+        self.assertIn('queuedPrompts: pendingStripPromptCount(sessionID: sid)', source)
+        code = source.split('private func pendingStripPromptCount(', 1)[1].split('return count', 1)[0]
+        for clause in ('for prompt in promptQueue', 'if let report = prompt.subagentReport',
+                       'guard report.kind == .progress', 'job(id: report.jobID)',
+                       'job.target.parentSessionId == sessionID',
+                       'job.state == .running || job.state == .pending else { continue }'):
+            self.assertIn(clause, code)
+        self.assertNotIn('promptQueue.', code)
+        self.assertNotIn('AgentCallback.parse', code)
+
     def test_swift_layout(self):
         frontend = os.environ.get('SWIFT_FRONTEND')
         swift = [frontend, '-interpret'] if frontend else [shutil.which('swift')]

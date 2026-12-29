@@ -134,7 +134,9 @@ extension AIChatView {
 
         // Focus input if we injected text
         if !vm.inputText.isEmpty {
+            let ticket = composerFocusEpoch
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                guard ticket == composerFocusEpoch, !inputFocused else { return }
                 guard self.canRunDelayedComposerFocus("share") else { return }
                 inputFocused = true
             }
@@ -189,7 +191,9 @@ extension AIChatView {
         vm.attachments = transfer.attachments
         // Focus input after the view is fully settled and keyboard from
         // the source session has dismissed
+        let ticket = composerFocusEpoch
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            guard ticket == composerFocusEpoch, !inputFocused else { return }
             guard self.canRunDelayedComposerFocus("transfer") else { return }
             inputFocused = true
         }

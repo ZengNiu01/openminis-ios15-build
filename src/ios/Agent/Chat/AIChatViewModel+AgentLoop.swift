@@ -39,19 +39,22 @@ extension AIChatViewModel {
     /// stay orphaned in the UI, never reaching a terminal state). A completed
     /// tool block in the tail (rare) is left alone so its result still shows.
     @MainActor
-    static func clearUncommittedStreamTail(_ message: ChatMessage, committedBlockCount: Int) {
+    @discardableResult
+    static func clearUncommittedStreamTail(_ message: ChatMessage, committedBlockCount: Int) -> [UUID] {
+        var discarded = [UUID]()
         let lowerBound = max(0, min(committedBlockCount, message.blocks.count))
-        guard lowerBound < message.blocks.count else { return }
+        guard lowerBound < message.blocks.count else { return [] }
         var kept = Array(message.blocks[0..<lowerBound])
         for block in message.blocks[lowerBound...] {
             if block.kind == .text { continue }
             // [T-dup-thinking-block] Drop uncommitted thinking blocks — not persisted, retry stream will regenerate them.
             if block.kind == .thinking { continue }
-            if case .streaming = block.toolStatus { continue }
-            if case .running = block.toolStatus { continue }
+            if case .streaming = block.toolStatus { discarded.append(block.id); continue }
+            if case .running = block.toolStatus { discarded.append(block.id); continue }
             kept.append(block)
         }
         message.blocks = kept
+        return discarded
     }
 
     /// [T-fold-at-request-end] A request is about to start for `messageId`.
@@ -218,7 +221,8 @@ extension AIChatViewModel {
                     }
                 }
                 if let finalRow, let index = messages.firstIndex(where: { $0.id == finalRow.id }) {
-                    Self.clearUncommittedStreamTail(finalRow, committedBlockCount: self.committedBlockCount)
+                    let discarded = Self.clearUncommittedStreamTail(finalRow, committedBlockCount: self.committedBlockCount)
+                    self.chatRunMetrics.forgetDiscardedTools(discarded)
                     clearSupersededErrors(reason: "automatic-recovery", keeping: finalRow)
                     finalRow.error = nil
                     resumeIndex = index
@@ -1569,7 +1573,8 @@ extension AIChatViewModel {
                 // Mirror resume()/Stop's `removeSubrange(committedBlockCount...)` boundary.
                 await MainActor.run {
                     guard msgIdx < messages.count else { return }
-                    Self.clearUncommittedStreamTail(messages[msgIdx], committedBlockCount: committedBlockCount)
+                    let discarded = Self.clearUncommittedStreamTail(messages[msgIdx], committedBlockCount: committedBlockCount)
+                    self.chatRunMetrics.forgetDiscardedTools(discarded)
                     messages[msgIdx].streamInterruptCount += 1
                     // [T-retry-log-sheet] Waiting on the model again: bring the
                     // typing row (and the retry marker in it) back, as Rerun does.
@@ -1672,7 +1677,8 @@ extension AIChatViewModel {
                             // [T-ios-stream-retry-text-disappear] Same committed-tail
                             // guard as the outer catch — preserve persisted prior-round
                             // blocks, clear only the failed in-flight tail.
-                            Self.clearUncommittedStreamTail(messages[msgIdx], committedBlockCount: committedBlockCount)
+                            let discarded = Self.clearUncommittedStreamTail(messages[msgIdx], committedBlockCount: committedBlockCount)
+                            self.chatRunMetrics.forgetDiscardedTools(discarded)
                             messages[msgIdx].streamInterruptCount += 1
                             messages[msgIdx].isAwaitingModelResponse = true
                         }

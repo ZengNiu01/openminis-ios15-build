@@ -87,7 +87,8 @@ struct SessionModelPicker: View {
             onAddCustomSlot: { if let sid { store.setCustomSlotPending(true, for: sid) } },
             onRemoveCustomCombination: { id in if let sid { store.removeCustomCombination(id: id, for: sid) } },
             onRenameCustomCombination: { id, name in if let sid { store.renameCustomCombination(id: id, name: name, for: sid) } },
-            onSetCustomCombinationGlobal: { id, on in if let sid { store.setCustomCombinationGlobal(id: id, global: on, for: sid) } }
+            onSetCustomCombinationGlobal: { id, on in if let sid { store.setCustomCombinationGlobal(id: id, global: on, for: sid) } },
+            checksProviders: true
         ))
         }
         .alert(
@@ -421,5 +422,19 @@ struct SessionModelDisplay {
             return group.name
         }
         return AppLocalized("No model selected")
+    }
+}
+
+/// Only a different VM or resolved session should invalidate the sheet from outside.
+struct ChatModelPickerHost: View, Equatable {
+    let vm: AIChatViewModel
+    let sessionId: String?
+
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.vm === rhs.vm && lhs.sessionId == rhs.sessionId
+    }
+
+    var body: some View {
+        SessionModelPicker(sessionId: sessionId) { await vm.ensureSessionReturningId() }
     }
 }
