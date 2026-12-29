@@ -39,11 +39,30 @@ jobs:
 
       - name: Check attachment formats and read-only decoding
         run: |
-          python3 src/ios/DevelopmentKit/Tests/test_attachment_formats.py || {
-            echo '::error title=Attachment regression::Attachment format or Swift decoder checks failed; see this step output.'
+          set -euo pipefail
+          log="$RUNNER_TEMP/attachment-preflight.log"
+          if ! python3 src/ios/DevelopmentKit/Tests/test_attachment_formats.py 2>&1 | tee "$log"; then
+            python3 - "$log" <<'PY'
+          import sys
+          from pathlib import Path
+          lines = Path(sys.argv[1]).read_text(errors='replace').splitlines()
+          diagnostics = dict.fromkeys(line.strip() for line in lines
+                                      if line.startswith(('FAIL ', 'FAIL:', 'ERROR:', 'SWIFT_CHECKS ', 'AssertionError:'))
+                                      or '.swift:' in line and 'error:' in line)
+          for msg in list(diagnostics)[:8] or ['See attachment preflight output']:
+              print('::error title=Attachment preflight::' + msg[:500].replace('%', '%25'))
+          PY
             exit 1
-          }
+          fi
           xcrun swiftc -frontend -parse src/ios/Agent/Chat/FileToolIO.swift src/ios/Agent/Chat/AIChatViewModel+FileTools.swift src/ios/Views/Chat/MinisMediaViews.swift
+
+      - name: Check Swift syntax before installing build tools
+        run: |
+          set -euo pipefail
+          # Parse each target separately; do not mix test entry points into the app.
+          for dir in Agent/Chat Agent/MessageList DevelopmentKit Providers Views/Chat Views/ContentView Views/Providers ShareExtension Shared; do
+            find "src/ios/$dir" -type f -name '*.swift' ! -path '*/Tests/*' -print0 | xargs -0 xcrun swiftc -frontend -parse -swift-version 5
+          done
 
       - name: Install build tools
         run: |

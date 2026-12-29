@@ -21,7 +21,10 @@ enum FileTextDecoder {
         if data.starts(with: Array("bplist00".utf8)) {
             guard propertyListExtensions.contains(ext) else { return .binary }
             guard data.count <= maxPropertyListBytes else { return .tooLarge }
-            guard let value = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) else {
+            // Foundation can accept a corrupt binary header as an OpenStep string.
+            var format: PropertyListSerialization.PropertyListFormat = .openStep
+            guard let value = try? PropertyListSerialization.propertyList(from: data, options: [], format: &format),
+                  format == .binary else {
                 return .invalidPropertyList
             }
             // Binary plists can reuse objects. Bound depth and expanded content,
@@ -43,7 +46,11 @@ enum FileTextDecoder {
             ([0xef, 0xbb, 0xbf], .utf8, "UTF-8 BOM"),
         ]
         for (bom, encoding, label) in encodings where data.starts(with: bom) {
-            return decoded(String(data: Data(data.dropFirst(bom.count)), encoding: encoding),
+            let payload = data.dropFirst(bom.count)
+            // Do not let Foundation silently discard a truncated UTF-16/32 code unit.
+            let unitSize = encoding == .utf8 ? 1 : bom.count
+            guard payload.count.isMultiple(of: unitSize) else { return .invalidEncoding }
+            return decoded(String(data: Data(payload), encoding: encoding),
                            note: "Decoded from \(label); original file unchanged.")
         }
         // Some Apple text plists/strings omit a BOM. Only infer UTF-16 for

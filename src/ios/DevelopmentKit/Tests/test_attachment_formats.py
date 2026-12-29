@@ -59,6 +59,7 @@ check("ordinary binary", FileTextDecoder.decode(Data([0x89, 0x50, 0x4e, 0x47, 0]
 check("NUL beyond old 512-byte probe", FileTextDecoder.decode(Data(repeating: 65, count: 1024) + Data([0]), fileExtension: "log") == .binary)
 check("invalid UTF8", FileTextDecoder.decode(Data([0xff, 0x81]), fileExtension: "ips") == .invalidEncoding)
 check("malformed UTF16 BOM", FileTextDecoder.decode(Data([0xff, 0xfe, 0x61]), fileExtension: "strings") == .invalidEncoding)
+check("malformed UTF32 BOM", FileTextDecoder.decode(Data([0, 0, 0xfe, 0xff, 0x61]), fileExtension: "strings") == .invalidEncoding)
 let value: [String: Any] = ["message": "合成测试", "enabled": true, "items": [1, 2, 3]]
 let binary = try PropertyListSerialization.data(fromPropertyList: value, format: .binary, options: 0)
 for ext in ["plist", "strings", "stringsdict", "entitlements", "PLIST"] {
@@ -72,6 +73,10 @@ for ext in ["plist", "strings", "stringsdict", "entitlements", "PLIST"] {
 }
 check("bplist not misread under another extension", FileTextDecoder.decode(binary, fileExtension: "ips") == .binary)
 check("corrupt bplist reports decode error", FileTextDecoder.decode(Data("bplist00broken".utf8), fileExtension: "plist") == .invalidPropertyList)
+let scalar = try PropertyListSerialization.data(fromPropertyList: "text", format: .binary, options: 0)
+if case .text(_, note: .some(_)) = FileTextDecoder.decode(scalar, fileExtension: "plist") {
+    check("valid binary string root", true)
+} else { check("valid binary string root", false) }
 check("input size cap", FileTextDecoder.decode(Data(count: FileTextDecoder.maxBytes + 1), fileExtension: "ips") == .tooLarge)
 check("binary-plist size cap", FileTextDecoder.decode(Data("bplist00".utf8) + Data(count: FileTextDecoder.maxPropertyListBytes), fileExtension: "plist") == .tooLarge)
 let repeated = try PropertyListSerialization.data(fromPropertyList: Array(repeating: String(repeating: "x", count: 4096), count: 2000), format: .binary, options: 0)
