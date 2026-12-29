@@ -21,7 +21,12 @@ jobs:
 
       - name: Show toolchain
         run: |
-          sudo xcode-select -s /Applications/Xcode.app
+          # macos-15 images default to Xcode 16.4 via /Applications/Xcode.app,
+          # but this project's modern-SDK guards require Xcode >=26. Pick the
+          # newest Xcode 26.x available on the image.
+          for x in /Applications/Xcode_26.3.app /Applications/Xcode_26.2.app /Applications/Xcode_26.1.1.app /Applications/Xcode_26.0.1.app; do
+            if [ -d "$x" ]; then sudo xcode-select -s "$x"; break; fi
+          done
           xcodebuild -version
           xcrun swiftc --version
 
