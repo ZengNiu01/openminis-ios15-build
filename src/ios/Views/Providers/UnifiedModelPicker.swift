@@ -383,7 +383,9 @@ struct ModelPickerConfig {
     // from. `nil` means "nothing computed yet" — only then does the list show a
     // spinner. A warm cache renders on the FIRST frame, so the sheet is never
     // waiting on the model list.
-    @State private var checks = PickerChecks()
+    // The picker can be destroyed on navigation. Only the buttons and row
+    // badges observe this process-wide refresh; list layout stays independent.
+    private let checks = PickerChecks.shared
     @State private var recentIDs: [String: String] = [:]
     @State private var sections: [InstanceSection]?
     /// The `configRevision` the current `sections` were built from, so a refresh
@@ -822,19 +824,17 @@ struct ModelPickerConfig {
                     selectedComboId = inferredComboId(for: seed)
                 }
             }
-            if config.checksProviders { checks.restore(store) }
+            if config.checksProviders { checks.prune(store) }
             loadSections()
             seedCollapse()
             if !config.checksProviders { SystemVoiceCatalog.startObservingVoiceChanges() }
         }
         .onDisappear {
             refreshTask?.cancel()
-            checks.cancel()
         }
-        .onChange(of: store.authRevision) { _ in checks.invalidate() }
         .onChange(of: sections == nil) { _ in seedCollapse() }
         .onChange(of: store.configRevision) { _ in
-            checks.prune(store.instances)
+            if config.checksProviders { checks.prune(store) }
             loadSections()
         }
         .onChange(of: systemVoiceRoster.revision) { _ in
@@ -2236,51 +2236,54 @@ struct ModelPickerConfig {
         var rows: [String: Status] = [:]
         var note: String
     }
-    private static var last: [String: Report] = [:]
-    private static var authRevision: UInt?
+    static let shared = PickerChecks()
+    private init() {}
     @Published private(set) var reports: [String: Report] = [:]
-    func restore(_ store: ProviderConfigStore) {
-        if Self.authRevision != store.authRevision { Self.last = [:] }
-        reports = Self.last.filter { store.instance(for: $0.key) == $0.value.instance }
-    }
     @Published private(set) var progress: (id: String, text: String)?
     private var task: Task<Void, Never>?
-    private var generation = UUID()
 
-    func cancel() {
-        generation = UUID()
-        task?.cancel()
-        task = nil
-        progress = nil
+    // A token renewal anywhere bumps the global authRevision. It is not a
+    // directory refresh. Ignore cosmetic changes and image endpoint probes,
+    // but never reuse a result for another provider or a retargeted endpoint.
+    private func matches(_ source: ProviderInstance, in store: ProviderConfigStore) -> Bool {
+        guard let current = store.instance(for: source.id) else { return false }
+        return current.id == source.id && current.providerType == source.providerType
+            && current.credentialType == source.credentialType
+            && current.effectiveCustomBaseURL == source.effectiveCustomBaseURL
+            && current.appendV1Suffix == source.appendV1Suffix && current.azureMode == source.azureMode
+            && current.effectiveCustomUserAgent == source.effectiveCustomUserAgent
     }
-    func invalidate() {
-        // Token renewal also publishes an auth revision. Do not abort the
-        // rest of the ordered queue or discard its verified rows mid-run.
-        if task == nil { reports.removeAll() }
-    }
-    func prune(_ providers: [ProviderInstance]) {
-        let kept = reports.filter { providers.contains($0.value.instance) }
+
+    func prune(_ store: ProviderConfigStore) {
+        let kept = reports.filter { matches($0.value.instance, in: store) }
         if kept.count != reports.count { reports = kept }
     }
 
     func start(_ sections: [UnifiedModelPicker.InstanceSection]) {
         guard task == nil, !sections.isEmpty else { return }
-        let ticket = UUID()
-        generation = ticket
+        // One finite queue shared by both entry points, never a refresh on appear.
         task = Task { @MainActor in
-            defer { if generation == ticket { progress = nil; task = nil } }
+            defer { progress = nil; task = nil }
             let store = ProviderConfigStore.shared
             let quota = QuotaStore.shared
             var refreshed = Set<QuotaSubjectID>()
             for (i, section) in sections.enumerated() {
-                guard !Task.isCancelled, ticket == generation else { return }
+                guard !Task.isCancelled else { return }
                 let instance = section.instance
                 let id = instance.id
-                guard instance.isEnabled, store.instance(for: id) == instance else { continue }
+                guard instance.isEnabled, matches(instance, in: store),
+                      store.instance(for: id)?.isEnabled == true else { continue }
                 progress = (id, "正在刷新 \(i + 1)/\(sections.count) · \(instance.label)")
                 var report = await check(instance, entries: section.entries)
-                guard !Task.isCancelled, ticket == generation else { return }
-                guard store.instance(for: id) == instance else { continue }
+                guard !Task.isCancelled else { return }
+                guard matches(instance, in: store) else { continue }
+                // Commit this provider independently, before the balance request.
+                // An inconclusive directory response is not a new row snapshot.
+                if report.rows.isEmpty, let prior = reports[id], matches(prior.instance, in: store), !prior.rows.isEmpty {
+                    report.rows = prior.rows
+                    report.note += " · 保留上次核验状态"
+                }
+                reports[id] = report
                 // Only requery an actual displayed prepaid balance. A limit or
                 // a percentage isn't a balance, and aliases share one account.
                 if let subject = quota.subjectId(for: id), quota.visibleBalance(id) != nil,
@@ -2294,12 +2297,10 @@ struct ModelPickerConfig {
                     case .failed: report.note += " · 余额刷新失败"
                     default: break
                     }
-                }
-                guard !Task.isCancelled, ticket == generation else { return }
-                if store.instance(for: id) == instance {
-                    reports[id] = report
-                    Self.last = reports
-                    Self.authRevision = store.authRevision
+                    if !Task.isCancelled, matches(instance, in: store),
+                       let current = reports[id], current.note != report.note {
+                        reports[id] = report
+                    }
                 }
                 await Task.yield()
             }

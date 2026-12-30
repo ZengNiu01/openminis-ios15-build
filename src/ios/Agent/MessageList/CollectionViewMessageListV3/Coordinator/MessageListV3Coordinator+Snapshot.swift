@@ -753,7 +753,7 @@ extension CollectionViewMessageListV3.Coordinator {
                             // session reload — hits instead of re-measuring
                             // through the near-O(n^2) sizeThatFits path.
                             if !isGrowing, let attrStr = block.cachedAttributedString {
-                                let textWidth = max(cvWidth - 32, 100)
+                                let textWidth = max(1, min(cvWidth - 32, maxContentWidth > 0 ? maxContentWidth : cvWidth))
                                 let key = HeightCacheKey(
                                     content: block.content,
                                     width: textWidth,
@@ -796,7 +796,7 @@ extension CollectionViewMessageListV3.Coordinator {
                                 // that the historical "+8" never accounted for
                                 // (the constant +5 first-measure growth in the
                                 // debug.scrollMetrics traces = this 4pt + ceil).
-                                layout.setPrecalcHeight(height + 4, at: i)
+                                layout.setPrecalcHeight(height + 4 + 18, at: i)
                                 #if DEBUG
                                 // [T-ios-scroll-metrics-ring] Record content
                                 // features at the seed site (the only place the
@@ -807,7 +807,7 @@ extension CollectionViewMessageListV3.Coordinator {
                                     let c = block.content
                                     let feats = "code=\(c.contains("```") ? 1 : 0)|tbl=\(c.contains("|") ? 1 : 0)|list=\(c.range(of: #"(?m)^\s*[-*+] "#, options: .regularExpression) != nil ? 1 : 0)|head=\(c.range(of: #"(?m)^#{1,6} "#, options: .regularExpression) != nil ? 1 : 0)|icode=\(c.contains("`") ? 1 : 0)|bold=\(c.contains("**") ? 1 : 0)|nl=\(c.filter { $0 == "\n" }.count)|n=\(c.count)"
                                     ScrollMetricsRecorder.shared.record(
-                                        kind: "seed", idx: i, a: height + 4,
+                                        kind: "seed", idx: i, a: height + 4 + 18,
                                         key: contentKey, src: "tv", note: feats,
                                         tag: Self.stableCellTag(for: item, messages: messages, messageIndex: messageIndex))
                                 }

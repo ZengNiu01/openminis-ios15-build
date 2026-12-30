@@ -537,24 +537,12 @@ final class ShortcutNotificationDelegate: NSObject, UNUserNotificationCenterDele
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        if notification.request.content.userInfo["minisAttentionId"] != nil {
+        let info = notification.request.content.userInfo
+        if info["minisAttentionId"] != nil || info["userAskRequestId"] != nil || info["configConfirmId"] != nil {
+            let created = (info["minisAttentionTime"] as? TimeInterval).map { Date(timeIntervalSince1970: $0) } ?? notification.date
             DispatchQueue.main.async {
                 let away = MainActor.assumeIsolated { BackgroundKeepAliveManager.shared.userIsAway }
-                // [T-notification-center-persistence] `.list` puts the notice in
-                // Notification Center as well as the banner: with only `.banner`
-                // a foreground-presented notification vanished the moment the
-                // banner timed out.
-                completionHandler(away ? [.banner, .sound, .list] : [])
-            }
-            return
-        }
-        // [T-user-ask] In the foreground the card is on screen already.
-        // [T-mac-dock-badge] Except on a Mac with another app in front: UIKit
-        // still calls this ("foreground"), but nobody is looking at the card.
-        if notification.request.content.userInfo["userAskRequestId"] != nil {
-            DispatchQueue.main.async {
-                let away = MainActor.assumeIsolated { BackgroundKeepAliveManager.shared.userIsAway }
-                completionHandler(away ? [.banner, .sound, .list] : [])
+                completionHandler(away && AttentionDelivery.fresh(created, at: Date()) ? [.banner, .sound, .list] : [])
             }
             return
         }

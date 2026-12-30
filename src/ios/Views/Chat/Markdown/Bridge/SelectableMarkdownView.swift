@@ -221,6 +221,9 @@ struct SelectableMarkdownView: UIViewRepresentable {
         let textView = SelectableMarkdownTextView()
         textView.delegate = context.coordinator
         textView.setContentHuggingPriority(.required, for: .vertical)
+        textView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        textView.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        textView.textContainer.widthTracksTextView = true
         textView.setContentCompressionResistancePriority(.required, for: .vertical)
         context.coordinator.lastMarkdown = ""
         context.coordinator.openURL = openURL

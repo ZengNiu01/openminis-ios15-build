@@ -134,10 +134,11 @@ extension CollectionViewMessageListV3.Coordinator {
                 availableWidth: cvWidth - 32 /*cell*/ - 60 /*Spacer*/
             )
 
+            let actionHeight: CGFloat = message.isQueued ? 0 : 29
             guard !text.isEmpty else {
                 // Attachment-only message: return tiles height if any, else nil
                 // so the caller uses the coarse estimate (covers oddball cases).
-                return attachCount > 0 ? attachH : nil
+                return attachCount > 0 ? attachH + actionHeight : nil
             }
 
             // `usableTextWidth` is part of the key, so the queued vs sent forms
@@ -222,7 +223,7 @@ extension CollectionViewMessageListV3.Coordinator {
             // bubble it is absorbed silently.
             let rowChrome: CGFloat = 7
             // bubble vertical padding (10*2) + row chrome + attachment block + 1pt safety.
-            let total = textH + 20 + rowChrome + attachH + 1
+            let total = textH + 20 + rowChrome + attachH + 1 + actionHeight
             cache[key] = total
             #if DEBUG
             // [BottomGapDiag][user-bubble-estimate] Cheap trace of what this

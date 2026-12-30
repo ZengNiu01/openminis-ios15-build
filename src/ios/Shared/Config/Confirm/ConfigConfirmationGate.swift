@@ -46,33 +46,13 @@ final class ConfigConfirmationGate: ObservableObject {
     private var awaiters: [String: CheckedContinuation<PendingConfigChange.Outcome, Never>] = [:]
     private var timeoutTasks: [String: Task<Void, Never>] = [:]
 
-    /// [T-config-confirm-timeout-bg] Ids we've already sent a background
-    /// "waiting for approval" notification for, so a change that surfaces in
-    /// the background AND then triggers a later didEnterBackground pass isn't
-    /// notified twice. Cleared per-id in `resolve`.
+    /// Only newly presented requests may alert, once per change.
     private var notifiedIds: Set<String> = []
 
     /// Category id for the config-approval local notification.
     private static let notifyCategoryId = "CONFIG_CONFIRM_PENDING"
 
-    private var didEnterBackgroundObserver: NSObjectProtocol?
-
-    private init() {
-        // [T-config-confirm-timeout-bg] If the sheet was already showing in
-        // the foreground and the user then switches away, they may leave
-        // without ever seeing it — notify for whatever is pending at that
-        // moment (once per change).
-        didEnterBackgroundObserver = NotificationCenter.default.addObserver(
-            forName: UIApplication.didEnterBackgroundNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self, let change = self.pending else { return }
-                self.notifyIfBackgrounded(change)
-            }
-        }
-    }
+    private init() {}
 
     // MARK: Public — bridge entry point
 
@@ -183,7 +163,7 @@ final class ConfigConfirmationGate: ObservableObject {
     /// Sent at most once per change id (guarded by `notifiedIds`).
     private func notifyIfBackgrounded(_ change: PendingConfigChange) {
         // [T-mac-dock-badge] userIsAway: on a Mac UIKit stays .active while another app is in front.
-        guard BackgroundKeepAliveManager.shared.userIsAway else { return }
+        guard change.expiresAt > Date(), BackgroundKeepAliveManager.shared.userIsAway else { return }
         guard BackgroundKeepAliveManager.shared.backgroundNotificationsEnabled else {
             gateLogger.info("bg-notify skipped id=\(change.id) — backgroundNotificationsEnabled=false")
             return

@@ -461,6 +461,8 @@ struct AIChatView: View {
     @State var showSessionSkills = false
     @State var showSessionMCPs = false
     @State var showSessionMemory = false
+    @State var showInstructions = false
+    @State var instructionDraft = UUID().uuidString
     @State var showEnhancedCacheAlert = false
     @State var showTokenUsage = false
     // [T-ios-json-open-provider-import-prompt] A shared/opened JSON file that
@@ -1022,6 +1024,10 @@ struct AIChatView: View {
 
     private var bodyStage3: AnyView {
         AnyView(bodyStage2
+        .sheet(isPresented: $showInstructions) {
+            InstructionSummary(sid: vm.sessionId ?? vm.draftId ?? instructionDraft)
+                .onAppear { if vm.sessionId == nil { vm.instructionDraftID = vm.draftId ?? instructionDraft } }
+        }
         .sheet(isPresented: $showDownloadsPanel) {
             BrowserDownloadPanelSheet(sessionId: vm.sessionId ?? "") { filename in
                 showDownloadsPanel = false

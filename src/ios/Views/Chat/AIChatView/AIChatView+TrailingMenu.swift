@@ -135,6 +135,7 @@ extension AIChatView {
             // [T-in-chat-search]
             onSearchInChat: { vm.chatSearch.activate(prefill: nil) },
             onDevelopmentAction: { route in
+                if route == "instructions" { showInstructions = true; return }
                 NotificationCenter.default.post(name: .developmentChatAction, object: nil,
                     userInfo: ["sessionID": vm.sessionId ?? vm.draftId ?? "", "route": route])
             }
@@ -241,5 +242,162 @@ extension AIChatView {
                 }
             }
         }
+    }
+}
+
+import Foundation
+import SwiftUI
+import UIKit
+
+enum InstructionJournal {
+    struct Entry: Codable, Identifiable {
+        let id: UUID
+        let date: Date
+        var text: String
+        var pinned = false
+    }
+    struct Book: Codable {
+        var enabled = false
+        var rows: [Entry] = []
+    }
+    private static let lock = NSLock()
+    private static func key(_ id: String) -> String { "minis.local.instructions.1." + id }
+    static func read(_ id: String) -> Book {
+        lock.lock(); defer { lock.unlock() }
+        return load(id)
+    }
+    private static func load(_ id: String) -> Book {
+        guard let data = UserDefaults.standard.data(forKey: key(id)),
+              let book = try? JSONDecoder().decode(Book.self, from: data) else { return Book() }
+        return book
+    }
+    static func erase(_ id: String) {
+        lock.lock(); defer { lock.unlock() }
+        UserDefaults.standard.removeObject(forKey: key(id))
+    }
+    static func mutate(_ id: String, _ change: (inout Book) -> Void) -> Book {
+        lock.lock(); defer { lock.unlock() }
+        var book = load(id)
+        change(&book)
+        if let data = try? JSONEncoder().encode(book) { UserDefaults.standard.set(data, forKey: key(id)) }
+        return book
+    }
+    static func record(_ text: String, id: String?, draft: String? = nil, date: Date = Date()) {
+        guard let id, !id.isEmpty else { return }
+        lock.lock(); defer { lock.unlock() }
+        var book = load(id)
+        if let draft, draft != id, UserDefaults.standard.data(forKey: key(draft)) != nil {
+            let previous = load(draft)
+            book.enabled = previous.enabled
+            book.rows.append(contentsOf: previous.rows)
+            UserDefaults.standard.removeObject(forKey: key(draft))
+        } else if !book.enabled { return }
+        if book.enabled && !text.isEmpty { book.rows.insert(Entry(id: UUID(), date: date, text: text), at: 0) }
+        if let data = try? JSONEncoder().encode(book) { UserDefaults.standard.set(data, forKey: key(id)) }
+    }
+}
+
+struct InstructionSummary: View {
+    let sid: String
+    @Environment(\.dismiss) private var dismiss
+    @State private var book = InstructionJournal.Book()
+    @State private var page = 0
+    @State private var editing: InstructionJournal.Entry?
+    @State private var draft = ""
+    @State private var removing: Set<UUID> = []
+    @State private var confirm = false
+    @State private var copied: UUID?
+    private static let clock: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "zh_CN")
+        f.calendar = Calendar(identifier: .gregorian)
+        f.timeZone = .autoupdatingCurrent
+        f.dateFormat = "yyyy年M月d日EEEEHH:mm:ss"
+        return f
+    }()
+    private var pages: Int { max(1, (book.rows.count + 49) / 50) }
+    private var shown: [InstructionJournal.Entry] {
+        let sorted = book.rows.sorted { a, b in
+            if a.pinned != b.pinned { return a.pinned }
+            return a.date > b.date
+        }
+        return Array(sorted.dropFirst(page * 50).prefix(50))
+    }
+    private func update(_ work: (inout InstructionJournal.Book) -> Void) {
+        let next = InstructionJournal.mutate(sid, work)
+        book = next
+        page = min(page, max(0, (next.rows.count - 1) / 50))
+    }
+    private func remove(_ rows: [InstructionJournal.Entry]) {
+        removing = Set(rows.map(\.id)); confirm = true
+    }
+    var body: some View {
+        NavigationView {
+            VStack(spacing: 8) {
+                Toggle("记录本会话发送的指令", isOn: Binding(get: { book.enabled }, set: { value in update { $0.enabled = value } }))
+                    .padding(.horizontal)
+                Text(book.enabled ? "仅记录开启后发送的文字，保存在本机。" : "记录已关闭，不补录旧消息。")
+                    .font(.caption).foregroundColor(.secondary)
+                HStack {
+                    Button("上一页") { page -= 1 }.disabled(page == 0)
+                    Spacer()
+                    Text("第 \(page + 1)/\(pages) 页 · 共 \(book.rows.count) 条").font(.subheadline)
+                    Spacer()
+                    Button("下一页") { page += 1 }.disabled(page + 1 >= pages)
+                }.padding(.horizontal)
+                List {
+                    if book.rows.isEmpty { Text("暂无记录").foregroundColor(.secondary) }
+                    ForEach(shown) { row in card(row) }
+                }.listStyle(.plain).id(page)
+                HStack {
+                    Button("删除本页", role: .destructive) { remove(shown) }
+                    Spacer()
+                    Button("全部清空", role: .destructive) { remove(book.rows) }
+                }.disabled(book.rows.isEmpty).padding()
+            }
+            .navigationTitle("用户发送指令汇总").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } } }
+            .alert("删除选定的 \(removing.count) 条记录？", isPresented: $confirm) {
+                Button("取消", role: .cancel) {}
+                Button("删除", role: .destructive) { update { $0.rows.removeAll { removing.contains($0.id) } } }
+            } message: { Text("不会修改原会话，删除后无法恢复。") }
+            .sheet(item: $editing) { row in editor(row) }
+        }.navigationViewStyle(.stack)
+        .onAppear { book = InstructionJournal.read(sid) }
+    }
+    private func card(_ row: InstructionJournal.Entry) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if row.pinned { Label("已置顶", systemImage: "pin.fill").font(.caption).foregroundColor(.orange) }
+            Text(verbatim: row.text).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+            Text(verbatim: Self.clock.string(from: row.date)).font(.caption.monospacedDigit()).foregroundColor(.secondary)
+            HStack(spacing: 12) {
+                Button(copied == row.id ? "已复制" : "复制") { UIPasteboard.general.string = row.text; copied = row.id }
+                Button("编辑") { draft = row.text; editing = row }
+                Button(row.pinned ? "取消置顶" : "置顶") {
+                    update { current in
+                        if let i = current.rows.firstIndex(where: { $0.id == row.id }) { current.rows[i].pinned.toggle() }
+                    }
+                    if !row.pinned { page = 0 }
+                }
+                Spacer(minLength: 0)
+                Button("删除", role: .destructive) { remove([row]) }
+            }.font(.subheadline).buttonStyle(.borderless)
+        }.padding(.vertical, 8)
+    }
+    private func editor(_ row: InstructionJournal.Entry) -> some View {
+        NavigationView {
+            TextEditor(text: $draft).padding().navigationTitle("编辑记录").navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("取消") { editing = nil } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("保存") {
+                            update { current in
+                                if let i = current.rows.firstIndex(where: { $0.id == row.id }) { current.rows[i].text = draft }
+                            }
+                            copied = nil; editing = nil
+                        }.disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                }
+        }.navigationViewStyle(.stack)
     }
 }

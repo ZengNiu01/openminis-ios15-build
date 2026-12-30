@@ -2868,8 +2868,48 @@ enum ContinuedCardStatus {
 
 // MARK: - Cross-session task attention (1.15.8)
 
-/// One process-wide queue, independent of the currently mounted chat. Four
-/// visible cards, newest first; overflow remains queued/persisted, never dropped.
+/// Only a live foreground event can create a banner. Durable state (for
+/// the status strip and pending actions) is never a notification outbox.
+enum AttentionDelivery {
+    static let lifetime: TimeInterval = 7
+    static func fresh(_ created: Date, at now: Date, duration: TimeInterval? = nil) -> Bool {
+        let age = now.timeIntervalSince(created)
+        return age >= 0 && age < (duration ?? lifetime)
+    }
+    static func keepsState(_ kind: String) -> Bool {
+        switch kind {
+        case "approval", "permission", "question", "configApproval",
+             "build", "install", "environment", "nativeRun", "compacting": return true
+        default: return false
+        }
+    }
+    enum Route { case none, banner, system }
+    static func route(kind: String, title: String, away: Bool, locked: Bool, current: Bool,
+                      system: Bool, allowed: Bool) -> Route {
+        guard allowed else { return .none }
+        if away {
+            // Never queue progress or connectivity for a lock-screen catch-up.
+            guard system else { return .none }
+            switch kind {
+            case "outcome", "error", "compactFailed", "approval", "permission", "question",
+                 "configApproval", "respring", "respringPrepared", "logout": return .system
+            default: return .none
+            }
+        }
+        guard !locked else { return .none }
+        if current {
+            if kind == "connection" && (title.contains("断开") || title.contains("失败")) { return .banner }
+            switch kind {
+            case "resumed", "continued": return .banner
+            case "approval", "permission", "question", "configApproval", "error", "paused",
+                 "compactFailed", "respringPrepared", "respring", "logout": return .banner
+            default: return .none
+            }
+        }
+        return .banner
+    }
+}
+
 @MainActor final class SessionAttentionCenter: ObservableObject {
     static let shared = SessionAttentionCenter()
     struct Event: Codable, Identifiable {
@@ -3014,12 +3054,17 @@ enum ContinuedCardStatus {
     }
     var bannerFrames: [String: CGRect] = [:]
     var navigatingSessionID: String?
-    @Published private(set) var bannerPresentationEpoch = UUID()
-    @Published private(set) var hiddenBannerIDs: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "taskAttention.hiddenBanners.v1") ?? [])
+    // Never restore banner eligibility from disk. Showing the session,
+    // leaving the app, expiry and overflow can only take it away.
+    @Published private var bannerIDs = Set<String>()
+    private var foregroundGeneration = UUID()
+    private var recentIDs: [String] = []
     private var deletedSessionIDs: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "taskAttention.deletedSessions.v1") ?? [])
     @Published var visibleSessionID: String? {
         didSet {
-            guard let sid = visibleSessionID else { return }
+            guard let sid = visibleSessionID, sid != oldValue else { return }
+            bannerIDs.subtract(events.filter { $0.sessionID == sid }.map(\.id))
+            guard !BackgroundKeepAliveManager.shared.userIsAway else { return }
             // Opening a terminal-result notice counts as read. Pending actions
             // stay queued until answered/resolved; they may matter again later.
             let readIDs = events.filter { $0.sessionID == sid && ["outcome", "compactComplete"].contains($0.kind) }.map(\.id)
@@ -3035,10 +3080,11 @@ enum ContinuedCardStatus {
         if let data = UserDefaults.standard.data(forKey: storageKey),
            let saved = try? JSONDecoder().decode([Event].self, from: data) { events = saved }
         pruneStaleProgressEvents()
-        for name in [UIApplication.didEnterBackgroundNotification, UIApplication.didBecomeActiveNotification,
+        for name in [UIApplication.willResignActiveNotification, UIApplication.didEnterBackgroundNotification,
+                     UIApplication.willEnterForegroundNotification, UIApplication.didBecomeActiveNotification,
                      Notification.Name("minis.attentionChanged")] {
             observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                Task { @MainActor in self?.attentionChanged() }
+                MainActor.assumeIsolated { self?.attentionChanged(name) }
             })
         }
     }
@@ -3059,74 +3105,84 @@ enum ContinuedCardStatus {
         "error", "compactFailed", "respring", "respringPrepared", "logout",
     ]
 
-    var visible: [Event] {
-        let quiet = Self.isQuietHour()
-        var seenKinds = Set<String>()
-        var kept: [Event] = []
-        for event in events {
-            guard !hiddenBannerIDs.contains(event.id) else { continue }
-            let text = event.title + " " + event.message
-            // Quiet hours: only what needs the user or actually failed.
-            if quiet, !Self.quietAllowed.contains(event.kind),
-               !(event.kind == "connection" && (event.title.contains("断开") || event.title.contains("失败"))) {
-                continue
-            }
-            let show = ["approval", "permission", "question", "configApproval",
-                        "error", "compactFailed", "paused"].contains(event.kind)
-                || ["respringPrepared", "respring", "logout"].contains(event.kind)
-                || event.kind == "resumed" || event.kind == "continued"
-                || (["build", "install", "outcome"].contains(event.kind)
-                    && (text.contains("完成") || text.contains("成功") || text.contains("打包") || text.contains("失败")))
-                || (event.kind == "connection" && (event.title.contains("断开") || event.title.contains("失败")))
-                || (event.sessionID == nil || event.sessionID != visibleSessionID)
-            guard show else { continue }
-            // One banner per kind: five progress lines for one build read as one.
-            guard !seenKinds.contains(event.kind) else { continue }
-            seenKinds.insert(event.kind)
-            kept.append(event)
-            if kept.count == 4 { break }
-        }
-        return kept
+    private static func allowed(_ kind: String, title: String) -> Bool {
+        !isQuietHour() || quietAllowed.contains(kind)
+            || (kind == "connection" && (title.contains("断开") || title.contains("失败")))
     }
+
+    var visible: [Event] {
+        let now = Date()
+        return events.filter { bannerIDs.contains($0.id)
+            && AttentionDelivery.fresh($0.created, at: now, duration: $0.bannerDuration)
+            && Self.allowed($0.kind, title: $0.title) }
+    }
+
     func publish(sessionID: String?, kind: String, title: String, message: String,
-                 key: String, system: Bool = true, duration: TimeInterval? = nil) {
+                 key: String, system: Bool = true, duration: TimeInterval? = nil, occurredAt: Date = Date()) {
         let sid = sessionID.flatMap { $0.isEmpty ? nil : $0 }
         if let sid, deletedSessionIDs.contains(sid) { return }
         let id = (sid ?? "app") + ":" + key
-        guard !dismissedIDs.contains(id) else { return }
-        if !BackgroundKeepAliveManager.shared.userIsAway, let sid, sid == visibleSessionID,
-           ["outcome"].contains(kind) {
-            // Already viewed in its own foreground chat; do not alert later
-            // just because the user subsequently backgrounds the application.
-            dismissedIDs.insert(id); save(); return
+        guard !dismissedIDs.contains(id), !notified.contains(id), !recentIDs.contains(id),
+              !events.contains(where: { $0.id == id }) else { return }
+        recentIDs.append(id)
+        if recentIDs.count > 512 { recentIDs.removeFirst() }
+        let keepAlive = BackgroundKeepAliveManager.shared
+        let now = Date()
+        let route = AttentionDelivery.route(kind: kind, title: title, away: keepAlive.userIsAway,
+            locked: SessionLockStore.shared.appIsLocked, current: sid != nil && sid == visibleSessionID && !key.hasPrefix("native-task-"),
+            system: system && keepAlive.backgroundNotificationsEnabled,
+            allowed: Self.allowed(kind, title: title) && AttentionDelivery.fresh(occurredAt, at: now, duration: duration))
+        guard route != .none || AttentionDelivery.keepsState(kind) else { return }
+        let project = DevelopmentWorkspaceStore.shared.projectID(for: sid)
+        let event = Event(id: id, sessionID: sid, projectID: project, title: title,
+                          message: String(message.prefix(600)), kind: kind, created: occurredAt,
+                          systemNotifications: route == .system, bannerDuration: duration)
+        if route == .banner {
+            // Overflow and older cards of the same kind must not reappear.
+            bannerIDs = Set(visible.filter { $0.kind != kind }.prefix(3).map(\.id) + [id])
         }
-        if let index = events.firstIndex(where: { $0.id == id }) {
-            events[index].title = title
-            events[index].message = String(message.prefix(600))
-        } else {
-            let project = DevelopmentWorkspaceStore.shared.projectID(for: sid)
-            events.insert(Event(id: id, sessionID: sid, projectID: project, title: title,
-                                message: String(message.prefix(600)), kind: kind, created: Date(),
-                                systemNotifications: system, bannerDuration: duration), at: 0)
-        }
+        events.insert(event, at: 0)
         save()
+        if route == .system { notify(event) }
+        if route != .none { expirePresentation(event) }
+        guard route == .banner else { return }
         if let sid {
             Task { @MainActor in
                 guard let session = await ChatStore.shared.getSession(sid), let name = session.title, !name.isEmpty,
-                      let index = self.events.firstIndex(where: { $0.id == id }) else { return }
+                      self.bannerIDs.contains(id), let index = self.events.firstIndex(where: { $0.id == id && $0.created == occurredAt }) else { return }
                 self.events[index].title = title + " · " + String(name.prefix(60))
                 self.save()
             }
         }
-        if system, let event = events.first(where: { $0.id == id }) { notify(event) }
     }
-    /// The UI timer only hides its card; it does not answer an approval or
-    /// discard a still-pending task/system notification. New overflow cards get
-    /// their own three seconds when they actually enter the visible four.
-    func hideBanner(_ id: String) {
-        hiddenBannerIDs.insert(id)
-        save()
+
+    // The deadline is anchored to the event, not to a view mounting. A
+    // delayed wake-up can retire a card but never present it again.
+    private func expirePresentation(_ event: Event) {
+        Task { @MainActor [weak self] in
+            let deadline = event.created.addingTimeInterval(event.bannerDuration ?? AttentionDelivery.lifetime)
+            let remaining = max(0, min(event.bannerDuration ?? AttentionDelivery.lifetime, deadline.timeIntervalSinceNow))
+            do { try await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000)) } catch { return }
+            guard let self, let index = self.events.firstIndex(where: { $0.id == event.id && $0.created == event.created }) else { return }
+            self.bannerIDs.remove(event.id)
+            if !AttentionDelivery.keepsState(event.kind) {
+                self.events.remove(at: index)
+            }
+            if event.systemNotifications {
+                UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["attention-" + event.id])
+            }
+        }
     }
+
+    func clearProgressNotices(sessionID: String, networkOnly: Bool = false) {
+        let kinds: Set<String> = networkOnly ? ["connection", "resumed", "continued"]
+            : ["connection", "resumed", "continued", "compactComplete", "paused"]
+        let ids = Set(events.filter { $0.sessionID == sessionID && kinds.contains($0.kind) }.map(\.id))
+        guard !ids.isEmpty else { return }
+        bannerIDs.subtract(ids)
+        events.removeAll { ids.contains($0.id) }
+    }
+
     /// Called BEFORE cancellation so deletion-triggered interrupted/finished
     /// callbacks cannot create a new attention card for a removed session.
     func suppressForDeletedSessions(_ ids: [String]) {
@@ -3141,6 +3197,8 @@ enum ContinuedCardStatus {
     ///   readable there next to the result notice.
     func resolve(sessionID: String?, kind: String, removeSystem: Bool = true) {
         let ids = events.filter { $0.sessionID == sessionID && $0.kind == kind }.map(\.id)
+        guard !ids.isEmpty else { return }
+        bannerIDs.subtract(ids)
         events.removeAll { ids.contains($0.id) }
         if removeSystem {
             let center = UNUserNotificationCenter.current()
@@ -3157,6 +3215,7 @@ enum ContinuedCardStatus {
     }
     func dismiss(_ id: String, removeSystem: Bool) {
         dismissedIDs.insert(id)
+        bannerIDs.remove(id)
         events.removeAll { $0.id == id }
         if removeSystem {
             UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["attention-" + id])
@@ -3199,7 +3258,7 @@ enum ContinuedCardStatus {
         let cutoff = Date().addingTimeInterval(-Self.staleProgressLifetime)
         let before = events.count
         events.removeAll { event in
-            if relaunchOnly.contains(event.kind) { return true }
+            if relaunchOnly.contains(event.kind) || !AttentionDelivery.keepsState(event.kind) { return true }
             return progressKinds.contains(event.kind) && event.created < cutoff
         }
         if events.count != before {
@@ -3212,63 +3271,61 @@ enum ContinuedCardStatus {
 
     private func save() {
         UserDefaults.standard.set(Array(notified), forKey: "taskAttention.notified.v1")
-        UserDefaults.standard.set(Array(hiddenBannerIDs), forKey: "taskAttention.hiddenBanners.v1")
         UserDefaults.standard.set(Array(deletedSessionIDs), forKey: "taskAttention.deletedSessions.v1")
         UserDefaults.standard.set(Array(dismissedIDs), forKey: "taskAttention.dismissed.v1")
-        if let data = try? JSONEncoder().encode(events) { UserDefaults.standard.set(data, forKey: storageKey) }
+        if let data = try? JSONEncoder().encode(events.filter({ AttentionDelivery.keepsState($0.kind) })) {
+            UserDefaults.standard.set(data, forKey: storageKey)
+        }
     }
-    private func attentionChanged() {
-        bannerPresentationEpoch = UUID()
-        objectWillChange.send()
-        if BackgroundKeepAliveManager.shared.userIsAway { for event in events { notify(event) } }
+    private func attentionChanged(_ name: Notification.Name) {
+        // Revoke old eligibility. Neither backgrounding nor unlocking is an event.
+        bannerIDs.removeAll()
+        if name == UIApplication.willEnterForegroundNotification || name == UIApplication.didBecomeActiveNotification
+            || !BackgroundKeepAliveManager.shared.userIsAway {
+            foregroundGeneration = UUID()
+            let ids = events.filter { $0.systemNotifications }.map { "attention-" + $0.id }
+            if !ids.isEmpty { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids) }
+        }
         SessionAttentionWindow.shared.refresh()
     }
-    private func notify(_ event: Event) {
+
+    private func canDeliver(_ event: Event, generation: UUID) -> Bool {
         let keepAlive = BackgroundKeepAliveManager.shared
-        guard event.systemNotifications, keepAlive.userIsAway, keepAlive.backgroundNotificationsEnabled,
-              !notified.contains(event.id) else { return }
-        // [T-quiet-hours-system] 静默时段以前只挡应用内横幅，系统推送照发 ——
-        // 凌晨三点构建完成照样响铃。这里补同一道闸，白名单与 visible 一致：
-        // 需要用户回答的、真失败的、注销/重启的才穿透。
-        if Self.isQuietHour(), !Self.quietAllowed.contains(event.kind),
-           !(event.kind == "connection"
-             && (event.title.contains("断开") || event.title.contains("失败"))) {
-            return
-        }
+        return generation == foregroundGeneration && event.systemNotifications
+            && keepAlive.userIsAway && keepAlive.backgroundNotificationsEnabled
+            && !notified.contains(event.id) && Self.allowed(event.kind, title: event.title)
+            && AttentionDelivery.fresh(event.created, at: Date(), duration: event.bannerDuration)
+            && events.contains { $0.id == event.id && $0.created == event.created }
+    }
+
+    private func notify(_ event: Event) {
+        let generation = foregroundGeneration
+        guard canDeliver(event, generation: generation) else { return }
         let center = UNUserNotificationCenter.current()
         center.getNotificationSettings { settings in
             let status = NotificationPermissionState.Status(settings.authorizationStatus)
             Task { @MainActor in
+                guard self.canDeliver(event, generation: generation) else { return }
                 NotificationPermissionState.shared.note(status)
                 if status == .notDetermined || status == .unknown {
-                    // The task-notification toggle defaults to on, so the first
-                    // real event is the first moment the user can be asked.
-                    // Ask, then deliver the event that triggered it if allowed.
+                    // Status may change while an existing request is in flight.
                     NotificationPermissionState.shared.ensureAuthorization(reason: .delivery) { resolved in
                         guard resolved.isDeliverable else { return }
-                        Task { @MainActor in self.deliver(event, center: center) }
+                        Task { @MainActor in self.deliver(event, generation: generation, center: center) }
                     }
                     return
                 }
                 guard status.isDeliverable else {
-                    // Denied in system Settings: say so once instead of failing
-                    // silently. The event stays pending, so re-enabling
-                    // notifications delivers it on the next activation.
                     NotificationPermissionState.shared.explainDeniedOnce()
                     return
                 }
-                self.deliver(event, center: center)
+                self.deliver(event, generation: generation, center: center)
             }
         }
     }
 
-    /// Posts one authorized attention event. The dedupe mark is taken here, not
-    /// before the permission question, so a request the system never asked
-    /// about can still be retried instead of being silently consumed.
-    private func deliver(_ event: Event, center: UNUserNotificationCenter) {
-        guard !notified.contains(event.id) else { return }
-        guard events.contains(where: { $0.id == event.id }),
-              BackgroundKeepAliveManager.shared.userIsAway else { return }
+    private func deliver(_ event: Event, generation: UUID, center: UNUserNotificationCenter) {
+        guard canDeliver(event, generation: generation) else { return }
         notified.insert(event.id)
         save()
         let content = UNMutableNotificationContent()
@@ -3277,7 +3334,8 @@ enum ContinuedCardStatus {
         content.body = privacy ? "有一项任务状态需要查看，请打开 Minis。" : event.message
         content.sound = MinisCue.notificationSound(event.family.cue)
         content.threadIdentifier = "minis.attention." + (event.sessionID ?? "app")
-        content.userInfo = ["minisAttentionId": event.id]
+        content.userInfo = ["minisAttentionId": event.id,
+                            "minisAttentionTime": event.created.timeIntervalSince1970]
         if let sid = event.sessionID { content.userInfo["sessionId"] = sid }
         if let project = event.projectID { content.userInfo["projectId"] = project }
         center.add(UNNotificationRequest(identifier: "attention-" + event.id, content: content, trigger: nil)) { error in
@@ -3307,7 +3365,6 @@ struct SessionAttentionBanners: View {
         content
             .animation(.spring(response: 0.42, dampingFraction: 0.82, blendDuration: 0.1),
                        value: center.visible.map(\.id))
-            .modifier(BannerAutoDismiss(events: style == .card ? [] : shown))
             .task(id: shown.map(\.id)) {
                 guard style != .card, let first = shown.first else { return }
                 if first.kind != "connection" && first.kind != "nativeRun" {
@@ -3400,26 +3457,6 @@ struct SessionAttentionBanners: View {
     }
 }
 
-/// 非卡片样式共用的自动收起：到点就隐藏，门控与卡片版一致。
-private struct BannerAutoDismiss: ViewModifier {
-    let events: [SessionAttentionCenter.Event]
-
-    func body(content: Content) -> some View {
-        content.background {
-            ForEach(events) { event in
-                Color.clear.task(id: event.id) {
-                    let seconds = event.bannerDuration ?? 7
-                    do { try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)) } catch { return }
-                    guard !Task.isCancelled,
-                          !BackgroundKeepAliveManager.shared.userIsAway,
-                          !SessionLockStore.shared.appIsLocked else { return }
-                    SessionAttentionCenter.shared.hideBanner(event.id)
-                }
-            }
-        }
-    }
-}
-
 private struct SessionAttentionCard: View {
     let event: SessionAttentionCenter.Event
     @ObservedObject private var center = SessionAttentionCenter.shared
@@ -3487,18 +3524,13 @@ private struct SessionAttentionCard: View {
         .offset(y: drag)
         .opacity(1 - min(0.5, max(0, -drag) / CGFloat(200)))
         .allowsHitTesting(!dragging)
-        .task(id: center.bannerPresentationEpoch) {
+        .task(id: event.id) {
             guard !BackgroundKeepAliveManager.shared.userIsAway, !SessionLockStore.shared.appIsLocked else { return }
             // A native command starting is routine and the banner already says so;
             // a cue would talk over whatever the user is doing.
             if event.kind != "connection" && event.kind != "nativeRun" {
                 MinisCue.banner(event.id, kind: family.cue) // connection cue already emitted once per run
             }
-            let seconds = event.bannerDuration ?? 7
-            do { try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)) } catch { return }
-            guard !Task.isCancelled, !BackgroundKeepAliveManager.shared.userIsAway,
-                  !SessionLockStore.shared.appIsLocked else { return }
-            center.hideBanner(event.id)
         }
         // highPriority, not simultaneous: the old gesture let the row's own buttons
         // receive the same touch, so a swipe that ended over one opened it.
@@ -3543,7 +3575,7 @@ extension AIChatViewModel {
         let text = row?.blocks.filter { $0.kind == .text }.map(\.content).joined(separator: "\n") ?? ""
         let body = (row?.error ?? errorMessage) ?? (text.isEmpty ? "打开会话查看本轮结果。" : MarkdownStripper.plainText(text))
         if outcome != .completed && !userDidCancel { MinisCue.exception(run: taskAttentionRunID) }
-        SessionAttentionCenter.shared.resolve(sessionID: sid, kind: "paused")
+        SessionAttentionCenter.shared.clearProgressNotices(sessionID: sid)
         SessionAttentionCenter.shared.publish(sessionID: sid, kind: "outcome", title: title,
             message: body, key: "outcome-" + taskAttentionRunID.uuidString)
     }

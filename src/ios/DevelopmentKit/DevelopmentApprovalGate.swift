@@ -93,7 +93,6 @@ import UIKit
         }
         return true
     }
-    private var backgroundObserver: NSObjectProtocol?
     private var foregroundObserver: NSObjectProtocol?
     private static let sessionGrantKey = "developmentKit.approvedSessionRequests"
 
@@ -145,11 +144,6 @@ import UIKit
     }
 
     private init() {
-        backgroundObserver = NotificationCenter.default.addObserver(
-            forName: UIApplication.willResignActiveNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor in self?.rejectForBackground() }
-        }
         foregroundObserver = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification,
             object: nil, queue: .main) { [weak self] _ in Task { @MainActor in self?.presentPendingIfPossible() } }
     }
@@ -224,14 +218,6 @@ import UIKit
         guard top !== prompt.alert, !(top is UIAlertController), !top.isBeingDismissed else { return }
         if prompt.alert.presentingViewController == nil { top.present(prompt.alert, animated: true) }
     }
-    private func rejectForBackground() {
-        // Background is not rejection. Keep the same one-use request and
-        // deadline; authorized work elsewhere is independent of this card.
-        guard let prompt = pending else { return }
-        SessionAttentionCenter.shared.publish(sessionID: prompt.ticket.sessionID, kind: "approval",
-            title: "操作等待确认", message: "请在截止时间前打开会话确认。", key: "approval-" + prompt.id.uuidString)
-    }
-
     private func finish(_ id: UUID, error: Error?) {
         guard let prompt = pending, prompt.id == id else { return }
         pending = nil

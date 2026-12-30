@@ -398,7 +398,7 @@ extension AIChatViewModel {
                 let firedAt = Date()
                 let opened = waitObservation.hasReceivedEvent || connectionProbe?.verified == true
                 if !reportedHeaders, connectionProbe?.verified == true, let sid = connectionSession {
-                    await SessionConnectionHealth.shared.received(sid, token: connectionProbe?.token)
+                    await SessionConnectionHealth.shared.received(sid, token: connectionProbe?.token, observedAt: firedAt)
                     reportedHeaders = true
                 }
                 // Connection-health thresholds affect wording only. Neither

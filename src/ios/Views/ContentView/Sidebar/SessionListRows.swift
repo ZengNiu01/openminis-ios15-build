@@ -120,6 +120,7 @@ struct SessionSplitRow: View {
 
     var body: some View {
         let _ = HomeListPerf.rowBuilt()
+        Button { [menuActions, sid = session.id] in menuActions.send(.open(sid)) } label: {
         SessionRow(
             session: session,
             isHighlighted: isHighlighted,
@@ -129,6 +130,9 @@ struct SessionSplitRow: View {
             matchSnippet: matchSnippet
         )
         .equatable()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }.buttonStyle(.plain)
         .minisDraggable(session.id)
         .overlay {
             if isRegeneratingTitle {

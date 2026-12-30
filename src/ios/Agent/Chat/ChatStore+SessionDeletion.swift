@@ -268,6 +268,7 @@ extension ChatStore {
     }
 
     private func deleteSessionLocalRowsOnly(_ id: String) {
+        InstructionJournal.erase(id)
         // [T-ios-listsessions-cache] Invalidate here (the low-level row delete)
         // so ALL callers are covered — deleteSession AND deleteSessionLocalOnly.
         // FULL: removes a row from the set.

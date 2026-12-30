@@ -133,6 +133,9 @@ extension AIChatViewModel {
                 chatMsg.liveCallbackAnchor = (parent.id, parent.blocks.last?.id)
             }
         }
+        if usingComposer && !silent && !deferUntilIdle {
+            InstructionJournal.record(text, id: sessionId ?? instructionDraftID ?? draftId)
+        }
         promptQueue.append(prompt)
         chatMsg.inputAttachments = pendingAttachments
         chatMsg.attachments = pastePlanned.metas

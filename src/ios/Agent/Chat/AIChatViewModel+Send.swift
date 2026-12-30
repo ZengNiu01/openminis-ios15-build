@@ -112,6 +112,7 @@ extension AIChatViewModel {
 
         if usingComposer, let sid = sessionId,
            DevelopmentApprovalGate.shared.acceptUserInstruction(text, sessionID: sid) {
+            InstructionJournal.record(rawText, id: sid)
             if usingComposer { inputText = "" }
             errorMessage = nil
             return
@@ -295,6 +296,8 @@ extension AIChatViewModel {
         // its own append; this is the send path catching up, not a new mechanism.
         userMsg.inputAttachments = pendingAttachments
         messages.append(userMsg)
+        let journalDraft = instructionDraftID ?? draftId
+        if usingComposer { InstructionJournal.record(rawText, id: sessionId ?? journalDraft) }
 
         // Snapshot and clear attachments synchronously so the UI clears immediately
         clearAttachments()
@@ -313,6 +316,10 @@ extension AIChatViewModel {
 
             // Lazily create session before persisting anything
             await self.ensureSession()
+            if let journalDraft, let real = self.sessionId, journalDraft != real {
+                InstructionJournal.record("", id: real, draft: journalDraft)
+                self.instructionDraftID = nil
+            }
             if instructionNeedsSession, let sid = self.sessionId {
                 _ = DevelopmentApprovalGate.shared.acceptUserInstruction(text, sessionID: sid)
             }

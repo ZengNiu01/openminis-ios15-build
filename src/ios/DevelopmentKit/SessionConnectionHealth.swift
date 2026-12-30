@@ -27,6 +27,7 @@ import UserNotifications
     @Published private(set) var routeAvailable = true
     private let monitor = NWPathMonitor()
     private var nativeOnline = false
+    private var lastResumeNotice: TimeInterval?
     private var routeGraceTask: Task<Void, Never>?
     private var connectionFailureSince: [String: Date] = [:]
     private var requestTimings: [String: ConnectionRetryTiming.Snapshot] = [:]
@@ -35,12 +36,20 @@ import UserNotifications
     private(set) var routeUnavailableSince: Date?
     private init() {
         monitor.pathUpdateHandler = { [weak self] path in
+            let observed = Date()
             let available = path.status == .satisfied
             Task { @MainActor in
                 guard let self else { return }
                 self.routeAvailable = available
-                if available { self.routeUnavailableSince = nil }
-                else if self.routeUnavailableSince == nil { self.routeUnavailableSince = Date() }
+                if available {
+                    if self.routeUnavailableSince != nil {
+                        for sid in self.states.keys {
+                            SessionAttentionCenter.shared.clearProgressNotices(sessionID: sid, networkOnly: true)
+                        }
+                    }
+                    self.routeUnavailableSince = nil
+                }
+                else if self.routeUnavailableSince == nil { self.routeUnavailableSince = observed }
                 self.routeGraceTask?.cancel()
                 self.routeGraceTask = nil
                 // NWPath is advisory: VPN/Wi-Fi changes can report unavailable
@@ -55,7 +64,8 @@ import UserNotifications
                         for (sid, state) in self.states where state.requesting && state.lane == .model && state.activeTools.isEmpty {
                             SessionAttentionCenter.shared.publish(sessionID: sid, kind: "connection",
                                 title: "网络路径暂时不可用", message: "仍在等待当前模型请求；网络检测不会取消正在进行的思考或工具任务。",
-                                key: "route-" + (state.requestToken?.uuidString ?? sid))
+                                key: "route-" + (state.requestToken?.uuidString ?? sid),
+                                occurredAt: unavailableSince.addingTimeInterval(TimeInterval(ConnectionRetryTiming.feedbackGraceSeconds)))
                         }
                     }
                 }
@@ -66,6 +76,7 @@ import UserNotifications
     func begin(_ sid: String, token: UUID = UUID(), timing: ConnectionRetryTiming.Snapshot = ConnectionRetryTiming.snapshot) {
         failureGraceTasks.removeValue(forKey: sid)?.cancel()
         establishmentObservers.removeValue(forKey: sid)?.cancel()
+        SessionAttentionCenter.shared.clearProgressNotices(sessionID: sid, networkOnly: true)
         requestTimings[sid] = timing
         var state = states[sid] ?? State()
         state.modelConnected = false
@@ -88,7 +99,7 @@ import UserNotifications
             }
         }
     }
-    func received(_ sid: String, channel: Channel = .model, token: UUID? = nil) {
+    func received(_ sid: String, channel: Channel = .model, token: UUID? = nil, observedAt: Date = Date()) {
         var state = states[sid] ?? State()
         if channel == .model {
             if let token, state.requestToken != token { return }
@@ -103,11 +114,19 @@ import UserNotifications
             state.modelConnected = true; state.recovery = false
             connectionFailureSince[sid] = nil
             failureGraceTasks.removeValue(forKey: sid)?.cancel()
-            if resumedAfterDrop {
+            SessionAttentionCenter.shared.clearProgressNotices(sessionID: sid, networkOnly: true)
+            let now = ProcessInfo.processInfo.systemUptime
+            if resumedAfterDrop, state.requesting, state.lane == .model, state.activeTools.isEmpty,
+               let accepted = token, accepted == state.requestToken,
+               SessionAttentionCenter.shared.visibleSessionID == sid,
+               !BackgroundKeepAliveManager.shared.userIsAway, !SessionLockStore.shared.appIsLocked,
+               AttentionDelivery.fresh(observedAt, at: Date(), duration: 3),
+               lastResumeNotice.map({ now - $0 >= 30 }) ?? true {
+                lastResumeNotice = now
                 SessionAttentionCenter.shared.publish(
                     sessionID: sid, kind: "resumed", title: "会话已自动继续",
                     message: "模型连接已真正接通，本轮继续执行。",
-                    key: "resumed-" + (token?.uuidString ?? UUID().uuidString), duration: 7)
+                    key: "resumed-" + accepted.uuidString, system: false, duration: 3, occurredAt: observedAt)
             }
             guard state.activeTools.isEmpty, state.lane == .model else { states[sid] = state; return }
             state.detail = "正在思考…"
@@ -201,6 +220,7 @@ import UserNotifications
         }
     }
     func stopped(_ sid: String) {
+        SessionAttentionCenter.shared.clearProgressNotices(sessionID: sid, networkOnly: true)
         states[sid]?.activeTools.removeAll()
         states[sid]?.recovery = false
         states[sid]?.requesting = false

@@ -80,10 +80,20 @@ private final class MinisHostingContentView<Content: View>: UIView, UIContentVie
             responder = current.next
         }
     }
+    private var lastWidth: CGFloat = 0
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if bounds.width > 1, abs(lastWidth - bounds.width) >= 0.5 {
+            lastWidth = bounds.width
+            host.view.invalidateIntrinsicContentSize()
+            invalidateIntrinsicContentSize()
+        }
+    }
     override var intrinsicContentSize: CGSize {
-        let width = bounds.width > 0 ? bounds.width : UIScreen.main.bounds.width
+        let width = bounds.width > 0 ? bounds.width : (superview?.bounds.width ?? 0)
+        guard width > 1 else { return CGSize(width: UIView.noIntrinsicMetric, height: UIView.noIntrinsicMetric) }
         let size = host.sizeThatFits(in: CGSize(width: max(0, width - stored.insets.left - stored.insets.right), height: .greatestFiniteMagnitude))
-        return CGSize(width: max(stored.minimum.width, size.width + stored.insets.left + stored.insets.right),
+        return CGSize(width: UIView.noIntrinsicMetric,
                       height: max(stored.minimum.height, size.height + stored.insets.top + stored.insets.bottom))
     }
     override func systemLayoutSizeFitting(_ targetSize: CGSize, withHorizontalFittingPriority horizontal: UILayoutPriority,

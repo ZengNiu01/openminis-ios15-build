@@ -53,8 +53,10 @@ check("a skipped repeat is logged", post.contains("[UserAsk] NOTIFY skipped req=
 check("order: skip check before the post, notified index recorded after it",
       ordered(post, ["if latest.notifiedIndex == index {", "center.add(request)", "[UserAsk] NOTIFY req=",
                      "mutate(ask.requestId) { $0.notifiedIndex = index }"]))
-check("background still posts for pending asks (now deduplicated inside postNotification)",
-      center.contains("for ask in asks.values where ask.state == .pending { postNotification(for: ask) }"))
+check("only a new background question alerts; background transitions never replay pending asks",
+      !center.contains("appDidEnterBackground()") &&
+      center.contains("if BackgroundKeepAliveManager.shared.userIsAway { postNotification(for: r.ask) }") &&
+      ordered(post, ["epoch == self.notificationEpoch", "AttentionDelivery.fresh", "!live.isExpired", "center.add(request)"]))
 check("notifiedIndex is optional so records saved before it decode",
       (between(core, "struct PendingAsk: Codable, Equatable {", "init(requestId:") ?? "").contains("var notifiedIndex: Int?"))
 let expired = between(core, "func isExpired(at now: Date) -> Bool {", "mutating func noteInteraction") ?? ""

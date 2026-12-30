@@ -493,7 +493,7 @@ struct ChatMessageRow: View {
     }
 
     private var userRow: some View {
-        HStack {
+        HStack(spacing: 0) {
             Spacer(minLength: 60)
 
             VStack(alignment: .trailing, spacing: 6) {
@@ -513,6 +513,8 @@ struct ChatMessageRow: View {
                 if !userDisplayText.isEmpty {
                     HStack(spacing: 6) {
                         SearchHighlightText(userDisplayText, key: searchKey())
+                            .lineLimit(nil)
+                            .fixedSize(horizontal: false, vertical: true)
                             .font(.system(size: FontSettings.shared.scaledMessage(16.5)))
                             .foregroundStyle(message.isQueued ? ChatColors.secondaryText : ChatColors.primaryText)
                             .padding(.horizontal, 14)
@@ -554,6 +556,7 @@ struct ChatMessageRow: View {
                     )
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             .modifier(MinisOpenURLHandler())
             .contentShape(Rectangle())
             // [T-ios-usermsg-contextmenu-preview-shape] The hit-test shape above

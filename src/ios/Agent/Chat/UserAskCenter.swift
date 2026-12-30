@@ -41,11 +41,8 @@ final class UserAskCenter: ObservableObject {
         if !purged.isEmpty { logger.info("[UserAsk] removed legacy settings \(purged)") }
         registerStaticCategories()
         let nc = NotificationCenter.default
-        observers.append(nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
-            Task { @MainActor in UserAskCenter.shared.appDidEnterBackground() }
-        })
         observers.append(nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
-            Task { @MainActor in UserAskCenter.shared.appDidBecomeActive() }
+            MainActor.assumeIsolated { UserAskCenter.shared.appDidBecomeActive() }
         })
     }
 
@@ -400,7 +397,14 @@ final class UserAskCenter: ObservableObject {
             .filter { $0 != identifier }
         center.removeDeliveredNotifications(withIdentifiers: others)
         center.removePendingNotificationRequests(withIdentifiers: others)
-        let post = { [logger] in
+        let began = Date()
+        let epoch = notificationEpoch
+        let post: @MainActor () -> Void = { [weak self, logger] in
+            guard let self, epoch == self.notificationEpoch,
+                  BackgroundKeepAliveManager.shared.userIsAway, self.settings.notifyInBackground,
+                  AttentionDelivery.fresh(began, at: Date()),
+                  let live = self.asks[ask.requestId], live.state == .pending,
+                  !live.isExpired(at: Date()), UserAskNotificationPlan.notifiedIndex(live) == index else { return }
             center.add(request) { error in
                 if let error { logger.warning("[UserAsk] notification failed: \(error.localizedDescription)") }
             }
@@ -414,7 +418,7 @@ final class UserAskCenter: ObservableObject {
                 if !cats.contains(where: { $0.identifier == categoryId }) {
                     logger.warning("[UserAsk] category \(categoryId) not registered yet — posting anyway")
                 }
-                post()
+                Task { @MainActor in post() }
             }
         } else {
             post()
@@ -436,15 +440,14 @@ final class UserAskCenter: ObservableObject {
             UserAskNotificationPlan.dynamicCategoryIds(requestId: requestId, questionCount: count))
     }
 
-    private func appDidEnterBackground() {
-        for ask in asks.values where ask.state == .pending { postNotification(for: ask) }
-    }
-
+    private var notificationEpoch = UUID()
     private func appDidBecomeActive() {
+        notificationEpoch = UUID()
         // The card is on screen again; the notification would only go stale.
         for ask in asks.values where ask.state == .pending {
-            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers:
-                UserAskNotificationPlan.allNotificationIds(requestId: ask.requestId, questionCount: ask.questions.count))
+            let ids = UserAskNotificationPlan.allNotificationIds(requestId: ask.requestId, questionCount: ask.questions.count)
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids)
         }
         tick()
         Task { @MainActor in await self.recoverAll() }

@@ -323,7 +323,7 @@ extension ContentView {
         let shortcuts = runningShortcuts
         let listIsEmpty = visibleRows.isEmpty && shortcuts.isEmpty
         return ScrollViewReader { scrollProxy in
-        List(selection: $selectedSessionId) {
+        List {
             // [T-ios-session-list-equatable-jank] Diff a (label, ids) projection
             // so SwiftUI compares a [String] id list, not a [ChatSession] value
             // array. Rows resolve the model via displaySessionsById.

@@ -23,13 +23,25 @@ struct AssistantBlockView: View {
     var toolSnapshots: [ToolSnapshotItem] = []
     @Binding var highlightedBlockId: UUID?
     @Binding var detailBlock: AssistantBlock?
+    private static let replyClock: DateFormatter = {
+        let clock = DateFormatter()
+        clock.locale = Locale(identifier: "en_US_POSIX")
+        clock.timeZone = .autoupdatingCurrent
+        clock.dateFormat = "HH:mm:ss"
+        return clock
+    }()
     private var isHighlighted: Bool { highlightedBlockId == block.id }
 
     var body: some View {
         switch block.kind {
         case .text:
             if !block.content.isEmpty {
-                textBlockView
+                VStack(alignment: .trailing, spacing: 0) {
+                    textBlockView.frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                    Text(verbatim: Self.replyClock.string(from: message.completedAt ?? message.timestamp))
+                        .font(.system(size: 11, design: .monospaced)).foregroundColor(.secondary)
+                        .lineLimit(1).frame(height: 18).allowsHitTesting(false)
+                }
                     .padding(.vertical, 2)
                     .background(
                         RoundedRectangle(cornerRadius: 8)

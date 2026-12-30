@@ -1721,6 +1721,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
 
     /// The draft ID assigned by the parent view (e.g. "__new__<UUID>").
     /// Included in `.sessionDidCreate` notification so the parent can correlate.
+    var instructionDraftID: String?
     var draftId: String?
 
     /// Source tag written to the session record on creation (e.g. "shortcut").
