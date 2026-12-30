@@ -35,7 +35,7 @@ class ClearToolCountsTests(unittest.TestCase):
         self.assertEqual(loop.count('chatRunMetrics.forgetDiscardedTools(discarded)'), 3)
         self.assertEqual(COMP.count('commitSeamlessToolCutoff('), 1)
         self.assertIn('chatRunMetrics.commitSeamlessToolCutoff(preview)', tail)
-        code = METRICS.split('mutating func commitSeamlessToolCutoff', 1)[1].split('private var knownTools', 1)[0]
+        code = METRICS.split('mutating func commitSeamlessToolCutoff', 1)[1].split('mutating func retireCompletedPreview', 1)[0]
         done, live = code.split('case .running?, .streaming?:')
         for word in ['.success?', '.failed?', '.cancelled?', 'baselineToolIDs.insert(id)', 'knownTools.removeValue', 'clearedPreviewIDs.insert(id)']:
             self.assertIn(word, done)
@@ -44,6 +44,31 @@ class ClearToolCountsTests(unittest.TestCase):
         self.assertNotIn('baselineToolIDs.insert', live)
         self.assertNotIn('block.toolStatus =', code)
         self.assertIn('chatRunMetrics.showsPreview(block.id, inHistory: message.isCompactedHistory)', TOOL)
+
+    def test_preview_reset_requires_verified_commit(self):
+        ui = (ROOT/'src/ios/Views/Chat/AIChatView/AIChatView+MessagesArea.swift').read_text()
+        self.assertIn('.id(vm.toolPreviewGeneration)', ui)
+        commit = COMP.index('compactProgressCommitted = true')
+        self.assertNotIn('toolPreviewGeneration =', COMP[:commit])
+        self.assertLess(COMP.index('persistedMarker.lastCompactedMessageId == marker.lastCompactedMessageId'), commit)
+        self.assertLess(COMP.index('chatRunMetrics.commitSeamlessToolCutoff(preview)'), COMP.index('toolPreviewGeneration = UUID()'))
+        self.assertIn('chatRunMetrics.retireCompletedPreview(visible)',COMP[commit:])
+        body = METRICS.split('mutating func retireCompletedPreview',1)[1].split('mutating func forgetDiscardedTools',1)[0]
+        terminal, pending = body.split('case .running?, .streaming?:')
+        self.assertIn('clearedPreviewIDs.insert(block.id)',terminal)
+        self.assertNotIn('clearedPreviewIDs.insert', pending)
+        self.assertIn('carriedPreviewIDs.insert(block.id)',pending)
+
+    def test_seamless_divider_scoped_to_original_batch(self):
+        helper=COMP.split('func applyPendingSeamlessDivider()',1)[1].split('func compactAll()',1)[0]
+        for token in ['sessionId == pending.session', 'marker.id == pending.marker', 'marker.sessionId == pending.session', 'rows.insert(divider, at: anchor + 1)', 'divider.compactSummary = marker.summary', 'messages.filter { $0.role != .compactDivider }']:
+            self.assertIn(token, helper)
+        self.assertIn('if !isProcessing { applyPendingSeamlessDivider() }', COMP)
+        self.assertIn('messages[...upper] where !row.isQueued', COMP)
+        self.assertIn('let split = streamingRow == anchor',TOOL)
+        self.assertIn('return split && seamlessCompactionScheduled',TOOL)
+        vm=(ROOT/'src/ios/Agent/Chat/AIChatViewModel.swift').read_text()
+        self.assertIn('applyPendingSeamlessDivider()',vm.split('else if !isProcessing && oldValue {',1)[1][:160])
 
     def test_no_new_session_hint_in_settings(self):
         self.assertNotIn('仍需新会话续接', TOOL)

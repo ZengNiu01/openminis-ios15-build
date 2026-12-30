@@ -295,6 +295,10 @@ extension AIChatViewModel {
     /// Reply count is a convenience threshold, not a context-capacity limit. A failed
     /// optional summary keeps this loop/history intact; the normal context guard still applies.
     func compactToolCountBoundaryIfNeeded() async throws -> Bool {
+        try await compactToolCountBoundaryIfNeeded(streamingRow: nil)
+    }
+
+    func compactToolCountBoundaryIfNeeded(streamingRow: UUID?) async throws -> Bool {
         guard !isCompacting, !compactEntryLocked, !seamlessCompactionScheduled,
               !toolContinuationBusy, !isHelper, let sid = sessionId else { return false }
         let requested = toolBoundaryRequestPending
@@ -331,8 +335,14 @@ extension AIChatViewModel {
         if !continueAfter,
            ToolCountAutomationMode.seamless(scope: automationScope),
            !ToolCountAutomationMode.seamlessFallback(scope: automationScope) {
+            // Freeze the completed bubble before the next SSE request can
+            // append to it. True asks the existing loop to start a fresh row;
+            // it is NOT permission to gray history or advance the marker.
+            let split = streamingRow == anchor && messages.contains { row in
+                row.id == anchor && row.role == .assistant && (!row.blocks.isEmpty || !row.content.isEmpty)
+            }
             startSeamlessCompaction(anchor: anchor, batch: batch)
-            return false
+            return split && seamlessCompactionScheduled
         }
 
         let before = cachedLatestMarker?.id
@@ -413,7 +423,7 @@ extension AIChatViewModel {
             return "上次无感压缩未完成，本会话暂用默认压缩。关闭再打开此开关可重试无感压缩。"
         }
         if seamlessEnabled {
-            return "到阈值后在后台压缩：会话照常继续，顶部横幅显示用时与预计剩余。前台与后台都走无感，手动压缩也走无感；无感失败时自动切换为默认压缩。"
+            return "后台生成摘要，任务照常继续。成功后在本会话显示摘要分隔线，已完成的工具从预览清除，运行中的保留。手动压缩也走无感；失败时自动切换为默认压缩。"
         }
         return "关闭时为现有行为：等压缩完成再继续。"
     }

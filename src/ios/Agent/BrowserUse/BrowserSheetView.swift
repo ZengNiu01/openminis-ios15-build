@@ -13,7 +13,47 @@ struct BrowserSheetView: View {
     /// [T-browser-safari-fallback] WKWebView 不可用的设备上改用 Safari 兜底。
     @ObservedObject private var safariFallback = BrowserSafariFallback.shared
     @Environment(\.scenePhase) private var browserScenePhase
-    @State private var safariURL: URL?
+    @State private var safariRequest: SafariBrowserView.Request?
+    @State private var safariAddresses: [ObjectIdentifier: URL] = [:]
+    @State private var historySelection: String?
+    @State private var invalidSafariAddress = false
+
+    private var fallbackAddress: String {
+        guard let manager else { return "" }
+        return safariAddresses[ObjectIdentifier(manager)]?.absoluteString ?? manager.recoveryURL?.absoluteString ?? ""
+    }
+
+    private func submitAddress(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !isAgentBusy, safariRequest == nil else { return }
+        pool.touchActivity()
+        if !safariFallback.isActive { manager?.loadURL(trimmed); return }
+        let parsed = URL(string: trimmed)
+        let target = parsed?.scheme == nil ? URL(string: "https://" + trimmed) : parsed
+        guard let request = SafariBrowserView.Request(target) else {
+            invalidSafariAddress = true
+            return
+        }
+        invalidSafariAddress = false
+        addressFocused = false
+        addressText = request.url.absoluteString
+        if let manager { safariAddresses[ObjectIdentifier(manager)] = request.url }
+        safariRequest = request
+    }
+
+    private var fallbackPanel: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "safari").font(.largeTitle).foregroundStyle(.secondary)
+            Text("应用内 Safari").font(.headline)
+            Text(invalidSafariAddress ? "仅支持带主机名的 HTTP 或 HTTPS 网址。" : "输入网址后按前往，或从历史记录中选择网页。Safari 仅供手动浏览，不能代替自动操作。")
+                .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Button("打开网页") { submitAddress(addressText) }
+                .buttonStyle(.borderedProminent)
+                .disabled(isAgentBusy || addressText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
 
     private var manager: BrowserUseManager? { pool.activeManager }
 
@@ -27,7 +67,7 @@ struct BrowserSheetView: View {
 
                     // URL bar
                     HStack(spacing: 8) {
-                        BrowserAddressBarIcon(isLoading: manager?.isLoading ?? false)
+                        BrowserAddressBarIcon(isLoading: !safariFallback.isActive && manager?.isLoading == true)
 
                         TextField("Search or enter URL", text: $addressText)
                             .font(.system(size: 13, design: .monospaced))
@@ -37,19 +77,9 @@ struct BrowserSheetView: View {
                             .submitLabel(.go)
                             .focused($addressFocused)
                             .disabled(isAgentBusy)
-                            .onSubmit {
-                                let trimmed = addressText.trimmingCharacters(in: .whitespacesAndNewlines)
-                                guard !trimmed.isEmpty else { return }
-                                pool.touchActivity()
-                                if !safariFallback.isActive { manager?.loadURL(trimmed) }
-                                // [T-browser-safari-fallback] 兜底模式下 Safari 视图自己跟随网址。
-                                if safariFallback.isActive {
-                                    let parsed = URL(string: trimmed)
-                                    safariURL = parsed?.scheme == nil ? URL(string: "https://" + trimmed) : parsed
-                                }
-                            }
+                            .onSubmit { submitAddress(addressText) }
 
-                        if manager?.isLoading ?? false {
+                        if !safariFallback.isActive && manager?.isLoading == true {
                             Button { manager?.webView.stopLoading() } label: {
                                 Image(systemName: "xmark")
                                     .font(.system(size: 12, weight: .medium))
@@ -68,10 +98,7 @@ struct BrowserSheetView: View {
                 ZStack {
                     if let manager {
                         if safariFallback.isActive {
-                            // [T-browser-safari-fallback] WKWebView 不可用的设备：
-                            // 用 SFSafariViewController 渲染，网址由地址栏自己跟随。
-                            SafariBrowserView(url: safariURL)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            fallbackPanel
                         } else {
                             BrowserWebView(manager: manager)
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -111,7 +138,7 @@ struct BrowserSheetView: View {
                         }
                     }
                 }
-                .animation(.easeInOut(duration: 0.3), value: isAgentBusy)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                 // Download progress banner — visible in both normal and
                 // fullscreen modes so an in-flight download is never silent.
@@ -119,7 +146,7 @@ struct BrowserSheetView: View {
                     BrowserDownloadBanner(manager: manager)
                 }
 
-                if !isFullscreen {
+                if !isFullscreen && !safariFallback.isActive {
                     // Separator
                     Divider()
 
@@ -166,6 +193,10 @@ struct BrowserSheetView: View {
                     .background(Color(UIColor.secondarySystemBackground))
                     .allowsHitTesting(!isAgentBusy)
                 }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .transaction { transaction in
+                if safariFallback.isActive { transaction.animation = nil }
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -214,13 +245,20 @@ struct BrowserSheetView: View {
                     }
                 }
             }
-            .sheet(isPresented: $showHistory) {
+            .fullScreenCover(item: $safariRequest) { request in
+                SafariBrowserView(request: request)
+                    .ignoresSafeArea()
+            }
+            .sheet(isPresented: $showHistory, onDismiss: {
+                // Do not present another controller until history has dismissed.
+                guard let text = historySelection else { return }
+                historySelection = nil
+                if pool.tabs.isEmpty { pool.ensureTabForUI() }
+                submitAddress(text)
+            }) {
                 BrowserHistoryView(historyStore: BrowserHistoryStore.shared) { url in
-                    // Ensure a tab exists, then navigate
-                    if pool.tabs.isEmpty {
-                        pool.ensureTabForUI()
-                    }
-                    manager?.loadURL(url)
+                    historySelection = url
+                    showHistory = false
                 }
             }
             .task(id: pool.selectedTabId) {
@@ -228,7 +266,7 @@ struct BrowserSheetView: View {
                 // the sheet is actually on screen. These are weak hints only;
                 // the delegate callback remains the only positive death signal.
                 while !Task.isCancelled {
-                    if let manager = pool.activeManager {
+                    if !safariFallback.isActive, safariRequest == nil, let manager = pool.activeManager {
                         let view = manager.webView
                         BrowserResourceMonitor.shared.recordSheetLivenessProbe(
                             tabId: pool.selectedTabId,
@@ -244,10 +282,13 @@ struct BrowserSheetView: View {
                 if pool.tabs.isEmpty {
                     pool.ensureTabForUI()
                 }
-                addressText = manager?.currentURL ?? ""
-                manager?.recordSheetVisible()
+                if !addressFocused {
+                    addressText = safariFallback.isActive ? fallbackAddress : (manager?.currentURL ?? "")
+                }
+                if !safariFallback.isActive { manager?.recordSheetVisible() }
             }
             .onDisappear {
+                guard safariRequest == nil else { return }
                 // The sheet stretched each tab's offscreen WKWebView to the
                 // sheet width (~620pt), reflowing the page's CSS viewport away
                 // from the configured size. Restore every tab's frame + force
@@ -260,24 +301,24 @@ struct BrowserSheetView: View {
                 }
             }
             .onChange(of: manager?.currentURL) { newURL in
-                if !addressFocused {
+                if !addressFocused && !safariFallback.isActive && safariRequest == nil {
                     addressText = newURL ?? ""
                 }
-                // [T-browser-safari-fallback] 兜底模式下不再用 manager.currentURL 驱动 Safari 视图：
-                // WKWebView 本来就是坏的，它报的网址会在空值和网址之间来回跳，导致 Safari 视图反复重建。
+            }
+            .onChange(of: pool.tabs.map { ObjectIdentifier($0.manager) }) { managers in
+                safariAddresses = safariAddresses.filter { managers.contains($0.key) }
             }
             .onChange(of: pool.selectedTabId) { _ in
-                addressText = manager?.currentURL ?? ""
-                safariURL = URL(string: manager?.currentURL ?? "")
-                manager?.recordSheetVisible()
+                invalidSafariAddress = false
+                addressText = safariFallback.isActive ? fallbackAddress : (manager?.currentURL ?? "")
+                if !safariFallback.isActive { manager?.recordSheetVisible() }
             }
-            // [T-browser-safari-fallback] 首次打开浏览器时探测一次 WKWebView 是否可用。
-            .task {
-                safariURL = URL(string: manager?.currentURL ?? "")
-                safariFallback.probeIfNeeded()
-            }
+            .task { safariFallback.probeIfNeeded() }
             .onChange(of: safariFallback.isActive) { active in
-                if active { safariURL = URL(string: manager?.currentURL ?? "") }
+                if active { isFullscreen = false }
+                if !addressFocused {
+                    addressText = active ? fallbackAddress : (manager?.currentURL ?? "")
+                }
             }
             .onChange(of: browserScenePhase) { phase in
                 if phase == .active { safariFallback.probeIfNeeded() }
@@ -287,6 +328,7 @@ struct BrowserSheetView: View {
     }
 
     private var navigationTitle: String {
+        if safariFallback.isActive { return "Safari" }
         let title = manager?.pageTitle ?? ""
         return title.isEmpty ? "Browser" : title
     }
@@ -325,6 +367,7 @@ struct BrowserSheetView: View {
 
                 if !isAgentBusy {
                     Button {
+                        safariAddresses[ObjectIdentifier(tab.manager)] = nil
                         _ = pool.closeTab(id: tab.id)
                     } label: {
                         Image(systemName: "xmark")
@@ -346,6 +389,9 @@ struct BrowserSheetView: View {
     }
 
     private func tabLabel(for tab: BrowserTabPool.Tab) -> String {
+        if safariFallback.isActive, let host = safariAddresses[ObjectIdentifier(tab.manager)]?.host {
+            return String(host.prefix(20))
+        }
         let title = tab.manager.pageTitle
         if !title.isEmpty { return String(title.prefix(20)) }
         let url = tab.manager.currentURL
@@ -403,6 +449,8 @@ private struct AgentBrowsingOverlay: View {
                     .frame(width: 8, height: 8)
                     .opacity(breathing ? 1.0 : 0.3)
                     .shadow(color: Color.accentColor.opacity(breathing ? 0.8 : 0), radius: breathing ? 8 : 0)
+                    .animation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true), value: breathing)
+                    .onAppear { breathing = true }
 
                 Text("Minis is browsing")
                     .font(.system(size: 13, weight: .medium))
@@ -429,11 +477,6 @@ private struct AgentBrowsingOverlay: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle()) // capture all touches
-        .onAppear {
-            withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
-                breathing = true
-            }
-        }
     }
 }
 

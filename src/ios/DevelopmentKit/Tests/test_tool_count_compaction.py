@@ -25,7 +25,14 @@ class Compaction(unittest.TestCase):
   self.assertIn('allowDuringProcessing: true',s)
  def test_safe_boundary_before_next_request(self):
   s=(R/'Agent/Chat/AIChatViewModel+AgentLoop.swift').read_text()
-  self.assertLess(s.index('if try await compactToolCountBoundaryIfNeeded()'),s.index('// Trim old images:'))
+  start=s.index('let shouldSplitRow = try await compactToolCountBoundaryIfNeeded(streamingRow: runMsgId)')
+  end=s.index('// Trim old images:')
+  self.assertLess(start,end)
+  segment=s[start:end]
+  self.assertIn('if shouldSplitRow {',segment)
+  self.assertIn('runMsgId = fresh.id',segment)
+  self.assertIn('self.committedBlockCount = 0',segment)
+  self.assertLess(s.index('applyPendingSeamlessDivider()'),s.index('if msgIdx < 0 || msgIdx >= messages.count || messages[msgIdx].id != runMsgId'))
   self.assertIn('turnCount -= 1 // compaction itself',s)
   self.assertIn('self.prevCommittedBlockCount = 0',s)
  def test_control_is_live_and_orange(self):

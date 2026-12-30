@@ -54,7 +54,7 @@ import SafariServices
 
 /// 某些设备（越狱 jbroot 等）上 WKWebView 根本渲染不出网页。
 /// 探测到不可用时，内置浏览器改用 `SFSafariViewController`：它渲染在 Safari
-/// 自己的进程里，jbroot 影响不到。正常的 iOS 15 设备探测通过，永远走原来的
+/// 管理的界面里。正常的 iOS 15 设备探测通过，仍走原来的
 /// WKWebView，行为不变。
 @MainActor
 final class BrowserSafariFallback: ObservableObject {
@@ -64,6 +64,20 @@ final class BrowserSafariFallback: ObservableObject {
     // A previous process's failure must never disable a new renderer.
     @Published private(set) var isActive = false
     @Published private(set) var status = "尚未检测"
+    private(set) var presentationCount = 0
+    private(set) var initialLoadStatus = "未创建 Safari 控制器"
+    private var latestSheet: UUID?
+    func recordPresentation(_ id: UUID) {
+        latestSheet = id
+        presentationCount += 1
+        initialLoadStatus = "已创建，尚未收到初始加载结果"
+    }
+    func recordInitialLoad(_ id: UUID, succeeded: Bool) {
+        guard id == latestSheet else { return }
+        initialLoadStatus = succeeded ? "初始加载成功" : "初始加载失败"
+    }
+    private var lastProbe = "本次运行尚无本地探测记录"
+    var localProbeSummary: String { delegate?.summary ?? lastProbe }
     private var settled = false
     private var probe: WKWebView?
     private var delegate: SafariProbeDelegate?
@@ -73,6 +87,7 @@ final class BrowserSafariFallback: ObservableObject {
     }
 
     private func clearProbe() {
+        if let delegate { lastProbe = delegate.summary }
         probe?.navigationDelegate = nil
         probe?.stopLoading()
         probe = nil
@@ -81,6 +96,7 @@ final class BrowserSafariFallback: ObservableObject {
 
     func backgrounded() {
         guard probe != nil else { return }
+        delegate?.mark("已暂停")
         clearProbe()
         status = "已暂停，等待前台重试"
     }
@@ -111,6 +127,7 @@ final class BrowserSafariFallback: ObservableObject {
     }
 
     func noteRealNavigationSucceeded() {
+        delegate?.mark("实际导航成功，取消探测")
         clearProbe()
         settled = true
         isActive = false
@@ -125,6 +142,7 @@ final class BrowserSafariFallback: ObservableObject {
     }
 
     func reset() {
+        delegate?.mark("手动重置，中止探测")
         clearProbe()
         settled = false
         isActive = false
@@ -137,10 +155,33 @@ private final class SafariProbeDelegate: NSObject, WKNavigationDelegate {
     enum Result { case success, terminated, uncertain(String) }
     private let done: (Result) -> Void
     init(done: @escaping (Result) -> Void) { self.done = done }
-    func finish(_ value: Result) { done(value) }
+    private let start = ProcessInfo.processInfo.systemUptime
+    private let stamp = ISO8601DateFormatter().string(from: Date())
+    private var marks = ["发起 0ms"]
+    private var finished = false
+    var summary: String { stamp + " · " + marks.joined(separator: " → ") }
+    func mark(_ label: String) {
+        guard !finished else { return }
+        let milliseconds = Int(((ProcessInfo.processInfo.systemUptime - start) * 1000).rounded())
+        marks.append("\(label) \(milliseconds)ms")
+    }
+    func finish(_ value: Result) {
+        guard !finished else { return }
+        switch value {
+        case .success: mark("脚本返回 42")
+        case .terminated: mark("收到进程终止信号")
+        case .uncertain(let reason): mark(reason)
+        }
+        finished = true
+        done(value)
+    }
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { mark("开始导航") }
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { mark("提交") }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        mark("HTML 完成，开始脚本")
         webView.evaluateJavaScript("6*7") { [weak self] value, error in
             let ok = error == nil && (value as? NSNumber)?.intValue == 42
+            if let error { self?.mark("脚本错误码 \((error as NSError).code)") }
             self?.finish(ok ? .success : .uncertain("本地 HTML 成功，脚本未通过"))
         }
     }
@@ -157,54 +198,43 @@ private final class SafariProbeDelegate: NSObject, WKNavigationDelegate {
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { finish(.terminated) }
 }
 
-/// [T-browser-safari-fallback] 把 `SFSafariViewController` 嵌进 SwiftUI。
-/// 每次网址变化都换一个新的控制器（SFSafariViewController 不支持换 URL）。
+/// SafariServices owns its presentation and its bars. Never add it to the
+/// resizable WKWebView host or rebuild it on observed tab/keyboard updates.
 struct SafariBrowserView: UIViewControllerRepresentable {
-    let url: URL?
+    struct Request: Identifiable {
+        let id = UUID()
+        let url: URL
 
-    final class Coordinator {
-        var loaded: URL?
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeUIViewController(context: Context) -> UIViewController {
-        UIViewController()
-    }
-
-    func updateUIViewController(_ host: UIViewController, context: Context) {
-        guard context.coordinator.loaded != url || host.children.isEmpty else { return }
-        context.coordinator.loaded = url
-        for child in host.children {
-            child.willMove(toParent: nil)
-            child.view.removeFromSuperview()
-            child.removeFromParent()
+        init?(_ candidate: URL?) {
+            guard let url = candidate, let scheme = url.scheme?.lowercased(),
+                  ["http", "https"].contains(scheme), url.host?.isEmpty == false else { return nil }
+            self.url = url
         }
-        let vc: UIViewController
-        if let url, let scheme = url.scheme?.lowercased(),
-           ["http", "https"].contains(scheme), url.host?.isEmpty == false {
-            vc = SFSafariViewController(url: url)
-        } else {
-            vc = UIViewController()
-            let label = UILabel()
-            label.numberOfLines = 0
-            label.textAlignment = .center
-            label.text = "Safari 仅支持 HTTP / HTTPS 网页。\n本地资源需要内置浏览器。"
-            vc.view = label
-        }
-        host.addChild(vc)
-        vc.view.translatesAutoresizingMaskIntoConstraints = false
-        host.view.addSubview(vc.view)
-        NSLayoutConstraint.activate([
-            vc.view.leadingAnchor.constraint(equalTo: host.view.leadingAnchor),
-            vc.view.trailingAnchor.constraint(equalTo: host.view.trailingAnchor),
-            vc.view.topAnchor.constraint(equalTo: host.view.topAnchor),
-            vc.view.bottomAnchor.constraint(equalTo: host.view.bottomAnchor),
-        ])
-        vc.didMove(toParent: host)
     }
+
+    let request: Request
+    @Environment(\.dismiss) private var dismiss
+
+    @MainActor final class Coordinator: NSObject, SFSafariViewControllerDelegate {
+        let token = UUID()
+        func safariViewController(_ controller: SFSafariViewController, didCompleteInitialLoad didLoadSuccessfully: Bool) {
+            BrowserSafariFallback.shared.recordInitialLoad(token, succeeded: didLoadSuccessfully)
+        }
+        let done: () -> Void
+        init(done: @escaping () -> Void) { self.done = done }
+        func safariViewControllerDidFinish(_ controller: SFSafariViewController) { done() }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator { dismiss() } }
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        let url = request.url
+        let controller = SFSafariViewController(url: url)
+        BrowserSafariFallback.shared.recordPresentation(context.coordinator.token)
+        controller.delegate = context.coordinator
+        return controller
+    }
+    func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
 }
-
 
 // MARK: - [T-ios16-webcontent-jbroot] UIWebView 探测
 

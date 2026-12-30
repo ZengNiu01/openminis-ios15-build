@@ -90,6 +90,77 @@ extension AIChatViewModel {
         toolFoldSeparatorSignal.send(messageId)
     }
 
+    private func discardFailedRequestTail(_ row: ChatMessage) {
+        let discarded = Self.clearUncommittedStreamTail(row, committedBlockCount: self.committedBlockCount)
+        self.chatRunMetrics.forgetDiscardedTools(discarded)
+    }
+
+    // Match the final provider rejection, not a group member's earlier failure,
+    // the local reply counter, or an old error in the transcript.
+    private static func isProviderHundredTurnLimit(_ error: Error) -> Bool {
+        let text: String
+        if let llm = error as? LLMError, case .providerError(let body) = llm {
+            text = body
+        } else {
+            let wrapped = error as NSError
+            guard wrapped.domain == "Minis.AutomaticRecovery", wrapped.code == 1 else { return false }
+            let detail = wrapped.localizedDescription
+            guard detail.hasPrefix("Provider error:") else { return false }
+            text = String(detail.dropFirst("Provider error:".count)).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        let lines = text.components(separatedBy: "\n")
+        let final = lines.drop(while: { $0.hasPrefix("⚠️ ") }).joined(separator: "\n")
+        let reason = final.hasPrefix("Provider error:") ? String(final.dropFirst("Provider error:".count)) : final
+        let compact = reason.lowercased().filter { !$0.isWhitespace }
+        return compact.hasPrefix("[400]当前会话模型已回复100轮，达到上限")
+            || compact.hasPrefix("[400]当前会话模型已回复100轮,达到上限")
+            || compact.hasPrefix("[400]thisconversationhasreached100modelturns.")
+    }
+
+    // One blocking pass for this rejection only. Never switch the user's mode.
+    private func recoverProviderHundredTurnLimit(_ error: Error) async throws {
+        guard let sid = sessionId, let endID = agentHistory.last?.dbMessageId else { throw error }
+        let runID = receivedOutputRunID
+        let previous = cachedLatestMarker?.id
+        let row = currentTurnAssistantMessage()
+        let notice = "会话已达 100 轮上限，正在压缩，成功后自动继续。\n" + error.localizedDescription
+        if let row { row.error = notice } else { errorMessage = notice }
+        defer {
+            if sessionId == sid, receivedOutputRunID == runID, row?.error == notice { row?.error = nil }
+            if sessionId == sid, receivedOutputRunID == runID, errorMessage == notice { errorMessage = nil }
+        }
+        // A seamless summary might already be covering the rejected request.
+        // Join it first; never start two compactions or summarize the same tail twice.
+        if seamlessCompactionScheduled, let pending = compactTask { await pending.value }
+        try Task.checkCancellation()
+        guard !userDidCancel, sessionId == sid, receivedOutputRunID == runID,
+              agentHistory.last?.dbMessageId == endID else { throw CancellationError() }
+        let before = cachedLatestMarker?.id
+        if before == previous || cachedLatestMarker?.lastCompactedMessageId != endID {
+            guard !isCompacting, !compactEntryLocked, !seamlessCompactionScheduled,
+                  let anchor = messages.last(where: {
+                      ($0.role == .assistant || $0.role == .user) && !$0.isQueued && !$0.isInternalBridge
+                  })?.id else { throw error }
+            let batch = CompactBatchBoundary(sessionID: sid, previousMarkerID: before, endID: endID)
+            await compactBefore(anchor, allowDuringProcessing: true, seamless: false, batch: batch)
+            try Task.checkCancellation()
+            guard !userDidCancel, sessionId == sid, receivedOutputRunID == runID,
+                  agentHistory.last?.dbMessageId == endID else { throw CancellationError() }
+        }
+        if lastCompactAttemptWasCancelled { throw CancellationError() }
+        guard compactProgressCommitted, let marker = cachedLatestMarker,
+              marker.id != previous, marker.lastCompactedMessageId == endID else { throw error }
+        if let row, row.error == notice {
+            row.isAwaitingModelResponse = false
+            discardFailedRequestTail(row)
+        }
+        clearSupersededErrors(reason: "provider-100-turns-compacted")
+        errorMessage = nil
+        canResume = false
+        autoRetryAttempt = 0
+        autoRetryCountdown = 0
+    }
+
     func runAgentLoop(resumingAt existingMsgIdx: Int? = nil, committedBlocks: Int? = nil) async throws {
         let executionSID = executionControlSessionID
         ChatExecutionControl.shared.beginRun(for: executionSID)
@@ -107,6 +178,7 @@ extension AIChatViewModel {
         }
         var resumeIndex = existingMsgIdx
         var resumeBlocks = committedBlocks
+        var recoveredThrough: Int?
         while true {
             try Task.checkCancellation()
             do {
@@ -168,6 +240,22 @@ extension AIChatViewModel {
                 throw CancellationError()
             } catch {
                 guard !Task.isCancelled, !userDidCancel else { throw CancellationError() }
+                if helperConfig == nil, Self.isProviderHundredTurnLimit(error) {
+                    // No second pass until a new substantive reply has been committed.
+                    if let cutoff = recoveredThrough,
+                       !agentHistory.dropFirst(cutoff).contains(where: { CompactTurnWindow.counts($0) }) {
+                        throw error
+                    }
+                    let owner = receivedOutputRunID
+                    let sid = sessionId
+                    try await recoverProviderHundredTurnLimit(error)
+                    try Task.checkCancellation()
+                    guard !userDidCancel, sessionId == sid, receivedOutputRunID == owner else { throw CancellationError() }
+                    recoveredThrough = agentHistory.count
+                    resumeIndex = nil
+                    resumeBlocks = nil
+                    continue
+                }
                 // Rate-limit and outer failures spend the SAME consecutive
                 // recovery budget; an exhausted request cannot get seven more.
                 let connectionLost = ChatConnectionLost.matches(error)
@@ -221,8 +309,7 @@ extension AIChatViewModel {
                     }
                 }
                 if let finalRow, let index = messages.firstIndex(where: { $0.id == finalRow.id }) {
-                    let discarded = Self.clearUncommittedStreamTail(finalRow, committedBlockCount: self.committedBlockCount)
-                    self.chatRunMetrics.forgetDiscardedTools(discarded)
+                    discardFailedRequestTail(finalRow)
                     clearSupersededErrors(reason: "automatic-recovery", keeping: finalRow)
                     finalRow.error = nil
                     resumeIndex = index
@@ -789,6 +876,8 @@ extension AIChatViewModel {
                 SessionActivityTracker.shared.updateLoopIteration(sid, iteration: turnCount + 1)
             }
 
+            // Only shift the live message at a safe point before ID rebind.
+            applyPendingSeamlessDivider()
             // [T-ios-inloop-compact-freeze] Re-anchor msgIdx by stable id every
             // iteration. External mutations while the loop runs — in-loop
             // compaction's divider insert / status-row removeAll, a mid-loop
@@ -828,7 +917,8 @@ extension AIChatViewModel {
 
             // Tool-count/manual compaction waits for the previous response AND all its tools.
             // Keep the same loop and task: Stop still cancels the summary or continuation.
-            if try await compactToolCountBoundaryIfNeeded() {
+            let shouldSplitRow = try await compactToolCountBoundaryIfNeeded(streamingRow: runMsgId)
+            if shouldSplitRow {
                 if toolContinuationTargetID != nil {
                     hitTurnLimit = false
                     break loopLabel

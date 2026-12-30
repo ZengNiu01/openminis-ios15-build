@@ -220,6 +220,7 @@ extension AIChatView {
             }, onTakeoverDone: { [vm] in
                 vm.resumeFromBrowserTakeover()
             })
+                .id(vm.toolPreviewGeneration)
                 .frame(maxWidth: maxContentWidth)
                 .padding(.horizontal, 12)
 

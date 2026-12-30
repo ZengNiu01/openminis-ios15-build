@@ -12,9 +12,9 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 120
     env:
-      CLOUD_BOOTSTRAP: rootless
+      CLOUD_BOOTSTRAP: roothide
       CLOUD_MINIMUM_IOS: "15.0"
-      CLOUD_PACKAGE_VERSION: "1.15.98"
+      CLOUD_PACKAGE_VERSION: "1.15.99"
       MINIS_ENGINE_CACHE: cloud-output/engine-cache
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
@@ -128,23 +128,23 @@ jobs:
       - name: Build Minis and package the DEB
         run: bash scripts/cloud-build.sh
 
-      - name: Verify single rootless DEB
+      - name: Verify single roothide DEB
         run: |
           set -euo pipefail
           cd cloud-output/packages
           set -- ./*.deb
           test "$#" -eq 1 && test -s "$1" || exit 1
           test "$(dpkg-deb -f "$1" Version)" = "$CLOUD_PACKAGE_VERSION"
-          test "$(dpkg-deb -f "$1" Architecture)" = iphoneos-arm64
+          test "$(dpkg-deb -f "$1" Architecture)" = iphoneos-arm64e
           test "$(dpkg-deb -f "$1" Package)" = com.zengniu.minis.app
-          dpkg-deb --fsys-tarfile "$1" | tar -tf - > "$RUNNER_TEMP/rootless-files"
-          python3 - "$RUNNER_TEMP/rootless-files" <<'PY'
+          dpkg-deb --fsys-tarfile "$1" | tar -tf - > "$RUNNER_TEMP/roothide-files"
+          python3 - "$RUNNER_TEMP/roothide-files" <<'PY'
           from pathlib import Path
           import sys
           names = {n.removeprefix('./') for n in Path(sys.argv[1]).read_text().splitlines()}
-          assert 'var/jb/Applications/ZengniuMinis.app/Info.plist' in names
-          assert any(n.startswith('var/jb/Library/LaunchDaemons/') and n.endswith('.plist') for n in names)
-          assert all(n in ('', '.', 'var', 'var/', 'var/jb') or (n.startswith('var/jb/') and '..' not in n.split('/')) for n in names)
+          assert 'Applications/ZengniuMinis.app/Info.plist' in names
+          assert any(n.startswith('Library/LaunchDaemons/') and n.endswith('.plist') for n in names)
+          assert all(not n.startswith(('var/jb/', '/')) and '..' not in n.split('/') for n in names)
           PY
           echo "::notice title=Engine cache key hit::${{ steps.engine_cache.outputs.cache-hit }}"
           python3 - <<'PY'
@@ -175,7 +175,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: minis-deb-rootless
+          name: minis-deb
           path: |
             cloud-output/packages/*.deb
             cloud-output/packages/SHA256SUMS

@@ -960,6 +960,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                 // elsewhere — and correlate with the content being rendered.
                 StreamingHangLogger.shared.acquire(reason: "isProcessing=true session=\(sessionId ?? "nil")")
             } else if !isProcessing && oldValue {
+                applyPendingSeamlessDivider()
                 // A stopped or failed run must not replay its toolbar action on the next turn.
                 clearQueuedToolCompactionRequests()
                 if !isCompacting, let sid = sessionId { DevelopmentApprovalGate.shared.finishInstruction(sid) }
@@ -1385,6 +1386,10 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     @Published var isCompacting = false
     /// [T-compact-seamless] 后台压缩已排队但尚未开始/结束，阻止同批次重复排。
     var seamlessCompactionScheduled = false
+    // A marker may commit in the middle of an SSE callback. Never shift
+    // messages[msgIdx] until the loop can rebind by ID, or has gone idle.
+    var pendingSeamlessDivider: (session: String, marker: String, anchor: UUID, count: Int)?
+    @Published var toolPreviewGeneration = UUID()
     /// [T-compact-entry-lock] 压缩入口的同步互斥：`isCompacting` 要等到若干 await
     /// 之后才置位，两个入口（后台无感 + 手动/容量压缩）可能同时通过检查，
     /// 生成两份摘要和两个标记。
@@ -1661,6 +1666,8 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             // to remember to do it.
             openCodeSessionBox.value = sessionId
             if sessionId != oldValue {
+                pendingSeamlessDivider = nil
+                toolPreviewGeneration = UUID()
                 // Keep draft promotion, but never move a queued action between chats.
                 if oldValue != nil { clearQueuedToolCompactionRequests() }
                 if oldValue == nil, let sid = sessionId {

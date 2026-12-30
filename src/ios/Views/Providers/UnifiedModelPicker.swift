@@ -10,7 +10,20 @@ private let pickerLog = AppLogger(category: "UnifiedPicker")
     static let key = "modelPicker.lastUsedEntryByProvider"
     static let revisionKey = "modelPicker.lastUsedEntryRevision"
     static var revision: Int { UserDefaults.standard.integer(forKey: revisionKey) }
+    private static let orderKey = "modelPicker.recentProviderInstanceIDs"
+    static var providerOrder: [String] { UserDefaults.standard.stringArray(forKey: orderKey) ?? [] }
+
+    static func rememberProviders(_ ids: [String]) {
+        guard !ids.isEmpty else { return }
+        let previous = providerOrder
+        var seen = Set<String>()
+        let next = (Array(ids.reversed()) + previous).filter { seen.insert($0).inserted }
+        if next != previous { UserDefaults.standard.set(next, forKey: orderKey) }
+    }
+
     static func remember(_ entry: ModelEntry) {
+        // Returning to the same model after using a different provider counts too.
+        rememberProviders([entry.providerInstanceId])
         var rows = UserDefaults.standard.dictionary(forKey: key) as? [String: String] ?? [:]
         guard rows[entry.providerInstanceId] != entry.id else { return }
         rows[entry.providerInstanceId] = entry.id
@@ -387,6 +400,10 @@ struct ModelPickerConfig {
     // badges observe this process-wide refresh; list layout stays independent.
     private let checks = PickerChecks.shared
     @State private var recentIDs: [String: String] = [:]
+    // One snapshot per sheet, including refreshes and navigation within the sheet.
+    @State private var openingRanks: [String: Int] = [:]
+    @State private var openingRevision: Int?
+    @State private var pickedThisVisit: Set<String> = []
     @State private var sections: [InstanceSection]?
     /// The `configRevision` the current `sections` were built from, so a refresh
     /// that produces identical input can skip re-publishing (and re-rendering).
@@ -423,7 +440,7 @@ struct ModelPickerConfig {
         let prefs = (config.effectivePreferModality ?? []).map { String(describing: $0) }.sorted().joined(separator: ",")
         let existing = config.existingIds?().sorted().joined(separator: ",") ?? ""
         let hasFilter = config.candidateFilter != nil ? "f" : "-"
-        return "\(config.title)|\(config.mode)|\(prefs)|\(hasFilter)|\(existing.hashValue)|\(config.checksProviders)|\(systemVoiceRoster.revision)|\(ProviderModelRecency.revision)"
+        return "\(config.title)|\(config.mode)|\(prefs)|\(hasFilter)|\(existing.hashValue)|\(config.checksProviders)|\(systemVoiceRoster.revision)|\(openingRevision ?? ProviderModelRecency.revision)"
     }
 
     private var isMulti: Bool { config.mode == .multi || multiSelectToggle }
@@ -568,11 +585,21 @@ struct ModelPickerConfig {
         ModelSearchScorer.score(text, query: query)
     }
 
+    private var displaySections: [InstanceSection] {
+        guard let sections else { return [] }
+        guard !openingRanks.isEmpty else { return sections }
+        // Stable sort leaves unranked providers in their configured order.
+        return sections.sorted {
+            (openingRanks[$0.instance.id] ?? Int.max) < (openingRanks[$1.instance.id] ?? Int.max)
+        }
+    }
+
     /// [T-picker-cache-first] Search filtering runs over the CACHED sections, not
     /// over the raw store: it is a cheap substring pass on an already-built list,
     /// and keeping it out of the cache means typing never rebuilds the pool.
     private var filteredEntriesByInstance: [InstanceSection] {
-        let base = sections ?? []
+        // Display only: leave the underlying cache, fallback choice and routing intact.
+        let base = displaySections
         // [T-picker-search-debounce] Filter on the DEBOUNCED query, not on
         // `searchText` — that is what keeps a keystroke from triggering this
         // whole pass during view evaluation.
@@ -806,7 +833,13 @@ struct ModelPickerConfig {
         }
         .onDisappear {
             searchDebounceTask?.cancel()
-            config.onClose?(orderedSelection)
+            let ids = orderedSelection
+            if config.checksProviders, isMulti, !pickedThisVisit.isEmpty {
+                let picked = ids.filter { pickedThisVisit.contains($0) }
+                ProviderModelRecency.rememberProviders(picked.compactMap { store.entry(for: $0)?.providerInstanceId })
+                pickedThisVisit.removeAll()
+            }
+            config.onClose?(ids)
         }
         .navigationTitle(config.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -989,6 +1022,7 @@ struct ModelPickerConfig {
                 // onClose 记录的仍是原来的值，等于什么都没改。
                 HStack(spacing: 14) {
                     Button("Cancel") {
+                        pickedThisVisit.removeAll()
                         selectedEntryIds = pinnedEntryIds
                         selectionOrder = config.initialSelectionOrder ?? pinnedEntryIds.sorted()
                         selectedComboId = nil
@@ -1163,6 +1197,7 @@ struct ModelPickerConfig {
                         return
                     }
                     multiSelectToggle = true
+                    pickedThisVisit.removeAll()
                     selectedEntryIds = Set(combo.entryIds)
                     selectionOrder = combo.entryIds
                     selectedComboId = combo.id
@@ -2070,6 +2105,7 @@ struct ModelPickerConfig {
             selectedEntryIds = [current]
             selectionOrder = [current]
         } else {
+            pickedThisVisit.removeAll()
             selectedEntryIds = current.map { Set([$0]) } ?? []
             selectionOrder = current.map { [$0] } ?? []
             selectedComboId = nil
@@ -2091,6 +2127,7 @@ struct ModelPickerConfig {
         } else {
             selectedEntryIds.insert(entryId)
             selectionOrder.append(entryId)
+            if config.checksProviders { pickedThisVisit.insert(entryId) }
             // [T-multi-picks-model-clears-group] 多选里勾具体模型 = 以模型为准，
             // 「模型分组」里已勾的分组全部取消（不关闭面板，可再手动勾回）。
             if isMulti, config.currentGroupId?() != nil {
@@ -2138,8 +2175,16 @@ struct ModelPickerConfig {
 
     private func loadSections() {
         let revision = store.configRevision
+        if !config.checksProviders || openingRevision == nil {
+            recentIDs = UserDefaults.standard.dictionary(forKey: ProviderModelRecency.key) as? [String: String] ?? [:]
+            if config.checksProviders {
+                openingRevision = ProviderModelRecency.revision
+                var ranks: [String: Int] = [:]
+                for (index, id) in ProviderModelRecency.providerOrder.enumerated() { ranks[id] = index }
+                openingRanks = ranks
+            }
+        }
         let key = cacheKey
-        recentIDs = UserDefaults.standard.dictionary(forKey: ProviderModelRecency.key) as? [String: String] ?? [:]
 
         // Warm path — no spinner, no work on the presentation frame.
         if let cached = SectionCache.read(key: key, revision: revision) {

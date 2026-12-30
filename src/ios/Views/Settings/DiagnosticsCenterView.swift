@@ -71,73 +71,182 @@ final class BrowserDiagnosticsModel: ObservableObject {
     @Published var report: MinisDiagnosticReport?
     @Published var isCollecting = false
 
+    private func timeline(_ raw: String) -> [String] {
+        let legacy = #"time=\(timestamp) event=webkit-lifecycle \(safe)\n"#
+        let text = raw.replacingOccurrences(of: legacy, with: "\n")
+        let iso = ISO8601DateFormatter()
+        var rows: [String] = []
+        var counts: [String: Int] = [:]
+        var lastIssue: String?
+        let names = ["didStartProvisionalNavigation":"开始", "didCommit":"提交", "didFinish":"完成",
+                     "didFail":"提交后失败", "didFailProvisionalNavigation":"提交前失败",
+                     "webcontent-terminated":"内容进程终止", "page-state-blank-probe":"空白弱信号",
+                     "webview-created":"创建视图", "process-pool-rotated":"更换进程池",
+                     "website-data-store-switched":"切换数据存储", "sheet-visible":"面板显示"]
+        var skipped = 0
+        for line in text.split(separator: "\n") {
+            let fields = line.split(separator: " ")
+            func field(_ key: String) -> String {
+                guard let part = fields.first(where: { $0.hasPrefix(key + "=") }) else { return "" }
+                return String(part.dropFirst(key.count + 1))
+            }
+            let stamp = field("time")
+            guard line.hasPrefix("time="), stamp.count == 20, iso.date(from: stamp) != nil else { skipped += 1; continue }
+            var event = field("event")
+            if event == "webkit-lifecycle" {
+                guard let part = fields.dropFirst(2).first(where: { $0.hasPrefix("event=") }) else { skipped += 1; continue }
+                event = String(part.dropFirst(6))
+            }
+            // The callback and the monitor describe the same termination.
+            if event == "webcontent-termination-callback" { continue }
+            guard let label = names[event] else { continue }
+            var detail = ""
+            let failure = event == "didFail" || event == "didFailProvisionalNavigation"
+            var cancelled = false
+            if failure, let code = Int(field("code")) {
+                let domain = field("error")
+                if domain == "domain=NSURLErrorDomain" {
+                    cancelled = code == -999
+                    let reasons = [-999:"取消（可能被新请求替代）", -1001:"请求超时", -1003:"无法找到主机", -1004:"连接主机失败", -1005:"连接中断", -1006:"DNS 查找失败", -1009:"网络不可用", -1022:"ATS 限制", -1200:"安全连接失败", -1201:"证书日期异常", -1202:"证书不受信任", -1203:"未知根证书", -1204:"证书尚未生效"]
+                    detail = " URL \(code) \(reasons[code] ?? "")"
+                } else { detail = (domain == "domain=WKErrorDomain" ? " WebKit" : " 其他域") + " \(code)" }
+            }
+            let tab = Int(field("tab")).map { String($0) } ?? "?"
+            let manager = field("manager")
+            var context = "标签\(tab)"
+            if manager.count == 8 && manager.allSatisfy({ $0.isHexDigit }) { context += " · \(manager)" }
+            if let gen = UInt64(field("webViewGeneration")) { context += " · 视图代次\(gen)" }
+            if let pool = UInt64(field("poolGeneration")) { context += " · 池代次\(pool)" }
+            for key in ["app_mem", "app_avail_mem", "app_cpu", "age"] {
+                let value = field(key)
+                if !value.isEmpty && value.count < 18 && value.allSatisfy({ "0123456789.MB%s".contains($0) }) { detail += " \(key)=\(value)" }
+            }
+            let row = "\(stamp) \(context) · \(label)\(detail)"
+            counts[cancelled ? "取消" : label, default: 0] += 1
+            if (failure && !cancelled) || event == "webcontent-terminated" { lastIssue = row }
+            rows.append(row)
+        }
+        var output = ["— 最近事件摘要（浏览器日志末尾最多 96 KiB）—"]
+        if raw.contains(legacy) { output.append("检测到旧版占位记录，时间和事件不可恢复，已跳过。") }
+        if skipped > 0 { output.append("残缺或无有效时间的行：\(skipped)，不纳入统计。") }
+        if rows.isEmpty { return output + ["未读取到可解析的关键事件，不能据此排除异常。"] }
+        output.append(counts.keys.sorted().map { "\($0) \(counts[$0] ?? 0)" }.joined(separator: " · "))
+        if let lastIssue { output.append("最近一次非取消失败或终止：\(lastIssue)") }
+        output.append("事件次数不是独立页面数。空白探测仅表示当时缺少 URL 和标题；进程终止不等于内存不足。")
+        output.append("— 关键时间线（新到旧，显示 \(min(rows.count, 80))/\(rows.count)；age 是视图年龄，不是加载用时）—")
+        output.append(contentsOf: rows.suffix(80).reversed())
+        return output
+    }
+
+    private func pathSummary() async -> String {
+        let updates = AsyncStream<String> { output in
+            let monitor = NWPathMonitor()
+            let queue = DispatchQueue(label: "minis.browser.path.snapshot")
+            output.onTermination = { _ in monitor.cancel() }
+            monitor.pathUpdateHandler = { path in
+                let kinds: [(NWInterface.InterfaceType, String)] = [(.wifi,"Wi-Fi"),(.cellular,"蜂窝"),(.wiredEthernet,"有线"),(.loopback,"回环"),(.other,"其他")]
+                let names = kinds.filter { path.usesInterfaceType($0.0) }.map { $0.1 }
+                let status = path.status == .satisfied ? "可用" : (path.status == .requiresConnection ? "需建立连接" : "不可用")
+                output.yield("路径：\(status) · \(names.isEmpty ? "未识别接口" : names.joined(separator: "+"))\nIPv4：\(path.supportsIPv4) · IPv6：\(path.supportsIPv6) · DNS：\(path.supportsDNS)\n受限：\(path.isConstrained) · 高成本：\(path.isExpensive)")
+                output.finish()
+            }
+            monitor.start(queue: queue)
+            queue.asyncAfter(deadline: .now() + 2) { output.finish() }
+        }
+        for await value in updates { return value }
+        return "网络路径采样未返回（非断网结论）"
+    }
+
+    private func storageSummary() async -> [String] {
+        let store = WKWebsiteDataStore.default()
+        let types = WKWebsiteDataStore.allWebsiteDataTypes()
+        let updates = AsyncStream<String> { output in
+            store.fetchDataRecords(ofTypes: types) { records in
+                var totals: [String: Int] = [:]
+                for record in records {
+                    for type in record.dataTypes { totals[type, default: 0] += 1 }
+                }
+                let lines = totals.keys.sorted().map { "\($0)：\(totals[$0] ?? 0)" }
+                output.yield((["网站数据记录：\(records.count)（各类型可重叠）"] + lines).joined(separator: "\n"))
+            }
+            store.httpCookieStore.getAllCookies { cookies in
+                let secure = cookies.filter { $0.isSecure }.count
+                let session = cookies.filter { $0.isSessionOnly }.count
+                output.yield("Cookie：\(cookies.count) · Secure：\(secure) · 会话型：\(session)（可重叠）")
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { output.finish() }
+        }
+        var result: [String] = []
+        for await value in updates {
+            result.append(value)
+            if result.count == 2 { break }
+        }
+        if !result.contains(where: { $0.hasPrefix("网站") }) { result.append("网站数据：5 秒内未返回，数量未知") }
+        if !result.contains(where: { $0.hasPrefix("Cookie") }) { result.append("Cookie：5 秒内未返回，数量未知") }
+        return result.sorted()
+    }
+
     func collect() async {
+        guard !isCollecting else { return }
         isCollecting = true
         defer { isCollecting = false }
         var r = MinisDiagnosticReport(title: "内置浏览器")
-        let info = Bundle.main.infoDictionary ?? [:]
-        let ats = info["NSAppTransportSecurity"] as? [String: Any] ?? [:]
         let snap = BrowserResourceMonitor.shared.snapshot()
-        r.lines.append("— 运行环境 —")
-        r.lines.append("应用状态：\(snap.appState)")
-        r.lines.append("应用内存：\(snap.appMemoryMB) MB；可用余量：\(snap.appAvailableMemoryMB) MB")
-        r.lines.append("应用 CPU：\(String(format: "%.1f", snap.appCPUPercent))%")
-        r.lines.append("热状态：\(snap.thermalState)；低电量模式：\(snap.lowPowerMode ? "开" : "关")")
-        if let bg = snap.backgroundTimeRemaining {
-            r.lines.append("后台剩余时间：\(String(format: "%.0f", bg)) 秒")
+        let fallback = BrowserSafariFallback.shared
+        let route = fallback.isActive ? "应用内 Safari（手动浏览）" : "WKWebView（不表示检测通过）"
+        let wkDeaths = BrowserResourceMonitor.shared.terminationCount
+        let probeState = fallback.status
+        let probeTrace = fallback.localProbeSummary
+        let safariCount = fallback.presentationCount
+        let safariResult = fallback.initialLoadStatus
+        let tabs = BrowserTabPoolRegistry.shared.allTabSnapshots()
+        let ats = Bundle.main.infoDictionary?["NSAppTransportSecurity"] as? [String: Any] ?? [:]
+        let version = Bundle(for: WKWebView.self).infoDictionary?["CFBundleVersion"] as? String ?? "未知"
+        let cpu = snap.appCPUPercent < 0 ? "未知" : String(format: "%.1f%%", snap.appCPUPercent)
+        let memory = snap.appMemoryMB < 0 ? "未知" : "\(snap.appMemoryMB) MiB"
+        r.lines = ["— 当前快照 · \(ISO8601DateFormatter().string(from: r.createdAt)) —",
+            "手动浏览路径：\(route) · WK 状态：\(probeState)",
+            "最近一次本地 HTML 探测：\(probeTrace)",
+            "时间从探测发起算起，单位毫秒；回调耗时不等于系统进程寿命。未记录阶段不代表已通过。",
+            "本次应用运行：标签 WebContent 终止记录 \(wkDeaths) 次（非独立进程数）",
+            "本次应用运行：Safari 控制器创建 \(safariCount) 次 · 最近结果：\(safariResult)",
+            "Safari 初始加载不验证页面显示、WK 脚本或自动截图。下方网站数据只统计默认 WK 存储。",
+            "系统 \(UIDevice.current.systemVersion) · WebKit 构建 \(version) · \(snap.appState)",
+            "应用占用 \(memory) · 应用可分配余量 \(snap.appAvailableMemoryMB) MiB · CPU \(cpu)（100% 为单核）",
+            "以上不含 WebContent，无法推断网页进程内存。",
+            "热状态 \(snap.thermalState) · 低电量模式 \(snap.lowPowerMode ? "开" : "关")",
+            "标签池：\(tabs.count)/\(BrowserTabPoolRegistry.globalTabCap) · 加载中 \(tabs.filter { $0.isLoading }.count) · 占用中 \(tabs.filter { $0.inUse }.count)"]
+        if let bg = snap.backgroundTimeRemaining { r.lines.append("后台剩余约 \(Int(bg)) 秒") }
+        for tab in tabs.sorted(by: { $0.lastActivityAgo < $1.lastActivityAgo }) {
+            r.lines.append("标签 \(tab.tabId)（编号按会话）· \(tab.isLoading ? "加载中" : "未在加载") · \(tab.inUse ? "占用" : "空闲") · 距活动 \(Int(max(0, tab.lastActivityAgo))) 秒 · 有网址 \(!tab.url.isEmpty) · 有标题 \(!tab.title.isEmpty)")
         }
-        r.lines.append("ATS 允许任意加载：\((ats["NSAllowsArbitraryLoads"] as? Bool) == true ? "是" : "否")")
-        r.lines.append("网络路径可用：\(SessionConnectionHealth.shared.routeAvailable ? "是" : "否")")
-        if let since = SessionConnectionHealth.shared.routeUnavailableSince {
-            r.lines.append("网络不可用始于：\(ISO8601DateFormatter().string(from: since))")
+        r.lines.append("— 网络路径与 ATS 声明（不代表目标网站可达）—")
+        let pathText = await pathSummary()
+        r.lines.append(pathText)
+        guard !Task.isCancelled else { return }
+        for key in ["NSAllowsArbitraryLoads", "NSAllowsArbitraryLoadsInWebContent", "NSAllowsLocalNetworking"] {
+            let flag = (ats[key] as? Bool).map { $0 ? "是" : "否" } ?? "未声明"
+            r.lines.append("\(key)：\(flag)")
         }
-
-        r.lines.append("")
-        r.lines.append("— WebKit 数据 —")
-        let store = WKWebsiteDataStore.default()
-        let types = WKWebsiteDataStore.allWebsiteDataTypes()
-        let records = (try? await store.dataRecords(ofTypes: types)) ?? []
-        r.lines.append("网站数据记录：\(records.count) 个")
-        let cookies = await store.httpCookieStore.allCookies()
-        r.lines.append("Cookie：\(cookies.count) 个")
-        r.lines.append("持久化存储：\(store.isPersistent ? "是" : "否（非持久）")")
-
-        r.lines.append("")
-        r.lines.append("— 进程终止与加载记录（最近日志）—")
-        let lines = recentLogLines(matching: ["webcontent", "WebContent", "浏览器", "browser", "WebLoadError", "进程已终止"])
-        if lines.isEmpty {
-            r.lines.append("最近日志中没有浏览器相关记录。")
-        } else {
-            r.lines.append(contentsOf: lines)
-        }
-
-        // The monitor writes its own termination/blank-page record inside the
-        // app container. That file is readable even where the system
-        // DiagnosticReports directory is not, so it is appended verbatim rather
-        // than through the app-log search above.
-        let browserLog = BrowserResourceMonitor.shared.recentBrowserLog()
-        r.lines.append("浏览器自身记录："
-            + (browserLog.isEmpty ? "空（尚无终止或空白页探测）" : "\(browserLog.split(separator: "\n").count) 行，附于下方"))
-        if !browserLog.isEmpty {
-            r.lines.append(contentsOf: browserLog.split(separator: "\n").suffix(80).map(String.init))
-        }
-        r.lines.append("")
-        r.lines.append("— 宿主路径与虚拟根 —")
-        r.lines.append("bundle 路径：\(Bundle.main.bundlePath)")
-        r.lines.append(BrowserDiagnostics.bootstrapLine())
-
-        r.json = [
-            "appState": snap.appState,
-            "appMemoryMB": snap.appMemoryMB,
-            "appAvailableMemoryMB": snap.appAvailableMemoryMB,
-            "appCPUPercent": snap.appCPUPercent,
-            "thermal": snap.thermalState,
-            "lowPower": snap.lowPowerMode,
-            "atsArbitraryLoads": (ats["NSAllowsArbitraryLoads"] as? Bool) == true,
-            "routeAvailable": SessionConnectionHealth.shared.routeAvailable,
-            "websiteDataRecords": records.count,
-            "cookies": cookies.count,
-        ]
+        r.lines.append("ATS 例外域数量：\((ats["NSExceptionDomains"] as? [String: Any])?.count ?? 0)")
+        r.lines.append("— WebKit 默认持久化存储（不含临时存储）—")
+        let storage = await storageSummary()
+        guard !Task.isCancelled else { return }
+        r.lines.append(contentsOf: storage)
+        let events = BrowserResourceMonitor.shared.recentBrowserLog(maxBytes: 96 * 1024)
+        let summary = timeline(events)
+        let signals = recentLogLines(matching: ["[NavTiming] navigate_TIMEOUT", "[NavTiming] load_start", "[NavTiming] wait_returned"], limit: 120)
+        let starts = signals.filter { $0.contains("[NavTiming] load_start") }.count
+        let timeouts = signals.filter { $0.contains("[NavTiming] navigate_TIMEOUT") }.count
+        r.lines.append("— 导航工具日志（最近两份日志，至多 120 条匹配行）—")
+        r.lines.append("启动标记 \(starts) · 等待超时标记 \(timeouts)；等待结束不等于页面成功，未命中不代表从未发生。")
+        r.lines.append("— 宿主环境 —")
+        r.lines.append(BrowserDiagnostics.bootstrapLine().replacingOccurrences(of: #"虚拟根 /[^·]+"#, with: "虚拟根路径已省略 ", options: .regularExpression))
+        r.lines.append(contentsOf: summary)
+        r.json = ["appState": snap.appState, "thermal": snap.thermalState, "lowPower": snap.lowPowerMode,
+                  "manualRoute": route, "wkStatus": probeState, "localProbe": probeTrace, "wkTerminations": wkDeaths,
+                  "safariControllers": safariCount, "safariInitialLoad": safariResult,
+                  "tabCount": tabs.count, "navigationTimeoutMarkers": timeouts, "storage": storage, "events": summary]
         report = r
     }
 }
@@ -149,23 +258,23 @@ struct BrowserDiagnosticsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("只读取应用内真实可得的证据：WebKit 数据、网络路径、ATS 配置和最近日志。WebContent 进程的内存无法由应用读取，报告中不会伪造该数值。")
+                Text("本地只读诊断。网络路径不代表网站可达。报告不附网页地址、页面标题、Cookie 内容或原始日志。")
                     .font(.caption).foregroundStyle(.secondary)
                 if model.isCollecting {
                     HStack(spacing: 10) { ProgressView(); Text("正在收集…") }
                 }
-                if let report = model.report {
+                if let report = model.report, !model.isCollecting {
                     reportCard(report)
                 } else if !model.isCollecting {
                     Button { Task { await model.collect() } } label: {
                         Label("开始诊断", systemImage: "stethoscope").frame(maxWidth: .infinity, minHeight: 48)
                     }.buttonStyle(.borderedProminent)
                 }
-                if let report = model.report {
+                if let report = model.report, !model.isCollecting {
                     HStack(spacing: 12) {
                         Button { Task { await model.collect() } } label: {
                             Label("重新诊断", systemImage: "arrow.clockwise")
-                        }.buttonStyle(.bordered)
+                        }.buttonStyle(.bordered).disabled(model.isCollecting)
                         Button {
                             UIPasteboard.general.string = report.text
                             copied = true
@@ -242,7 +351,7 @@ final class NotificationDiagnosticsModel: ObservableObject {
         let pending = await center.pendingNotificationRequests()
         s.pending = pending.map { "\($0.identifier) · \($0.content.title)" }
         let delivered = await center.deliveredNotifications()
-        s.delivered = delivered.map { "\($0.request.identifier) · \($0.request.content.title)" }
+        s.delivered = delivered.sorted { $0.date > $1.date }.map { "\($0.request.identifier) · \($0.request.content.title)" }
         s.cueEnabled = MinisCue.enabled
         s.lastError = NotificationPermissionState.shared.lastError
         s.pendingAttention = SessionAttentionCenter.shared.events.count
@@ -315,6 +424,11 @@ final class NotificationDiagnosticsModel: ObservableObject {
 
 struct NotificationDiagnosticsView: View {
     @StateObject private var model = NotificationDiagnosticsModel()
+    private let deliveredLimit = 20
+    private var deliveredTitle: String {
+        let count = model.snapshot.delivered.count
+        return count > deliveredLimit ? "已投递（最近 \(deliveredLimit) 条，共 \(count) 条）" : "已投递（\(count)）"
+    }
     @State private var copied = false
 
     var body: some View {
@@ -349,9 +463,9 @@ struct NotificationDiagnosticsView: View {
                 if model.snapshot.pending.isEmpty { Text("无").foregroundStyle(.secondary) }
                 ForEach(model.snapshot.pending, id: \.self) { Text($0).font(.caption) }
             }
-            Section("已投递（\(model.snapshot.delivered.count)）") {
+            Section(deliveredTitle) {
                 if model.snapshot.delivered.isEmpty { Text("无").foregroundStyle(.secondary) }
-                ForEach(model.snapshot.delivered, id: \.self) { Text($0).font(.caption) }
+                ForEach(model.snapshot.delivered.prefix(deliveredLimit), id: \.self) { Text($0).font(.caption) }
             }
 
             Section {

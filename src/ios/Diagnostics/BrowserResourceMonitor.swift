@@ -96,7 +96,7 @@ final class BrowserResourceMonitor {
     private var samplingTask: Task<Void, Never>?
     private var lifecycleObservers: [NSObjectProtocol] = []
     private var memoryWarningObserver: NSObjectProtocol?
-    private var terminationCount = 0
+    private(set) var terminationCount = 0
     private var lastBlankProbeAt: [String: Date] = [:]
     private let terminationLogURL = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("Logs/BrowserDiagnostics", isDirectory: true)
@@ -448,8 +448,24 @@ final class BrowserResourceMonitor {
     /// query strings, cookies, or request bodies are recorded.
     func recordLifecycleEvent(_ event: String) {
         let timestamp = ISO8601DateFormatter().string(from: Date())
-        let safe = String(event.prefix(900)).replacingOccurrences(of: "\\n", with: " ")
-        appendBrowserDiagnostic("time=\\(timestamp) event=webkit-lifecycle \\(safe)\\n")
+        // Persist only structured event fields, never URL or error descriptions.
+        let tokens = event.prefix(900).split(whereSeparator: { $0.isWhitespace })
+        let core = tokens.prefix(while: { !$0.hasPrefix("requested=") })
+        let keys: Set<String> = ["manager", "tab", "webViewGeneration", "poolGeneration", "event", "age", "loading"]
+        var fields = core.filter { token in
+            guard let split = token.firstIndex(of: "=") else { return false }
+            return keys.contains(String(token[..<split]))
+        }.map { String($0) }
+        if let i = tokens.firstIndex(where: { $0.hasPrefix("error=domain=") }), i + 1 < tokens.count {
+            let domain = String(tokens[i])
+            let code = tokens[i + 1]
+            if code.hasPrefix("code="), let number = Int(code.dropFirst(5)) {
+                fields.append(["error=domain=NSURLErrorDomain", "error=domain=WKErrorDomain"].contains(domain) ? domain : "error=domain=other")
+                fields.append("code=\(number)")
+            }
+        }
+        let safe = fields.joined(separator: " ")
+        appendBrowserDiagnostic("time=\(timestamp) event=webkit-lifecycle \(safe)\n")
         CrashBreadcrumbs.record("browser.webkit", detail: String(safe.prefix(180)))
     }
 

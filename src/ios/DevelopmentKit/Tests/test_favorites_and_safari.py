@@ -73,7 +73,7 @@ class SafariFallbackTests(unittest.TestCase):
         body = WEBVIEW[WEBVIEW.index('struct SafariBrowserView'):]
         self.assertLess(body.index('["http", "https"].contains(scheme)'), body.index('SFSafariViewController(url: url)'))
         self.assertLess(body.index('url.host?.isEmpty == false'), body.index('SFSafariViewController(url: url)'))
-        self.assertIn('if !safariFallback.isActive { manager?.loadURL(trimmed) }', SHEET)
+        self.assertIn('if !safariFallback.isActive { manager?.loadURL(trimmed); return }', SHEET)
 
     def test_single_probe_and_failure_budget(self):
         self.assertEqual(WEBVIEW.count("class SafariProbeDelegate:"), 1)
@@ -91,9 +91,41 @@ class SafariFallbackTests(unittest.TestCase):
 
     def test_sheet_uses_safari_only_when_active(self):
         self.assertIn('if safariFallback.isActive {', SHEET)
-        self.assertIn('SafariBrowserView(url: safariURL)', SHEET)
+        self.assertIn('SafariBrowserView(request: request)', SHEET)
         self.assertIn('BrowserWebView(manager: manager)', SHEET)
         self.assertIn('safariFallback.probeIfNeeded()', SHEET)
+
+    def test_safari_is_not_a_resizable_child(self):
+        body = WEBVIEW.split('struct SafariBrowserView:', 1)[1].split('// MARK:', 1)[0]
+        self.assertNotIn('addChild(', body)
+        self.assertNotIn('addSubview(', body)
+        self.assertIn('.fullScreenCover(item: $safariRequest)', SHEET)
+        self.assertIn('safariViewControllerDidFinish', body)
+        self.assertIn('return controller', body)
+        self.assertEqual(body.count('SFSafariViewController(url:'), 1)
+
+    def test_only_explicit_submission_presents_safari(self):
+        self.assertEqual(SHEET.count('safariRequest = request'), 1)
+        submit = SHEET.split('private func submitAddress', 1)[1].split('private var fallbackPanel', 1)[0]
+        self.assertIn('safariRequest == nil', submit)
+        self.assertIn('safariRequest = request', submit)
+        self.assertIn('submitAddress(text)', SHEET)
+        self.assertNotIn('safariURL =', SHEET)
+        self.assertIn('if !isFullscreen && !safariFallback.isActive', SHEET)
+
+    def test_safari_is_not_a_wk_blank_probe(self):
+        self.assertIn('if !safariFallback.isActive, safariRequest == nil, let manager = pool.activeManager', SHEET)
+        self.assertIn('guard id == latestSheet', WEBVIEW)
+
+    def test_probe_records_stages_and_one_terminal_result(self):
+        probe = WEBVIEW.split('class SafariProbeDelegate:', 1)[1].split('struct SafariBrowserView:', 1)[0]
+        self.assertIn('ProcessInfo.processInfo.systemUptime', probe)
+        self.assertIn('didStartProvisionalNavigation', probe)
+        self.assertIn('didCommit navigation:', probe)
+        self.assertIn('mark("HTML 完成，开始脚本")', probe)
+        self.assertIn('guard !finished else { return }', probe)
+        self.assertLess(probe.index('finished = true'), probe.index('done(value)'))
+        self.assertLess(WEBVIEW.index('lastProbe = delegate.summary'), WEBVIEW.index('delegate = nil'))
 
     def test_normal_device_keeps_wkwebview(self):
         # 未激活时仍走原来的 BrowserWebView + 错误浮层，行为不变。

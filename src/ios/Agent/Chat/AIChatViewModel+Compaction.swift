@@ -732,6 +732,22 @@ extension AIChatViewModel {
         )
     }
 
+    /// A committed summary is immediately effective for inference and tools.
+    /// Insert the divider only when no streaming callback holds a raw index.
+    func applyPendingSeamlessDivider() {
+        guard let pending = pendingSeamlessDivider else { return }
+        pendingSeamlessDivider = nil
+        guard sessionId == pending.session, let marker = cachedLatestMarker,
+              marker.id == pending.marker, marker.sessionId == pending.session,
+              messages.contains(where: { $0.id == pending.anchor && $0.isCompactedHistory }) else { return }
+        var rows = messages.filter { $0.role != .compactDivider }
+        guard let anchor = rows.firstIndex(where: { $0.id == pending.anchor }) else { return }
+        let divider = ChatMessage(role: .compactDivider, content: "\(pending.count) messages compacted")
+        divider.compactSummary = marker.summary
+        rows.insert(divider, at: anchor + 1)
+        messages = rows
+    }
+
     /// Compact all active history. Equivalent to "compact from the last active
     /// message" — under v2 semantics that single rule covers both /compact and
     /// long-press → "compact from here". Anchor = last active ChatMessage;
@@ -1589,7 +1605,9 @@ extension AIChatViewModel {
             let preview = toolPreviewBlocks
             chatRunMetrics.commitSeamlessToolCutoff(preview)
         } else {
+            let visible = toolPreviewBlocks
             clearRunToolCounts()
+            chatRunMetrics.retireCompletedPreview(visible)
         }
 
         // Phase B: update cache so effectiveAgentHistory() starts using the new summary immediately.
@@ -1611,22 +1629,26 @@ extension AIChatViewModel {
         // a session shows at most one compact divider (the latest marker).
         // The committed marker, not the current number of bubbles, advances
         // the reply window. In-flight replies strictly after its id survive.
+        // Publish only after read-back and ledger cutoff. The pager keeps its
+        // own selection and follow timers, independent of the status strip.
+        pendingSeamlessDivider = nil
         if seamless {
-            // A single bubble spans the saved prefix AND the still-streaming
-            // tail. Keep that boundary bubble editable/visible. Never gray
-            // queued prompts or guess that every row belongs to a missing id.
-            let upper = messages.firstIndex(where: { $0.id == chatMessageId }) ?? 0
-            var grayedCount = 0
-            for i in 0 ..< upper where !messages[i].isQueued && messages[i].role != .compactDivider && messages[i].role != .systemInfo {
-                if !messages[i].isCompactedHistory { grayedCount += 1 }
-                messages[i].isCompactedHistory = true
+            // New turns have their own row. Do not guess if a reload replaced
+            // the anchor, or fold queued prompts into the compacted prefix.
+            if let upper = messages.firstIndex(where: { $0.id == chatMessageId && !$0.isQueued }) {
+                var count = 0
+                for row in messages[...upper] where !row.isQueued && row.role != .compactDivider && row.role != .systemInfo {
+                    if !row.isCompactedHistory { count += 1 }
+                    row.isCompactedHistory = true
+                }
+                pendingSeamlessDivider = (sessionId, marker.id, chatMessageId, count)
+                if !isProcessing { applyPendingSeamlessDivider() }
             }
-            compactProgressPhase = "压缩已完成"
-            // 用量条与上下文提示要立刻反映"已压缩后"的实际大小。
+            toolPreviewGeneration = UUID()
             announceContextUsageAfterCompaction()
-            logger.info("[Compact] seamless: marker \(marker.id.prefix(8)) 已提交，静默标记 \(grayedCount) 条历史，未插分隔线")
             return
         }
+        toolPreviewGeneration = UUID()
 
         messages.removeAll { $0.id == statusMsg.id }
         let dividersBefore = messages.filter { $0.role == .compactDivider }.count

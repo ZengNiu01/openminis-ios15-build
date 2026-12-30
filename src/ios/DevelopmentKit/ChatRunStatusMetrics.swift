@@ -103,6 +103,17 @@ struct ChatRunStatusMetrics {
         // No new blocks enter a finished run; the retained ones stay live.
         frozenToolCounts = nil
     }
+    mutating func retireCompletedPreview(_ visible: [AssistantBlock]) {
+        for block in visible {
+            switch block.toolStatus {
+            case .success?, .failed?, .cancelled?:
+                clearedPreviewIDs.insert(block.id)
+                carriedPreviewIDs.remove(block.id)
+            case .running?, .streaming?: carriedPreviewIDs.insert(block.id)
+            case nil: break
+            }
+        }
+    }
     // Hold actual blocks across context compaction, without manufacturing terminal states.
     mutating func forgetDiscardedTools(_ discarded: [UUID]) {
         for id in discarded {
