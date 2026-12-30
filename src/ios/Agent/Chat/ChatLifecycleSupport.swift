@@ -18,7 +18,12 @@ final class SessionActivityTracker: ObservableObject {
     /// "processing ends → entry clears" invariant that Live Activity relies
     /// on.
     @Published var activeSessions: Set<String> = [] {
-        didSet { recomputeBusy() }   // [T-scheduled-active-session]
+        didSet {
+            recomputeBusy()
+            if oldValue.isEmpty != activeSessions.isEmpty {
+                MinisMemoryWatch.shared.transition(idle: activeSessions.isEmpty)
+            }
+        }   // [T-scheduled-active-session]
     }
     /// Maps a sidebar draft ID to its real session ID after ensureSession
     /// migrates from draft→real. Allows sidebar proxy rows that still
@@ -603,6 +608,7 @@ final class ViewModelCache {
     static let childSoftCap: Int = 10
 
     init() {
+        _ = MinisMemoryWatch.shared
         // Evict aggressively under memory pressure — same hook BrowserTabPool
         // and ThumbnailCache use. Drops every non-processing cached VM (and
         // its messages / history / parsed-markdown trees).
@@ -887,7 +893,12 @@ final class ViewModelCache {
     /// session the user is currently viewing (evicting the foreground VM would
     /// drop its unsent input draft / scroll state and force a reload mid-view).
     private func isEvictable(_ sessionId: String, _ vm: AIChatViewModel) -> Bool {
-        if vm.isProcessing { return false }
+        if vm.isProcessing || vm.isLoadingSession || vm.isCompacting || vm.seamlessCompactionScheduled { return false }
+        if vm.loadingVideoCount > 0 || vm.hasUnsentDraft || vm.pendingQuote != nil || vm.pendingAppendTarget != nil || !vm.promptQueue.isEmpty { return false }
+        if vm.pendingSendText != nil || !vm.pendingSendAttachments.isEmpty || vm.isDrainingQueue || vm.postCompactDrainPending { return false }
+        if vm.browserTakeoverActive || vm.browserTabPool.tabs.contains(where: { $0.inUse || $0.manager.isLoading }) { return false }
+        if let until = vm.postStopSyncHoldUntil, until > Date() { return false }
+        if SessionActivityTracker.shared.busySessions.contains(sessionId) { return false }
         if isOnScreen(sessionId) { return false }   // main chat screen or the sub agent sheet
         if SessionActivityTracker.shared.activeSessions.contains(sessionId) { return false }
         // [T-ios-evict-cancels-subagents] A parent whose own loop has ENDED but
@@ -944,6 +955,18 @@ final class ViewModelCache {
     /// On a memory warning, drop every evictable cached VM (and its
     /// messages / agentHistory / parsed-markdown trees). Re-entering a
     /// session rebuilds its VM from SQLite.
+    var memoryCacheCount: Int { cache.count }
+
+    func trimForBudget() -> Int {
+        var released = 0
+        for id in Array(lruOrder) {
+            guard let vm = cache[id], isEvictable(id, vm), vm.browserTabPool.tabs.isEmpty else { continue }
+            evict(id, vm: vm, reason: "memory budget")
+            released += 1
+        }
+        return released
+    }
+
     private func evictOnMemoryWarning() {
         let victims = cache.filter { isEvictable($0.key, $0.value) }
         for (sessionId, vm) in victims {

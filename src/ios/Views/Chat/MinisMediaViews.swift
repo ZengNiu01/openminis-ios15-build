@@ -19,8 +19,17 @@ final class MinisMediaCache {
     /// Resolved host file URL cache keyed by minis:// URL string.
     private let resolvedURLCache = NSCache<NSString, NSURL>()
 
+    func trimBitmaps() {
+        imageCache.removeAllObjects()
+        thumbnailCache.removeAllObjects()
+        resolvedURLCache.removeAllObjects()
+    }
+
     private init() {
-        imageCache.countLimit = 50
+        imageCache.countLimit = 32
+        imageCache.totalCostLimit = 24 * 1024 * 1024
+        thumbnailCache.totalCostLimit = 8 * 1024 * 1024
+        resolvedURLCache.countLimit = 256
         thumbnailCache.countLimit = 30
     }
 
@@ -29,7 +38,7 @@ final class MinisMediaCache {
     }
 
     func setImage(_ image: UIImage, for key: String) {
-        imageCache.setObject(image, forKey: key as NSString)
+        MinisBitmapBudget.insert(image, key: key, into: imageCache)
     }
 
     func thumbnail(for key: String) -> UIImage? {
@@ -37,7 +46,7 @@ final class MinisMediaCache {
     }
 
     func setThumbnail(_ image: UIImage, for key: String) {
-        thumbnailCache.setObject(image, forKey: key as NSString)
+        MinisBitmapBudget.insert(image, key: key, into: thumbnailCache)
     }
 
     func resolvedURL(for key: String) -> URL? {
@@ -81,6 +90,7 @@ final class MinisMediaCache {
     func setFingerprint(_ value: String, for path: String) {
         fingerprintLock.lock()
         defer { fingerprintLock.unlock() }
+        if fingerprints.count >= 512 { fingerprints.removeAll(keepingCapacity: true) }
         fingerprints[path] = (value, CFAbsoluteTimeGetCurrent())
     }
 

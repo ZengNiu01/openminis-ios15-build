@@ -507,7 +507,7 @@ final class BrowserResourceMonitor {
 
     /// Resident footprint of *this* process (MB). `phys_footprint` is what
     /// jetsam actually judges us on. Excludes WebContent by construction.
-    private static func appMemoryMB() -> Int {
+    static func appMemoryMB() -> Int {
         var info = task_vm_info_data_t()
         var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
         let kr = withUnsafeMutablePointer(to: &info) {
@@ -521,7 +521,7 @@ final class BrowserResourceMonitor {
 
     /// Remaining allocation budget before *this* process is jetsammed (MB).
     /// Scoped to us; WebContent has its own independent budget we cannot read.
-    private static func appAvailableMemoryMB() -> Int {
+    static func appAvailableMemoryMB() -> Int {
         Int(os_proc_available_memory()) / (1024 * 1024)
     }
 
@@ -603,5 +603,123 @@ final class BrowserResourceMonitor {
             }
         }
         return total
+    }
+}
+
+
+// One process-wide sampler. No URLs, message bodies or strong object registry.
+@MainActor
+final class MinisMemoryWatch {
+    static let shared = MinisMemoryWatch()
+    private let chats = NSHashTable<AIChatViewModel>.weakObjects()
+    private let managers = NSHashTable<BrowserUseManager>.weakObjects()
+    private let views = NSHashTable<NSObject>.weakObjects()
+    private var history: [String] = []
+    private var peak = 0
+    private var trims = 0
+    private var lastTrim: TimeInterval = -1000
+    private var lastHeavy: TimeInterval = -1000
+    private var lastRunning = false
+    private var exitTask: Task<Void, Never>?
+    private var transitionTask: Task<Void, Never>?
+    private var subscriptions: [NSObjectProtocol] = []
+    private init() {
+        let nc = NotificationCenter.default
+        subscriptions.append(nc.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.check("系统内存警告", force: true) }
+        })
+        subscriptions.append(nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.check("回前台") }
+        })
+        Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                do { try await Task.sleep(nanoseconds: 60_000_000_000) } catch { return }
+                guard let self else { return }
+                self.check("定时")
+            }
+        }
+    }
+
+    func track(_ vm: AIChatViewModel) { chats.add(vm) }
+    func track(_ manager: BrowserUseManager, view: NSObject) {
+        managers.add(manager)
+        views.add(view)
+        mark("WK 创建")
+    }
+    func transition(idle: Bool) {
+        transitionTask?.cancel()
+        transitionTask = Task { @MainActor [weak self] in
+            do { try await Task.sleep(nanoseconds: idle ? 5_000_000_000 : 1_000_000_000) } catch { return }
+            self?.check(idle ? "转空闲" : "开始运行")
+        }
+    }
+    func browser(_ opened: Bool) {
+        exitTask?.cancel()
+        mark(opened ? "打开浏览器" : "退出浏览器")
+        guard !opened else { return }
+        exitTask = Task { @MainActor [weak self] in
+            do {
+                try await Task.sleep(nanoseconds: 10_000_000_000)
+                self?.check("退出+10秒")
+                try await Task.sleep(nanoseconds: 50_000_000_000)
+                self?.check("退出+60秒")
+            } catch { return }
+        }
+    }
+    private var running: Int {
+        max(SessionActivityTracker.shared.activeSessions.count, chats.allObjects.filter { $0.isProcessing }.count)
+    }
+    func mark(_ event: String) {
+        let value = BrowserResourceMonitor.appMemoryMB()
+        peak = max(value, peak)
+        let time = Date().formatted(date: .omitted, time: .standard)
+        let vms = chats.allObjects
+        let messages = vms.reduce(0) { $0 + $1.messages.count }
+        let tabs = vms.reduce(0) { $0 + $1.browserTabPool.tabs.count }
+        history.append("\(time) \(event) · \(value) MiB · 运行\(running) 模型\(vms.count) 消息\(messages) 标签\(tabs) 管理器\(managers.allObjects.count) WK\(views.allObjects.count)")
+        if history.count > 64 { history.removeFirst(history.count - 64) }
+    }
+    func check(_ event: String, force: Bool = false) {
+        mark(event)
+        let used = BrowserResourceMonitor.appMemoryMB()
+        let active = running > 0
+        let now = ProcessInfo.processInfo.systemUptime
+        let hard = used >= (active ? 800 : 300)
+        let low = (1..<128).contains(BrowserResourceMonitor.appAvailableMemoryMB())
+        let heavy = force || low || (hard && (now - lastHeavy >= 180 || (lastRunning && !active)))
+        guard force || low || used >= (active ? 640 : 260) else { return }
+        guard force || now - lastTrim >= 45 || (lastRunning && !active) || (heavy && now - lastHeavy >= 45) else { return }
+        lastTrim = now
+        lastRunning = active
+        trims += 1
+        let count = ViewModelCache.shared.trimForBudget()
+        var renderers = 0
+        if heavy {
+            lastHeavy = now
+            renderers = SelectableMarkdownView.dropAllRenderers()
+        }
+        MinisMediaCache.shared.trimBitmaps()
+        NativeMediaImageCache.shared.trimBitmaps()
+        ThumbnailCache.shared.trimBitmaps()
+        mark("回收缓存：会话\(count) 渲染器\(renderers)")
+        Task { @MainActor [weak self] in
+            do { try await Task.sleep(nanoseconds: 3_000_000_000) } catch { return }
+            self?.mark("复测（回收前 \(used) MiB）")
+        }
+    }
+    func report() -> String {
+        let used = BrowserResourceMonitor.appMemoryMB()
+        peak = max(peak, used)
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+        return """
+        Minis \(version) · 内存占用诊断
+        当前 \(used) MiB · 采样峰值 \(peak) MiB
+        可分配余量 \(BrowserResourceMonitor.appAvailableMemoryMB()) MiB · 回收 \(trims) 次
+        运行 \(running) · 缓存会话 \(ViewModelCache.shared.memoryCacheCount) · 存活模型 \(chats.allObjects.count)
+        浏览器管理器 \(managers.allObjects.count) · 标签 WK 视图 \(views.allObjects.count)
+        仅主进程，非整机或网页进程。-1 表示读取失败。每分钟检查，空闲 260 / 运行 640 MiB 起尝试回收；目标 300 / 800 MiB 以下。对象存活不等于泄漏。
+        最近采样（新到旧，本次运行）
+        \(history.reversed().joined(separator: "\n"))
+        """
     }
 }

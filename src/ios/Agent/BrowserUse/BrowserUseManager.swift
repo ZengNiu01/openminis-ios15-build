@@ -268,6 +268,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         webView.navigationDelegate = self
         webView.uiDelegate = self
         registerPrintHandler(on: webView)
+        MinisMemoryWatch.shared.track(self, view: webView)
         recordLifecycleEvent("webview-created", detail: "reason=initial store=\(webView.configuration.websiteDataStore.isPersistent ? "persistent" : "memory") js=\(webView.configuration.defaultWebpagePreferences.allowsContentJavaScript) scripts=\(webView.configuration.userContentController.userScripts.count)")
     }
 
@@ -296,6 +297,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         webView.navigationDelegate = self
         webView.uiDelegate = self
         registerPrintHandler(on: webView)
+        MinisMemoryWatch.shared.track(self, view: webView)
         recordLifecycleEvent("webview-created", detail: "reason=window-open-popup store=\(webView.configuration.websiteDataStore.isPersistent ? "persistent" : "memory") js=\(webView.configuration.defaultWebpagePreferences.allowsContentJavaScript) scripts=\(webView.configuration.userContentController.userScripts.count)")
     }
 
@@ -965,6 +967,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         }
 
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: Self.navigationTimeout)
+        guard !retired else { throw CancellationError() }
         guard navigationContinuation == nil else { return .error("Navigation already pending") }
         if recoveryExhausted {
             recoveryExhausted = false
@@ -2088,6 +2091,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
     /// identity guards in the navigation delegate.
     private func replaceWebView(profile: UserAgentProfile, customString: String?, url: URL?,
                                 autoLoad: Bool = true, reason: String = "replace") {
+        guard !retired else { return }
         // A pending backoff rebuild is about to be superseded by this one.
         recoveryTask?.cancel()
         recoveryTask = nil
@@ -2117,6 +2121,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
         webViewGeneration &+= 1
         isLoading = false
         loadRequestAt = nil
+        MinisMemoryWatch.shared.track(self, view: webView)
         recordLifecycleEvent("webview-created", detail: "reason=\(reason) store=\(newView.configuration.websiteDataStore.isPersistent ? "persistent" : "memory") js=\(newView.configuration.defaultWebpagePreferences.allowsContentJavaScript) scripts=\(newView.configuration.userContentController.userScripts.count)")
         if autoLoad, let url {
             beginNavigationDiagnostics(to: url, source: reason, preserveTerminationEpisode: reason == "webcontent-auto-recovery")
@@ -2216,6 +2221,26 @@ final class BrowserUseManager: NSObject, ObservableObject {
         webView.reload()
     }
 
+    private var retired = false
+    func retireFromPool() {
+        guard !retired else { return }
+        retired = true
+        recoveryExhausted = true
+        recoveryTask?.cancel()
+        recoveryTask = nil
+        navigationWaitID = UUID()
+        let waiting = navigationContinuation
+        navigationContinuation = nil
+        newWindowHandler = nil
+        closeHandler = nil
+        webView.navigationDelegate = nil
+        webView.uiDelegate = nil
+        webView.stopLoading()
+        lastScreenshot = nil
+        isLoading = false
+        waiting?.resume(throwing: CancellationError())
+    }
+
     func stopLoading() {
         webView.stopLoading()
         isLoading = false
@@ -2244,6 +2269,7 @@ final class BrowserUseManager: NSObject, ObservableObject {
     func retryFailedLoad() {
         let url = lastRequestedURL ?? webView.url ?? URL(string: currentURL)
         loadError = nil
+        let replaceDeadView = recoveryExhausted
         // An explicit retry is a new episode: give the page its automatic
         // recovery budget back. Without this, the counter stayed past its
         // limit and every manual retry was dead on arrival. It cannot loop on
@@ -2254,6 +2280,11 @@ final class BrowserUseManager: NSObject, ObservableObject {
         guard let url else {
             webView.reload()
             isLoading = true
+            return
+        }
+        if replaceDeadView {
+            replaceWebView(profile: currentProfile, customString: webView.customUserAgent,
+                           url: url, autoLoad: true, reason: "manual-retry")
             return
         }
         beginNavigationDiagnostics(to: url, source: "retry")
@@ -2811,7 +2842,7 @@ extension BrowserUseManager: WKNavigationDelegate {
             guard webView === self.webView else { return }
             // Past the budget every further death is the expected outcome, not
             // news. Rebuilding on it is what produced 520 attempts.
-            guard !self.recoveryExhausted else { return }
+            guard !self.retired, !self.recoveryExhausted else { return }
             let now = Date()
             let previousAt = self.lastTerminationAt
             let interval = previousAt.map { now.timeIntervalSince($0) }
@@ -2861,8 +2892,9 @@ extension BrowserUseManager: WKNavigationDelegate {
             let attempt = self.terminationRecoveryAttempts
             let target = self.recoveryURL
             BrowserResourceMonitor.shared.webContentProcessDidTerminate(tabId: self.tabIdProvider?(), url: target?.absoluteString)
-            // Use the same bounded recovery budget on all supported installations.
-            if let target, attempt <= Self.maxAutoRecoveries {
+            MinisMemoryWatch.shared.mark("WK 终止")
+            let failedEarly = !self.sawProvisionalStart && !self.sawCommit && now.timeIntervalSince(self.webViewCreatedAt) < 1
+            if let target, !BrowserSafariFallback.shared.isActive, !failedEarly, attempt <= Self.maxAutoRecoveries {
                 self.lastRequestedURL = target
                 self.currentURL = target.absoluteString
                 self.loadError = nil
@@ -2884,9 +2916,11 @@ extension BrowserUseManager: WKNavigationDelegate {
                 }
                 return
             }
-            // Give up for good on this WebView. The replacement below is only
-            // to clear the dead view and paint the error card — the guard at
-            // the top of this method stops its terminations from rebuilding.
+            // The error overlay is native; never create another process to show it.
+            self.recoveryTask?.cancel()
+            self.recoveryTask = nil
+            self.isLoading = false
+            self.lastScreenshot = nil
             self.recoveryExhausted = true
             let message = target == nil
                 ? "没有可恢复的网址，请在地址栏输入新网址。"
@@ -2894,8 +2928,7 @@ extension BrowserUseManager: WKNavigationDelegate {
             let error = NSError(domain: "BrowserUse", code: -3001, userInfo: [NSLocalizedDescriptionKey: "网页内容进程已终止；第\(attempt)次退出。\(message)"])
             self.lastRequestedURL = target
             self.currentURL = target?.absoluteString ?? ""
-            self.replaceWebView(profile: self.currentProfile, customString: webView.customUserAgent,
-                                url: target, autoLoad: false, reason: "error-card-replacement")
+            self.recordLifecycleEvent("recovery-stopped", detail: failedEarly ? "before-start" : "budget-or-fallback")
             let snapshot = BrowserResourceMonitor.shared.snapshot()
             // iOS version goes in the record because the same package behaves
             // differently across versions (15 vs 16 was the difference between

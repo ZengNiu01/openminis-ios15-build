@@ -16,10 +16,11 @@ struct BrowserSheetView: View {
     @State private var safariRequest: SafariBrowserView.Request?
     @State private var safariAddresses: [ObjectIdentifier: URL] = [:]
     @State private var historySelection: String?
+    @State private var standaloneAddress = ""
     @State private var invalidSafariAddress = false
 
     private var fallbackAddress: String {
-        guard let manager else { return "" }
+        guard let manager else { return standaloneAddress }
         return safariAddresses[ObjectIdentifier(manager)]?.absoluteString ?? manager.recoveryURL?.absoluteString ?? ""
     }
 
@@ -38,6 +39,7 @@ struct BrowserSheetView: View {
         addressFocused = false
         addressText = request.url.absoluteString
         if let manager { safariAddresses[ObjectIdentifier(manager)] = request.url }
+        if manager == nil { standaloneAddress = addressText }
         safariRequest = request
     }
 
@@ -96,7 +98,9 @@ struct BrowserSheetView: View {
 
                 // Live webview + agent overlay
                 ZStack {
-                    if let manager {
+                    if safariFallback.isActive && manager == nil {
+                        fallbackPanel
+                    } else if let manager {
                         if safariFallback.isActive {
                             fallbackPanel
                         } else {
@@ -248,12 +252,14 @@ struct BrowserSheetView: View {
             .fullScreenCover(item: $safariRequest) { request in
                 SafariBrowserView(request: request)
                     .ignoresSafeArea()
+                    .onAppear { MinisMemoryWatch.shared.mark("Safari 显示") }
+                    .onDisappear { MinisMemoryWatch.shared.mark("Safari 退出") }
             }
             .sheet(isPresented: $showHistory, onDismiss: {
                 // Do not present another controller until history has dismissed.
                 guard let text = historySelection else { return }
                 historySelection = nil
-                if pool.tabs.isEmpty { pool.ensureTabForUI() }
+                if !safariFallback.isActive && pool.tabs.isEmpty { pool.ensureTabForUI() }
                 submitAddress(text)
             }) {
                 BrowserHistoryView(historyStore: BrowserHistoryStore.shared) { url in
@@ -278,8 +284,8 @@ struct BrowserSheetView: View {
                 }
             }
             .onAppear {
-                // Ensure at least one tab exists when opened manually
-                if pool.tabs.isEmpty {
+                MinisMemoryWatch.shared.browser(true)
+                if !safariFallback.isActive && pool.tabs.isEmpty {
                     pool.ensureTabForUI()
                 }
                 if !addressFocused {
@@ -289,6 +295,7 @@ struct BrowserSheetView: View {
             }
             .onDisappear {
                 guard safariRequest == nil else { return }
+                MinisMemoryWatch.shared.browser(false)
                 // The sheet stretched each tab's offscreen WKWebView to the
                 // sheet width (~620pt), reflowing the page's CSS viewport away
                 // from the configured size. Restore every tab's frame + force
@@ -316,6 +323,7 @@ struct BrowserSheetView: View {
             .task { safariFallback.probeIfNeeded() }
             .onChange(of: safariFallback.isActive) { active in
                 if active { isFullscreen = false }
+                else if pool.tabs.isEmpty { pool.ensureTabForUI() }
                 if !addressFocused {
                     addressText = active ? fallbackAddress : (manager?.currentURL ?? "")
                 }

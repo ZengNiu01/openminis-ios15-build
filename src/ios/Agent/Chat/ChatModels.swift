@@ -804,7 +804,14 @@ enum KernelStatus: Equatable {
 }
 
 /// A tool snapshot item for UI display in the snapshot bar.
+struct DeferredToolRow: Hashable {
+    let session: String
+    let row: String
+    let tool: String
+}
+
 struct ToolSnapshotItem: Identifiable {
+    var deferredRow: DeferredToolRow? = nil
     let id: String          // toolUseId
     let toolName: String
     let snapshot: ToolSnapshot

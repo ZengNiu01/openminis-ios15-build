@@ -20,13 +20,7 @@ extension AIChatViewModel {
     /// typical ±30pt error that is ~90pt, roughly four lines jumping under the
     /// finger.
     ///
-    /// 80 ≈ 27 screenfuls of scroll-back before a reader can reach un-pre-rendered
-    /// history, while still costing ~3.4× less than the old render-everything
-    /// behaviour on the 547-message session from #278. Past the tail the
-    /// exposure is bounded anyway: it is FIRST-PASS only, because
-    /// [T-ios-scroll-decel-height-drift] memoises each block's real height by
-    /// content key and re-seeds precalc from it on every later re-entry.
-    ///
+    /// Keep a small tail warm; also bound total blocks and UTF-8 input below.
     /// Deliberately NOT solved by prewarming ahead of the scroll: UIKit's own
     /// cell prefetch is disabled here on purpose (`isPrefetchingEnabled = false`,
     /// CollectionViewMessageListV3) because pre-sizing off-screen cells cost
@@ -34,10 +28,7 @@ extension AIChatViewModel {
     /// a big cell scrolls in. Re-adding that work under another name would trade
     /// this jitter for the stutter that was already removed.
     ///
-    /// A session with this many assistant messages or fewer behaves EXACTLY as
-    /// before — the tail is the whole list, so the loop body is unchanged. Only
-    /// genuinely long sessions take the new path.
-    static let coldLoadPrecacheTailMessages = 80
+    static let coldLoadPrecacheTailMessages = 24
 
     /// T-baseline-hash-drift: shared hasher used by reloadMessagesFromDB's
     /// reorder detector AND by send/drain paths that refresh the baseline
@@ -791,26 +782,21 @@ extension AIChatViewModel {
         // string is what lets a recycled cell present a correct first frame
         // (T-ios-reuse-cachewipe / bea0ecfcf), so the visible region keeps it.
         //
-        // The tail size is a two-sided trade — a block outside it lays out from
-        // the coarse estimate and visibly settles when first measured. See
-        // `coldLoadPrecacheTailMessages` for why 80 and why prewarming further
-        // ahead is the wrong lever here.
-        //
-        // Sessions at or below the threshold take the identical code path as
-        // before — same blocks, same order, same work — so short and medium
-        // sessions cannot regress.
+        // Keep the complete transcript for search, jumps, sync and model replay.
+        // Budget ONLY disposable layout. Newest blocks win even in a single long reply.
         let precacheTail = Self.coldLoadPrecacheTailMessages
-        let assistantMessages = loadedUIMessages.filter { $0.role == .assistant }
-        let precacheTargets = assistantMessages.count > precacheTail
-            ? Array(assistantMessages.suffix(precacheTail))
-            : assistantMessages
-        for msg in precacheTargets {
-            for block in msg.blocks where block.kind == .text && !block.content.isEmpty {
+        var remaining = 192 * 1024
+        var warmed = 0
+        let precacheTargets = loadedUIMessages.reversed().lazy.filter { $0.role == .assistant }.prefix(precacheTail)
+        warmTail: for msg in precacheTargets {
+            for block in msg.blocks.reversed() where block.kind == .text && !block.content.isEmpty {
+                if warmed >= 40 || remaining == 0 { break warmTail }
+                let size = block.content.utf8.count
+                guard size <= remaining else { continue }
+                remaining -= size
+                warmed += 1
                 cacheAttributedString(for: block)
             }
-        }
-        if assistantMessages.count > precacheTail {
-            logger.info("[SessionLoad] Phase 2b tail-limited: pre-cached \(precacheTargets.count)/\(assistantMessages.count) assistant messages (older ones render lazily on scroll)")
         }
 
         let phase2bElapsed = (CFAbsoluteTimeGetCurrent() - buildStart) * 1000 - phase2aElapsed - phase25Elapsed - phase2sigElapsed
@@ -859,9 +845,18 @@ extension AIChatViewModel {
                     } else {
                         finalSnap = snap
                     }
-                    loadedSnapshots.append(ToolSnapshotItem(
-                        id: tr.toolUseId, toolName: toolName, snapshot: finalSnap, mediaResolver: resolver
-                    ))
+                    var entry = ToolSnapshotItem(id: tr.toolUseId, toolName: toolName,
+                                                 snapshot: finalSnap, mediaResolver: resolver)
+                    // Only defer exact DB snapshots, not synthesized legacy previews.
+                    if case .text = finalSnap.type, let text = finalSnap.text,
+                       text.utf8.count > 32 * 1024, finalSnap == snap {
+                        let tail = String(decoding: text.utf8.suffix(2048), as: UTF8.self)
+                        entry = ToolSnapshotItem(id: tr.toolUseId, toolName: toolName,
+                            snapshot: ToolSnapshot(type: .text, text: tail, mediaRef: snap.mediaRef,
+                                                   duration: snap.duration), mediaResolver: resolver)
+                        entry.deferredRow = DeferredToolRow(session: raw.sessionId, row: raw.id, tool: tr.toolUseId)
+                    }
+                    loadedSnapshots.append(entry)
                 }
             }
         }

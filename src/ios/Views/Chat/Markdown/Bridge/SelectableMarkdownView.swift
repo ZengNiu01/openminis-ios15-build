@@ -164,7 +164,7 @@ struct SelectableMarkdownView: UIViewRepresentable {
     /// Renderers kept resident. Sized for "a long conversation the user is
     /// actively scrolling" — well past a screenful so scrolling back never
     /// re-parses, but far below the unbounded growth this replaces.
-    @MainActor private static let rendererCacheCap = 80
+    @MainActor private static let rendererCacheCap = 40
 
     /// [T-scroll-first-build-once] The renderer a coordinator for `messageId`
     /// adopts in `makeCoordinator`, created and cached here if there is none

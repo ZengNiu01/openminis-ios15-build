@@ -48,12 +48,14 @@ final class NativeMediaImageCache {
     private var sizes: [String: CGSize]
     private let sizesLock = NSLock()
     private init() {
-        cache.countLimit = 50
+        cache.countLimit = 32
+        cache.totalCostLimit = 32 * 1024 * 1024
         // Hydrate from UserDefaults. Stored as ["src": "wxh"] (string-encoded
         // so the dictionary serialises cleanly through plist encoding).
         var loaded: [String: CGSize] = [:]
         if let raw = UserDefaults.standard.dictionary(forKey: Self.defaultsKey) as? [String: String] {
-            for (k, v) in raw {
+            for (k, v) in raw where k.utf8.count <= 2048 {
+                if loaded.count >= 1024 { break }
                 let parts = v.split(separator: "x")
                 if parts.count == 2,
                    let w = Double(parts[0]),
@@ -65,8 +67,9 @@ final class NativeMediaImageCache {
         self.sizes = loaded
     }
 
+    func trimBitmaps() { cache.removeAllObjects() }
     func image(for key: String) -> UIImage? { cache.object(forKey: key as NSString) }
-    func set(_ image: UIImage, for key: String) { cache.setObject(image, forKey: key as NSString) }
+    func set(_ image: UIImage, for key: String) { MinisBitmapBudget.insert(image, key: key, into: cache) }
 
     // MARK: - [T-ios-failed-image-refetch-storm] Negative (failure) cache
     //
@@ -98,7 +101,10 @@ final class NativeMediaImageCache {
 
     /// Record that `src` failed to produce an image (negative-cache it).
     func recordFailure(_ src: String) {
-        failedLock.lock(); failedSources[src] = CFAbsoluteTimeGetCurrent(); failedLock.unlock()
+        failedLock.lock(); defer { failedLock.unlock() }
+        guard src.utf8.count <= 2048 else { return }
+        if failedSources.count >= 512, let key = failedSources.keys.first { failedSources.removeValue(forKey: key) }
+        failedSources[src] = CFAbsoluteTimeGetCurrent()
     }
 
     /// Clear a source's failure record (call on a successful load so a URL that
@@ -121,6 +127,8 @@ final class NativeMediaImageCache {
             sizesLock.unlock()
             return
         }
+        guard src.utf8.count <= 2048 else { sizesLock.unlock(); return }
+        if sizes.count >= 1024, sizes[src] == nil, let key = sizes.keys.first { sizes.removeValue(forKey: key) }
         sizes[src] = size
         let snapshot = sizes
         sizesLock.unlock()

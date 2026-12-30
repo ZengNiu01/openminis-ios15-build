@@ -12,9 +12,11 @@ final class ThumbnailCache {
     private var inFlight = Set<String>()
     private let lock = NSLock()
 
+    func trimBitmaps() { cache.removeAllObjects() }
+
     private init() {
         cache.countLimit = 100
-        cache.totalCostLimit = 50 * 1024 * 1024 // ~50MB
+        cache.totalCostLimit = 12 * 1024 * 1024 // decoded thumbnails
 
         // Auto-clear on memory warning
         NotificationCenter.default.addObserver(
@@ -163,5 +165,15 @@ final class ThumbnailCache {
         }
 
         return UIImage(cgImage: cgImage)
+    }
+}
+
+// UIImage point dimensions and compressed file length both undercount decoded RAM.
+enum MinisBitmapBudget {
+    static func insert(_ image: UIImage, key: String, into cache: NSCache<NSString, UIImage>) {
+        guard image.images == nil, let cg = image.cgImage else { return }
+        let (bytes, overflow) = cg.bytesPerRow.multipliedReportingOverflow(by: cg.height)
+        guard !overflow, bytes > 0, bytes <= cache.totalCostLimit else { return }
+        cache.setObject(image, forKey: key as NSString, cost: bytes)
     }
 }

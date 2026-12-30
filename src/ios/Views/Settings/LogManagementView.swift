@@ -163,6 +163,11 @@ struct LogManagementView: View {
 
             Section("诊断与自检") {
                 NavigationLink {
+                    MinisMemoryDiagnosticsView()
+                } label: {
+                    Label("内存占用诊断", systemImage: "memorychip")
+                }
+                NavigationLink {
                     BrowserDiagnosticsView()
                 } label: {
                     Label("内置浏览器诊断", systemImage: "safari")
@@ -330,4 +335,36 @@ private struct LogShareSheet: UIViewControllerRepresentable {
         return UIActivityViewController(activityItems: safe, applicationActivities: nil)
     }
     func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
+}
+
+
+@MainActor
+private struct MinisMemoryDiagnosticsView: View {
+    @State private var report = ""
+    @State private var copied = false
+    private var watch: MinisMemoryWatch { .shared }
+    var body: some View {
+        List {
+            Section {
+                Button("重新采样") { watch.mark("手动采样"); refresh() }
+                Button("回收闲置缓存") { watch.check("手动", force: true); refresh() }
+                Button(copied ? "已复制" : "复制诊断报告") {
+                    UIPasteboard.general.string = report
+                    copied = true
+                }
+            } footer: {
+                Text("不删除聊天和附件，不停止正在运行的会话。回收后约 3 秒复测，实际占用可能延迟下降。")
+            }
+            Text(report).font(.system(.footnote, design: .monospaced)).textSelection(.enabled)
+        }
+        .navigationTitle("内存占用诊断")
+        .task {
+            watch.mark("打开诊断")
+            while !Task.isCancelled {
+                refresh()
+                do { try await Task.sleep(nanoseconds: 4_000_000_000) } catch { return }
+            }
+        }
+    }
+    private func refresh() { report = watch.report(); copied = false }
 }

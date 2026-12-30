@@ -266,6 +266,7 @@ extension CollectionViewMessageListV3.Coordinator {
             }
         }
         func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+            scheduleViewportTrim()
             isAnimatingScrollToBottom = false
             // Final clamp: ensure offset doesn't exceed actual content bounds
             // after the animation completes (contentSize may have changed mid-flight).
@@ -277,6 +278,7 @@ extension CollectionViewMessageListV3.Coordinator {
         }
 
         func scrollViewDidScrollToTop(_ scrollView: UIScrollView) {
+            scheduleViewportTrim()
             scrollMode = .userBrowsing
         }
 
@@ -292,7 +294,45 @@ extension CollectionViewMessageListV3.Coordinator {
             for sub in view.subviews { forEachMarkdownTextView(in: sub, body) }
         }
 
+        // Delay until scrolling has settled. Read the current snapshot, never a captured index.
+        private func scheduleViewportTrim() {
+            viewportTrimTask?.cancel()
+            viewportTrimTask = Task { @MainActor [weak self] in
+                do { try await Task.sleep(nanoseconds: 750_000_000) } catch { return }
+                guard let self, let vm = self.vm, !vm.isLoadingSession, !vm.isCompacting,
+                      let cv = self.viewController?.collectionView, cv.window != nil,
+                      !cv.isDragging, !cv.isDecelerating, !cv.isTracking,
+                      !self.isAnimatingScrollToBottom, !self.isFlushing,
+                      !cv.hasUncommittedUpdates, cv.numberOfSections == 1,
+                      cv.numberOfItems(inSection: 0) == self.previousSnapshotIds.count else { return }
+                let rows = cv.indexPathsForVisibleItems.map { $0.item }
+                guard let first = rows.min(), let last = rows.max(),
+                      first >= 0, last < self.previousSnapshotIds.count else { return }
+                let list = self.snapshotMessages
+                let low = max(0, first - 24)
+                let high = min(self.previousSnapshotIds.count, last + 25)
+                var keep = Set(self.previousSnapshotIds[low..<high].compactMap { Self.messageId(of: $0) })
+                guard !keep.isEmpty else { return }
+                keep.formUnion(Self.liveAssistantMessageIds(messages: list, isProcessing: vm.isProcessing))
+                keep.formUnion(list.suffix(4).map { $0.id })
+                // Leave geometry and content intact. Limit published changes per settling event.
+                var released = 0
+                for msg in list where msg.role == .assistant && !keep.contains(msg.id) {
+                    for block in msg.blocks where block.kind == .text {
+                        guard block.cachedAttributedString != nil || block.cachedMarkdown != nil else { continue }
+                        if block.cachedAttributedString != nil { block.cachedAttributedString = nil }
+                        if block.cachedMarkdown != nil { block.cachedMarkdown = nil }
+                        SelectableMarkdownView.dropRenderer(for: msg.id)
+                        SelectableMarkdownView.dropRenderer(for: block.id)
+                        released += 1
+                        if released == 16 { return }
+                    }
+                }
+            }
+        }
+
         private func settleAfterInteraction(_ scrollView: UIScrollView) {
+            scheduleViewportTrim()
             // Re-acquire auto-scroll only when the user settled essentially at
             // the bottom (tight threshold), not merely "near" it. This stops
             // small trackpad scrolls on iPad from snapping back to the bottom

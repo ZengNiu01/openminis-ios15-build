@@ -622,7 +622,9 @@ final class BrowserTabPool: ObservableObject {
         }
         // Don't save URL on explicit close — user intentionally closed it
         savedURLs.removeValue(forKey: id)
-        tabs.remove(at: idx)
+        let removedTab = tabs.remove(at: idx)
+        removedTab.graceExpiryTask?.cancel()
+        removedTab.manager.retireFromPool()
         tabOwner.removeValue(forKey: id)
         for (o, t) in lastTabByOwner where t == id { lastTabByOwner.removeValue(forKey: o) }
         logger.info("Closed tab \(id), remaining: \(self.tabs.count)")
@@ -1331,7 +1333,10 @@ final class BrowserTabPool: ObservableObject {
         // slot in the registry, which counts live tabs directly (no separate
         // release call). Stash the last-known URL for the model.
         let deadURL = tabs.first(where: { $0.id == oldId })?.manager.currentURL ?? ""
+        let removedTab = tabs.first { $0.id == oldId }
         tabs.removeAll { $0.id == oldId }
+        removedTab?.graceExpiryTask?.cancel()
+        removedTab?.manager.retireFromPool()
         if selectedTabId == oldId { selectedTabId = tabs.first?.id ?? 0 }
 
         // Open a fresh tab (its own WebContent process). newTab selects it.
@@ -1417,6 +1422,7 @@ final class BrowserTabPool: ObservableObject {
     /// Saves their URLs so they can be restored on next use.
     private func evictIdleTabs() {
         let now = Date()
+        var removedTabs: [Tab] = []
         var evicted = 0
         tabs.removeAll { tab in
             guard !tab.inUse else { return false }
@@ -1428,10 +1434,15 @@ final class BrowserTabPool: ObservableObject {
                     savedURLs[tab.id] = url
                 }
                 logger.info("Evicting idle tab \(tab.id) (idle \(String(format: "%.0f", idle))s, url=\(url.prefix(60)))")
+                removedTabs.append(tab)
                 evicted += 1
                 return true
             }
             return false
+        }
+        for retired in removedTabs {
+            retired.graceExpiryTask?.cancel()
+            retired.manager.retireFromPool()
         }
         if evicted > 0 {
             // Fix selected tab if it was evicted
@@ -1456,7 +1467,9 @@ final class BrowserTabPool: ObservableObject {
         if !url.isEmpty {
             savedURLs[id] = url
         }
-        tabs.remove(at: idx)
+        let removedTab = tabs.remove(at: idx)
+        removedTab.graceExpiryTask?.cancel()
+        removedTab.manager.retireFromPool()
         if selectedTabId == id {
             selectedTabId = tabs.first?.id ?? 0
         }
@@ -1478,8 +1491,9 @@ final class BrowserTabPool: ObservableObject {
         if !url.isEmpty {
             savedURLs[id] = url
         }
-        tab.manager.stopLoading()
-        tabs.remove(at: idx)
+        let removedTab = tabs.remove(at: idx)
+        removedTab.graceExpiryTask?.cancel()
+        removedTab.manager.retireFromPool()
         preemptedTabIds.insert(id)
         if selectedTabId == id {
             selectedTabId = tabs.first?.id ?? 0
@@ -1491,6 +1505,7 @@ final class BrowserTabPool: ObservableObject {
     /// Evict all non-inUse tabs in response to a memory warning. Returns
     /// the number evicted so the registry can log a single summary line.
     func evictAllIdleForMemoryWarning() -> Int {
+        var removedTabs: [Tab] = []
         var evicted = 0
         tabs.removeAll { tab in
             guard !tab.inUse else { return false }
@@ -1498,8 +1513,13 @@ final class BrowserTabPool: ObservableObject {
             if !url.isEmpty {
                 savedURLs[tab.id] = url
             }
+            removedTabs.append(tab)
             evicted += 1
             return true
+        }
+        for retired in removedTabs {
+            retired.graceExpiryTask?.cancel()
+            retired.manager.retireFromPool()
         }
         if evicted > 0 {
             if !tabs.contains(where: { $0.id == selectedTabId }) {

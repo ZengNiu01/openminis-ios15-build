@@ -358,6 +358,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     static let bgHintBrowserThreshold: TimeInterval = 5 * 60
 
     init() {
+        defer { MinisMemoryWatch.shared.track(self) }
         logger.info("🔄SESSION [vm=\(self.vmInstanceId)] init — new AIChatViewModel created")
 
         fontChangeObserver = NotificationCenter.default.addObserver(

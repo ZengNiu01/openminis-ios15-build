@@ -1461,7 +1461,13 @@ struct ToolLiveSheet: View {
             HelperDetailCard(block: block)
         } else if let snap = currentSnapshot {
             // Completed with a persisted snapshot — render it
-            snapshotContent(snap)
+            if let key = snap.deferredRow {
+                DeferredSnapshotDetail(key: key, preview: snap) { full in
+                    snapshotContent(full)
+                }.id(key)
+            } else {
+                snapshotContent(snap)
+            }
         } else {
             // Fallback to block content
             switch block.kind {
@@ -3592,4 +3598,44 @@ struct ChildToolTarget: Identifiable {
     let sessionId: String
     let block: AssistantBlock
     var id: String { block.toolUseId ?? block.id.uuidString }
+}
+
+
+// Only this detail view owns the fetched snapshot. Never publish it back to the VM.
+private struct DeferredSnapshotDetail<Content: View>: View {
+    let key: DeferredToolRow
+    let preview: ToolSnapshotItem
+    let content: (ToolSnapshotItem) -> Content
+    @State private var resolved: ToolSnapshotItem?
+    @State private var failed = false
+    @State private var attempt = 0
+
+    var body: some View {
+        Group {
+            if let resolved { content(resolved) }
+            else if failed {
+                VStack {
+                    Text("暂时无法读取完整快照，下面仅为末尾预览。")
+                    Text(preview.snapshot.text ?? "").font(.caption).lineLimit(12)
+                    Button("重新读取") { failed = false; attempt += 1 }
+                }
+            } else { ProgressView("读取工具快照…") }
+        }
+        .task(id: attempt) {
+            guard resolved == nil, !Task.isCancelled else { return }
+            let raw = await ChatStore.shared.loadSingleMessage(id: key.row)
+            guard !Task.isCancelled else { return }
+            if let raw, raw.id == key.row, raw.sessionId == key.session {
+                for part in raw.parts {
+                    guard case .toolResult(let result) = part, result.toolUseId == key.tool,
+                          let snap = result.snapshot, case .text = snap.type, snap.text != nil else { continue }
+                    resolved = ToolSnapshotItem(id: preview.id, toolName: preview.toolName,
+                                                snapshot: snap, mediaResolver: preview.mediaResolver)
+                    return
+                }
+            }
+            failed = true
+        }
+        .onDisappear { resolved = nil }
+    }
 }
