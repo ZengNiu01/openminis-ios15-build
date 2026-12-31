@@ -238,6 +238,27 @@ final class SidebarActivityState: ObservableObject {
     static let shared = SidebarActivityState()
     @Published private(set) var snapshot: SidebarActivitySnapshot
     private var subscriptions = Set<AnyCancellable>()
+
+    // Rows use true live activity, never the retiring shortcuts. Subscribe to
+    // the four membership sets once, without invalidating the whole list.
+    private static let membership = Publishers.CombineLatest4(
+        SessionActivityTracker.shared.$activeSessions,
+        SessionActivityTracker.shared.$delegatingSessions,
+        SessionConcurrencyManager.shared.$suspendedSessions,
+        SessionActivityTracker.shared.$draftAliases
+    ).share()
+
+    static func liveWork(_ sid: String) -> SidebarWork {
+        let tracker = SessionActivityTracker.shared
+        return SidebarWork.resolve(sid, active: tracker.activeSessions, parents: tracker.delegatingSessions,
+            waiting: SessionConcurrencyManager.shared.suspendedSessions, aliases: tracker.draftAliases)
+    }
+
+    static func workChanges(_ sid: String) -> AnyPublisher<SidebarWork, Never> {
+        membership.map { sets in
+            SidebarWork.resolve(sid, active: sets.0, parents: sets.1, waiting: sets.2, aliases: sets.3)
+        }.prepend(liveWork(sid)).removeDuplicates().eraseToAnyPublisher()
+    }
     private var queued = false
     private var retiring: [String: UUID] = [:]
     private(set) var runningOrder: [String] = []

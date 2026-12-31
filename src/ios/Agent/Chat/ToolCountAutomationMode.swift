@@ -35,18 +35,30 @@ enum ToolCountAutomationMode: String, CaseIterable {
         NotificationCenter.default.post(name: settingsChanged, object: scope)
     }
 
-    /// [T-compact-seamless-fallback] 无感压缩失败后，本会话改用默认（阻塞）压缩。
-    /// 只有无感真正失败才置位；用户重新开启无感或重选自动模式时清除。
+    /// 旧版本对所有错误写同一个布尔值，无法仅据此判定为不可恢复。
     static func seamlessFallbackKey(scope: String) -> String {
         "toolAutomation.seamlessFallback.\(scope)"
     }
 
+    // A fresh, non-transient failure uses its own key. Legacy booleans are
+    // not an opt-out. Only consume one on an actual enabled session path,
+    // never on opening settings or while background summaries are disabled.
     static func seamlessFallback(scope: String) -> Bool {
-        UserDefaults.standard.bool(forKey: seamlessFallbackKey(scope: scope))
+        UserDefaults.standard.bool(forKey: seamlessFallbackKey(scope: scope) + ".confirmed")
+    }
+
+    static func takeLegacyFallback(scope: String, enabled: Bool) -> Bool {
+        guard enabled, !seamlessFallback(scope: scope) else { return false }
+        let key = seamlessFallbackKey(scope: scope)
+        guard UserDefaults.standard.bool(forKey: key) else { return false }
+        UserDefaults.standard.removeObject(forKey: key)
+        return true
     }
 
     static func setSeamlessFallback(_ value: Bool, scope: String) {
-        UserDefaults.standard.set(value, forKey: seamlessFallbackKey(scope: scope))
+        let key = seamlessFallbackKey(scope: scope)
+        UserDefaults.standard.removeObject(forKey: key)
+        UserDefaults.standard.set(value, forKey: key + ".confirmed")
     }
 
     /// 项目的自定义轮数；未设置过时用默认 65。

@@ -191,6 +191,33 @@ do {
     checkEq("still settled", m.position, .fullScreen)
 }
 
+// A child may disappear before or after the next-main-turn exit begins.
+for covered in [false, true] {
+    var m = motion("A")
+    if covered { m.resumeSurface(for: "A", dockEnabled: false) }
+    let ticket = ChatStowMotion.Exit(route: "A")
+    m.beginExit(ticket)
+    if covered { m.resumeSurface(for: "A", dockEnabled: false) }
+    check("back retains its ticket, child=\(covered)", m.exit == ticket && m.reveal(for: "A") == 1)
+    m.finishExit(ticket)
+    check("back lands once, child=\(covered)", m.exit == nil && m.routeID == nil)
+}
+do {
+    var m = motion()
+    m.changeDrag(for: "S", x: 88, y: 1, width: W)
+    m.resumeSurface(for: "S", dockEnabled: true)
+    check("covered partial swipe cancels", m.drag == nil && m.revealFraction == 0)
+    checkEq("old release cannot exit", m.endDrag(for: "S", x: 200, y: 0, predictedX: 390, width: W), .none)
+    m.toggle(for: "S")
+    m.resumeSurface(for: "S", dockEnabled: true)
+    check("settled dock survives cover", m.isDocked && m.revealFraction == dock)
+    m.resumeSurface(for: "S", dockEnabled: false)
+    check("disabled dock leaves a live route without a strip", m.routeID == "S" && !m.isDocked && m.revealFraction == 0)
+    m.beginExit(ChatStowMotion.Exit(route: "S"))
+    m.resumeSurface(for: "B", dockEnabled: false)
+    check("new route never inherits an exit", m.exit == nil && m.routeID == "B")
+}
+
 // A notification can reselect the chat while its old exit is in flight.
 for docked in [false, true] {
     var m = ChatStowMotion()

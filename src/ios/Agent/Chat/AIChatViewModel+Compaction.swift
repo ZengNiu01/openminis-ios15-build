@@ -1,4 +1,48 @@
 import Foundation
+import Combine
+
+// Never log the provider body, reflection or NSError.userInfo: the same
+// upstream HTML (or an echoed prompt) may occur in all three representations.
+struct CompactFailure {
+    let reason: String
+    let temporary: Bool
+    let cancelled: Bool
+
+    init(_ error: Error) {
+        let ns = error as NSError
+        let isURL = ns.domain == NSURLErrorDomain
+        var aborted = error is CancellationError || (isURL && ns.code == NSURLErrorCancelled)
+        var recoverable = isURL
+        var message = isURL ? "网络暂不可用" : "摘要生成失败"
+        if let llm = error as? LLMError {
+            switch llm {
+            case .transientError(_, let status):
+                recoverable = true
+                if let status {
+                    let title = status == 502 ? "Bad Gateway" : HTTPURLResponse.localizedString(forStatusCode: status)
+                    message = "HTTP \(status) · \(title)（摘要服务暂不可用）"
+                } else { message = "摘要服务暂不可用或响应超时" }
+            case .networkError(let underlying):
+                let url = underlying as NSError
+                aborted = url.domain == NSURLErrorDomain && url.code == NSURLErrorCancelled
+                recoverable = true
+                message = "网络连接失败（\(url.code)）"
+            case .cancelled: aborted = true
+            case .invalidAPIKey: message = "摘要模型认证失败"
+            case .rateLimited: message = "摘要请求受到限流"
+            case .providerError: message = "服务拒绝摘要请求"
+            case .decodingError: message = "摘要响应解析失败"
+            case .unknown: break
+            }
+        } else if ns.domain == "Compact" {
+            message = ns.code == -1 ? "没有可用的摘要模型" : "未能生成有效摘要"
+        }
+        cancelled = aborted
+        temporary = recoverable && !aborted
+        let domain = error is LLMError ? "LLMError" : (isURL ? NSURLErrorDomain : "Compact")
+        reason = "\(message) [\(domain) \(ns.code)]"
+    }
+}
 
 private let logger = AppLogger(category: "AIChatVM")
 
@@ -778,6 +822,7 @@ extension AIChatViewModel {
         // [T-compact-seamless-manual] 无感开关开着时，手动压缩也走无感：
         // 摘要照样后台生成，横幅照常显示进度，不再把会话卡成「压缩中」。
         // 无感失败过的会话（fallback）与没有批次边界时退回默认阻塞压缩。
+        recoverLegacySeamlessFallback()
         if let batch,
            ToolCountAutomationMode.seamless(scope: projectSettingsScope),
            !ToolCountAutomationMode.seamlessFallback(scope: automationScope) {
@@ -1119,6 +1164,7 @@ extension AIChatViewModel {
         defer { compactEntryLocked = false }
         let originalSessionID = self.sessionId
         lastCompactAttemptWasCancelled = false
+        lastCompactAttemptWasTransient = false
         lastCompactAttemptWasNoOp = false
         compactProgressCommitted = false
         // [T-compact-serialize] 进程级串行：等别的会话压缩结束再开始。
@@ -1148,7 +1194,10 @@ extension AIChatViewModel {
         Self.compactFailedEntryIds.removeAll()
 
         // Find the boundary UI message.
-        guard let boundaryIndex = messages.firstIndex(where: { $0.id == chatMessageId }) else { return }
+        guard let boundaryIndex = messages.firstIndex(where: { $0.id == chatMessageId }) else {
+            lastCompactAttemptWasNoOp = true
+            return
+        }
         guard batch != nil || boundaryIndex > 0 else { return }
         let boundaryUIMsg = messages[boundaryIndex]
 
@@ -1201,6 +1250,7 @@ extension AIChatViewModel {
         if let batch {
             guard batch.previousMarkerID == cachedLatestMarker?.id,
                   rawByID[batch.endID] != nil else {
+                lastCompactAttemptWasNoOp = true
                 lastCompactAttemptDiagnostic = "工具批次边界已变化或尚未保存，本次未覆盖历史。"
                 return
             }
@@ -1237,6 +1287,9 @@ extension AIChatViewModel {
         if let fkmId = firstKeptMessageId,
            let idx = agentHistory.firstIndex(where: { $0.dbMessageId == fkmId }) {
             boundaryIdx = idx
+        } else if batch != nil {
+            lastCompactAttemptWasNoOp = true
+            return
         } else if includesBoundary {
             // compactAll: no boundary needed — compact the entire history.
             boundaryIdx = agentHistory.count
@@ -1453,42 +1506,37 @@ extension AIChatViewModel {
                 previousSummary: previousSummaryText
             )
             try Task.checkCancellation()
-        } catch is CancellationError {
-            logger.info("[Compact] Cancelled by user")
-            lastCompactAttemptWasCancelled = true
-            lastCompactAttemptDiagnostic = "Compaction cancelled."
-            statusMsg.content = "Compaction cancelled."
-            statusMsg.isCompactLoading = false
-            return
         } catch {
-            // [T-compact-segment-retry-any-error] Reaching here means the
-            // segment retry is EXHAUSTED, not that the first attempt failed:
-            // `generateCompactSummaryWithSplitting` only rethrows once it can no
-            // longer split (a single indivisible message, or depth 3 / 8 leaf
-            // segments), or when the error is one splitting cannot fix
-            // (cancelled / offline — see `isSegmentRetryableError`). So this is
-            // the point where showing the server's own words is genuinely
-            // useful rather than premature.
-            // Distinguish the two ways we get here, so the message never claims
-            // a retry that did not happen. Device testing surfaced this: pulling
-            // the mock server's plug produced "failed after retrying in
-            // segments" for an NSURLErrorDomain -1004 that was (correctly) never
-            // retried at all.
-            let didSegment = Self.isSegmentRetryableError(error)
-            logger.error("[Compact] Summary generation failed (segmented=\(didSegment)): \(error)")
-            statusMsg.content = didSegment
-                ? "Compaction failed after retrying in segments: \(error.localizedDescription)"
-                : "Compaction failed: \(error.localizedDescription)"
-            let nsError = error as NSError
-            lastCompactAttemptDiagnostic = statusMsg.content + "\n\n" + String(reflecting: error) +
-                "\nDomain: \(nsError.domain)\nCode: \(nsError.code)\nUserInfo: \(nsError.userInfo)"
+            guard self.sessionId == sessionId else { return }
+            guard cachedLatestMarker?.id == previousMarkerID else {
+                lastCompactAttemptWasNoOp = true
+                statusMsg.isCompactLoading = false
+                return
+            }
+            if let batchRowIDs, agentHistory.count < endExclusive ||
+                agentHistory[effectiveStartIdx..<endExclusive].map(\.dbMessageId) != batchRowIDs {
+                lastCompactAttemptWasNoOp = true
+                statusMsg.isCompactLoading = false
+                return
+            }
+            let failure = CompactFailure(error)
             statusMsg.isCompactLoading = false
+            if Task.isCancelled || failure.cancelled {
+                lastCompactAttemptWasCancelled = true
+                lastCompactAttemptDiagnostic = "Compaction cancelled."
+                statusMsg.content = "Compaction cancelled."
+                return
+            }
+            lastCompactAttemptWasTransient = failure.temporary
+            logger.error("[Compact] Summary generation failed: \(failure.reason)")
+            statusMsg.content = "Compaction failed: \(failure.reason)"
+            lastCompactAttemptDiagnostic = statusMsg.content
             return
         }
 
         guard self.sessionId == sessionId, cachedLatestMarker?.id == previousMarkerID else {
             statusMsg.content = "会话或旧摘要已变化，本次摘要未覆盖现有记录。"
-            lastCompactAttemptDiagnostic = statusMsg.content
+            lastCompactAttemptWasNoOp = true
             statusMsg.isCompactLoading = false
             return
         }
@@ -1497,6 +1545,7 @@ extension AIChatViewModel {
             guard agentHistory.count >= endExclusive,
                   CompactTurnWindow.start(in: agentHistory, after: cachedLatestMarker) == effectiveStartIdx,
                   agentHistory[effectiveStartIdx..<endExclusive].map(\.dbMessageId) == batchRowIDs else {
+                lastCompactAttemptWasNoOp = true
                 statusMsg.content = "摘要生成期间历史已变更，已保留原有压缩进度。"
                 lastCompactAttemptDiagnostic = statusMsg.content
                 statusMsg.isCompactLoading = false
@@ -1587,7 +1636,7 @@ extension AIChatViewModel {
         )
         logger.info("[Compact] Persisting v2 marker: id=\(marker.id.prefix(8)) lcmId=\(lastCompactedMessageId.prefix(8)) lcmHistoryIdx=\(lcmHistoryIdx ?? -1)/agentHistory.count=\(self.agentHistory.count) historyCount=\(historyCount) includesBoundary=\(includesBoundary)")
         compactProgressPhase = "正在保存摘要…"
-        if seamless && Task.isCancelled {
+        if Task.isCancelled {
             lastCompactAttemptWasCancelled = true
             statusMsg.content = "压缩已取消"
             statusMsg.isCompactLoading = false
@@ -1595,6 +1644,7 @@ extension AIChatViewModel {
         }
         await ChatStore.shared.insertCompactMarker(marker)
         guard let persistedMarker = await ChatStore.shared.getCompactMarker(id: marker.id),
+              persistedMarker.sessionId == sessionId, persistedMarker.id == marker.id,
               persistedMarker.summary == marker.summary,
               persistedMarker.lastCompactedMessageId == marker.lastCompactedMessageId else {
             statusMsg.content = "压缩摘要保存未完成，原有摘要和会话保留。"
@@ -1603,16 +1653,31 @@ extension AIChatViewModel {
             return
         }
         guard self.sessionId == sessionId, cachedLatestMarker?.id == previousMarkerID else { return }
+        // Once persisted and verified, the marker owns the cutoff. A late
+        // Stop cannot roll back this commit, but a changed prefix is stale.
+        if let batchRowIDs {
+            guard agentHistory.count >= endExclusive,
+                  agentHistory[effectiveStartIdx..<endExclusive].map(\.dbMessageId) == batchRowIDs else {
+                lastCompactAttemptWasNoOp = true
+                statusMsg.isCompactLoading = false
+                return
+            }
+        }
+        seamlessRecovery = SeamlessRecovery()
         compactProgressCommitted = true
         compactProgressPhase = "压缩已完成"
+        let visible = toolPreviewBlocks
+        let coveredCount = min(endExclusive, (lcmHistoryIdx ?? endExclusive - 1) + 1)
+        let coveredRows = Set(agentHistory.prefix(coveredCount).compactMap(\.dbMessageId))
         if seamless {
-            // Only tools visible when this batch was captured belong to its
-            // cutoff. New tools from the still-running main turn stay live.
-            chatRunMetrics.commitSeamlessToolCutoff(toolPreviewBlocks, allowedIDs: seamlessToolPreviewIDs)
+            let preview = chatRunMetrics.commitPreviewWindow(visible, coveredRows: coveredRows,
+                                                            launchIDs: seamlessToolPreviewIDs ?? [])
+            watchCoveredPreview(preview, marker: marker)
         } else {
-            let visible = toolPreviewBlocks
             clearRunToolCounts()
+            chatRunMetrics.bindPreviewRows(coveredRows, arrived: [])
             chatRunMetrics.retireCompletedPreview(visible)
+            watchCoveredPreview(visible, marker: marker)
         }
 
         // Phase B: update cache so effectiveAgentHistory() starts using the new summary immediately.
@@ -1844,7 +1909,7 @@ extension AIChatViewModel {
             let firstHalf = Array(messages[..<mid])
             let secondHalf = Array(messages[mid...])
 
-            logger.info("[Compact] Retry segments: splitting \(messages.count) messages into \(firstHalf.count) + \(secondHalf.count) (depth=\(depth)) after error: \(String(describing: error).prefix(200))")
+            logger.info("[Compact] Retry segments: splitting \(messages.count) messages into \(firstHalf.count) + \(secondHalf.count) (depth=\(depth)) after error: \(CompactFailure(error).reason)")
             // Surfaced verbatim so this retry is distinguishable from a plain
             // first-pass compaction in screenshots and bug reports.
             statusMsg.content = "Retry segments \(firstHalf.count)+\(secondHalf.count)..."
@@ -1902,7 +1967,7 @@ extension AIChatViewModel {
     /// the split path. A server-side 4xx/5xx we cannot classify is exactly the
     /// case where trying a smaller payload is worth one attempt.
     static func isSegmentRetryableError(_ error: Error) -> Bool {
-        if error is CancellationError { return false }
+        if error is CancellationError || Task.isCancelled { return false }
         if let llm = error as? LLMError {
             switch llm {
             case .cancelled, .networkError:
@@ -2026,6 +2091,7 @@ extension AIChatViewModel {
         let candidates = compactFallbackCandidates(startingAt: primary)
         var lastError: Error?
         for (idx, entry) in candidates.enumerated() {
+            try Task.checkCancellation()
             do {
                 if idx > 0 {
                     logger.info("[Compact] falling back to candidate \(idx + 1)/\(candidates.count): \(entry.model.id)")
@@ -2036,6 +2102,7 @@ extension AIChatViewModel {
                 }
                 let summary = try await generateCompactSummaryOnce(
                     conversationText: conversationText, segmentSize: segmentSize, entry: entry, statusMsg: statusMsg)
+                try Task.checkCancellation()
                 if idx > 0 {
                     // Requirement 2: a fallback that SUCCEEDS becomes the
                     // session's effective model, exactly as the agent loop does
@@ -2050,7 +2117,7 @@ extension AIChatViewModel {
                 // at all, so move on rather than retrying or splitting.
                 Self.compactFailedEntryIds.insert(entry.id)
                 lastError = error
-                logger.warning("[Compact] candidate \(entry.model.id) failed (fallbackable): \(error.localizedDescription)")
+                logger.warning("[Compact] candidate \(entry.model.id) failed (fallbackable): \(CompactFailure(error).reason)")
                 continue
             }
             // Any other error (size, decode, cancellation, network) belongs to
@@ -2169,6 +2236,7 @@ extension AIChatViewModel {
         compactEstimate.tick(at: requestStart, completed: compactProgressCompleted, total: compactProgressTotal)
         compactSummaryCharacters = compactEstimate.characters
         compactProgressPhase = "正在等待摘要首字…"
+        try Task.checkCancellation()
         let stream = try await provider.streamMessage(
             messages: [LLMMessage(role: .user, content: compactUserMessage)],
             systemPrompt: systemPrompt,
@@ -2372,4 +2440,31 @@ actor CompactStreamProgress {
     /// apart from a user-initiated Stop (both arrive as CancellationError).
     func recordBreach(_ b: Breach) { recorded = b }
     func breachReason() -> Breach? { recorded }
+}
+
+extension AIChatViewModel {
+    // A background tool can complete long after the marker. Its @Published
+    // status belongs to the block, not the VM. Invalidate only on settlement,
+    // not every byte. Rebind observers at each cutoff, never in a view body.
+    func watchCoveredPreview(_ blocks: [AssistantBlock], marker: CompactMarker) {
+        previewSettlementObservers.removeAll()
+        let session = marker.sessionId, cutoff = marker.id
+        for block in blocks {
+            switch block.toolStatus {
+            case .running?, .streaming?: break
+            default: continue
+            }
+            block.$toolStatus.first { status in
+                switch status {
+                case .success?, .failed?, .cancelled?: return true
+                default: return false
+                }
+            }.sink { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    guard let self, self.sessionId == session, self.cachedLatestMarker?.id == cutoff else { return }
+                    self.toolPreviewGeneration = UUID()
+                }
+            }.store(in: &previewSettlementObservers)
+        }
+    }
 }

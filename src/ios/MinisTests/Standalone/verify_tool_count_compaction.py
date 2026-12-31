@@ -74,8 +74,9 @@ check('explicit action re-arms and success clears suppression',
 check('task cancellation checked before skip and continuation',
       boundary.index('if userDidCancel || lastCompactAttemptWasCancelled') < start and
       boundary.index('try Task.checkCancellation()', boundary.index('await compactBefore')) < start)
-check('full diagnostic retains NSError domain/code/userInfo',
-      all(x in compact for x in ['String(reflecting: error)', 'nsError.domain', 'nsError.code', 'nsError.userInfo']))
+check('diagnostic keeps structured status and code, not repeated raw bodies',
+      all(x in compact for x in ['CompactFailure(error)', 'case .transientError(_, let status)', 'ns.code', 'Bad Gateway']) and
+      all(x not in compact for x in ['String(reflecting: error)', 'nsError.userInfo', 'error.localizedDescription']))
 check('existing context-capacity and hard overflow handling remain',
       'checkContextBeforeSend' in loop and 'noteContextOverflow' in loop and
       'guard cachedLatestMarker?.id != previous else {\n                automaticCapacityCompactionFailed = true\n                throw error' in loop)
@@ -146,8 +147,16 @@ else:
         # Strip SwiftUI controls only; the whole production VM extension is verbatim.
         production.write_text(boundary.split('@MainActor struct ToolCountCompactionControls')[0]
                               .replace('import SwiftUI\n', '').replace('import UIKit\n', ''))
+        metrics = (IOS / 'DevelopmentKit/ChatRunStatusMetrics.swift').read_text()
+        ledger = Path(tmp) / 'PreviewLedger.swift'
+        ledger.write_text(metrics[:metrics.index('    @MainActor static func snapshot(')] +
+                          metrics[metrics.index('    mutating func begin('):metrics.index('@MainActor extension AIChatViewModel')])
+        errors = Path(tmp) / 'SummaryError.swift'
+        errors.write_text('import Foundation\n#if canImport(FoundationNetworking)\nimport FoundationNetworking\n#endif\n' +
+                          compact[compact.index('struct CompactFailure {'):compact.index('private let logger')])
         binary = Path(tmp) / 'boundary-tests'
-        subprocess.run([swiftc, '-parse-as-library', str(production), str(CHAT / 'ToolCountAutomationMode.swift'),
+        subprocess.run([swiftc, '-parse-as-library', str(production), str(ledger), str(errors),
+                        str(IOS / 'Providers/LLMError.swift'), str(CHAT / 'ToolCountAutomationMode.swift'),
                         str(IOS / 'DevelopmentKit/ChatSurfacePreferences.swift'),
                         str(Path(__file__).with_name('ToolCountCompactionFailureTests.swift')),
                         '-o', str(binary)], check=True)

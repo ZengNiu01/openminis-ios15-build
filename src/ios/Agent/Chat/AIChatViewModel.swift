@@ -1401,6 +1401,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     // messages[msgIdx] until the loop can rebind by ID, or has gone idle.
     var pendingSeamlessDivider: (session: String, marker: String, anchor: UUID, count: Int)?
     @Published var toolPreviewGeneration = UUID()
+    var previewSettlementObservers: Set<AnyCancellable> = []
     /// [T-compact-entry-lock] 压缩入口的同步互斥：`isCompacting` 要等到若干 await
     /// 之后才置位，两个入口（后台无感 + 手动/容量压缩）可能同时通过检查，
     /// 生成两份摘要和两个标记。
@@ -1470,6 +1471,8 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     @Published var toolCountCompactionSkipNotice: String?
     var lastCompactAttemptDiagnostic: String?
     var lastCompactAttemptWasCancelled = false
+    var lastCompactAttemptWasTransient = false
+    var seamlessRecovery = SeamlessRecovery()
     /// [T-compact-noop-not-failure] 本次压缩是「无事可做」而不是失败：边界之前的
     /// 历史已经全被上一个摘要覆盖、或者根本没有可压的活跃消息。
     ///
@@ -1701,6 +1704,10 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             if sessionId != oldValue {
                 if oldValue != nil { LaunchResumeCoordinator.shared.end(self) }
                 pendingSeamlessDivider = nil
+                lastCompactAttemptWasTransient = false
+                seamlessRecovery = SeamlessRecovery()
+                chatRunMetrics.resetPreviewWindow()
+                previewSettlementObservers.removeAll()
                 toolPreviewGeneration = UUID()
                 // Keep draft promotion, but never move a queued action between chats.
                 if oldValue != nil { clearQueuedToolCompactionRequests() }

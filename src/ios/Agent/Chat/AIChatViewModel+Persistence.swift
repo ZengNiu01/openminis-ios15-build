@@ -877,6 +877,15 @@ extension AIChatViewModel {
         // Assign snapshots and messages together so the UI renders with
         // complete data — prevents tables/images from rendering without snapshots.
         toolSnapshots = loadedSnapshots
+        guard self.sessionId == sessionId, !isProcessing else { return }
+        previewSettlementObservers.removeAll()
+        chatRunMetrics.resetPreviewWindow()
+        if let marker = cachedLatestMarker, marker.sessionId == sessionId, marker.version >= 2,
+           let anchor = marker.lastCompactedMessageId,
+           let end = loadedHistory.lastIndex(where: { $0.dbMessageId == anchor }) {
+            chatRunMetrics.bindPreviewRows(Set(loadedHistory[...end].compactMap(\.dbMessageId)), arrived: [])
+        }
+        toolPreviewGeneration = UUID()
         messages = loadedUIMessages
         markLostQueuedDelegations()
         // [T-user-ask-notsent-retry] Offer Retry on the last not-sent run.

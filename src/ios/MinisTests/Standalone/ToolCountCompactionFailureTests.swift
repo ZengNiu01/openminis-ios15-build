@@ -5,11 +5,14 @@ import Foundation
 // Narrow substitutes for platform dependencies. Production modes, the raw
 // turn window, the scheduler, and both failure paths are compiled verbatim.
 enum Role { case assistant, user, compactDivider, systemInfo }
-struct Block { let id = UUID(); var toolStatus: Int? = 1 }
-struct FixtureRunMetrics {
-    func showsPreview(_ id: UUID, inHistory: Bool) -> Bool { !inHistory && !baseline.contains(id) }
-    var baseline = Set<UUID>()
-    mutating func resetToolCounts(baseline: Set<UUID>) { self.baseline = baseline }
+enum FileToolIO { struct LineChanges { let addedLines, removedLines: Int } }
+final class Block {
+    enum Kind { case fileWriteTool, fileEditTool, shellTool, delegateTool, memoryTool, other }
+    enum Status { case streaming, running, success, failed, cancelled }
+    let id = UUID(), kind = Kind.other
+    var toolUseId: String?
+    var toolStatus: Status? = .success
+    var previewSourceRowID: String?
 }
 typealias AssistantBlock = Block
 final class Message {
@@ -61,7 +64,10 @@ func rows(_ turns: Int, offset: Int = 0) -> [AgentMessage] {
     return history
 }
 @MainActor final class AIChatViewModel {
-    var chatRunMetrics = FixtureRunMetrics()
+    var chatRunMetrics = ChatRunStatusMetrics()
+    var lastCompactAttemptWasTransient = false
+    var seamlessRecovery = SeamlessRecovery()
+    var receivedOutputRunID = UUID()
     var draftId: String?, dismissedToolCountDiagnostic: String?
     var agentHistory = rows(65)
     var compactTask: Task<Void, Never>?
@@ -127,6 +133,7 @@ func verify(_ value: Bool, _ message: String = "fixture assertion failed") {
     @MainActor static func main() async throws {
         verifyProjectPreferences()
         try await verifyReplyWindows()
+        try await verifyRecoveryAndPreview()
         let vm = AIChatViewModel()
         let originalHistory = vm.history, queued = vm.queuedPrompts
         let originalIDs = vm.messages.map(\.id), sid = vm.sessionId
@@ -402,4 +409,69 @@ func verify(_ value: Bool, _ message: String = "fixture assertion failed") {
     verify(capacity.modelReplyTurnCount == 0)
     verify(try await !capacity.compactToolCountBoundaryIfNeeded())
     print("PASS: real trigger at 65, three seamless passes, 3 new turns, reload, legacy, undo, diagnostics, no-op and context")
+}
+
+@MainActor func verifyRecoveryAndPreview() async throws {
+    typealias Mode = ToolCountAutomationMode
+    let vm = AIChatViewModel(), defaults = UserDefaults.standard
+    let scope = vm.automationScope, key = Mode.seamlessFallbackKey(scope: scope)
+    let previousHistory = vm.history
+    defaults.set(true, forKey: key)
+    vm.recoverLegacySeamlessFallback()
+    verify(defaults.bool(forKey: key) && !Mode.seamless(scope: vm.projectSettingsScope))
+    defaults.set(true, forKey: Mode.seamlessKey(scope: vm.projectSettingsScope))
+    vm.toolCountAutomaticCompactionSuppressed = true
+    defaults.set("HTTP 502 <html>secret</html>\nMinis.LLMError.transientError(message: hidden)\nUserInfo: hidden",
+                 forKey: "toolAutomation.skipDiagnostic.\(scope)")
+    verify(vm.compactionSettingsDiagnostic?.contains("secret") == false)
+    vm.lastCompactAttemptWasTransient = true
+    verify(try await !vm.compactToolCountBoundaryIfNeeded())
+    await vm.compactTask?.value
+    verify(vm.seamlessCalls == 1 && !defaults.bool(forKey: key) && !Mode.seamlessFallback(scope: scope))
+    verify(vm.history == previousHistory && !vm.toolCountAutomaticCompactionSuppressed)
+    verify(try await !vm.compactToolCountBoundaryIfNeeded())
+    verify(vm.compactCalls == 1, "must not replay the failed batch")
+    let run = UUID(), batch = CompactBatchBoundary(sessionID: scope, previousMarkerID: nil, endID: "1")
+    let next = CompactBatchBoundary(sessionID: scope, previousMarkerID: nil, endID: "2")
+    var gate = SeamlessRecovery()
+    gate.record(batch, run: run, now: 100)
+    verify(!gate.allows(batch, run: run, now: 500) && !gate.allows(next, run: run, now: 114))
+    verify(gate.allows(next, run: run, now: 115))
+    gate.record(next, run: run, now: 116)
+    verify(!gate.allows(batch, run: run, now: 500) && gate.allows(batch, run: UUID(), now: 500))
+    vm.lastCompactAttemptWasTransient = false
+    vm.succeed = true
+    vm.toolCountManualCompactPending = true
+    verify(try await !vm.compactToolCountBoundaryIfNeeded())
+    await vm.compactTask?.value
+    verify(vm.seamlessCalls == 2 && vm.compactProgressCommitted)
+    let failure = CompactFailure(LLMError.transientError(message: String(repeating: "<html>secret", count: 500), statusCode: 502))
+    verify(failure.temporary && !failure.cancelled && failure.reason.contains("HTTP 502"))
+    verify(!failure.reason.contains("secret") && failure.reason.count < 100)
+    verify(CompactFailure(LLMError.cancelled).cancelled)
+    verify(!CompactFailure(LLMError.invalidAPIKey()).temporary)
+    var metrics = ChatRunStatusMetrics()
+    for pass in 0..<3 {
+        let raw = "covered-\(pass)"
+        let old = (0..<192).map { _ in Block() }
+        let pending = Block(), arrived = Block(), rebuilt = Block()
+        pending.toolStatus = .streaming
+        rebuilt.previewSourceRowID = raw
+        rebuilt.toolUseId = "reused"
+        arrived.toolUseId = "reused"
+        let launch = Set((old + [pending]).map(\.id))
+        let visible = old + [pending, arrived, rebuilt]
+        verify(old.allSatisfy { metrics.showsPreview($0, inHistory: false) })
+        _ = metrics.commitPreviewWindow(visible, coveredRows: [raw], launchIDs: launch)
+        verify(visible.filter { metrics.showsPreview($0, inHistory: true) }.map(\.id) == [pending.id, arrived.id])
+        pending.toolStatus = .success
+        verify(visible.filter { metrics.showsPreview($0, inHistory: true) }.map(\.id) == [arrived.id])
+        let reloaded = Block(); reloaded.previewSourceRowID = raw
+        verify(!metrics.showsPreview(reloaded, inHistory: false))
+        _ = metrics.commitPreviewWindow([arrived], coveredRows: [raw], launchIDs: [arrived.id])
+        verify(!metrics.showsPreview(arrived, inHistory: false))
+        metrics.resetPreviewWindow()
+        verify(metrics.showsPreview(reloaded, inHistory: false))
+    }
+    print("PASS: legacy opt-in, HTTP 502 and bounded recovery, three 192-tool batches, rebuilds and late completions")
 }

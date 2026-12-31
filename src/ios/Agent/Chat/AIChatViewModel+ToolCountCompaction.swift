@@ -44,13 +44,35 @@ struct CompactBatchBoundary {
     let endID: String
 }
 
+/// No timer or nested network retry. A new, completed boundary can probe
+/// once per run after cooldown. Another failure waits for the next run.
+struct SeamlessRecovery {
+    private var failure: CompactBatchBoundary?
+    private var failedRun: UUID?
+    private var blockedRun: UUID?
+    private var notBefore: TimeInterval = 0
+
+    mutating func record(_ batch: CompactBatchBoundary, run: UUID, now: TimeInterval) {
+        blockedRun = failedRun == run ? run : nil
+        failedRun = run
+        failure = batch
+        notBefore = now + (blockedRun == nil ? 15 : 60)
+    }
+
+    func allows(_ batch: CompactBatchBoundary, run: UUID, now: TimeInterval) -> Bool {
+        guard let failure, failure.sessionID == batch.sessionID,
+              failure.previousMarkerID == batch.previousMarkerID else { return true }
+        return now >= notBefore && batch.endID != failure.endID && run != blockedRun
+    }
+}
+
 extension AIChatViewModel {
     // Tool preview counts tools; it is deliberately independent of reply turns.
     var toolPreviewBlocks: [AssistantBlock] {
         var preview: [AssistantBlock] = []
         for message in messages where message.role == .assistant {
             for block in message.blocks where block.toolStatus != nil {
-                if chatRunMetrics.showsPreview(block.id, inHistory: message.isCompactedHistory) {
+                if chatRunMetrics.showsPreview(block, inHistory: message.isCompactedHistory) {
                     preview.append(block)
                 }
             }
@@ -138,6 +160,12 @@ extension AIChatViewModel {
         guard toolCountAutomaticCompactionSuppressed else { return nil }
         if let sessionId,
            let diagnostic = UserDefaults.standard.string(forKey: "toolAutomation.skipDiagnostic.\(sessionId)") {
+            // Legacy notices may embed a provider body, reflection and userInfo.
+            if diagnostic.contains("UserInfo:") || diagnostic.contains("LLMError.") || diagnostic.localizedCaseInsensitiveContains("<html") {
+                let status = diagnostic.range(of: #"HTTP [1-5][0-9]{2}\b"#, options: .regularExpression)
+                    .map { String(diagnostic[$0]) } ?? ""
+                return "此前自动压缩未完成。\(status) 已隐藏旧版响应详情，可手动压缩或重新选择模式。"
+            }
             return diagnostic
         }
         return "此前工具次数压缩未完成，本会话已跳过后续自动压缩；可继续任务，或手动压缩、重新选择自动模式后重试。"
@@ -146,6 +174,17 @@ extension AIChatViewModel {
         guard let sessionId, let toolCountCompactionSkipNotice else { return }
         UserDefaults.standard.set(toolCountCompactionSkipNotice, forKey: "toolAutomation.skipDiagnostic.\(sessionId)")
     }
+    func recoverLegacySeamlessFallback() {
+        guard let sessionId, ToolCountAutomationMode.takeLegacyFallback(
+            scope: sessionId, enabled: ToolCountAutomationMode.seamless(scope: projectSettingsScope)
+        ) else { return }
+        let prior = UserDefaults.standard.string(forKey: "toolAutomation.skipDiagnostic.\(sessionId)") ?? ""
+        let retryable = prior.range(of: #"(?m)^(?:[A-Za-z_][A-Za-z0-9_]*\.)?LLMError\.(transientError|networkError)\("#, options: .regularExpression) != nil
+        if !toolCountAutomaticCompactionSuppressed || retryable {
+            resetToolCountCompactionSuppression()
+        }
+    }
+
     func resetToolCountCompactionSuppression() {
         dismissedToolCountDiagnostic = nil
         if let sessionId { UserDefaults.standard.removeObject(forKey: "toolAutomation.dismissedDiagnostic.\(sessionId)") }
@@ -190,11 +229,12 @@ extension AIChatViewModel {
     /// 刻意不等它：摘要落库后 `cachedLatestMarker` 更新，下一轮请求自然改用
     /// 摘要；这期间循环继续，横幅照常显示本次压缩的用时与预计剩余时间。
     func startSeamlessCompaction(anchor: UUID, batch: CompactBatchBoundary) {
-        guard !isCompacting, !seamlessCompactionScheduled else { return }
+        guard !isCompacting, !seamlessCompactionScheduled, !compactEntryLocked else { return }
         // Capture the tool ledger at the same boundary as the history batch.
         // A main-turn tool created while the summary is in flight must not be
         // cleared when the older marker commits.
         let seamlessToolPreviewIDs = Set(toolPreviewBlocks.map { $0.id })
+        let launchRun = receivedOutputRunID
         seamlessCompactionScheduled = true
         // [T-compact-seamless] 挂到 compactTask，Stop/切会话的取消逻辑才找得到它；
         // 否则用户按停止后后台摘要仍会继续调用模型。
@@ -210,17 +250,25 @@ extension AIChatViewModel {
                     }
                 }
             }
-            guard !Task.isCancelled, self.sessionId == batch.sessionID,
-                  self.cachedLatestMarker?.id == batch.previousMarkerID else { return }
+            guard !Task.isCancelled, !self.compactEntryLocked, !self.isCompacting,
+                  self.sessionId == batch.sessionID, self.cachedLatestMarker?.id == batch.previousMarkerID else { return }
             await self.compactBefore(anchor, allowDuringProcessing: true, seamless: true,
                                       batch: batch, seamlessToolPreviewIDs: seamlessToolPreviewIDs)
             guard !Task.isCancelled, self.sessionId == batch.sessionID else { return }
             // No-op, cancellation and contention never consume new replies. Only
             // the verified marker written in compactBefore advances the window.
-            if self.compactProgressCommitted || self.lastCompactAttemptWasNoOp {
+            if self.lastCompactAttemptWasNoOp { return }
+            if self.compactProgressCommitted {
                 self.resetToolCountCompactionSuppression()
                 ToolCountAutomationMode.setSeamlessFallback(false, scope: self.automationScope)
-            } else if !self.lastCompactAttemptWasCancelled {
+            } else if self.lastCompactAttemptWasCancelled || self.cachedLatestMarker?.id != batch.previousMarkerID {
+                return
+            } else if self.lastCompactAttemptWasTransient {
+                self.seamlessRecovery.record(batch, run: launchRun, now: ProcessInfo.processInfo.systemUptime)
+                self.toolCountAutomaticCompactionSuppressed = false
+                self.toolCountCompactionSkipNotice = "无感摘要暂时不可用，已保留上下文。冷却后在新的批次边界再试，也可手动压缩。\n"
+                    + (self.lastCompactAttemptDiagnostic ?? "")
+            } else {
                 // [T-compact-seamless-fallback] 无感失败不再暂停自动压缩：
                 // 只把本会话切到默认（阻塞）压缩，下一个轮次边界同步执行。
                 ToolCountAutomationMode.setSeamlessFallback(true, scope: self.automationScope)
@@ -245,6 +293,7 @@ extension AIChatViewModel {
     func setToolAutomationMode(_ mode: ToolCountAutomationMode) {
         resetToolCountCompactionSuppression()
         ToolCountAutomationMode.setSeamlessFallback(false, scope: automationScope)
+        seamlessRecovery = SeamlessRecovery()
         toolAutomationMode = mode
         if mode == .off { toolContinuationPending = false }
     }
@@ -302,6 +351,7 @@ extension AIChatViewModel {
     func compactToolCountBoundaryIfNeeded(streamingRow: UUID?) async throws -> Bool {
         guard !isCompacting, !compactEntryLocked, !seamlessCompactionScheduled,
               !toolContinuationBusy, !isHelper, let sid = sessionId else { return false }
+        recoverLegacySeamlessFallback()
         let requested = toolBoundaryRequestPending
         if !requested {
             guard !toolCountAutomaticCompactionSuppressed else { return false }
@@ -336,6 +386,10 @@ extension AIChatViewModel {
         if !continueAfter,
            ToolCountAutomationMode.seamless(scope: projectSettingsScope),
            !ToolCountAutomationMode.seamlessFallback(scope: automationScope) {
+            if !requested && !seamlessRecovery.allows(batch, run: receivedOutputRunID,
+                                                       now: ProcessInfo.processInfo.systemUptime) {
+                return false // optional only; the loop still enforces capacity
+            }
             // Freeze the completed bubble before the next SSE request can
             // append to it. True asks the existing loop to start a fresh row;
             // it is NOT permission to gray history or advance the marker.

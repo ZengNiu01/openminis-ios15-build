@@ -49,6 +49,15 @@ struct ChatStowMotion: Equatable {
         settle(.fullScreen)
     }
 
+    /// A cover closing is not a navigation. Discard its interrupted drag,
+    /// not a committed exit (its completion still owns the route).
+    mutating func resumeSurface(for route: String?, dockEnabled: Bool) {
+        if let exit, exit.route == route { return }
+        let keepDock = dockEnabled && route != nil && routeID == route && isDocked
+        routeID = route
+        settle(keepDock ? .docked : .fullScreen)
+    }
+
     /// Unconditional landing on the full-screen list.
     ///
     /// `activate(nil)` is guarded by "the route actually changed", which is right

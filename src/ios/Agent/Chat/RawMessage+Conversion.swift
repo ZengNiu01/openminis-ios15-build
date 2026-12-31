@@ -287,6 +287,7 @@ extension RawMessage {
                 // orphaned tool_uses (app killed / run cancelled before the result
                 // was persisted) and are marked .cancelled.
                 let block = AssistantBlock(kind: kind, content: content, toolStatus: .running, toolUseId: tu.toolUseId)
+                block.previewSourceRowID = self.id
                 block.toolSummary = tu.description
                 block.toolInputArgs = tu.input
                 // Restore browserURL: use arg URL or inherit from last browser block

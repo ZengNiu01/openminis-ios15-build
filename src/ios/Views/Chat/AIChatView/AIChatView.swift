@@ -165,17 +165,7 @@ struct AIChatView: View {
     var stowDocked: Bool = false
     var stowState: ChatStowState? = nil
     var stowRoute: String? = nil
-    /// [T-stow-dock-toggle] 停靠关闭时左上角返回箭头用它回列表。
-    /// 不能用 `dismiss()`：本页在自定义 `MinisNavigationPath` 的 NavigationStack 里，
-    /// dismiss 不会改写那条 path，按钮会“按了没反应”。
-    var onReturnToChatList: (() -> Void)? = nil
-    /// [T-stow-dock-toggle] 外观设置里的停靠总开关；关闭时连并排按钮都不出现，
-    /// 行为退回"点列表直接全屏"的旧逻辑。
-    @AppStorage(StowPreferences.enabledKey) private var dockEnabled = true
-    private var canStow: Bool { stowState != nil && stowRoute != nil && dockEnabled }
     @EnvironmentObject var shareCoordinator: ShareCoordinator
-    /// [T-stow-dock-toggle] 停靠关闭后这个位置是返回箭头，靠它 pop 回会话列表。
-    @Environment(\.dismiss) private var dismissChat
     @StateObject var cached: CachedViewModel
     /// [T-ios-crash-objectdestroy-composer-uaf] Relay for the composer's key
     /// callbacks. See `ComposerActionChannel`.
@@ -206,8 +196,7 @@ struct AIChatView: View {
 
     init(sessionId: String? = nil, draftId: String? = nil, remoteDeviceId: String? = nil,
          initialGroupId: String? = nil, stowDocked: Bool = false,
-         stowState: ChatStowState? = nil, stowRoute: String? = nil,
-         onReturnToChatList: (() -> Void)? = nil) {
+         stowState: ChatStowState? = nil, stowRoute: String? = nil) {
         self.sessionId = sessionId
         self.draftId = draftId
         self.remoteDeviceId = remoteDeviceId
@@ -215,7 +204,6 @@ struct AIChatView: View {
         self.stowDocked = stowDocked
         self.stowState = stowState
         self.stowRoute = stowRoute
-        self.onReturnToChatList = onReturnToChatList
         // [T-ios-aichatview-eager-cachedvm] Build the CachedViewModel INSIDE the
         // StateObject autoclosure so SwiftUI only constructs it the first time
         // this view's StateObject is created — NOT on every struct re-init.
@@ -860,9 +848,8 @@ struct AIChatView: View {
                 }
         }
         .navigationBarTitleDisplayMode(.inline)
-        // Only the compact outer container replaces Back with a sidebar toggle.
-        .navigationBarBackButtonHidden(stowState != nil && stowRoute != nil)
-        // [T-ios-navbar-toolbar-host] The ENTIRE toolbar now lives inside an
+        // The compact destination owns Back outside this cached background.
+        // [T-ios-navbar-toolbar-host] The title and trailing menu live inside an
         // equatable-gated host child. Root cause of the mid-streaming "..."
         // menu refresh (4th attempt, this one from instrumentation): with
         // .toolbar attached on this (per-token re-evaluated) chain, the
@@ -882,9 +869,7 @@ struct AIChatView: View {
         // .background position — the gate silently never engaged. EquatableView
         // wrapping is the only guaranteed path to ==.
         .background(
-            ChatToolbarHost(key: chatToolbarKey, showsTrailing: !ChatNavMenuBarItem.isEnabled, leading: {
-                stowSplitButton
-            }, title: {
+            ChatToolbarHost(key: chatToolbarKey, showsTrailing: !ChatNavMenuBarItem.isEnabled, title: {
                 chatNavPrincipalContent
             }, trailing: {
                 trailingMenu
@@ -921,56 +906,6 @@ struct AIChatView: View {
                 vm.transientNotice = "iCloud 文件选择已切换为兼容模式，请再试一次。"
             }
         )
-    }
-
-    /// Compact chat movement lives outside its navigation host. This button
-    /// only requests a route-checked toggle; it owns no offset or gesture state.
-    @ViewBuilder
-    private var stowSplitButton: some View {
-        if canStow {
-            Button {
-                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
-                                                  to: nil, from: nil, for: nil)
-                withAnimation(.easeInOut(duration: 0.28)) {
-                    stowState?.toggle(for: stowRoute ?? "")
-                }
-            } label: {
-                Image(systemName: "sidebar.left")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(stowDocked ? Color.accentColor : Color.primary)
-            }
-            .accessibilityLabel(stowDocked ? "收起会话列表" : "并排显示会话列表")
-        } else if stowState != nil, stowRoute != nil {
-            // [T-stow-dock-toggle] 停靠关了就没有并排按钮，但这个位置必须留一条
-            // 回列表的路：系统返回箭头已被隐藏（导航栏由我们托管），所以自己补。
-            Button {
-                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
-                                                  to: nil, from: nil, for: nil)
-                // [T-stow-exit-arrow] 与右滑走同一条出口：只登记退出请求，由容器
-                // 在下一个 runloop 走「先滑出屏幕、动画结束后才清 navigationPath」。
-                // 之前这里直接调 returnFromCompactChat，在按钮事务里同步清路由，
-                // 整棵 NavigationStack 同帧消失，撞 SwiftUI 的 MovableLock
-                // （SIGILL，崩溃报告 2026-12-25 15:58）。
-                if let stowState, let stowRoute {
-                    // 连这个计数器也推迟一个 runloop 再写：它改的是 @Published，
-                    // 与右滑路径保持同一套时序，按钮事务里不动任何可观察状态。
-                    DispatchQueue.main.async {
-                        stowState.requestExitToFullList(for: stowRoute)
-                    }
-                } else {
-                    // 没有容器（宽屏分栏等）时退回原来的回调。
-                    let returnToList = onReturnToChatList
-                    DispatchQueue.main.async {
-                        if let returnToList { returnToList() } else { dismissChat() }
-                    }
-                }
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Color.primary)
-            }
-            .accessibilityLabel("返回会话列表")
-        }
     }
 
     private var bodyStage2: AnyView {

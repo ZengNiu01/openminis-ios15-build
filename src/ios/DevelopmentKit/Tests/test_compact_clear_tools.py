@@ -20,7 +20,7 @@ class ClearToolCountsTests(unittest.TestCase):
         self.assertIn('func clearRunToolCounts()', TOOL)
         self.assertIn('chatRunMetrics.resetToolCounts(baseline: ids)', TOOL)
         marker = 'compactProgressCommitted = true'
-        tail = COMP[COMP.index(marker):COMP.index(marker) + 400]
+        tail = COMP[COMP.index(marker):COMP.index('self.cachedLatestMarker = marker', COMP.index(marker))]
         self.assertIn('clearRunToolCounts()', tail)
 
     def test_only_terminal_blocks_retire_on_verified_seamless_commit(self):
@@ -29,12 +29,13 @@ class ClearToolCountsTests(unittest.TestCase):
         tail = COMP[committed:COMP.index('self.cachedLatestMarker = marker', committed)]
         self.assertIn('if seamless {', tail)
         self.assertNotIn('Task.isCancelled', tail)
-        self.assertLess(COMP.index('if seamless && Task.isCancelled'), COMP.index('await ChatStore.shared.insertCompactMarker(marker)'))
+        self.assertLess(COMP.index('if Task.isCancelled {', COMP.index('compactProgressPhase = "正在保存摘要…"')), COMP.index('await ChatStore.shared.insertCompactMarker(marker)'))
         self.assertIn('frozenToolCounts = pending ? nil', METRICS)
         loop = (ROOT / 'src/ios/Agent/Chat/AIChatViewModel+AgentLoop.swift').read_text()
         self.assertEqual(loop.count('chatRunMetrics.forgetDiscardedTools(discarded)'), 3)
-        self.assertEqual(COMP.count('commitSeamlessToolCutoff('), 1)
-        self.assertIn('chatRunMetrics.commitSeamlessToolCutoff(preview)', tail)
+        self.assertEqual(COMP.count('commitPreviewWindow('), 1)
+        self.assertIn('commitSeamlessToolCutoff(preview, allowedIDs: launchIDs.union(retired))', METRICS)
+        self.assertIn('chatRunMetrics.commitPreviewWindow(visible, coveredRows: coveredRows,', tail)
         code = METRICS.split('mutating func commitSeamlessToolCutoff', 1)[1].split('mutating func retireCompletedPreview', 1)[0]
         done, live = code.split('case .running?, .streaming?:')
         for word in ['.success?', '.failed?', '.cancelled?', 'baselineToolIDs.insert(id)', 'knownTools.removeValue', 'clearedPreviewIDs.insert(id)']:
@@ -43,7 +44,7 @@ class ClearToolCountsTests(unittest.TestCase):
         self.assertIn('frozenToolCounts = nil', live)
         self.assertNotIn('baselineToolIDs.insert', live)
         self.assertNotIn('block.toolStatus =', code)
-        self.assertIn('chatRunMetrics.showsPreview(block.id, inHistory: message.isCompactedHistory)', TOOL)
+        self.assertIn('chatRunMetrics.showsPreview(block, inHistory: message.isCompactedHistory)', TOOL)
 
     def test_preview_reset_requires_verified_commit(self):
         ui = (ROOT/'src/ios/Views/Chat/AIChatView/AIChatView+MessagesArea.swift').read_text()
@@ -51,7 +52,7 @@ class ClearToolCountsTests(unittest.TestCase):
         commit = COMP.index('compactProgressCommitted = true')
         self.assertNotIn('toolPreviewGeneration =', COMP[:commit])
         self.assertLess(COMP.index('persistedMarker.lastCompactedMessageId == marker.lastCompactedMessageId'), commit)
-        self.assertLess(COMP.index('chatRunMetrics.commitSeamlessToolCutoff(preview)'), COMP.index('toolPreviewGeneration = UUID()'))
+        self.assertLess(COMP.index('chatRunMetrics.commitPreviewWindow(visible, coveredRows:'), COMP.index('toolPreviewGeneration = UUID()'))
         self.assertIn('chatRunMetrics.retireCompletedPreview(visible)',COMP[commit:])
         body = METRICS.split('mutating func retireCompletedPreview',1)[1].split('mutating func forgetDiscardedTools',1)[0]
         terminal, pending = body.split('case .running?, .streaming?:')
@@ -76,6 +77,56 @@ class ClearToolCountsTests(unittest.TestCase):
 
     def test_version_bumped(self):
         self.assertRegex(YAML, r'CLOUD_PACKAGE_VERSION: "1\.15\.\d+"')
+
+
+class RecoveryPreviewContracts(unittest.TestCase):
+    ios = ROOT / 'src/ios'
+
+    def test_legacy_only_on_enabled_route_before_suppression(self):
+        mode = (self.ios/'Agent/Chat/ToolCountAutomationMode.swift').read_text()
+        route = TOOL.split('func compactToolCountBoundaryIfNeeded(streamingRow:', 1)[1]
+        self.assertIn('guard enabled, !seamlessFallback(scope: scope)', mode)
+        self.assertIn('scope: sessionId, enabled: ToolCountAutomationMode.seamless', TOOL)
+        self.assertLess(route.index('recoverLegacySeamlessFallback()'),
+                        route.index('guard !toolCountAutomaticCompactionSuppressed'))
+        self.assertIn('if !toolCountAutomaticCompactionSuppressed || retryable', TOOL)
+
+    def test_transient_not_a_default_or_a_new_request(self):
+        self.assertIn('else if self.lastCompactAttemptWasTransient {', TOOL)
+        failure = TOOL.split('else if self.lastCompactAttemptWasTransient {', 1)[1].split('} else {', 1)[0]
+        self.assertIn('seamlessRecovery.record(batch', failure)
+        for bad in ['setSeamlessFallback', 'startSeamlessCompaction', 'agentHistory', 'resume()', 'Task {']:
+            self.assertNotIn(bad, failure)
+        self.assertIn('batch.endID != failure.endID && run != blockedRun', TOOL)
+        loop = (self.ios/'Agent/Chat/AIChatViewModel+AgentLoop.swift').read_text()
+        self.assertIn('inLoopVerdict == .exhausted || trimmedOverHard()', loop)
+        self.assertNotIn('seamlessRecovery.allows', loop)
+
+    def test_502_display_retains_status_not_body(self):
+        self.assertIn('case .transientError(_, let status)', COMP)
+        self.assertIn('Bad Gateway', COMP)
+        for raw in ('String(reflecting: error)', 'nsError.userInfo', 'error.localizedDescription'):
+            self.assertNotIn(raw, COMP)
+
+    def test_rebuilt_uuids_and_new_arrivals(self):
+        raw = (self.ios/'Agent/Chat/RawMessage+Conversion.swift').read_text()
+        reload = (self.ios/'Agent/Chat/AIChatViewModel+Persistence.swift').read_text()
+        self.assertIn('block.previewSourceRowID = self.id', raw)
+        self.assertIn('coveredRows.contains(row)', METRICS)
+        self.assertIn('!coveredPreviewRows.contains(source)', METRICS)
+        self.assertIn('newPreviewIDs.contains(id)', METRICS)
+        self.assertIn('chatRunMetrics.bindPreviewRows(Set(loadedHistory[...end]', reload)
+        self.assertIn('chatRunMetrics.resetPreviewWindow()', reload)
+
+    def test_late_finish_is_not_another_session_or_page(self):
+        self.assertIn('block.$toolStatus.first', COMP)
+        self.assertIn('self.sessionId == session, self.cachedLatestMarker?.id == cutoff', COMP)
+        self.assertIn('case .running?, .streaming?: return true', METRICS)
+        self.assertIn('chatRunMetrics.resetPreviewWindow()', (self.ios/'Agent/Chat/AIChatViewModel.swift').read_text())
+        self.assertIn('Text("1/1")', (self.ios/'Views/Chat/ToolLiveSheet.swift').read_text())
+        area = (self.ios/'Views/Chat/AIChatView/AIChatView+MessagesArea.swift').read_text()
+        for word in ['if !allToolBlocks.isEmpty {', 'vm.toolPreviewBlocks', '.id(vm.toolPreviewGeneration)']:
+            self.assertIn(word, area)
 
 
 if __name__ == '__main__':

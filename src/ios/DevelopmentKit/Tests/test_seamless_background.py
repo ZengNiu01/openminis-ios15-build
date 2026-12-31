@@ -1,4 +1,4 @@
-"""无感压缩：后台不强制改回默认（阻塞）压缩，只有无感失败才切默认。"""
+"""无感压缩：后台不强制切默认；临时失败保持无感，其他失败按会话降级。"""
 from pathlib import Path
 import re
 import unittest
@@ -20,9 +20,9 @@ class SeamlessBackgroundTests(unittest.TestCase):
         self.assertIn('ToolCountAutomationMode.seamless(scope: projectSettingsScope),', self.gate)
         self.assertIn('!ToolCountAutomationMode.seamlessFallback(scope: automationScope)', self.gate)
 
-    def test_failure_switches_to_default_instead_of_pausing(self):
+    def test_nontransient_failure_switches_to_default_instead_of_pausing(self):
         start = COMP.index('func startSeamlessCompaction(')
-        body = COMP[start:start + 2400]
+        body = COMP[start:COMP.index('func clearRunToolCounts()', start)]
         self.assertIn('ToolCountAutomationMode.setSeamlessFallback(true, scope: self.automationScope)', body)
         self.assertIn('self.toolCountAutomaticCompactionSuppressed = false', body)
         self.assertIn('已切换为默认压缩方式', body)
@@ -31,7 +31,7 @@ class SeamlessBackgroundTests(unittest.TestCase):
 
     def test_success_clears_fallback_and_settings_reset_it(self):
         start = COMP.index('func startSeamlessCompaction(')
-        body = COMP[start:start + 2400]
+        body = COMP[start:COMP.index('func clearRunToolCounts()', start)]
         self.assertIn('ToolCountAutomationMode.setSeamlessFallback(false, scope: self.automationScope)', body)
         set_mode = COMP[COMP.index('func setToolAutomationMode('):]
         self.assertIn('ToolCountAutomationMode.setSeamlessFallback(false, scope: automationScope)', set_mode[:900])

@@ -23,12 +23,15 @@ private enum SpendUI {
             return amount(m[keyPath: part] / Decimal(max(1, divisor)), code)
         }.joined(separator: "  ·  ")
     }
-    static func breakdown(_ v: SpendValue) -> String {
+    static func breakdown(_ v: SpendValue, includeOther: Bool = true) -> String {
         var parts: [String] = []
         if v.money.values.contains(where: { $0.allocated > 0 }) { parts.append("分摊 " + money(v, part: \.allocated)) }
         if v.money.values.contains(where: { $0.inferred > 0 }) { parts.append("估算 " + money(v, part: \.inferred)) }
+        if includeOther && v.money.values.contains(where: { $0.other > 0 }) {
+            parts.append("其他预计用量金额 " + money(v, part: \.other))
+        }
         if v.missing > 0 { parts.append("\(v.missing) 条待估") }
-        return parts.isEmpty ? "暂无用量" : parts.joined(separator: "  ·  ")
+        return parts.isEmpty ? (v.money.isEmpty ? "暂无用量" : "全部为预计金额") : parts.joined(separator: "  ·  ")
     }
 }
 
@@ -43,14 +46,65 @@ private extension View {
     }
 }
 
+private enum SpendTokenUnit: String {
+    case chinese, international
+    static let preferenceKey = "spendSummary.tokenUnit"
+
+    func format(_ count: Int) -> String {
+        let step: UInt = self == .chinese ? 10_000 : 1_000
+        let n = count.magnitude
+        guard n >= step else { return String(count) }
+        let suffixes = self == .chinese ? ["万", "亿", "万亿"] : ["K", "M", "B", "T"]
+        var scale = step
+        var index = 0
+        while index + 1 < suffixes.count && n / scale >= step {
+            scale *= step
+            index += 1
+        }
+
+        // 只放大余数（小于 10^12），不把大整数转成浮点数或对整个计数做乘法。
+        let rounded = (n % scale * 10_000 + scale / 2) / scale
+        var whole = n / scale + rounded / 10_000
+        if whole == step && index + 1 < suffixes.count {
+            // 例如 999.99995M 舍入后应显示 1B，而不是 1000M。
+            whole = 1
+            index += 1
+        }
+        var text = (count < 0 ? "-" : "") + String(whole)
+        let fraction = rounded % 10_000
+        if fraction != 0 {
+            var digits = String(10_000 + fraction).dropFirst()
+            while digits.last == "0" { digits.removeLast() }
+            text += ".\(digits)"
+        }
+        return text + suffixes[index]
+    }
+}
+
+private struct SpendTokenUnitPicker: View {
+    @Binding var unit: SpendTokenUnit
+    var body: some View {
+        HStack {
+            Text("Token 单位")
+            Spacer(minLength: 4)
+            Picker("Token 单位", selection: $unit) {
+                Text("中文 · 万/亿/万亿").tag(SpendTokenUnit.chinese)
+                Text("国际 · K/M/B/T").tag(SpendTokenUnit.international)
+            }.pickerStyle(.menu).labelsHidden().tint(SpendUI.sea)
+                .accessibilityHint("按数量自动换算，只改变 Token 的显示方式")
+        }.font(.subheadline).frame(minHeight: 44)
+    }
+}
+
 private struct SpendColumns: View {
     let tokens: [SpendTokens]
+    let unit: SpendTokenUnit
     var body: some View {
         HStack(alignment: .top, spacing: 6) {
             ForEach(0..<3, id: \.self) { i in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(["今日 Token", "昨日 Token", "累计 Token"][i]).opacity(0.82).font(.caption2)
-                    Text(tokens[i].total.formatted()).font(.subheadline.weight(.semibold)).monospacedDigit()
+                    Text(unit.format(tokens[i].total)).font(.subheadline.weight(.semibold)).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.55)
                 }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
             }
@@ -60,11 +114,12 @@ private struct SpendColumns: View {
 
 private struct SpendMetrics: View {
     var t: SpendTokens
+    let unit: SpendTokenUnit
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("\(t.count) 条 · \(t.total.formatted()) Token · 缓存命中 \(Int(t.hit * 100))%")
-            Text("输入 \(t.input.formatted()) · 输出 \(t.output.formatted())")
-            Text("读缓存 \(t.read.formatted()) · 写缓存 \(t.write.formatted())")
+            Text("\(t.count) 条 · \(unit.format(t.total)) Token · 缓存命中 \(Int(t.hit * 100))%")
+            Text("输入 \(unit.format(t.input)) · 输出 \(unit.format(t.output))")
+            Text("读缓存 \(unit.format(t.read)) · 写缓存 \(unit.format(t.write))")
         }.font(.caption).foregroundColor(.secondary).monospacedDigit()
     }
 }
@@ -90,6 +145,7 @@ private struct SpendMetrics: View {
 
 @MainActor private struct SpendProviderCard: View {
     let data: SpendSnapshot, account: SpendAccount
+    let unit: SpendTokenUnit
     @State private var expanded = false
     var body: some View {
         let sum = data.providerTotals[account.id] ?? SpendValue()
@@ -130,12 +186,13 @@ private struct SpendMetrics: View {
                     Text(today.badge).font(.caption2).foregroundColor(SpendUI.accent)
                 }
             }
-            SpendColumns(tokens: [today.tokens, yesterday, total])
+            SpendColumns(tokens: [today.tokens, yesterday, total], unit: unit)
         }
     }
 }
 
 @MainActor struct SpendSummarySheet: View {
+    @AppStorage(SpendTokenUnit.preferenceKey) private var unit: SpendTokenUnit = .chinese
     @StateObject private var store = SpendController()
     @State private var clear = false
     @State private var help = false
@@ -191,7 +248,7 @@ private struct SpendMetrics: View {
             Text("部分记录未能写入或读取，合计可能偏低。解析异常 \(report.skipped) 条。").font(.caption)
         }
         if data.accounts.isEmpty { Text("暂无服务商。添加服务商并使用模型后可查看明细。").spendCard() }
-        ForEach(data.accounts) { a in SpendProviderCard(data: data, account: a) }
+        ForEach(data.accounts) { a in SpendProviderCard(data: data, account: a, unit: unit) }
         Text("全部会话 · 截至 " + SpendUI.time(report.updated) + "。余额分摊和估算不等于实际账单；缺少样本的用量未计入金额。")
             .font(.footnote).foregroundColor(.secondary)
     }
@@ -200,8 +257,16 @@ private struct SpendMetrics: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack { Text("今日总消耗").bold(); Spacer(); Text(SpendUI.date(r.updated)).font(.caption) }
             Text(SpendUI.money(v)).font(.largeTitle.bold()).monospacedDigit().minimumScaleFactor(0.65)
-            Text(SpendUI.breakdown(v)).font(.footnote).foregroundColor(SpendUI.sea)
-            SpendColumns(tokens: data.tokenTotals)
+            Text(SpendUI.breakdown(v, includeOther: false)).font(.footnote).foregroundColor(SpendUI.sea)
+            if v.money.values.contains(where: { $0.other > 0 }) {
+                HStack {
+                    Text("其他预计用量金额")
+                    Spacer()
+                    Text(SpendUI.money(v, part: \.other)).monospacedDigit().bold()
+                }.font(.subheadline)
+            }
+            SpendTokenUnitPicker(unit: $unit)
+            SpendColumns(tokens: data.tokenTotals, unit: unit)
             Divider().overlay(Color.white.opacity(0.25))
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
@@ -231,7 +296,7 @@ private struct SpendHelp: View {
                 }
                 Section("无余额的模型") {
                     Text("取其他账户当天使用同一模型 ID、只有这个模型参与的扣减区间，按样本金额合计 ÷ Token 合计估算。没有明细单价时这是混合均价，缓存比例和中转倍率不同都会影响结果。无法推算剩余余额。")
-                    Text("无可比数据、币种冲突或缺少归属的用量标为待估，不代表免费。旧消息有可能按会话模型推断，单列为未归属。")
+                    Text("已知有同模型余额渠道时，会等它产生有效扣费样本。没有同模型可比时，用当天其他模型的可靠单币种扣费合计除以对应 Token 合计，按用量估算。其他预计用量金额已计入总额一次，不改变实际余额。无样本、币种冲突或缺少归属时仍待估。旧消息有可能按会话模型推断，单列为未归属。")
                 }
                 Section("统计范围") {
                     Text("按本地自然日，包含今天。来自本机已记录的消息及余额快照，非实时账单。历史 Token 可回填，已删除且从未采集的用量和过去未记录的余额无法补回。缓存命中率 = 读缓存 ÷（输入 + 读缓存 + 写缓存）。")
@@ -268,6 +333,7 @@ private struct SpendRange: Sendable {
 }
 
 @MainActor private struct SpendDetail: View {
+    @AppStorage(SpendTokenUnit.preferenceKey) private var unit: SpendTokenUnit = .chinese
     @EnvironmentObject private var store: SpendController
     let provider: String?
     @State private var n: Int
@@ -318,13 +384,14 @@ private struct SpendRange: Sendable {
                 Text(SpendUI.money(p.value)).font(.title.bold()).monospacedDigit()
                 Text(SpendUI.breakdown(p.value)).font(.footnote).foregroundColor(SpendUI.sea)
                 if n > 1 { Text("日均 " + SpendUI.money(p.value, divisor: n)).font(.footnote) }
+                SpendTokenUnitPicker(unit: $unit)
             }.spendHeader()
             VStack(alignment: .leading, spacing: 6) {
                 if let provider, let account = data.byID[provider] {
                     if n == 0 { closing(p.items.first?.balance) }
                     else { SpendBalanceButton(account: account) }
                 }
-                SpendMetrics(t: p.value.tokens)
+                SpendMetrics(t: p.value.tokens, unit: unit)
                 if provider == nil && p.adjustments > 0 { Text("另有 \(p.adjustments) 段余额变动无法归属，未计入").font(.caption) }
                 if store.current != nil || provider != nil { Text(store.status).font(.caption).foregroundColor(.secondary) }
             }.spendCard()
@@ -358,7 +425,8 @@ private struct SpendRange: Sendable {
                                         .frame(width: 19, height: amount(item) > 0 ? max(3, CGFloat(96 * amount(item) / peak)) : 1)
                                     Text(SpendUI.date(item.id)).font(.caption2)
                                 }.frame(width: 44, height: 122, alignment: .bottom).contentShape(Rectangle())
-                            }.id(item.id).buttonStyle(.plain).accessibilityValue(SpendUI.money(item.value))
+                            }.id(item.id).buttonStyle(.plain)
+                                .accessibilityValue(code.isEmpty ? unit.format(item.value.tokens.total) + " Token" : SpendUI.money(item.value))
                         }
                     }
                 }.onAppear { if let id = p.items.first?.id { proxy.scrollTo(id, anchor: .trailing) } }
@@ -400,7 +468,7 @@ private struct SpendRange: Sendable {
             }
             if provider == nil { Text(data.name(row.id.provider)).font(.caption).foregroundColor(.secondary) }
             Text(SpendUI.breakdown(row.value)).foregroundColor(SpendUI.accent).font(.caption)
-            SpendMetrics(t: row.value.tokens)
+            SpendMetrics(t: row.value.tokens, unit: unit)
             if !row.sources.isEmpty {
                 DisclosureGroup("估算依据") {
                     let names = row.sources.sorted().map { data.name($0) }.joined(separator: "、")
@@ -421,7 +489,7 @@ private struct SpendRange: Sendable {
             Text(SpendUI.breakdown(d.value)).font(.caption).foregroundColor(.secondary)
             if open { ForEach(d.lines) { row in lineDetail(row, data) } }
             else if !d.lines.isEmpty {
-                DisclosureGroup("\(d.value.tokens.total.formatted()) Token · \(d.lines.count) 个模型") {
+                DisclosureGroup("\(unit.format(d.value.tokens.total)) Token · \(d.lines.count) 个模型") {
                     ForEach(d.lines) { row in lineDetail(row, data) }
                 }.font(.subheadline)
             }

@@ -40,6 +40,7 @@ struct SessionContextMenu: View, Equatable {
     static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
 
     var body: some View {
+        SidebarResumeButton(sid: key.sid, actions: actions)
         Button {
             actions.send(.togglePin(key.sid))
         } label: {
@@ -175,4 +176,20 @@ struct MenuKey: Equatable {
     let filed: Bool
     /// [T-favorite] 会话是否已收藏，决定菜单显示「收藏」还是「取消收藏」。
     let favorited: Bool
+}
+
+@MainActor private struct SidebarResumeButton: View {
+    let sid: String
+    let actions: SessionMenuActionChannel
+    @ObservedObject private var state = SidebarStops.shared
+
+    var body: some View {
+        if let stop = state.stops[sid], state.available(sid) {
+            Button {
+                actions.send(.resumeSession(sid, stop.token))
+            } label: {
+                Label("恢复会话", systemImage: "play.fill")
+            }
+        }
+    }
 }

@@ -88,8 +88,9 @@ let points = [sample(10,17), sample(30,15)]
 let day = SpendPricing.price(date(0),rows,points,reset:date(21))
 assert(day.value.money["CNY"]?.allocated == 2)
 assert(day.value.money["CNY"]?.inferred == 1)
-assert(day.value.missing == 1 && day.value.tokens.total == 190)
-assert(SpendValue.sum(day.lines.values.map(\.since)).money["CNY"]?.sum == Decimal(24)/10)
+assert(day.value.money["CNY"]?.other == Decimal(8)/10)
+assert(day.value.missing == 0 && day.value.tokens.total == 190)
+assert(SpendValue.sum(day.lines.values.map(\.since)).money["CNY"]?.sum == Decimal(32)/10)
 let topUp = SpendPricing.price(date(0),rows,[sample(10,12),sample(30,15)],reset:nil)
 assert(topUp.value.money.isEmpty && topUp.adjustments == 1)
 let mixed = SpendPricing.price(date(0),rows+[row("C","m",25,80)],

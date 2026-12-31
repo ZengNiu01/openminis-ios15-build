@@ -693,6 +693,8 @@ final class AssistantBlock: Identifiable, ObservableObject {
     @Published var cachedAttributedString: NSAttributedString?
     /// The tool_use ID from the provider, used to match with snapshots.
     var toolUseId: String?
+    // DB origin only. Model tool ids may repeat and UI UUIDs change on reload.
+    var previewSourceRowID: String?
     /// Serialized JSON of the tool input arguments (for introspection in SessionMemoryView, etc.).
     var toolInputArgs: String?
     /// Streaming file content for file_write tool (live content as it arrives).

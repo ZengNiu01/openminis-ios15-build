@@ -38,8 +38,9 @@ struct SpendPoint: Codable, Sendable {
 struct SpendMoney: Sendable {
     var allocated: Decimal = 0
     var inferred: Decimal = 0
-    var sum: Decimal { allocated + inferred }
-    mutating func add(_ x: Self) { allocated += x.allocated; inferred += x.inferred }
+    var other: Decimal = 0
+    var sum: Decimal { allocated + inferred + other }
+    mutating func add(_ x: Self) { allocated += x.allocated; inferred += x.inferred; other += x.other }
 }
 
 struct SpendValue: Sendable {
@@ -50,6 +51,10 @@ struct SpendValue: Sendable {
         if money.isEmpty { return missing > 0 ? "待估算" : "暂无用量" }
         let fromBalance = money.values.contains { $0.allocated > 0 }
         let estimated = money.values.contains { $0.inferred > 0 }
+        if money.values.contains(where: { $0.other > 0 }) {
+            let label = (estimated || fromBalance) ? "含其他预计用量金额" : "其他预计用量金额"
+            return missing > 0 ? label + " · 部分" : label
+        }
         let text = estimated ? (fromBalance ? "分摊 + 估算" : "同模型估算") : "余额分摊"
         return missing > 0 ? text + " · 部分" : text
     }
@@ -100,6 +105,13 @@ struct SpendReport: Sendable {
 // Prices are derived independently inside each local calendar day. A debit is
 // not a vendor invoice: don't promote it to one, or reuse an estimate as a rate.
 enum SpendPricing {
+    // Used only to decide whether a balance/same-model price is pending.
+    // No price can be supplied by the configured catalog.
+    struct Catalog: Equatable, Sendable {
+        var providers = Set<String>()
+        var models = Set<String>()
+    }
+
     struct Record {
         let at: Date, key: SpendKey, name: String; var tokens: SpendTokens
     }
@@ -120,7 +132,8 @@ enum SpendPricing {
         return delta
     }
 
-    static func price(_ date: Date, _ rows: [Record], _ points: [SpendPoint], reset: Date?) -> SpendDay {
+    static func price(_ date: Date, _ rows: [Record], _ points: [SpendPoint], reset: Date?,
+                      catalog: Catalog = Catalog()) -> SpendDay {
         var result = SpendDay(id: date)
         var assigned: [Int: Assigned] = [:]
         var refs: [String: [String: Reference]] = [:]
@@ -167,17 +180,39 @@ enum SpendPricing {
                 }
             }
         }
+        // Compute once from today's settled, single-model debit intervals.
+        // Inferred amounts never enter refs. Aggregating totals (not rates)
+        // weights each sample by its actual token volume.
+        var comparable = catalog.models
+        for row in rows where accounts[row.key.provider] != nil || catalog.providers.contains(row.key.provider) {
+            comparable.insert(row.key.model)
+        }
+        var pooled: [String: Reference] = [:]
+        for model in refs.keys.sorted() {
+            guard let rates = refs[model] else { continue }
+            for (code, sample) in rates where !code.isEmpty && sample.tokens > 0 && sample.cost > 0 {
+                pooled[code, default: Reference()].tokens += sample.tokens
+                pooled[code, default: Reference()].cost += sample.cost
+            }
+        }
         for (i, r) in rows.enumerated() {
             var line = result.lines[r.key] ?? SpendLine(id: r.key, name: r.name)
             var value = SpendValue(tokens: r.tokens)
             if let x = assigned[i] {
                 value.money[x.currency] = SpendMoney(allocated: x.amount)
             } else if !r.key.provider.hasPrefix("legacy:"), accounts[r.key.provider] == nil,
+                      !catalog.providers.contains(r.key.provider),
                       let rates = refs[r.key.model], rates.count == 1, let (code, ref) = rates.first,
                       !ref.providers.contains(r.key.provider), ref.tokens > 0 {
                 let price = ref.cost * Decimal(r.tokens.total) / Decimal(ref.tokens)
                 value.money[code] = SpendMoney(inferred: price)
                 line.sources.formUnion(ref.providers)
+            } else if !r.key.model.isEmpty, !r.key.provider.isEmpty, !r.key.provider.hasPrefix("legacy:"),
+                      accounts[r.key.provider] == nil, !catalog.providers.contains(r.key.provider),
+                      !comparable.contains(r.key.model), refs[r.key.model] == nil,
+                      pooled.count == 1, let (code, sample) = pooled.first, sample.tokens > 0 {
+                let price = sample.cost * Decimal(r.tokens.total) / Decimal(sample.tokens)
+                value.money[code] = SpendMoney(other: price)
             } else { value.missing = r.tokens.count }
             line.value.add(value)
             if reset == nil || r.at >= (reset ?? .distantPast) { line.since.add(value) }

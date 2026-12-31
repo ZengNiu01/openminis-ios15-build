@@ -588,6 +588,10 @@ final class BrowserResourceMonitor {
 
         var total: Double = 0
         for i in 0..<Int(threadCount) {
+            // task_threads returns one send right per entry, including entries
+            // whose thread_info query fails. Balance each right on every path.
+            defer { mach_port_deallocate(mach_task_self_, threads[i]) }
+
             var info = thread_basic_info()
             var count = mach_msg_type_number_t(THREAD_INFO_MAX)
             let kr = withUnsafeMutablePointer(to: &info) {
@@ -674,9 +678,10 @@ final class MinisMemoryWatch {
         peak = max(value, peak)
         let time = Date().formatted(date: .omitted, time: .standard)
         let vms = chats.allObjects
+        let cacheCount = ViewModelCache.shared.memoryCacheCount
         let messages = vms.reduce(0) { $0 + $1.messages.count }
         let tabs = vms.reduce(0) { $0 + $1.browserTabPool.tabs.count }
-        history.append("\(time) \(event) · \(value) MiB · 运行\(running) 模型\(vms.count) 消息\(messages) 标签\(tabs) 管理器\(managers.allObjects.count) WK\(views.allObjects.count)")
+        history.append("\(time) \(event) · \(value) MiB · 运行\(running) 缓存会话\(cacheCount) 存活模型\(vms.count) 消息\(messages) 标签\(tabs) 管理器\(managers.allObjects.count) WK\(views.allObjects.count)")
         if history.count > 64 { history.removeFirst(history.count - 64) }
     }
     func check(_ event: String, force: Bool = false) {
@@ -704,7 +709,7 @@ final class MinisMemoryWatch {
         mark("回收缓存：会话\(count) 渲染器\(renderers)")
         Task { @MainActor [weak self] in
             do { try await Task.sleep(nanoseconds: 3_000_000_000) } catch { return }
-            self?.mark("复测（回收前 \(used) MiB）")
+            self?.mark("复测+3秒（回收前 \(used) MiB）")
         }
     }
     func report() -> String {
@@ -714,10 +719,10 @@ final class MinisMemoryWatch {
         return """
         Minis \(version) · 内存占用诊断
         当前 \(used) MiB · 采样峰值 \(peak) MiB
-        可分配余量 \(BrowserResourceMonitor.appAvailableMemoryMB()) MiB · 回收 \(trims) 次
+        可分配余量 \(BrowserResourceMonitor.appAvailableMemoryMB()) MiB · 回收尝试 \(trims) 次
         运行 \(running) · 缓存会话 \(ViewModelCache.shared.memoryCacheCount) · 存活模型 \(chats.allObjects.count)
         浏览器管理器 \(managers.allObjects.count) · 标签 WK 视图 \(views.allObjects.count)
-        仅主进程，非整机或网页进程。-1 表示读取失败。每分钟检查，空闲 260 / 运行 640 MiB 起尝试回收；目标 300 / 800 MiB 以下。对象存活不等于泄漏。
+        仅主进程，非整机或网页进程。-1 表示读取失败。每分钟检查，空闲 260 / 运行 640 MiB 起尝试回收；重清门槛 300 / 800 MiB（受冷却条件限制）。对象存活不等于泄漏；缓存会话和存活模型分别统计，不代表同一对象集合。
         最近采样（新到旧，本次运行）
         \(history.reversed().joined(separator: "\n"))
         """

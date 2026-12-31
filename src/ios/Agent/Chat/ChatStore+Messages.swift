@@ -660,3 +660,32 @@ extension ChatStore {
         }
     }
 }
+
+// Narrow lookup for a visible sidebar row or an explicit Resume. Never load a
+// transcript into the list. The row id also protects the resume after a load.
+struct SidebarResumeTail: Equatable, Sendable {
+    let id: String
+    let failed: Bool
+    let stopped: Bool
+}
+
+extension ChatStore {
+    func sidebarResumeTail(_ sid: String) -> SidebarResumeTail? {
+        let sql = """
+        SELECT m.id, length(trim(coalesce(m.error_info, ''))) > 0,
+               CASE WHEN m.role = 'assistant' THEN
+                 instr(CAST(substr(CAST(m.parts_json AS BLOB), -512) AS TEXT), '<system-reminder>The user stopped this response. Content may be incomplete.<') > 0
+               ELSE 0 END
+        FROM messages m JOIN sessions s ON s.id = m.session_id
+        WHERE m.session_id = ? AND s.parent_session_id IS NULL AND s.remote_origin_device_id IS NULL
+        ORDER BY m.sort_order DESC, m.created_at DESC, m.id DESC LIMIT 1
+        """
+        var stmt: OpaquePointer?
+        guard let db, sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return nil }
+        defer { sqlite3_finalize(stmt) }
+        sqlite3_bind_text(stmt, 1, sid, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+        guard sqlite3_step(stmt) == SQLITE_ROW, let id = Self.colTextOpt(stmt, 0), !id.isEmpty else { return nil }
+        return SidebarResumeTail(id: id, failed: sqlite3_column_int(stmt, 1) != 0,
+                                 stopped: sqlite3_column_int(stmt, 2) != 0)
+    }
+}

@@ -44,10 +44,16 @@ import Combine
     }
     @State private var signal: Signal
     @State private var compacting: Bool
+    @State private var work: SidebarWork
+    @State private var stop: SidebarStops.Stop?
+    @State private var paused: Bool
 
     init(sessionID: String) {
         self.sessionID = sessionID
         _signal = State(initialValue: Signal(SessionConnectionHealth.shared.status(sessionID)))
+        _work = State(initialValue: SidebarWork.now(sessionID))
+        _stop = State(initialValue: SidebarStops.shared.stops[sessionID])
+        _paused = State(initialValue: SessionBadgeStore.shared.badgeStates[sessionID]?.contains(.paused) == true)
         _compacting = State(initialValue: SidebarCompactions.shared.counts[sessionID] != nil)
     }
 
@@ -58,12 +64,30 @@ import Combine
                     .foregroundStyle(Color.accentColor).padding(.horizontal, 4).padding(.vertical, 2)
                     .background(Color.accentColor.opacity(0.12), in: Capsule())
             }
-            Image(systemName: "globe").font(.system(size: 13, weight: .medium))
-                .foregroundColor(signal.color).frame(width: 18, height: 20)
-                .accessibilityLabel(Text(signal.label))
+            if stop?.suspendedLoop != true && work == .running {
+                Image(systemName: "globe").font(.system(size: 13, weight: .medium))
+                    .foregroundColor(signal.color).frame(width: 18, height: 20)
+                    .accessibilityLabel(Text(signal.label))
+            } else if work == .waiting || stop != nil || paused {
+                let failed = work != .waiting && stop?.failed == true
+                Label(failed ? "异常" : "暂停", systemImage: failed ? "exclamationmark.triangle.fill" : "pause.fill")
+                    .font(.system(size: 10, weight: .semibold)).lineLimit(1)
+                    .foregroundColor(failed ? Color.red : Color.orange)
+                    .padding(.horizontal, 5).padding(.vertical, 2)
+                    .background((failed ? Color.red : Color.orange).opacity(0.12), in: Capsule())
+                    .accessibilityLabel(Text(failed ? "异常暂停" : "已暂停"))
+            }
         }
         .fixedSize()
         .transaction { $0.animation = nil }
+        .onReceive(SidebarWork.changes(sessionID)) { if work != $0 { work = $0 } }
+        .onReceive(SidebarStops.shared.$stops.map { [sessionID] in $0[sessionID] }.removeDuplicates()) {
+            if stop != $0 { stop = $0 }
+        }
+        .onReceive(SessionBadgeStore.shared.$badgeStates.map { [sessionID] in
+            $0[sessionID]?.contains(.paused) == true
+        }.removeDuplicates()) { if paused != $0 { paused = $0 } }
+        .task(id: paused) { await SidebarStops.shared.restoreBadge(sessionID) }
         .onReceive(SessionConnectionHealth.shared.$states.map { [sessionID] in Signal($0[sessionID]) }.removeDuplicates()) {
             if signal != $0 { signal = $0 }
         }
@@ -255,7 +279,7 @@ struct SessionRow: View, Equatable {
     /// never also show ⏸. Non-`.paused` queue states are unaffected.
     private var visibleBadge: SessionBadgeState? {
         guard let badge = badgeStore.topCornerBadge(for: session.id) else { return nil }
-        if badge == .paused && isActive { return nil }
+        if badge == .paused { return nil } // Shown once in SidebarSessionSignals.
         return badge
     }
 
@@ -660,5 +684,129 @@ private struct SuspendedRing: View {
     var body: some View {
         Circle()
             .stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+    }
+}
+
+// Keep the actual run signal independent of connectivity and of the short
+// running-card retirement animation. No VM/cache touch on the row-render path.
+enum SidebarWork: Equatable {
+    case idle, running, waiting
+
+    static func resolve(_ sid: String, active: Set<String>, parents: Set<String>,
+                        waiting: [String], aliases: [String: String]) -> Self {
+        let real = aliases[sid] ?? sid
+        if waiting.contains(sid) || waiting.contains(real) { return .waiting }
+        if active.contains(sid) || active.contains(real) || parents.contains(real) || parents.contains(sid) {
+            return .running
+        }
+        return .idle
+    }
+
+    @MainActor static func now(_ sid: String) -> Self {
+        SidebarActivityState.liveWork(sid)
+    }
+
+    @MainActor static func changes(_ sid: String) -> AnyPublisher<Self, Never> {
+        SidebarActivityState.workChanges(sid)
+    }
+}
+
+@MainActor final class SidebarStops: ObservableObject {
+    static let shared = SidebarStops()
+    struct Stop: Equatable {
+        let token = UUID()
+        let failed: Bool
+        let row: String?
+        var suspendedLoop = false
+    }
+    func woke(_ sid: String?) {
+        guard let sid, stops[sid]?.suspendedLoop == true else { return }
+        update(sid, nil)
+    }
+    @Published private(set) var stops: [String: Stop] = [:]
+    private var checking: [String: UUID] = [:]
+    private var resuming = Set<String>()
+
+    func update(_ sid: String, _ stop: Stop?) {
+        checking[sid] = nil
+        if stops[sid] != stop { stops[sid] = stop }
+    }
+
+    func restoreBadge(_ sid: String) async {
+        guard !sid.isEmpty, stops[sid] == nil, checking[sid] == nil,
+              SidebarWork.now(sid) == .idle, !SessionLockStore.shared.isVisuallyLocked(sid) else { return }
+        let ticket = UUID()
+        checking[sid] = ticket
+        let tail = await ChatStore.shared.sidebarResumeTail(sid)
+        guard checking[sid] == ticket else { return }
+        checking[sid] = nil
+        guard let tail, SidebarWork.now(sid) == .idle, stops[sid] == nil,
+              !UserAskCenter.shared.hasPendingAsk(inSession: sid),
+              tail.failed || tail.stopped || SessionBadgeStore.shared.badgeStates[sid]?.contains(.paused) == true else { return }
+        update(sid, Stop(failed: tail.failed, row: tail.id))
+    }
+
+    func available(_ sid: String) -> Bool {
+        let locks = SessionLockStore.shared
+        return stops[sid]?.suspendedLoop != true && !locks.appIsLocked && (!locks.globalEnabled || locks.isCurrentlyUnlocked(sid)) &&
+            SidebarWork.now(sid) == .idle && !SessionActivityTracker.shared.isBusy(sid) &&
+            !UserAskCenter.shared.hasPendingAsk(inSession: sid) && !ViewModelCache.isChildJobSession(sid) &&
+            SidebarCompactions.shared.counts[sid] == nil
+    }
+
+    private func idle(_ vm: AIChatViewModel, _ sid: String) -> Bool {
+        vm.sessionId == sid && vm.remoteDeviceId == nil && vm.helperConfig == nil &&
+            !vm.isProcessing && !vm.isCompacting && !vm.seamlessCompactionScheduled &&
+            !vm.isDrainingQueue && !vm.isTruncatingForRetry && !vm.compactEntryLocked
+    }
+
+    func resume(_ sid: String, token: UUID) async {
+        guard let stop = stops[sid], stop.token == token, available(sid),
+              resuming.insert(sid).inserted else { return }
+        defer { resuming.remove(sid) }
+        let workspace = DevelopmentWorkspaceStore.shared
+        let binding = workspace.projectID(for: sid)
+        func valid() -> Bool {
+            guard !Task.isCancelled, stops[sid] == stop, available(sid),
+                  workspace.projectID(for: sid) == binding else { return false }
+            if let binding {
+                return !workspace.deletingProjectIDs.contains(binding) && workspace.project(for: sid) != nil
+            }
+            return true
+        }
+        guard valid(), let tail = await ChatStore.shared.sidebarResumeTail(sid), valid(),
+              stop.row == nil || stop.row == tail.id else { return }
+        let cache = ViewModelCache.shared
+        let vm = cache.getOrCreate(for: sid).vm
+        guard idle(vm, sid) else { return }
+        if vm.isLoadingSession || !vm.hasCompletedInitialLoad || vm.messages.isEmpty {
+            await vm.loadSession(forLaunchRecovery: true)
+        }
+        guard valid(), await ChatStore.shared.sidebarResumeTail(sid) == tail, valid(),
+              cache.get(for: sid) === vm, idle(vm, sid), vm.hasCompletedInitialLoad, !vm.isLoadingSession,
+              vm.agentHistory.last?.dbMessageId == tail.id,
+              let last = vm.messages.last, !last.isQueued,
+              last.role == .assistant || last.role == .user else { return }
+        // Finish pending Stop cleanup before restoring a continuation. It may
+        // remove the empty assistant or commit a partial response.
+        if vm.userDidCancel { vm.settlePendingStop(before: "sidebarResume") }
+        guard valid(), idle(vm, sid), let target = vm.messages.last, !target.isQueued,
+              target.role == .assistant || target.role == .user else { return }
+        if !vm.canResume {
+            // A persisted error carrier or stopped partial text can be a plain
+            // assistant tail. Restore its continuation without truncating history.
+            let failed = target.error != nil || vm.errorMessage != nil || tail.failed
+            guard (stop.failed && failed) || tail.stopped || vm.userDidCancel ||
+                  (stop.row == nil && target.role == .user) else {
+                update(sid, nil)
+                return
+            }
+            if target.role == .assistant { vm.committedBlockCount = target.blocks.count }
+            vm.canResume = true
+        }
+        vm.errorMessage = nil
+        vm.resume()
+        if vm.isProcessing && stops[sid] == stop { update(sid, nil) }
+        if AIChatViewModel.activeSessionId == sid { vm.forceScrollToBottom.send() }
     }
 }

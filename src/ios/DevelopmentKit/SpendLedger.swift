@@ -60,6 +60,8 @@ actor SpendLedger {
     private var cache: [Date: SpendDay] = [:]
     private var dirty = Set<Date>()
     private var initialized = false
+    private var currentCatalog = SpendPricing.Catalog()
+    private var catalogDate: Date?
     private var writeFailed = false
     private var source: URL { ChatStore.shared.dbURL }
     private func db() throws -> SpendDB {
@@ -158,7 +160,7 @@ actor SpendLedger {
         }
     }
 
-    private func loadDay(_ date: Date, _ d: SpendDB, reset: Date?) throws -> SpendDay {
+    private func loadDay(_ date: Date, _ d: SpendDB, reset: Date?, catalog: SpendPricing.Catalog) throws -> SpendDay {
         guard let end = calendar.date(byAdding: .day, value: 1, to: date) else { throw SpendDB.Failure.invalidRow }
         let clause = "WHERE t>=\(date.timeIntervalSince1970) AND t<\(end.timeIntervalSince1970) ORDER BY t"
         let dec = JSONDecoder()
@@ -184,7 +186,7 @@ actor SpendLedger {
                 rows.append(.init(at: at, key: k, name: SpendDB.text(s, 3), tokens: tokens))
             }
         }
-        return SpendPricing.price(date, rows, points, reset: reset)
+        return SpendPricing.price(date, rows, points, reset: reset, catalog: catalog)
     }
 
     func setCounter(since start: Date?) throws {
@@ -197,7 +199,7 @@ actor SpendLedger {
         cache.removeAll(); initialized = false
     }
 
-    func report(samples: [SpendPoint]) throws -> SpendReport {
+    func report(samples: [SpendPoint], catalog: SpendPricing.Catalog) throws -> SpendReport {
         try Task.checkCancellation()
         let d = try db()
         if calendar != Calendar.current {
@@ -228,9 +230,17 @@ actor SpendLedger {
             }
             initialized = true
         }
+        // Changing catalog membership alone can turn an estimate back into a
+        // pending same-model row. Rebuild instead of adding a correction.
+        if currentCatalog != catalog || catalogDate != today {
+            if let previous = catalogDate { dirty.insert(previous) }
+            currentCatalog = catalog
+            catalogDate = today
+            dirty.insert(today)
+        }
         for date in dirty.sorted(by: >) {
             try Task.checkCancellation()
-            cache[date] = try loadDay(date, d, reset: reset); dirty.remove(date)
+            cache[date] = try loadDay(date, d, reset: reset, catalog: date == today ? catalog : .init()); dirty.remove(date)
         }
         let days = (0..<30).compactMap { n -> SpendDay? in
             guard let date = calendar.date(byAdding: .day, value: -n, to: today) else { return nil }

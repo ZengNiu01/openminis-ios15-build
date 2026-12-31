@@ -7,6 +7,7 @@ import UIKit
 struct SpendAccount: Identifiable, Sendable {
     var id: String, name: String, point: SpendPoint?
     var available: Bool, stale: Bool = false
+    var balanceModels = Set<String>()
 }
 
 extension QuotaStore {
@@ -93,7 +94,12 @@ struct SpendSnapshot: Sendable {
         return instances.map { instance in
             var name = instance.label.isEmpty ? instance.providerType.displayName : instance.label
             if (names[instance.label]?.count ?? 0) > 1 { name += " · " + instance.id.suffix(6) }
-            return QuotaStore.shared.spendAccount(instance.id, name: name, enabled: instance.isEnabled)
+            var account = QuotaStore.shared.spendAccount(instance.id, name: name, enabled: instance.isEnabled)
+            if account.point != nil {
+                let entries = ProviderConfigStore.shared.entries(for: instance.id)
+                account.balanceModels = Set(entries.map { $0.model.id }.filter { !$0.isEmpty })
+            }
+            return account
         }
     }
     func load() {
@@ -170,7 +176,14 @@ struct SpendSnapshot: Sendable {
 
 extension SpendLedger {
     func snapshot(_ accounts: [SpendAccount]) throws -> SpendSnapshot {
-        let r = try report(samples: accounts.compactMap(\.point))
+        let samples = accounts.compactMap(\.point)
+        var catalog = SpendPricing.Catalog()
+        for account in accounts {
+            guard let sample = account.point else { continue }
+            catalog.providers.formUnion(sample.members)
+            catalog.models.formUnion(account.balanceModels)
+        }
+        let r = try report(samples: samples, catalog: catalog)
         return SpendSnapshot(report: r, configured: accounts)
     }
 }

@@ -3413,6 +3413,12 @@ private struct ToolStatusBar: View {
                 MessageContextMenuPreview(text: title)
             }
 
+            if toolBlocks.count == 1 {
+                Text("1/1")
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .foregroundStyle(ChatColors.secondaryText)
+                    .accessibilityLabel(AppLocalized("Tool call") + " 1 / 1")
+            }
             if toolBlocks.count > 1 {
                 HStack(spacing: 2) {
                     // [T-tool-pager-longpress] Tap steps one, long-press jumps

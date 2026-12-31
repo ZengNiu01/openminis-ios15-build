@@ -955,6 +955,8 @@ final class ViewModelCache {
     /// On a memory warning, drop every evictable cached VM (and its
     /// messages / agentHistory / parsed-markdown trees). Re-entering a
     /// session rebuilds its VM from SQLite.
+    /// Number of session IDs still strongly owned by the cache dictionary.
+    /// Separate from weak live-VM sampling: a VM can outlive its cache entry.
     var memoryCacheCount: Int { cache.count }
 
     func trimForBudget() -> Int {

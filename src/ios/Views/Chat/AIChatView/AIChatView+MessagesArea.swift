@@ -279,11 +279,7 @@ extension AIChatView {
     }
 
     /// Whether the floating tool preview is visible.
-    private var hasAnyToolBlocks: Bool {
-        vm.messages.contains(where: {
-            $0.role == .assistant && !$0.isCompactedHistory && $0.blocks.contains { $0.toolStatus != nil }
-        })
-    }
+    private var hasAnyToolBlocks: Bool { !vm.toolPreviewBlocks.isEmpty }
 
     // MARK: - Floating Speech Button
 

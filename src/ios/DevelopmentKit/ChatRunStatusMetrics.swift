@@ -77,8 +77,51 @@ struct ChatRunStatusMetrics {
     private var clearedPreviewIDs = Set<UUID>()
     private var carriedPreviewIDs = Set<UUID>()
 
-    func showsPreview(_ id: UUID, inHistory: Bool) -> Bool {
-        !clearedPreviewIDs.contains(id) && (!inHistory || carriedPreviewIDs.contains(id))
+    // Reconstructed bubbles may straddle a boundary or get a new UUID.
+    // Do not infer membership from toolUseId, tool counts or bubble order.
+    private var coveredPreviewRows = Set<String>()
+    private var newPreviewIDs = Set<UUID>()
+
+    mutating func resetPreviewWindow() {
+        clearedPreviewIDs.removeAll()
+        carriedPreviewIDs.removeAll()
+        newPreviewIDs.removeAll()
+        coveredPreviewRows.removeAll()
+    }
+
+    mutating func bindPreviewRows(_ rows: Set<String>, arrived: Set<UUID>) {
+        coveredPreviewRows = rows
+        newPreviewIDs = arrived
+    }
+
+    func showsPreview(_ block: AssistantBlock, inHistory: Bool) -> Bool {
+        let id = block.id
+        guard !clearedPreviewIDs.contains(id) else { return false }
+        if carriedPreviewIDs.contains(id) {
+            switch block.toolStatus {
+            case .running?, .streaming?: return true
+            default: return false
+            }
+        }
+        if let source = block.previewSourceRowID, !coveredPreviewRows.isEmpty {
+            return !coveredPreviewRows.contains(source)
+        }
+        return !inHistory || newPreviewIDs.contains(id)
+    }
+
+    mutating func commitPreviewWindow(_ visible: [AssistantBlock], coveredRows: Set<String>,
+                                      launchIDs: Set<UUID>) -> [AssistantBlock] {
+        // Replaced from DB during the await? Trust the actual source row.
+        // A new live tool remains visible even if appended to the same bubble.
+        let preview = visible.filter { block in
+            if let row = block.previewSourceRowID { return coveredRows.contains(row) }
+            return launchIDs.contains(block.id)
+        }
+        let retired = Set(preview.map(\.id))
+        let arrived = Set(visible.map(\.id)).subtracting(retired)
+        bindPreviewRows(coveredRows, arrived: arrived)
+        commitSeamlessToolCutoff(preview, allowedIDs: launchIDs.union(retired))
+        return preview
     }
 
     /// Snapshot membership is fixed at launch; evaluate completion at commit.

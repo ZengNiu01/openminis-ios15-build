@@ -47,12 +47,17 @@ extension AIChatViewModel {
     // MARK: - Background Task
 
     func beginBackgroundProcessing() {
+        if let sid = sessionId, !compactionBlocksMainTurn {
+            SidebarStops.shared.update(sid, nil)
+        }
         guard backgroundTaskID == .invalid else { return }
         let remaining = UIApplication.shared.backgroundTimeRemaining
         let remainingStr = remaining > 99999 ? "unlimited" : String(format: "%.1fs", remaining)
         let sessions = SessionActivityTracker.shared.activeSessions.count
         logger.info("[BKA][BGTask] Beginning 'AgentLoop' remaining=\(remainingStr) sessions=\(sessions)")
         backgroundSuspended = false
+        SidebarStops.shared.woke(sessionId)
+
         backgroundTaskID = UIApplication.shared.beginBackgroundTask(withName: "AgentLoop") { [weak self] in
             guard let self else { return }
             let expRemaining = UIApplication.shared.backgroundTimeRemaining
@@ -203,6 +208,24 @@ extension AIChatViewModel {
     ///   the background-task expiration handler, which ends the grant while
     ///   the loop is still suspended mid-run.
     func endBackgroundProcessing(backgroundTimeExpired: Bool = false) {
+        if backgroundTimeExpired, isProcessing, backgroundSuspended, let sid = sessionId {
+            SidebarStops.shared.update(sid, .init(failed: true, row: nil, suspendedLoop: true))
+        }
+        if let sid = sessionId, !compactionBlocksMainTurn, !isProcessing,
+           helperConfig == nil, remoteDeviceId == nil {
+            let outcome = BackgroundTurnOutcome.decide(backgroundTimeExpired: backgroundTimeExpired,
+                turnError: currentTurnAssistantMessage()?.error, errorMessage: errorMessage,
+                canResume: canResume, userStopped: userDidCancel)
+            let stops = SidebarStops.shared
+            switch outcome {
+            case .completed: stops.update(sid, nil)
+            case .failed, .interrupted:
+                let failed = !userDidCancel && (outcome == .failed || backgroundTimeExpired)
+                // Stop cleanup or error persistence may append a final row asynchronously.
+                // A live token is invalidated on the next begin. Pin the tail twice at tap time.
+                stops.update(sid, .init(failed: failed, row: nil))
+            }
+        }
         // [T-ios-session-unread-badge / T-ios-unread-dot-reappears] Mark unread
         // when this session finished off-screen and produced NEW content. The
         // red dot means "this session finished and you haven't opened it yet".
@@ -635,6 +658,8 @@ extension AIChatViewModel {
         if UIApplication.shared.applicationState == .active {
             logger.info("[Background] App already active — resuming immediately")
             backgroundSuspended = false
+            SidebarStops.shared.woke(sessionId)
+
             beginBackgroundProcessing()
             return
         }
@@ -661,6 +686,8 @@ extension AIChatViewModel {
                 guard let self else { return }
                 logger.info("[Background] Foreground notification — resuming agent loop")
                 self.backgroundSuspended = false
+                SidebarStops.shared.woke(self.sessionId)
+
                 // Re-register a background task for the continued work
                 self.beginBackgroundProcessing()
                 if let c = self.foregroundContinuation {
@@ -687,6 +714,8 @@ extension AIChatViewModel {
             if UIApplication.shared.applicationState != .background {
                 logger.warning("[Background] App left .background before observer registration — resuming immediately (missed willEnterForeground)")
                 self.backgroundSuspended = false
+                SidebarStops.shared.woke(self.sessionId)
+
                 self.beginBackgroundProcessing()
                 if let c = self.foregroundContinuation {
                     self.foregroundContinuation = nil

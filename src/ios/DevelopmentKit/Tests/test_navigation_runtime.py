@@ -46,7 +46,21 @@ class Navigation(unittest.TestCase):
    for forbidden in ['DispatchSemaphore(','.sync {','DispatchQueue.main.sync','waitUntilExit(']:self.assertNotIn(forbidden,s)
  def test_native_session_routes_still_use_session_identity(self):
   s=(R/'src/ios/Views/ContentView/ContentView+Layout.swift').read_text()
-  self.assertIn('.minisNavigationDestination(for: String.self)',s)
-  self.assertIn('AIChatView(sessionId:',s);self.assertIn('.id(id)',s)
-  self.assertIn('previousStackSessionId = id',s)
+  # The compact layout has sibling navigation hosts. Identity comes from
+  # the top String in the live path, not a push into the list's host.
+  self.assertIn('var compactChatRouteID: String? { navigationPath.values.last?.base as? String }',s)
+  stack=s.split('var stackLayout: some View',1)[1].split('private func compactChatContent',1)[0]
+  self.assertIn('routeID: compactChatRouteID',stack)
+  self.assertIn('currentRoute: { isWideLayout ? nil : compactChatRouteID }',stack)
+  self.assertIn('compactChatContent(id: id, docked: docked)',stack)
+  self.assertIn('.id(id)',stack)
+  self.assertIn('previousStackSessionId = id',stack)
+  chat=s.split('private func compactChatContent',1)[1].split('private func suspendCompactExitUI',1)[0]
+  self.assertIn('AIChatView(sessionId: String(parts[2]), remoteDeviceId: String(parts[1])',chat)
+  self.assertIn('AIChatView(sessionId: Self.isNewSessionId(id) ? nil : id',chat)
+  self.assertIn('draftId: Self.isNewSessionId(id) ? id : nil',chat)
+  self.assertEqual(chat.count('.id(id)'),2)
+  back=s.split('private func returnFromCompactChat',1)[1].split('private var detailView',1)[0]
+  self.assertLess(back.index('guard compactChatRouteID == expectedRoute else { return }'),back.index('navigationPath.removeLast()'))
+  self.assertIn('currentStackSessionId = compactChatRouteID',back)
 if __name__=='__main__':unittest.main(verbosity=2)

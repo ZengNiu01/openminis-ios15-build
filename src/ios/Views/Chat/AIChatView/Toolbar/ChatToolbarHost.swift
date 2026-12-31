@@ -142,8 +142,7 @@ struct ChatToolbarKey: Equatable {
     let keepAwakeEnabled: Bool
     /// [T-always-on-now] Checkmark of the "Use Screen Saver" row.
     let screenSaverNowEnabled: Bool
-    /// [T-stow-split-button] 左上角是「并排显示列表」的开关，不是返回箭头。
-    /// 它的选中态必须进 key，否则开关翻转时 toolbar 不重建、图标不变。
+    /// Keep the existing display invalidation on a dock transition.
     let stowDocked: Bool
 }
 
@@ -158,15 +157,12 @@ struct ChatToolbarKey: Equatable {
 /// recreated by every parent pass (excluded from ==, same pattern as
 /// EquatableByValue/ChatTrailingMenu) so a key change always renders through
 /// the freshest parent state.
-struct ChatToolbarHost<Title: View, Trailing: View, Leading: View>: View, Equatable {
+struct ChatToolbarHost<Title: View, Trailing: View>: View, Equatable {
     let key: ChatToolbarKey
     /// [T-ios-navbar-menu-baritem] False while ChatNavMenuBarItemInstaller
     /// owns the "..." as a real UIBarButtonItem: the SwiftUI trailing item is
     /// then left out entirely, so the bridge has nothing of ours to push.
     var showsTrailing = true
-    /// [T-stow-split-button] 左上角：切换「列表 + 会话」并排。系统返回箭头
-    /// 已由调用方隐藏，这个位置改由我们占用。
-    @ViewBuilder let leading: () -> Leading
     @ViewBuilder let title: () -> Title
     @ViewBuilder let trailing: () -> Trailing
 
@@ -223,7 +219,6 @@ struct ChatToolbarHost<Title: View, Trailing: View, Leading: View>: View, Equata
             .frame(width: 0, height: 0)
             .allowsHitTesting(false)
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) { leading() }
                 ToolbarItem(placement: .principal) { title() }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     if showsTrailing {

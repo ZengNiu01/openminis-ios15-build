@@ -109,6 +109,7 @@ final class AssistantBlock {
     enum Status { case streaming, running, success, failed, cancelled }
     let id = UUID(), kind = Kind.other
     var toolUseId: String?
+    var previewSourceRowID: String?
     var toolStatus: Status? = .running
 }
 final class Model {

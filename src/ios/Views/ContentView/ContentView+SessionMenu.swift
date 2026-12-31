@@ -84,6 +84,8 @@ extension ContentView {
     func wireMenuActions() {
         menuActions.handler = { [self] action in
             switch action {
+            case .resumeSession(let sid, let token):
+                Task { @MainActor in await SidebarStops.shared.resume(sid, token: token) }
             case .openRunning(let sid):
                 openRunningShortcut(sid)
             case .open(let sid):

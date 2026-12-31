@@ -69,50 +69,17 @@ final class ChatStowState: ObservableObject {
         pendingSwapAt = Date()
     }
 
-    /// [T-stow-exit-arrow] 返回箭头和右滑必须走同一条出口。
-    ///
-    /// 箭头原来直接调 `returnFromCompactChat`，在按钮事务里同步清
-    /// `navigationPath` —— 整棵 `NavigationStack` 同帧消失，撞 SwiftUI 的
-    /// MovableLock（SIGILL）。右滑在 1.15.67 已经改成走容器的
-    /// `exitToFullList`（先滑出、0.22s 后再清路由），箭头却漏了。
-    ///
-    /// 箭头只调这里登记"请求退出"，容器在 `onChange(of: exitRequestRoute)`
-    /// 里走同一条 `exitToFullList`。一次性，按路由核对，过期作废。
-    private var pendingExitRoute: String?
-    private var pendingExitAt = Date.distantPast
-    /// [T-stow-exit-arrow] `pendingExitRoute` 是私有普通属性，@Published 的
-    /// `motion` 不会因为登记而变（route 没变），容器观察不到。所以再发一个单调
-    /// 递增的计数器，让 SwiftUI 的 onChange 能听到这一下，却又不关心它的值。
-    @Published private(set) var exitRequestTick = 0
-
-    // Selection wins even if the new route equals the outgoing one. The
-    // epoch invalidates a consumed request waiting for the next main turn.
+    // A selection, even of the same ID, supersedes an exit already queued
+    // by the leading button or a committed swipe.
     private(set) var exitEpoch: UInt64 = 0
 
     func cancelExitForNavigation() {
-        pendingExitRoute = nil
         exitEpoch &+= 1
         update { $0.cancelExitForNavigation() }
     }
 
-    func requestExitToFullList(for route: String) {
-        pendingExitRoute = route
-        pendingExitAt = Date()
-        exitRequestTick &+= 1
-    }
-
-    /// 一次性消费：只对刚登记的同一个路由返回 true。
-    func consumeExitRequest(for route: String?) -> Bool {
-        guard let route, let expected = pendingExitRoute,
-              expected == route,
-              Date().timeIntervalSince(pendingExitAt) < 3 else {
-            if pendingExitRoute != nil, Date().timeIntervalSince(pendingExitAt) >= 3 {
-                pendingExitRoute = nil
-            }
-            return false
-        }
-        pendingExitRoute = nil
-        return true
+    func resumeSurface(for route: String?, dockEnabled: Bool) {
+        update { $0.resumeSurface(for: route, dockEnabled: dockEnabled) }
     }
 
     /// One-shot. Returns true only for the route that was announced within the
@@ -136,6 +103,25 @@ final class ChatStowState: ObservableObject {
     }
 }
 
+/// Register this on the compact destination itself, not on the non-interactive
+/// background that caches the title/menu across streaming updates.
+struct CompactChatLeadingButton: View {
+    let dockEnabled: Bool
+    let docked: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: dockEnabled ? "sidebar.left" : "chevron.left")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(docked ? Color.accentColor : Color.primary)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(dockEnabled ? (docked ? "收起会话列表" : "并排显示会话列表") : "返回会话列表")
+    }
+}
+
 /// The two WHOLE navigation hosts are siblings. The chat's navigation bar and
 /// opaque UIKit backing therefore move with the chat, never over the list.
 /// The list's host is genuinely sized to 84%, so its title, toolbar, search,
@@ -148,9 +134,7 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
     let onExitBegan: (String) -> Void
     let onReturnToList: (String) -> Void
     let listContent: ListContent
-    /// The chat page receives the container's state reference plus its route
-    /// key instead of a closure, so nothing has to be @escaping here.
-    let chat: (String, Bool) -> ChatContent
+    let chat: (String, Bool, CompactChatLeadingButton) -> ChatContent
     @Environment(\.scenePhase) private var scenePhase
     @Namespace private var dragSpace
     @GestureState private var gestureActive = false
@@ -219,11 +203,7 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
                 if let route = routeID { state.cancelDrag(for: route) }
             }
         }
-        .onAppear {
-            state.activate(routeID)
-            // 开关本来就是关的话，motion 里可能还留着别的窗口/上次会话的停靠态。
-            if !dockEnabled { state.resetToFullScreen() }
-        }
+        .onAppear { resumeSurface() }
         .onChange(of: routeID) { route in
             suppressCurrentDrag = false
             // [T-stow-no-reentry] onChange 发生在视图更新期间，直接改 @Published
@@ -231,6 +211,7 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
             let isSwap = state.consumeDockedSwapExpectation(for: route)
             DispatchQueue.main.async {
                 guard currentRoute() == route else { return }
+                if let ticket = state.motion.exit, ticket.route == route { return }
                 if isSwap {
                     // Docked "channel change": same mode, different chat in the strip.
                     withAnimation(.stowDamped) {
@@ -241,25 +222,7 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
                 }
             }
         }
-        .onChange(of: state.exitRequestTick) { _ in
-            // [T-stow-exit-arrow] 左上角返回箭头登记了退出请求：走和右滑完全
-            // 相同的出口（先滑出屏幕，动画结束后才清路由）。箭头本身只写了
-            // 这个计数器，没在按钮事务里碰 navigationPath。
-            guard let route = routeID,
-                  state.consumeExitRequest(for: route) else { return }
-            exitToFullList(route: route)
-        }
-        .onChange(of: dockEnabled) { on in
-            // [T-stow-dock-toggle] 关掉开关时如果正停着，立刻收回整页；
-            // motion 里残留的 0.84 位移不清会留在屏幕上。重新打开时要把
-            // 路由接回 motion，否则拖动会因为 routeID 不匹配而失效。
-            suppressCurrentDrag = false
-            if on {
-                state.activate(routeID)
-            } else {
-                state.resetToFullScreen()
-            }
-        }
+        .onChange(of: dockEnabled) { _ in resumeSurface() }
         .onChange(of: scenePhase) { phase in
             guard phase != .active else { return }
             suppressCurrentDrag = gestureActive
@@ -281,11 +244,33 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
         }
     }
 
+    // The same container can reappear after a full-screen cover. Do not
+    // detach the live route, cancel a new drag, or publish during layout.
+    private func resumeSurface() {
+        suppressCurrentDrag = gestureActive
+        let interrupted = state.motion.drag?.token
+        DispatchQueue.main.async {
+            guard currentRoute() == routeID else { return }
+            if let drag = state.motion.drag, drag.token != interrupted { return }
+            state.resumeSurface(for: routeID, dockEnabled: dockEnabled)
+        }
+    }
+
     @ViewBuilder
     private func chatSurface(route: String, docked: Bool, width: CGFloat, height: CGFloat) -> some View {
-        // The closure passes only the settled flag and a route-checked action
-        // into AIChatView; message rendering does not observe each drag tick.
-        let surface = chat(route, docked)
+        let leading = CompactChatLeadingButton(dockEnabled: dockEnabled, docked: docked) {
+            guard currentRoute() == route, state.motion.exit == nil else { return }
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                            to: nil, from: nil, for: nil)
+            if dockEnabled {
+                withAnimation(.easeInOut(duration: 0.28)) { state.toggle(for: route) }
+            } else {
+                // Capture the selection epoch now, without a second onChange
+                // observer that may be remounting as a child page disappears.
+                exitToFullList(route: route)
+            }
+        }
+        let surface = chat(route, docked, leading)
         .frame(width: width, height: height)
         .allowsHitTesting(!docked)
         .accessibilityHidden(docked)
@@ -322,7 +307,9 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
     /// （2026-12-24 的 ZengniuMinis crash 报告就是这条栈）。
     private func backToListGesture(route: String) -> some Gesture {
         DragGesture(minimumDistance: 24, coordinateSpace: .named(dragSpace))
+            .updating($gestureActive) { _, active, _ in active = true }
             .onEnded { value in
+                guard !dockEnabled, !suppressCurrentDrag else { return }
                 let dx = value.translation.width
                 let dy = value.translation.height
                 guard dx > 90, abs(dy) < abs(dx) * 0.75 else { return }
