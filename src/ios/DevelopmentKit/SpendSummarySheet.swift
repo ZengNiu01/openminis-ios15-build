@@ -137,7 +137,8 @@ private struct SpendMetrics: View {
 
 @MainActor struct SpendSummarySheet: View {
     @StateObject private var store = SpendController()
-    @State private var clear = false, help = false
+    @State private var clear = false
+    @State private var help = false
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         NavigationView {

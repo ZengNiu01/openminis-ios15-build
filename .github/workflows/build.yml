@@ -104,9 +104,24 @@ jobs:
           fi
           xcrun --sdk iphoneos metal --version
 
+      - name: Check cache policies and fingerprint inputs
+        id: inputs
+        run: |
+          set -euo pipefail
+          python3 -B tools/test_cloud_cache.py
+          python3 scripts/cloud-cache.py keys >> "$GITHUB_OUTPUT"
+
       - name: Restore engine cache
         id: engine_cache
         uses: actions/cache@v4
+        with:
+          path: cloud-output/engine-cache/engine-${{ steps.inputs.outputs.engine }}.tar.gz
+          key: minis-v2-engine-${{ steps.inputs.outputs.engine }}
+
+      - name: Try old combined cache only for an engine migration
+        id: legacy
+        if: steps.engine_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
         with:
           path: |
             cloud-output/engine-cache
@@ -117,15 +132,61 @@ jobs:
             cloud-output/work/source/deps/libs
             cloud-output/work/source/deps/frameworks
             cloud-output/work/source/deps/include
-          key: minis-engine-${{ hashFiles('scripts/cloud-build.sh', 'scripts/cloud-native.sh', 'scripts/cloud-package.py', 'scripts/cloud-thin.py') }}
-          restore-keys: |
-            minis-engine-
-            minis-engine-${{ hashFiles('scripts/cloud-build.sh', 'scripts/cloud-native.sh') }}
+          key: minis-engine-legacy-read-only
+          restore-keys: minis-engine-
+
+      - name: Keep only the legacy engine archive
+        if: steps.legacy.outcome == 'success'
+        run: |
+          # Hosted runner; no new layers have been restored at this point.
+          rm -rf cloud-output/work
+
+      - name: Restore native products and provenance
+        id: native_cache
+        uses: actions/cache@v4
+        with:
+          key: minis-v2-native-${{ steps.inputs.outputs.native }}
+          path: |
+            cloud-output/work/native-manifest.json
+            cloud-output/evidence/native-inputs.json
+            cloud-output/work/source/deps/libs
+            cloud-output/work/source/deps/frameworks
+            cloud-output/work/source/deps/include
+            cloud-output/work/source/deps/resources/libvdso.so.elf
+
+      - name: Restore VAD and Swift runtime
+        id: support_cache
+        uses: actions/cache@v4
+        with:
+          key: minis-v2-support-${{ steps.inputs.outputs.platform }}-${{ hashFiles('scripts/cloud-thin.py', 'tools/rebuild-vad-ios15.py') }}
+          path: |
+            cloud-output/work/swift-runtime-arm64
+            cloud-output/work/vad-cache
+
+      - name: Restore SwiftPM clones (locks still resolved and verified by Xcode)
+        id: swiftpm
+        uses: actions/cache@v4
+        with:
+          path: |
+            cloud-output/work/app-packages
+            cloud-output/work/engine-packages
+          key: minis-v2-spm-${{ steps.inputs.outputs.platform }}-${{ hashFiles('src/ios/Minis.xcodeproj/project.pbxproj', 'DevKit/Apelin/Apelin.xcodeproj/project.pbxproj', 'DevKit/Apelin/**/Package.swift', 'DevKit/Apelin/**/Package.resolved', 'src/ios/**/Package.resolved', 'deps/main-swift/**', 'scripts/cloud-prepare.py') }}
+          restore-keys: minis-v2-spm-${{ steps.inputs.outputs.platform }}-
+
+      - name: Restore recent app compilation cache
+        id: cas
+        uses: actions/cache/restore@v4
+        with:
+          path: cloud-output/work/app-derived/CompilationCache.noindex
+          key: minis-v2-cas-${{ steps.inputs.outputs.platform }}-${{ github.sha }}
+          restore-keys: minis-v2-cas-${{ steps.inputs.outputs.platform }}-
 
       - name: Check status strip and queued callbacks
         run: python3 src/ios/DevelopmentKit/Tests/test_run_status_strip.py
 
       - name: Build Minis and package the DEB
+        env:
+          CI_NATIVE_KEY: ${{ steps.inputs.outputs.native }}
         run: bash scripts/cloud-build.sh
 
       - name: Verify single roothide DEB
@@ -146,7 +207,7 @@ jobs:
           assert any(n.startswith('Library/LaunchDaemons/') and n.endswith('.plist') for n in names)
           assert all(not n.startswith(('var/jb/', '/')) and '..' not in n.split('/') for n in names)
           PY
-          echo "::notice title=Engine cache key hit::${{ steps.engine_cache.outputs.cache-hit }}"
+          echo "::notice title=Engine cache key hit::${{ steps.engine_cache.outputs.cache-hit || 'false' }}"
           python3 - <<'PY'
           from pathlib import Path
           log = Path('../logs/coordinator.log')
@@ -157,6 +218,51 @@ jobs:
           PY
           shasum -a 256 -c SHA256SUMS
           echo "::notice title=Verified DEB::$(shasum -a 256 "$1")"
+
+      - name: Check app compilation cache budget
+        id: budget
+        if: success() && steps.cas.outputs.cache-hit != 'true'
+        run: python3 scripts/cloud-cache.py cas 768
+
+      - name: Save verified build's app cache once per commit
+        if: success() && steps.budget.outputs.save == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: cloud-output/work/app-derived/CompilationCache.noindex
+          key: ${{ steps.cas.outputs.cache-primary-key }}
+
+      - name: Report cache transport separately from actual reuse and stage times
+        if: always() && steps.inputs.outcome == 'success'
+        env:
+          ENGINE: ${{ steps.engine_cache.outputs.cache-hit }}
+          LEGACY: ${{ steps.legacy.outputs.cache-matched-key }}
+          NATIVE: ${{ steps.native_cache.outputs.cache-hit }}
+          SUPPORT: ${{ steps.support_cache.outputs.cache-hit }}
+          SWIFTPM: ${{ steps.swiftpm.outputs.cache-hit }}
+          APP: ${{ steps.cas.outputs.cache-hit }}
+          RESTORES: ${{ steps.engine_cache.outcome }} ${{ steps.legacy.outcome }} ${{ steps.native_cache.outcome }} ${{ steps.support_cache.outcome }} ${{ steps.swiftpm.outcome }} ${{ steps.cas.outcome }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          evidence = Path('cloud-output/evidence')
+          evidence.mkdir(parents=True, exist_ok=True)
+          lines = []
+          for name, outcome in zip('ENGINE LEGACY NATIVE SUPPORT SWIFTPM APP'.split(), os.environ['RESTORES'].split()):
+              value = os.environ[name]
+              status = 'prefix' if name == 'LEGACY' and value else {'true': 'exact', 'false': 'prefix', '': 'miss'}.get(value, 'unknown')
+              lines.append(f'{name}: {status if outcome == "success" else outcome}')
+          print('::notice title=Cache restores::' + '; '.join(lines))
+          for file, title in [('cache-use.tsv', 'Reuse evidence'), ('build-times.tsv', 'Stage times (seconds/exit)')]:
+              path = evidence / file
+              values = path.read_text().splitlines()[1:] if path.exists() else []
+              message = '; '.join(row.replace('\t', ' ') for row in values) or 'not reached'
+              print(f'::notice title={title}::' + message)
+              lines.append(title + ': ' + message)
+          (evidence / 'cache-report.txt').write_text('\n'.join(lines) + '\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as stream:
+              print('### Build cache and timings\n\n' + '\n\n'.join(lines), file=stream)
+          PY
 
       - name: Report Swift diagnostics
         if: failure()
