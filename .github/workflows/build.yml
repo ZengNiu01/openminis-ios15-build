@@ -14,7 +14,7 @@ jobs:
     env:
       CLOUD_BOOTSTRAP: roothide
       CLOUD_MINIMUM_IOS: "15.0"
-      CLOUD_PACKAGE_VERSION: "1.15.99"
+      CLOUD_PACKAGE_VERSION: "1.15.100"
       MINIS_ENGINE_CACHE: cloud-output/engine-cache
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
