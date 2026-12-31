@@ -135,6 +135,7 @@ extension AIChatView {
             // [T-in-chat-search]
             onSearchInChat: { vm.chatSearch.activate(prefill: nil) },
             onDevelopmentAction: { route in
+                if route == "spend" { showSpendSummary = true; return }
                 if route == "instructions" { showInstructions = true; return }
                 NotificationCenter.default.post(name: .developmentChatAction, object: nil,
                     userInfo: ["sessionID": vm.sessionId ?? vm.draftId ?? "", "route": route])

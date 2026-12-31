@@ -162,6 +162,7 @@ extension AIChatViewModel {
     }
 
     func runAgentLoop(resumingAt existingMsgIdx: Int? = nil, committedBlocks: Int? = nil) async throws {
+        if !Task.isCancelled { LaunchResumeCoordinator.shared.checkpointHistory(self) }
         let executionSID = executionControlSessionID
         ChatExecutionControl.shared.beginRun(for: executionSID)
         defer { ChatExecutionControl.shared.finishRun(for: executionSID) }
@@ -325,7 +326,6 @@ extension AIChatViewModel {
         // Exactly once at a real outer run boundary, never per request/tool,
         // compaction, transient isProcessing change or internal retry.
         toolContinuationTargetID = nil
-        toolAutomationMode = ToolCountAutomationMode.stored(sessionID: sessionId)
         do {
             try await runAgentLoopCore(resumingAt: existingMsgIdx, committedBlocks: committedBlocks)
             // Also compact when the model ends immediately after the threshold batch.
@@ -356,6 +356,8 @@ extension AIChatViewModel {
     }
 
     private func runAgentLoopCore(resumingAt existingMsgIdx: Int? = nil, committedBlocks: Int? = nil) async throws {
+        // Capture this attempt before suspension, never a later turn at tool dispatch.
+        let launchRunOwner = launchOwner
         // REPRO-DIAG(2026-05-16): bump global round counter and emit a clear
         // BEGIN/END marker so the user can grep `ROUND \d+` to slice the log
         // by attempt. A "round" = one runAgentLoop invocation, which is
@@ -2371,6 +2373,12 @@ extension AIChatViewModel {
             // [T-user-ask] Recovery snapshot for a user_ask in this batch.
             currentBatchAssistantRaw = deferredAssistantRaw
             currentBatchToolUseIds = toolEntries.map(\.id)
+            // Before any tool can run, invalidate the prior user checkpoint.
+            // Until this exact assistant + result pair reaches SQLite, a kill
+            // must never cause implicit resubmission of a side effect.
+            if !Task.isCancelled {
+                LaunchResumeCoordinator.shared.checkpoint(launchRunOwner, id: deferredAssistantRaw?.id, toolBatch: true)
+            }
             var outcomesByIndex: [Int: ToolExecOutcome] = [:]
             await withTaskGroup(of: (Int, ToolExecOutcome).self) { group in
                 var added = 0

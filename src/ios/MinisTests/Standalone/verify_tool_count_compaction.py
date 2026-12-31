@@ -23,11 +23,18 @@ def check(label, ok):
     print('PASS:', label)
 
 # These checks also run when the host has no Swift compiler.
+core_loop = loop.split('private func runAgentLoopCore(', 1)[1].split('\n    }', 1)[0]
+owner_capture = 'let launchRunOwner = launchOwner'
+check('tool checkpoint captures this attempt in the same function before suspension',
+      loop.count(owner_capture) == 1 and owner_capture in core_loop.split('await ', 1)[0]
+      and core_loop.index(owner_capture) < core_loop.index('checkpoint(launchRunOwner,')
+      < core_loop.index('withTaskGroup(of: (Int, ToolExecOutcome)', core_loop.index('currentBatchAssistantRaw = deferredAssistantRaw')))
 route = boundary.split('func compactToolCountBoundaryIfNeeded()', 1)[1].split('let before = cachedLatestMarker', 1)[0]
 check('queued manual uses the same seamless route unless continuing or falling back',
-      'if !continueAfter, ToolCountAutomationMode.seamless(scope: automationScope), '
-      '!ToolCountAutomationMode.seamlessFallback(scope: automationScope) { '
-      'startSeamlessCompaction(anchor: anchor, batch: batch) return false' in ' '.join(route.split())
+      'if !continueAfter, ToolCountAutomationMode.seamless(scope: projectSettingsScope), '
+      '!ToolCountAutomationMode.seamlessFallback(scope: automationScope) {' in ' '.join(route.split()) and
+      'let split = streamingRow == anchor' in ' '.join(route.split())
+      and 'startSeamlessCompaction(anchor: anchor, batch: batch) return split && seamlessCompactionScheduled' in ' '.join(route.split())
       and 'wasAutomatic' not in route)
 check('manual and continuation cannot both claim a running batch',
       boundary.count('!toolContinuationBusy, !toolBoundaryRequestPending else { return }') == 2 and
@@ -40,7 +47,7 @@ check('late or idle seamless summary never owns foreground processing',
       all('if ownsProcessing { isProcessing = ' + flag + ' }' in compact for flag in ['true', 'false']))
 check('opening the settings sheet does not clear seamless fallback',
       '.onChange(of: seamlessEnabled)' not in boundary and
-      'ToolCountAutomationMode.setSeamless(value, scope: vm.automationScope)' in boundary)
+      'ToolCountAutomationMode.setSeamless(value, scope: vm.projectSettingsScope, sessionScope: vm.automationScope)' in boundary)
 
 check('a send queued during seamless compaction is handed off only after release',
       'if seamlessCompactionScheduled { drainAfterSeamless = true return }' in ' '.join(compact.split()) and
@@ -77,10 +84,10 @@ check('trigger and increment share the raw marker, never UI baselines',
       'CompactTurnWindow.start(in: agentHistory, after: cachedLatestMarker)' in compact and
       'rebaseTurnCount' not in compact + boundary and 'turnBaseline' not in boundary)
 check('pin completed batch before yielding; reject edits, allow appended tail',
-      'let batch = CompactBatchBoundary(' in boundary and 'seamless: true, batch: batch' in boundary and
+      'let batch = CompactBatchBoundary(' in boundary and 'seamless: true, batch: batch, seamlessToolPreviewIDs: seamlessToolPreviewIDs' in ' '.join(boundary.split()) and
       'firstKeptMessageId = batch.endID' in compact and '== batchRowIDs' in compact and
       'guard batch != nil || !toCompactUI.isEmpty' in compact and
-      'let upper = messages.firstIndex(where: { $0.id == chatMessageId }) ?? 0' in compact)
+      'if let upper = messages.firstIndex(where: { $0.id == chatMessageId && !$0.isQueued })' in compact)
 check('settings read the actual counter, marker date, count, and persistent diagnostics',
       all(x in boundary for x in ['let turns = vm.modelReplyTurnCount', 'threshold - turns',
           'marker.createdAt.formatted', 'compactMarkerCount(sessionId: sid)', 'vm.compactionSettingsDiagnostic']))
@@ -141,6 +148,7 @@ else:
                               .replace('import SwiftUI\n', '').replace('import UIKit\n', ''))
         binary = Path(tmp) / 'boundary-tests'
         subprocess.run([swiftc, '-parse-as-library', str(production), str(CHAT / 'ToolCountAutomationMode.swift'),
+                        str(IOS / 'DevelopmentKit/ChatSurfacePreferences.swift'),
                         str(Path(__file__).with_name('ToolCountCompactionFailureTests.swift')),
                         '-o', str(binary)], check=True)
         subprocess.run([str(binary)], check=True)

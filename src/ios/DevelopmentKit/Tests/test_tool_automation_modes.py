@@ -2,7 +2,7 @@
 from pathlib import Path
 import unittest
 R=Path(__file__).resolve().parents[4]/'src/ios'
-MODES={'off':None,'compact85':85,'compact90':90,'compact200':200,'compact300':300,'continue300':300,'continue500':500,'continue700':700}
+MODES={'off':None,'compact65':65,'compact300':300,'continue300':300,'continue500':500,'continue700':700}
 def due(mode,active,total,manual=False,handoff=False,busy=False):
  if busy:return False
  return manual or handoff or MODES[mode] is not None and active>=MODES[mode]
@@ -22,17 +22,38 @@ class Automation(unittest.TestCase):
  def test_menu_checkmark_and_disabled_during_handoff(self):
   s=(R/'Agent/Chat/AIChatViewModel+ToolCountCompaction.swift').read_text()
   for term in ['ToolAutomationModeSheet(vm: vm)','ToolCountAutomationMode.allCases','Image(systemName: "checkmark")','Button("新会话续接")','vm.toolAutomationMode != .off ? Color.orange','vm.isCompacting || vm.toolContinuationBusy']:self.assertIn(term,s)
- def test_persistent_per_session_and_legacy_migration(self):
+ def test_persistent_per_project_and_legacy_migration(self):
   s=(R/'Agent/Chat/ToolCountAutomationMode.swift').read_text()
-  for term in ['toolAutomation.mode.', 'toolAutomation.seamless.', 'toolAutomation.customThreshold.', '"compact30", "compact50", "compact70"', 'return .compact85', 'guard let sessionID else { return .off }']: self.assertIn(term,s)
+  for term in ['toolAutomation.mode.', 'toolAutomation.seamless.', 'toolAutomation.customThreshold.', '"compact30", "compact50", "compact70"', 'return .compact65', 'static func projectScope(', 'static func stored(scope: String)' ]: self.assertIn(term,s)
   for term in ['toolAutomation.defaultMode','autoCompactEvery90Tools', 'toolAutomation.turnBase.']:self.assertNotIn(term,s)
  def test_summary_failure_creates_no_session(self):
   s=(R/'Agent/Chat/AIChatViewModel+ToolCountCompaction.swift').read_text()
   self.assertLess(s.index('guard cachedLatestMarker?.id != before'),s.index('try await continueToolTaskInNewSession'))
  def test_mode_bound_before_new_request(self):
   s=(R/'Agent/Chat/AIChatViewModel+ToolContinuation.swift').read_text()
-  self.assertLess(s.index('toolAutomation.mode.'),s.index('next.submitProgrammaticPrompt'))
-  self.assertIn('next.toolAutomationMode = mode',s);self.assertIn('next.toolAutomationCountBase = 0',s)
+  self.assertLess(s.index('DevelopmentWorkspaceStore.shared.bind('),s.index('await next.loadSession()'))
+  self.assertLess(s.index('await next.loadSession()'),s.index('next.submitProgrammaticPrompt'))
+  self.assertNotIn('toolAutomation.mode.',s);self.assertNotIn('next.toolAutomationMode =',s)
+  self.assertIn('next.toolAutomationCountBase = 0',s)
+ def test_live_project_binding_not_selection(self):
+  vm=(R/'Agent/Chat/AIChatViewModel.swift').read_text()
+  scope=vm.split('var projectSettingsScope: String {',1)[1].split('private var projectSettingsCancellable',1)[0]
+  for term in ['sessionId ?? draftId','workspace.projectID(for: id)','$0.value == project','stored(scope: projectSettingsScope)','modeKey(scope: scope)']: self.assertIn(term, scope)
+  self.assertNotIn('selectedProjectID',scope)
+  gate=(R/'Agent/Chat/AIChatViewModel+ToolCountCompaction.swift').read_text()
+  for term in ['toolAutomationMode.threshold(scope: projectSettingsScope)','setSeamless(value, scope: vm.projectSettingsScope, sessionScope: vm.automationScope)','setCustomThreshold(clamped, scope: vm.projectSettingsScope)','vm.setToolAutomationMode(.compact65)']: self.assertIn(term,gate)
+  self.assertNotIn('.compact85',gate)
+ def test_limit_scoped_through_policy_panel_bar_and_reset(self):
+  source=(R/'DevelopmentKit/ChatSurfacePreferences.swift').read_text()
+  self.assertIn(r'"\(contextProgressLimitKey).\(scope)"',source)
+  self.assertIn('value > 0 ? max(contextProgressMinimum, value) : 0',source)
+  self.assertNotIn('removeObject(forKey: contextProgressLimitKey)',source)
+  panel=(R/'DevelopmentKit/ChatRunControlPanel.swift').read_text()
+  for val in ['clamped','nil']: self.assertIn('setContextProgressLimit('+val+', scope: vm.projectSettingsScope)',panel)
+  self.assertIn('contextProgressLimit(scope: vm.projectSettingsScope)',panel)
+  for f in ['DevelopmentKit/ChatRunControlPanel.swift','DevelopmentKit/ChatSurfaceBars.swift','Agent/Chat/AIChatViewModel+Misc.swift']:
+   text=(R/f).read_text(); self.assertIn('effectiveContextProgressLimit(native:',text)
+   for call in text.split('effectiveContextProgressLimit(native:')[1:]: self.assertIn('projectSettingsScope',call[:160])
  def test_project_model_and_inference_inheritance(self):
   s=(R/'Agent/Chat/AIChatViewModel+ToolContinuation.swift').read_text()
   for term in ['binding.primarySource','binding.subModelSource','config.inferenceConfig(for: oldID)','DevelopmentWorkspaceStore.shared.bind','setMemoryEnabled']:self.assertIn(term,s)
@@ -57,7 +78,7 @@ class Automation(unittest.TestCase):
    self.assertIn(name+' in Sources',pbx);self.assertIn('path = "'+name+'"',pbx)
  def test_clear_menu_and_capacity_off_auto(self):
   t=(R/'Agent/Chat/ToolCountAutomationMode.swift').read_text()
-  for x in ['case .off: return "关闭自动"','不按轮次触发；上下文快满时自动压缩并继续',r'default: return "每 \(threshold(scope: scope) ?? 85) 轮自动压缩"','当前会话压缩，成功后继续，可重复','按模型回复轮次触发；摘要成功后新建会话继续，继承此模式，新会话从零累计','case .compact85: return 85','case .continue700: return 700','700 轮后新会话续接']:self.assertIn(x,t)
+  for x in ['case .off: return "关闭自动"','不按轮次触发；上下文快满时自动压缩并继续',r'default: return "每 \(threshold(scope: scope) ?? Self.customDefault) 轮自动压缩"','当前会话压缩，成功后继续，可重复','按模型回复轮次触发；摘要成功后新建会话继续，继承此模式，新会话从零累计','case .compact65: return 65','case .continue700: return 700','700 轮后新会话续接']:self.assertIn(x,t)
   s=(R/'Agent/Chat/AIChatViewModel+ToolCountCompaction.swift').read_text()
   for x in ['mode.detail','Text(mode.detail).font(.caption)','accessibilityValue','.lineLimit(nil)','fixedSize(horizontal: false, vertical: true)']:self.assertIn(x,s)
   b=(R/'Views/Chat/AIChatView/AIChatView+Banners.swift').read_text()

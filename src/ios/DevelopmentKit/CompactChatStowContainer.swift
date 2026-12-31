@@ -46,9 +46,11 @@ final class ChatStowState: ObservableObject {
         update { $0.activateKeepingPosition(route) }
     }
 
-    /// 退出到列表前的最后一格位移（整块出屏），见 `ChatStowMotion.pushFullyOffscreen`.
-    func pushFullyOffscreen(for route: String) {
-        update { $0.pushFullyOffscreen(for: route) }
+    func beginExit(_ ticket: ChatStowMotion.Exit) {
+        update { $0.beginExit(ticket) }
+    }
+    func finishExit(_ ticket: ChatStowMotion.Exit) {
+        update { $0.finishExit(ticket) }
     }
 
     // MARK: - Docked swap handshake
@@ -82,6 +84,16 @@ final class ChatStowState: ObservableObject {
     /// `motion` 不会因为登记而变（route 没变），容器观察不到。所以再发一个单调
     /// 递增的计数器，让 SwiftUI 的 onChange 能听到这一下，却又不关心它的值。
     @Published private(set) var exitRequestTick = 0
+
+    // Selection wins even if the new route equals the outgoing one. The
+    // epoch invalidates a consumed request waiting for the next main turn.
+    private(set) var exitEpoch: UInt64 = 0
+
+    func cancelExitForNavigation() {
+        pendingExitRoute = nil
+        exitEpoch &+= 1
+        update { $0.cancelExitForNavigation() }
+    }
 
     func requestExitToFullList(for route: String) {
         pendingExitRoute = route
@@ -131,6 +143,9 @@ final class ChatStowState: ObservableObject {
 struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
     let routeID: String?
     @ObservedObject var state: ChatStowState
+    // Read the live parent route, not the copy captured when a gesture began.
+    let currentRoute: () -> String?
+    let onExitBegan: (String) -> Void
     let onReturnToList: (String) -> Void
     let listContent: ListContent
     /// The chat page receives the container's state reference plus its route
@@ -143,79 +158,59 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
     /// [T-stow-dock-toggle] 外观设置里的开关。关掉时容器只做"整页会话 + 列表"
     /// 的承载，不再有窄条、不再有拖动手势。
     @AppStorage(StowPreferences.enabledKey) private var dockEnabled = true
-    /// [T-stow-exit-gap] 退出过渡：路由已（或即将）清空，但会话还要先整块滑出屏幕。
-    /// 此状态存在期间，列表宽度与位移都按停靠位维持，避免同帧跳变。
-    @State private var exitingRoute: String?
-    private let exitDuration: Double = 0.18
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { geometry in
             let width = max(0, geometry.size.width)
             let height = max(0, geometry.size.height)
-            let effectiveRoute = routeID ?? exitingRoute
-            // 位移不再按开关一刀切 0：关闭停靠时的退出要先把会话推出屏幕再删路由，
-            // 否则整棵 NavigationStack 在渲染中消失，会撞 SwiftUI 的 MovableLock。
-            // 停靠态本身仍由下面的 docked 门控，关掉开关不会停在窄条。
-            let reveal = state.motion.reveal(for: routeID ?? exitingRoute)
-            // Same reason as reveal(for:): the mode, not the route identity,
-            // decides whether the strip is docked. Otherwise the frame between
-            // the path write and the machine's catch-up sizes the list to full
-            // width and lets touches through to the covered chat.
-            let docked = dockEnabled && effectiveRoute != nil && state.motion.isDocked
-            let exiting = exitingRoute != nil
-            // While entering/exiting, keep the list's target layout stable;
-            // the moving chat reveals it progressively rather than reflowing it
-            // at every pixel. The outer host, not a list row, owns this width.
-            // [T-stow-drag-jank] While a finger is down the width must not change
-            // at all — a single flip reflows the whole list, and on a left-pull
-            // (0.84 → 0) the old `reveal > 0.35` test fired exactly mid-gesture,
-            // when 35% of the list was still visible. Freeze it to the drag's own
-            // origin (it started docked or it did not) so neither direction
-            // reflows while dragging; the one width change then happens after
-            // release, when the chat covers the list.
-            let collapsed: Bool = {
-                guard dockEnabled, effectiveRoute != nil else { return false }
-                if let drag = state.motion.drag {
-                    return docked || drag.startedDocked
-                }
-                return docked || reveal > 0.35
-            }()
+            let motion = state.motion
+            let reveal = motion.reveal(for: routeID)
+            let docked = dockEnabled && routeID != nil && motion.isDocked
+            let exiting = motion.exit != nil && motion.exit?.route == routeID
+            // Drag and exit change only the offset. Layout follows the settled
+            // mode, never the animated fraction (which also hits 1 on exit).
+            let collapsed = docked
             let listWidth = collapsed ? width * CGFloat(ChatStowMotion.dockFraction) : width
             ZStack(alignment: .leading) {
                 listContent
                     .frame(width: listWidth, height: height, alignment: .leading)
-                    .allowsHitTesting(routeID == nil || docked)
+                    .animation(nil, value: collapsed)
+                    .allowsHitTesting(!exiting && (routeID == nil || docked))
                     .accessibilityHidden(routeID != nil && !docked)
-                if let route = effectiveRoute {
-                    // [T-stow-drag-jank] 拖动每帧都会改 revealFraction，容器 body 因此
-                    // 每帧重算。这里的 content 是 MinisNavigationStack{AIChatView} ——
-                    // 整棵代表 UIKit 的树。每帧重新构造并 diff 它，60fps 必然掉帧。
-                    // StowChatLayer 的 Equatable 只比较真正影响内容的 route/docked/尺寸，
-                    // 位移交给外层 offset，所以拖动期间 content 完全不求值。
-                    // [T-stow-drag-jank] Drag ticks must not reflow the list. Collapse it only once
-                    // the chat has already covered most of the screen; before that the
-                    // list keeps its full width, so a right-swipe never triggers a
-                    // whole-list relayout on its first frame (that was a visible hitch).
-                    // Expanding back goes through the same threshold while the list is
-                    // still covered, so the restore is invisible.
+                if let route = routeID {
+                    // Changing docked also re-arms composer geometry. Never
+                    // send a synthetic mode change just to swallow taps.
                     StowChatLayer(
                         route: route,
-                        docked: docked || exiting,
+                        docked: docked,
+                        dockEnabled: dockEnabled,
                         width: width,
                         height: height
                     ) {
-                        chatSurface(route: route,
-                                    docked: docked || exiting,
-                                    width: width,
-                                    height: height)
+                        chatSurface(route: route, docked: docked, width: width, height: height)
                     }
                     .equatable()
+                    .allowsHitTesting(!exiting)
+                    .accessibilityHidden(exiting)
                     .offset(x: width * CGFloat(reveal))
+                    .transition(.identity)
                     .zIndex(1)
                 }
             }
             .frame(width: width, height: height, alignment: .leading)
             .coordinateSpace(name: dragSpace)
+            .background {
+                // Animate a separate scalar, not a modifier enclosing either
+                // navigation tree. Only the terminal sample posts to the queue.
+                if #unavailable(iOS 17.0) {
+                    StowExitMarker(animatableData: exiting ? 1 : 0,
+                                   ticket: motion.exit, finish: finishExit)
+                        .frame(width: 1, height: 1)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
             .background(Color(UIColor.systemBackground).ignoresSafeArea())
             .onChange(of: geometry.size) { _ in
                 // No cached pixel offsets survive rotation/window resizing.
@@ -231,14 +226,11 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
         }
         .onChange(of: routeID) { route in
             suppressCurrentDrag = false
-            // [T-stow-exit-gap] 退出过渡期间由 exitToFullList 收尾，这里不能再
-            // activate —— activate(nil) 会 settle(.fullScreen) 把位移清零，
-            // 正在滑出的会话会被拉回屏内。
-            if exitingRoute != nil, route == nil { return }
             // [T-stow-no-reentry] onChange 发生在视图更新期间，直接改 @Published
             // 的 motion 会重入 SwiftUI 的布局锁（SIGILL）。推迟一个 runloop 再写。
             let isSwap = state.consumeDockedSwapExpectation(for: route)
             DispatchQueue.main.async {
+                guard currentRoute() == route else { return }
                 if isSwap {
                     // Docked "channel change": same mode, different chat in the strip.
                     withAnimation(.stowDamped) {
@@ -383,25 +375,61 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
             }
     }
 
-    /// 退出到全屏列表：先让位移滑出屏幕，等动画走完才清路由。
-    /// 期间 `exitingRoute` 维持列表的停靠宽度，避免同帧跳到全宽。
+    // Both the arrow and a committed swipe get here. Keep @Published and
+    // navigation writes outside SwiftUI's gesture / layout transaction.
     private func exitToFullList(route: String) {
-        // [T-stow-no-reentry] 整个退出流程都推迟一个 runloop：exitingRoute 是 @State、
-        // pushFullyOffscreen 改 @Published，两者在渲染/手势事务里写都会重入
-        // SwiftUI 的布局锁（SIGILL）。
+        let epoch = state.exitEpoch
         DispatchQueue.main.async {
-            exitingRoute = route
-            withAnimation(.spring(response: 0.26, dampingFraction: 0.95)) {
-                state.pushFullyOffscreen(for: route)
+            guard state.exitEpoch == epoch else { return }
+            guard currentRoute() == route, state.motion.exit == nil else { return }
+            let ticket = ChatStowMotion.Exit(route: route)
+            if reduceMotion {
+                state.beginExit(ticket)
+            } else if #available(iOS 17.0, *) {
+                withAnimation(.easeOut(duration: 0.22), completionCriteria: .removed) {
+                    state.beginExit(ticket)
+                } completion: {
+                    DispatchQueue.main.async { finishExit(ticket) }
+                }
+            } else {
+                withAnimation(.easeOut(duration: 0.22)) { state.beginExit(ticket) }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + exitDuration + 0.04) {
-                // 期间用户可能已经切到别的路由，只用自己发起的这一次收尾。
-                guard exitingRoute == route else { return }
-                withAnimation(.spring(response: 0.24, dampingFraction: 0.95)) { exitingRoute = nil }
-                onReturnToList(route)
+            guard state.motion.exit == ticket else { return }
+            onExitBegan(route)
+            if reduceMotion {
+                DispatchQueue.main.async { finishExit(ticket) }
+                return
             }
+            // Interrupted/removed animations may not deliver a final sample.
+            // Never use this watchdog to time the normal route removal.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { finishExit(ticket) }
         }
     }
+
+    private func finishExit(_ ticket: ChatStowMotion.Exit) {
+        guard state.motion.exit == ticket else { return }
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            state.finishExit(ticket)
+            if currentRoute() == ticket.route { onReturnToList(ticket.route) }
+        }
+    }
+}
+
+/// iOS 15 also needs completion, not a timer racing the render loop. The
+/// marker interpolates alongside offset, without invalidating the parent.
+private struct StowExitMarker: View, Animatable {
+    var animatableData: CGFloat {
+        didSet {
+            guard animatableData == 1, let ticket else { return }
+            let complete = finish
+            DispatchQueue.main.async { complete(ticket) }
+        }
+    }
+    let ticket: ChatStowMotion.Exit?
+    let finish: (ChatStowMotion.Exit) -> Void
+    var body: some View { Color.clear }
 }
 
 /// [T-stow-drag-jank] Only re-evaluate the chat content when something that
@@ -416,12 +444,14 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
 private struct StowChatLayer<Content: View>: View, Equatable {
     let route: String
     let docked: Bool
+    let dockEnabled: Bool
     let width: CGFloat
     let height: CGFloat
     let build: () -> Content
 
     static func == (lhs: StowChatLayer<Content>, rhs: StowChatLayer<Content>) -> Bool {
         lhs.route == rhs.route && lhs.docked == rhs.docked
+            && lhs.dockEnabled == rhs.dockEnabled
             && lhs.width == rhs.width && lhs.height == rhs.height
     }
 

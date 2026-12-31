@@ -136,12 +136,26 @@ extension ContentView {
             unreadIds: unreadIds,
             freshCornerIds: freshCornerIds,
             activeIds: activeIds,
+            runningOrder: sidebarActivityTracker.runningOrder,
             dayStamp: Calendar.current.startOfDay(for: Date()))
         if sidebarGroupsMemo.key == key {
             return sidebarGroupsMemo.groups
         }
-        let groups = computeGroupedSessionIDs(
+        var groups = computeGroupedSessionIDs(
             list, unreadIds: unreadIds, freshCornerIds: freshCornerIds, activeIds: activeIds)
+        // Preserve section membership, manual pins, search ranking and idle slots.
+        if !isSearching, !searchResultsActive, key.runningOrder.count > 1 {
+            let pinned = Set(list.lazy.filter { $0.isPinned }.map { $0.id })
+            let folderOrder = key.runningOrder.filter { pinned.contains($0) } +
+                key.runningOrder.filter { !pinned.contains($0) }
+            for i in groups.indices where groups[i].ids.count > 1 {
+                let ids = groups[i].ids
+                let ordered = groups[i].folderId == nil
+                    ? SidebarRunningItem.stableRows(ids, order: key.runningOrder)
+                    : SidebarRunningItem.stableRows(ids, order: folderOrder)
+                if ordered != ids { groups[i].ids = ordered }
+            }
+        }
         sidebarGroupsMemo.key = key
         sidebarGroupsMemo.groups = groups
         #if DEBUG

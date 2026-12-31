@@ -78,6 +78,21 @@ final class BrowserSafariFallback: ObservableObject {
     }
     private var lastProbe = "本次运行尚无本地探测记录"
     var localProbeSummary: String { delegate?.summary ?? lastProbe }
+    enum PreviewReadiness: Equatable { case unknown, probing, ready, unavailable }
+    var previewReadiness: PreviewReadiness {
+        if isActive { return .unavailable }
+        if settled { return .ready }
+        return probe == nil ? .unknown : .probing
+    }
+
+    // One broken local page does not prove that every site needs Safari.
+    // Require a fresh check on the next local preview, never inside the callback.
+    func invalidateLocalReadiness() {
+        guard !isActive else { return }
+        settled = false
+        status = "本地网页进程已退出，等待重新检测"
+    }
+
     private var settled = false
     private var probe: WKWebView?
     private var delegate: SafariProbeDelegate?
@@ -86,7 +101,9 @@ final class BrowserSafariFallback: ObservableObject {
         UserDefaults.standard.removeObject(forKey: Self.defaultsKey)
     }
 
+    @Published private(set) var probeRevision = 0
     private func clearProbe() {
+        if probe != nil { probeRevision &+= 1 }
         if let delegate { lastProbe = delegate.summary }
         probe?.navigationDelegate = nil
         probe?.stopLoading()
@@ -103,7 +120,10 @@ final class BrowserSafariFallback: ObservableObject {
 
     func probeIfNeeded() {
         guard !settled, probe == nil, UIApplication.shared.applicationState == .active else { return }
-        let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 8, height: 8), configuration: WKWebViewConfiguration())
+        WebKitEnvironmentSanitizer.apply()
+        let view = WebKitContainerEnvironment.withRealContainerEnvironment {
+            WKWebView(frame: CGRect(x: 0, y: 0, width: 8, height: 8), configuration: WKWebViewConfiguration())
+        }
         probe = view
         status = "正在检测本地 HTML"
         let listener = SafariProbeDelegate { [weak self, weak view] result in
@@ -123,7 +143,9 @@ final class BrowserSafariFallback: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak listener] in
             listener?.finish(.uncertain("本地检测超时，未切换浏览器"))
         }
-        view.loadHTMLString("<html><body>minis</body></html>", baseURL: nil)
+        WebKitContainerEnvironment.withRealContainerEnvironment {
+            _ = view.loadHTMLString("<html><body>minis</body></html>", baseURL: nil)
+        }
     }
 
     func noteRealNavigationSucceeded() {

@@ -420,6 +420,9 @@ final class QuotaStore: ObservableObject {
         }
         logger.info("[Quota] ✅ \(subjectId) pools=\(outcome.snapshot.pools.count) complete=\(outcome.isComplete) in \(String(format: "%.2f", now.timeIntervalSince(started)))s")
         changed()
+        if outcome.snapshot.pools.contains(where: { $0.kind == .prepaidBalance }) {
+            spendDidFetch(d.instanceId)
+        }
         return .refreshed
     }
 

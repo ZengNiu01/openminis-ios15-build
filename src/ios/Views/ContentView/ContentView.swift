@@ -666,12 +666,6 @@ struct ContentView: View {
                 routedProjectKey = nil
                 if key == (newProject ?? "") { return }
             }
-            if let target = SessionAttentionCenter.shared.navigatingSessionID,
-               developmentWorkspace.matchesSelection(sessionID: target) {
-                // Notification navigation, unlike manual project selection,
-                // must not clear the real target being opened in this pass.
-                return
-            }
             if let current = currentStackSessionId ?? selectedSessionId, Self.isNewSessionId(current), developmentWorkspace.matchesSelection(sessionID: current) { return }
             // Project switches do not cancel background agents or create empty chats.
             // [T-stow-dock-survives-project-switch] Docked is a place the user
@@ -853,25 +847,7 @@ struct ContentView: View {
             // during its `await listSessions()`) doesn't clobber the target
             // session with the Launch Session default afterwards.
             NotificationNavigationStore.shared.markHandled()
-            let attentionTarget = SessionAttentionCenter.shared.navigatingSessionID
-            if attentionTarget == sessionId {
-                DispatchQueue.main.async {
-                    if SessionAttentionCenter.shared.navigatingSessionID == sessionId {
-                        SessionAttentionCenter.shared.navigatingSessionID = nil
-                    }
-                }
-            }
-            // Skip navigation if the target session is already visible
-            if isWideLayout {
-                guard selectedSessionId != sessionId && newSessionRealId != sessionId else { return }
-                openSession(sessionId)
-            } else {
-                // [T-ios-moveto-transfer-race] Same atomic replacement as the
-                // move path — the old animated-pop-then-delayed-push had the
-                // same swallowed-push failure mode here.
-                guard currentStackSessionId != sessionId else { return }
-                switchToSession(sessionId)
-            }
+            openNoticeTarget(sessionId)
         }
         .fullScreenCover(isPresented: $showTerminal) {
             MinisNavigationStack {
@@ -1385,6 +1361,7 @@ struct ContentView: View {
                     // Guard against rapid bg→fg→bg: if scenePhase already
                     // changed back, skip the stale .active work.
                     guard scenePhase == .active else { return }
+                    LaunchResumeCoordinator.shared.resumePending()
                     // [T-ios-bg-nav-push-watchdog] Commit any push that arrived
                     // while backgrounded. Runs here — after the `Task.yield()`
                     // that keeps .active work off the synchronous callback — so
@@ -1434,6 +1411,8 @@ struct ContentView: View {
         // [T-p1-delegate-task] Hidden child sessions never reach the
         // sidebar; they are entered from their parent's helper block.
         let loadedSessions: [ChatSession] = await ChatStore.shared.listSessions()
+        let launchRun = LaunchResumeCoordinator.shared.prepare(
+            sessions: loadedSessions, bypass: CrashReporter.shared.shouldBypassSessionRestore)
         sessions = loadedSessions.filter { session in !session.isChild }
         // [T-ios-moveto-seed] Hand the sidebar's freshly-loaded list to the
         // Move-to sheet's seed, so opening the picker paints populated
@@ -1482,7 +1461,7 @@ struct ContentView: View {
             shareLog.info("[Share] .task: notification tap target=\(String(notificationTarget.prefix(8))) — overriding launchScreen logic")
             var tx = Transaction()
             tx.disablesAnimations = true
-            withTransaction(tx) { openSession(notificationTarget) }
+            withTransaction(tx) { openNoticeTarget(notificationTarget) }
         } else if NotificationNavigationStore.shared.handledRecently {
             shareLog.info("[Share] .task: notification navigation just handled — skipping launchScreen logic")
         } else if quickActionPending {
@@ -1528,7 +1507,7 @@ struct ContentView: View {
             CrashReporter.shared.clearCrashLoopFlag()
             shareLog.warning("[Share] .task: crash-loop detected — skipping session restore, landing on the session list")
         } else if launchScreen != 3,
-                  let pending = LaunchResumeCoordinator.shared.pendingSessionID(),
+                  let pending = launchRun,
                   sessions.contains(where: { $0.id == pending }) {
             // A cold launch with a run that was under way: land in that chat —
             // unless the user chose "Home", which means the list, always. Without

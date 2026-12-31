@@ -110,10 +110,11 @@ extension AIChatViewModel {
             logger.warning("\(tag) REJECTED — empty prompt and no ready attachment (staged=\(self.attachments.count))")
             return .rejected(reason: attachments.isEmpty ? "empty_prompt" : "attachments_not_ready")
         }
-        if isCompacting {
-            // compactAndSend has its own queue + post-compact drain; a foreign
-            // prompt landing mid-compaction would be rolled back or double
-            // drained. Refuse rather than guess.
+        if compactionBlocksMainTurn {
+            // A blocking compaction owns the prompt queue. A seamless summary
+            // is a snapshot side task instead: the main turn may accept this
+            // prompt, and its appended history is kept outside the captured
+            // marker range.
             logger.warning("\(tag) REJECTED — session is compacting")
             return .rejected(reason: "session_compacting")
         }

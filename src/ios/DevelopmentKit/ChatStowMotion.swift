@@ -21,6 +21,14 @@ struct ChatStowMotion: Equatable {
 
     enum Position: Equatable { case fullScreen, docked }
     enum Effect: Equatable { case none, returnToList }
+    // An exit moves the host, never changes the chat's settled presentation.
+    // Route alone cannot distinguish two exits separated by A → B → A.
+    struct Exit: Equatable {
+        let route: String
+        let id = UUID()
+    }
+    private(set) var exit: Exit?
+
     struct Drag: Equatable {
         let token: UInt64
         let startedDocked: Bool
@@ -66,6 +74,7 @@ struct ChatStowMotion: Equatable {
     /// strip at another chat of the same project.
     mutating func activateKeepingPosition(_ route: String?) {
         routeID = route
+        exit = nil
         drag = nil
         revealFraction = position == .docked ? Self.dockFraction : 0
     }
@@ -76,7 +85,7 @@ struct ChatStowMotion: Equatable {
     }
 
     mutating func changeDrag(for route: String, x: Double, y: Double, width: Double) {
-        guard routeID == route, width.isFinite, width > 0,
+        guard exit == nil, routeID == route, width.isFinite, width > 0,
               x.isFinite, y.isFinite else { return }
         if drag == nil {
             nextDragToken &+= 1
@@ -118,18 +127,27 @@ struct ChatStowMotion: Equatable {
         settle(position)
     }
 
-    /// [T-stow-exit-gap] 退出到列表前的最后一格。
-    ///
-    /// 停靠位只把会话推出屏宽的 84%，还剩 16% 露在右侧当窄条。如果路由移除和
-    /// 位移一起发生，那 16% 会跟着视图一起凭空消失，看起来就是"闪一下"。
-    /// 这里先把位移推到 1.0（整块出屏），调用方等动画结束后再真正移除路由。
-    /// 只改位移，不动 position —— 模式仍由 settle/cancelDrag 决定。
-    mutating func pushFullyOffscreen(for route: String) {
-        guard routeID == route || routeID == nil else { return }
-        revealFraction = 1
+    mutating func beginExit(_ ticket: Exit) {
+        // With docking off, resetToFullScreen() may have detached the route.
+        guard exit == nil, routeID == nil || routeID == ticket.route else { return }
+        routeID = ticket.route
+        drag = nil
+        exit = ticket
+    }
+
+    // Keep the settled presentation: the router still owns dock expansion.
+    mutating func cancelExitForNavigation() {
+        guard exit != nil else { return }
+        settle(position)
+    }
+
+    mutating func finishExit(_ ticket: Exit) {
+        guard exit == ticket else { return }
+        resetToFullScreen()
     }
 
     func reveal(for route: String?) -> Double {
+        if let exit, exit.route == route { return 1 }
         // DOCKED IS A MODE, NOT A ROUTE. A channel change writes a new route
         // into the container one frame before this machine hears about it; if
         // the offset depended on both matching, that frame rendered at 0 —
@@ -141,6 +159,7 @@ struct ChatStowMotion: Equatable {
     }
 
     private mutating func settle(_ target: Position) {
+        exit = nil
         position = target
         revealFraction = target == .docked ? Self.dockFraction : 0
         drag = nil

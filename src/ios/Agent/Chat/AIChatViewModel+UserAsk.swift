@@ -206,7 +206,7 @@ extension AIChatViewModel {
     /// touched. Returns false when the retry could not start.
     func retryNotSentUserAsk(leadToolUseId: String) async -> Bool {
         let tag = "[UserAsk] RETRY lead=\(leadToolUseId.prefix(16)) sid=\(sessionId?.prefix(8) ?? "nil")"
-        guard !isProcessing, sessionId != nil, remoteDeviceId == nil, !isCompacting else {
+        guard !isProcessing, sessionId != nil, remoteDeviceId == nil, !compactionBlocksMainTurn else {
             userAskLogger.info("\(tag) refused: processing=\(isProcessing) compacting=\(isCompacting)")
             return false
         }

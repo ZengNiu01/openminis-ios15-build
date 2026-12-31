@@ -129,8 +129,25 @@ extension AIChatViewModel {
         chatMsg.queuedPromptId = prompt.id
         if deferUntilIdle, let report = chatMsg.agentCallback, report.kind != .scheduled {
             prompt.subagentReport = (report.kind, report.jobId)
-            if let parent = messages.last(where: { $0.role == .assistant && !$0.isCompactedHistory }) {
-                chatMsg.liveCallbackAnchor = (parent.id, parent.blocks.last?.id)
+            // A streamed text/thinking block keeps its UUID as it grows. An
+            // uncommitted tail may also disappear on retry. Keep that whole
+            // request below the card, without splitting Markdown or history.
+            let runningID = toolFoldRunningMessageId
+            if let parent = messages.last(where: {
+                $0.role == .assistant && !$0.isCompactedHistory && (runningID == nil || $0.id == runningID)
+            }) {
+                var edge = parent.blocks.count
+                if parent.id == runningID {
+                    edge = min(edge, max(0, committedBlockCount))
+                    // Tool calls can be committed before execution finishes.
+                    while edge > 0 {
+                        let status = parent.blocks[edge - 1].toolStatus
+                        if case .running = status { edge -= 1; continue }
+                        if case .streaming = status { edge -= 1; continue }
+                        break
+                    }
+                }
+                chatMsg.liveCallbackAnchor = (parent.id, parent.blocks.prefix(edge).last?.id)
             }
         }
         if usingComposer && !silent && !deferUntilIdle {
@@ -334,9 +351,9 @@ extension AIChatViewModel {
         let native = model.contextWindowTokens
         // The context progress bar's cap is a real execution cap, not only a
         // display scale: the same number feeds ContextPolicy, so compaction
-        // begins as the bar approaches its top. A value at or above the model's
+        // begins as the bar approaches its top. A value above the model's
         // native window binds nothing, so it must not be reported as a cap.
-        let effectiveProgressCap = ChatSurfacePreferences.effectiveContextProgressLimit(native: native)
+        let effectiveProgressCap = ChatSurfacePreferences.effectiveContextProgressLimit(native: native, scope: projectSettingsScope)
         if effectiveProgressCap.isUserCap {
             return (effectiveProgressCap.limit, true)
         }

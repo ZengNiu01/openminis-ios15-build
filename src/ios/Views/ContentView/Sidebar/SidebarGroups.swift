@@ -176,6 +176,7 @@ struct SidebarGroupsMemoKey: Equatable {
     let unreadIds: Set<String>
     let freshCornerIds: Set<String>
     let activeIds: Set<String>
+    let runningOrder: [String]
     let dayStamp: Date
 }
 
@@ -210,13 +211,24 @@ struct SidebarRunningItem: Identifiable {
     let title: String
     let project: String
     let current: Bool
-    let created: Date
 
-    static func ordered(_ a: Self, _ b: Self) -> Bool {
-        if a.current != b.current { return a.current }
-        if a.project != b.project { return a.project < b.project }
-        if a.created != b.created { return a.created > b.created }
-        return a.id < b.id
+    // Survivors keep their slots relative to each other. Only simultaneous
+    // arrivals need a tie-breaker, independent of title/project selection.
+    static func stableOrder(previous: [String], live: Set<String>) -> [String] {
+        let retained = previous.filter { live.contains($0) }
+        return retained + live.subtracting(retained).sorted()
+    }
+
+    static func stableRows(_ ids: [String], order: [String]) -> [String] {
+        let members = Set(order)
+        let slots = ids.indices.filter { members.contains(ids[$0]) }
+        guard slots.count > 1 else { return ids }
+        let present = Set(slots.map { ids[$0] })
+        var result = ids
+        for (index, id) in zip(slots, order.filter({ present.contains($0) })) {
+            result[index] = id
+        }
+        return result
     }
 }
 // END sidebar activity decisions
@@ -228,6 +240,7 @@ final class SidebarActivityState: ObservableObject {
     private var subscriptions = Set<AnyCancellable>()
     private var queued = false
     private var retiring: [String: UUID] = [:]
+    private(set) var runningOrder: [String] = []
 
     var resolvedBusySessionIds: Set<String> { snapshot.busy }
     func isSuspended(_ id: String) -> Bool { snapshot.suspended.contains(id) }
@@ -242,7 +255,9 @@ final class SidebarActivityState: ObservableObject {
     }
 
     private init() {
-        snapshot = Self.read()
+        let initial = Self.read()
+        snapshot = initial
+        runningOrder = initial.running.sorted()
         let tracker = SessionActivityTracker.shared
         observe(tracker.$activeSessions)
         observe(tracker.$busySessions)
@@ -286,6 +301,9 @@ final class SidebarActivityState: ObservableObject {
             }
         }
         let next = SidebarActivitySnapshot(busy: live.busy, suspended: live.suspended, running: displayed)
+        if displayed != snapshot.running {
+            runningOrder = SidebarRunningItem.stableOrder(previous: runningOrder, live: displayed)
+        }
         if next != snapshot { snapshot = next }
     }
 }

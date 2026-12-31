@@ -87,7 +87,10 @@ extension AIChatViewModel {
     /// directly. Mirrors resumeQueueAfterCancel minus the cancel bookkeeping.
     func startDrainIfIdle(reason: String) {
         guard remoteDeviceId == nil else { return }
-        guard !isProcessing, !isDrainingQueue, !isCompacting, !postCompactDrainPending else {
+        // An explicit compact-before-send still owns its handoff. Ordinary
+        // prompts can drain without waiting for the optional snapshot.
+        guard !isProcessing, !isDrainingQueue, !compactionBlocksMainTurn,
+              !drainAfterSeamless, !postCompactDrainPending else {
             logger.info("📨[DRAIN] startDrainIfIdle(\(reason)) skipped — isProcessing=\(self.isProcessing) draining=\(self.isDrainingQueue) compacting=\(self.isCompacting) postCompactPending=\(self.postCompactDrainPending)")
             return
         }

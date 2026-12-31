@@ -1,27 +1,25 @@
 import Foundation
 
 enum ToolCountAutomationMode: String, CaseIterable {
-    case off, custom, compact85, compact90, compact200, compact300
+    case off, custom, compact65, compact300
     case continue300, continue500, continue700
 
-    /// [T-compact-per-session] 自动压缩的档位与自定义轮数都是**每个会话独立**的，
-    /// 不写全局默认值：在一个会话里改设置，不会影响其它会话，新会话也从关闭开始。
-    ///
+    /// 选项按项目共享；计数、摘要边界、错误与降级仍属于各自会话。
     /// [T-compact-turn-limit] 所有档位的计数口径统一为「模型回复轮次」
     /// （本段内 assistant 消息数），不再按工具栏工具块数。Codex / ChatGPT 后端
     /// 对同一会话有约 100 轮上限，但这里**不做任何钳制**：用户设多少就执行多少，
     /// 上限只在设置页提示。
     static let customRange = 50...999
-    static let customDefault = 85
+    static let customDefault = 65
 
     static let codexServerTurnLimit = 100
-    static let codexSafeTurnThreshold = 85
+    static let codexSafeTurnThreshold = 65
 
     static func modeKey(scope: String) -> String { "toolAutomation.mode.\(scope)" }
     static func customThresholdKey(scope: String) -> String { "toolAutomation.customThreshold.\(scope)" }
     // 旧的 turnBase 是界面气泡数，不能换算成模型轮次。由持久化摘要边界取代。
 
-    /// [T-compact-seamless] 无感压缩开关，按会话存，**默认关闭**：
+    /// [T-compact-seamless] 无感压缩开关，按项目存，**默认关闭**：
     /// 关闭时就是现在的行为（等压缩完成再继续）；只有显式打开才后台压缩。
     static func seamlessKey(scope: String) -> String { "toolAutomation.seamless.\(scope)" }
 
@@ -31,9 +29,10 @@ enum ToolCountAutomationMode: String, CaseIterable {
         return defaults.bool(forKey: seamlessKey(scope: scope))
     }
 
-    static func setSeamless(_ value: Bool, scope: String) {
+    @MainActor static func setSeamless(_ value: Bool, scope: String, sessionScope: String) {
         UserDefaults.standard.set(value, forKey: seamlessKey(scope: scope))
-        if value { setSeamlessFallback(false, scope: scope) }
+        if value { setSeamlessFallback(false, scope: sessionScope) }
+        NotificationCenter.default.post(name: settingsChanged, object: scope)
     }
 
     /// [T-compact-seamless-fallback] 无感压缩失败后，本会话改用默认（阻塞）压缩。
@@ -50,7 +49,7 @@ enum ToolCountAutomationMode: String, CaseIterable {
         UserDefaults.standard.set(value, forKey: seamlessFallbackKey(scope: scope))
     }
 
-    /// 该会话的自定义轮数；未设置过时用默认 85。
+    /// 项目的自定义轮数；未设置过时用默认 65。
     static func customThreshold(scope: String) -> Int {
         let defaults = UserDefaults.standard
         let key = customThresholdKey(scope: scope)
@@ -58,9 +57,11 @@ enum ToolCountAutomationMode: String, CaseIterable {
         return min(customRange.upperBound, max(customRange.lowerBound, defaults.integer(forKey: key)))
     }
 
-    static func setCustomThreshold(_ value: Int, scope: String) {
+    @MainActor static func setCustomThreshold(_ value: Int, scope: String) {
         let clamped = min(customRange.upperBound, max(customRange.lowerBound, value))
+        guard customThreshold(scope: scope) != clamped else { return }
         UserDefaults.standard.set(clamped, forKey: customThresholdKey(scope: scope))
+        NotificationCenter.default.post(name: settingsChanged, object: scope)
     }
 
     /// [T-compact-custom-input] 输入框即时归一化：只留数字、最多三位。
@@ -71,20 +72,18 @@ enum ToolCountAutomationMode: String, CaseIterable {
         String(text.filter(\.isNumber).prefix(3))
     }
 
-    /// 失焦/完成时的最终值：空值回默认 85，越界收回 50...999。
+    /// 失焦/完成时的最终值：空值回默认 65，越界收回 50...999。
     static func committedCustomValue(_ text: String) -> Int {
         let value = Int(inputDigits(text)) ?? customDefault
         return min(customRange.upperBound, max(customRange.lowerBound, value))
     }
 
-    /// 用户声明的档位值；`custom` 取该会话自己的数字。
+    /// 用户声明的档位值；`custom` 取该项目的数字。
     func threshold(scope: String) -> Int? {
         switch self {
         case .off: return nil
         case .custom: return Self.customThreshold(scope: scope)
-        case .compact85: return 85
-        case .compact90: return 90
-        case .compact200: return 200
+        case .compact65: return 65
         case .compact300, .continue300: return 300
         case .continue500: return 500
         case .continue700: return 700
@@ -111,7 +110,7 @@ enum ToolCountAutomationMode: String, CaseIterable {
         case .continue300: return "300 轮后新会话续接"
         case .continue500: return "500 轮后新会话续接"
         case .continue700: return "700 轮后新会话续接"
-        default: return "每 \(threshold(scope: scope) ?? 85) 轮自动压缩"
+        default: return "每 \(threshold(scope: scope) ?? Self.customDefault) 轮自动压缩"
         }
     }
 
@@ -122,20 +121,51 @@ enum ToolCountAutomationMode: String, CaseIterable {
         return "按模型回复轮次触发；在当前会话压缩，成功后继续，可重复。工具批次结束后检查"
     }
 
-    /// 只读该会话自己的设定；没有就是关闭，不回落全局值。
-    static func stored(sessionID: String?) -> Self {
-        guard let sessionID else { return .off }
-        let defaults = UserDefaults.standard
-        let key = modeKey(scope: sessionID)
-        guard let value = defaults.string(forKey: key) else { return .off }
-        // 旧档位迁移：30/50/70 落到 85；100 落到 200。
-        if ["compact30", "compact50", "compact70"].contains(value) {
-            defaults.set(Self.compact85.rawValue, forKey: key)
-            return .compact85
+    static let settingsChanged = Notification.Name("toolAutomation.projectSettingsChanged")
+
+    static func projectScope(_ projectID: String?) -> String {
+        guard let projectID, !projectID.isEmpty else { return "unassigned" }
+        return "project.\(projectID)"
+    }
+
+    /// 迁移只补空键。先尝试当前会话；从新草稿进入时，按稳定顺序查同项目旧会话。
+    /// 模式与自定义数字成组迁移，不能把 A 的 custom 和 B 的数字拼成一组。
+    @MainActor static func migrateIfNeeded(scope: String, currentID: String?,
+                                           otherIDs: () -> [String]) {
+        let d = UserDefaults.standard
+        let marker = "toolAutomation.migrated.\(scope)"
+        guard !d.bool(forKey: marker) else { return }
+        var ids = currentID.map { [$0] } ?? []
+        ids += otherIDs().filter { $0 != currentID }
+        let mode = modeKey(scope: scope), custom = customThresholdKey(scope: scope)
+        let toggle = seamlessKey(scope: scope)
+        if d.object(forKey: mode) == nil,
+           let id = ids.first(where: { d.string(forKey: modeKey(scope: $0)) != nil }) {
+            if d.object(forKey: custom) == nil, let value = d.object(forKey: customThresholdKey(scope: id)) {
+                d.set(value, forKey: custom)
+            }
+            d.set(d.string(forKey: modeKey(scope: id)), forKey: mode)
+            _ = stored(scope: scope)
         }
-        if value == "compact100" {
-            defaults.set(Self.compact200.rawValue, forKey: key)
-            return .compact200
+        if d.object(forKey: custom) == nil, d.string(forKey: mode) != Self.custom.rawValue,
+           let id = ids.first(where: { d.object(forKey: customThresholdKey(scope: $0)) != nil }) {
+            d.set(d.integer(forKey: customThresholdKey(scope: id)), forKey: custom)
+        }
+        if d.object(forKey: toggle) == nil,
+           let id = ids.first(where: { d.object(forKey: seamlessKey(scope: $0)) != nil }) {
+            d.set(d.bool(forKey: seamlessKey(scope: id)), forKey: toggle)
+        }
+        if scope != "unassigned" || currentID != nil { d.set(true, forKey: marker) }
+    }
+
+    static func stored(scope: String) -> Self {
+        let defaults = UserDefaults.standard
+        let key = modeKey(scope: scope)
+        guard let value = defaults.string(forKey: key) else { return .off }
+        // 只迁移预设标识，不转换用户在自定义栏输入的同名数字。
+        if ["compact30", "compact50", "compact70", "compact85", "compact90", "compact100", "compact200"].contains(value) {
+            defaults.set(Self.compact65.rawValue, forKey: key)
+            return .compact65
         }
         return Self(rawValue: value) ?? .off
     }

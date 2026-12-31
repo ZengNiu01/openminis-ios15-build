@@ -779,7 +779,7 @@ extension AIChatViewModel {
         // 摘要照样后台生成，横幅照常显示进度，不再把会话卡成「压缩中」。
         // 无感失败过的会话（fallback）与没有批次边界时退回默认阻塞压缩。
         if let batch,
-           ToolCountAutomationMode.seamless(scope: automationScope),
+           ToolCountAutomationMode.seamless(scope: projectSettingsScope),
            !ToolCountAutomationMode.seamlessFallback(scope: automationScope) {
             startSeamlessCompaction(anchor: lastActive.id, batch: batch)
             return
@@ -1097,7 +1097,8 @@ extension AIChatViewModel {
     ///   handoff is needed.
     func compactBefore(_ chatMessageId: UUID, includesBoundary: Bool = false,
                         allowDuringProcessing: Bool = false,
-                        seamless: Bool = false, batch: CompactBatchBoundary? = nil) async {
+                        seamless: Bool = false, batch: CompactBatchBoundary? = nil,
+                        seamlessToolPreviewIDs: Set<UUID>? = nil) async {
         guard seamless || !seamlessCompactionScheduled else { return }
         guard allowDuringProcessing || !isProcessing else {
             logger.info("[Compact] Cannot compact while processing")
@@ -1301,6 +1302,8 @@ extension AIChatViewModel {
         self.compactEstimate = CompactLiveEstimate()
         self.compactElapsedSeconds = 0
         isCompacting = true
+        SidebarCompactions.shared.begin(sessionId)
+        defer { SidebarCompactions.shared.end(sessionId) }
         let compactTimer = Task { @MainActor [weak self] in
             while !Task.isCancelled {
                 do { try await Task.sleep(nanoseconds: 1_000_000_000) } catch { return }
@@ -1394,7 +1397,8 @@ extension AIChatViewModel {
             // 循环已经置好的 false 覆盖成 true，界面从此卡在"处理中"。
             if ownsProcessing { isProcessing = false }
             isCompacting = false
-            compactTask = nil
+            // A seamless task remains joinable until its own handoff finishes.
+            if !seamless { compactTask = nil }
         }
 
         // Slice to compact. Skip messages already folded by the previous
@@ -1602,8 +1606,9 @@ extension AIChatViewModel {
         compactProgressCommitted = true
         compactProgressPhase = "压缩已完成"
         if seamless {
-            let preview = toolPreviewBlocks
-            chatRunMetrics.commitSeamlessToolCutoff(preview)
+            // Only tools visible when this batch was captured belong to its
+            // cutoff. New tools from the still-running main turn stay live.
+            chatRunMetrics.commitSeamlessToolCutoff(toolPreviewBlocks, allowedIDs: seamlessToolPreviewIDs)
         } else {
             let visible = toolPreviewBlocks
             clearRunToolCounts()

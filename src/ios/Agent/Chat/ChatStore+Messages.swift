@@ -61,6 +61,7 @@ extension ChatStore {
 
         exec("BEGIN TRANSACTION")
 
+        var spendEvents: [SpendEvent] = []
         var touchedSessions = Set<String>()
         for message in messages {
             let sortOrder = nextSortOrder(sessionId: message.sessionId)
@@ -113,6 +114,13 @@ extension ChatStore {
                     let errMsg = String(cString: sqlite3_errmsg(db))
                     logger.error("[Store] INSERT step failed rc=\(stepRC) sid=\(message.sessionId.prefix(8)) mid=\(message.id.prefix(8)) so=\(sortOrder) err=\(errMsg)")
                 } else {
+                    if let usage = message.tokenUsage,
+                       let event = SpendEvent(id: message.id, at: message.createdAt,
+                            provider: message.modelId?.isEmpty == false ? message.providerInstanceId : nil,
+                            model: message.modelId, label: message.modelDisplayName,
+                            kind: message.providerType, usage: usage) {
+                        spendEvents.append(event)
+                    }
                     logger.info("[Store] INSERT ok sid=\(message.sessionId.prefix(8)) mid=\(message.id.prefix(8)) so=\(sortOrder) role=\(message.role.rawValue)")
                 }
             } else {
@@ -146,6 +154,11 @@ extension ChatStore {
         }
 
         exec("COMMIT")
+        if !spendEvents.isEmpty, let db, sqlite3_errcode(db) == SQLITE_OK,
+           sqlite3_get_autocommit(db) != 0, self === ChatStore.shared {
+            let events = spendEvents
+            Task(priority: .utility) { await SpendLedger.shared.append(events) }
+        }
 
         // Prune oldest messages if any session exceeds the threshold
         for sessionId in touchedSessions {

@@ -1,7 +1,6 @@
 import Foundation
 
-/// Presentation-only chat surface preferences. They never change execution,
-/// connection health, tool routing, or the stored wallpaper bytes.
+/// Chat presentation preferences and the project cap shared with context policy.
 public enum ChatSurfacePreferences {
     public static let statusStripStyleKey = "chat.statusStrip.backgroundStyle"
     public static let composerSurfaceModeKey = "chat.composer.surfaceMode"
@@ -23,25 +22,31 @@ public enum ChatSurfacePreferences {
 
     /// 0 means "no user cap". Values below the floor are clamped, so a hand
     /// edited preference can never make the bar trigger compaction at 1 token.
-    public static var contextProgressLimit: Int {
-        let raw = UserDefaults.standard.integer(forKey: contextProgressLimitKey)
-        guard raw > 0 else { return 0 }
-        return max(contextProgressMinimum, raw)
+    private static func limitKey(scope: String) -> String { "\(contextProgressLimitKey).\(scope)" }
+
+    public static func contextProgressLimit(scope: String) -> Int {
+        let d = UserDefaults.standard
+        let key = limitKey(scope: scope)
+        if d.object(forKey: key) == nil {
+            // Legacy global value is an initial seed only. Never write back to it.
+            d.set(d.integer(forKey: contextProgressLimitKey), forKey: key)
+        }
+        let raw = d.integer(forKey: key)
+        return raw > 0 ? max(contextProgressMinimum, raw) : 0
     }
 
-    public static func setContextProgressLimit(_ tokens: Int?) {
-        let d = UserDefaults.standard
-        guard let tokens, tokens > 0 else {
-            d.removeObject(forKey: contextProgressLimitKey)
-            return
-        }
-        d.set(max(contextProgressMinimum, tokens), forKey: contextProgressLimitKey)
+    @MainActor public static func setContextProgressLimit(_ tokens: Int?, scope: String) {
+        let value = tokens ?? 0
+        UserDefaults.standard.set(value > 0 ? max(contextProgressMinimum, value) : 0,
+                                  forKey: limitKey(scope: scope))
+        NotificationCenter.default.post(name: ToolCountAutomationMode.settingsChanged, object: scope,
+                                        userInfo: ["contextLimit": true])
     }
 
     /// The limit that actually binds for a model whose native window is
     /// `native`, plus whether the user's value is the one doing the binding.
     ///
-    /// A user value at or above the native window cannot raise the model's own
+    /// A user value above the native window cannot raise the model's own
     /// ceiling, so it binds nothing: reporting it as "set" while the bar still
     /// measures against the native window is exactly what made repeated
     /// changes look like they did nothing. Both the lightning panel and
@@ -51,8 +56,8 @@ public enum ChatSurfacePreferences {
     /// A value equal to the native window counts as the user's cap: the number
     /// that binds is the same either way, and calling it "not applied" made the
     /// page warn about a limit that was never above the model's.
-    public static func effectiveContextProgressLimit(native: Int) -> (limit: Int, isUserCap: Bool) {
-        let userValue = contextProgressLimit
+    public static func effectiveContextProgressLimit(native: Int, scope: String) -> (limit: Int, isUserCap: Bool) {
+        let userValue = contextProgressLimit(scope: scope)
         guard userValue > 0 else { return (native, false) }
         guard native > 0 else { return (userValue, true) }
         return userValue <= native ? (userValue, true) : (native, false)

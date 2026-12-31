@@ -97,6 +97,8 @@ extension ContentView {
         CompactChatStowContainer(
             routeID: compactChatRouteID,
             state: stowState,
+            currentRoute: { isWideLayout ? nil : compactChatRouteID },
+            onExitBegan: { suspendCompactExitUI(for: $0) },
             onReturnToList: { route in returnFromCompactChat(expectedRoute: route) },
             listContent: MinisNavigationStack { sessionList(useNavigationLinks: true) },
             chat: { id, docked in
@@ -143,6 +145,23 @@ extension ContentView {
         }
     }
 
+    /// The navigationPath observer normally suspends streaming *after* the
+    /// animation and resumes 0.4s later. Cover the slide itself too. An exit
+    /// superseded without a path change must never leave the VM suspended.
+    @MainActor
+    private func suspendCompactExitUI(for route: String) {
+        guard previousStackSessionId == route,
+              let vm = ViewModelCache.shared.get(for: route),
+              vm.isProcessing, !vm.isTransitionSuspended else { return }
+        vm.setSuspendedForTransition(true)
+        // Use the same bounded, weak resume as the path observer. Do not
+        // depend on another navigation event: a swap or cache eviction can
+        // bypass its lookup. setSuspendedForTransition is idempotent.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) { [weak vm] in
+            vm?.setSuspendedForTransition(false)
+        }
+    }
+
     private func returnFromCompactChat(expectedRoute: String) {
         // An outgoing gesture must not close a new chat or a deferred target.
         guard compactChatRouteID == expectedRoute else { return }
@@ -154,7 +173,10 @@ extension ContentView {
         // returns to the list. The tracker follows the route that stays on
         // screen, so the path observer's incoming/outgoing pair stays correct.
         let stepsBack = navigationPath.count > 1
-        withAnimation(.easeInOut(duration: 0.22)) {
+        // Already off screen: don't transition both navigation hosts again.
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
             if stepsBack {
                 navigationPath.removeLast()
                 currentStackSessionId = compactChatRouteID

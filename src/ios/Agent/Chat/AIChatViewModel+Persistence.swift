@@ -169,7 +169,14 @@ extension AIChatViewModel {
 
     /// For UI, we merge consecutive assistant + tool-result turns into a single ChatMessage,
     /// matching how they appeared during the live session.
-    func loadSession() async {
+    func loadSession(forLaunchRecovery: Bool = false) async {
+        // Join navigation prewarm and the foreground load. A second loader
+        // could otherwise replace the history after recovery has begun.
+        if isLoadingSession {
+            await withCheckedContinuation { launchLoadWaiters.append($0) }
+            return
+        }
+        guard !isProcessing else { return }
         // [T-offload-scan-cache] Verdicts belong to the session they were taken
         // from; drop them rather than leave a different chat's entries to age out.
         offloadScanCache.removeAll()
@@ -219,7 +226,9 @@ extension AIChatViewModel {
         // so clear the transient red "unread" dot. Only `.unread` is removed; the
         // `.paused` entry (a different concern) is left to its canResume-driven
         // lifecycle below.
-        SessionBadgeStore.shared.remove(.unread, for: sessionId)
+        if !forLaunchRecovery || Self.activeSessionId == sessionId {
+            SessionBadgeStore.shared.remove(.unread, for: sessionId)
+        }
         // [T-session-paused-badge-active-false-positive] No clear-on-open here:
         // merely opening an interrupted session doesn't resolve it. The PAUSED
         // badge is driven by `canResume` (AIChatViewModel's canResume didSet) —
@@ -229,6 +238,9 @@ extension AIChatViewModel {
         defer {
             isLoadingSession = false
             hasCompletedInitialLoad = true
+            let completed = launchLoadWaiters
+            launchLoadWaiters.removeAll()
+            for waiter in completed { waiter.resume() }
         }
 
         // Loop detector state is per-runtime; reload of a session clears it.
@@ -287,7 +299,7 @@ extension AIChatViewModel {
             logger.info("[SessionLoad] \(sessionId) — empty session, DB query took \(String(format: "%.1f", dbElapsed))ms")
             // Still mount minis even for empty sessions so /var/minis works in terminal
             logger.info("🔍MOUNT loadSession empty-session fallback, still mounting for \(sessionId)")
-            mountMinis(for: sessionId)
+            if !forLaunchRecovery || Self.activeSessionId == sessionId { mountMinis(for: sessionId) }
             return
         }
 
@@ -733,6 +745,8 @@ extension AIChatViewModel {
 
         // Defer assigning messages until after Phase 3 (tool snapshots) so the
         // UI never sees messages without their corresponding snapshot data.
+        // Never publish stale history over a turn started during an awaited read.
+        guard self.sessionId == sessionId, !isProcessing else { return }
         agentHistory = loadedHistory
 
         // [T-ios-unread-dot-reappears] Opening the session means the user has
@@ -930,7 +944,7 @@ extension AIChatViewModel {
         migrateOffloadsIfNeeded(for: sessionId)
         let migrateElapsed = (CFAbsoluteTimeGetCurrent() - mountStart) * 1000
         logger.info("🔍MOUNT loadSession Phase4 calling mountMinis for \(sessionId) (msgs=\(rawMessages.count))")
-        mountMinis(for: sessionId)
+        if !forLaunchRecovery || Self.activeSessionId == sessionId { mountMinis(for: sessionId) }
         let mountElapsed = (CFAbsoluteTimeGetCurrent() - mountStart) * 1000
         logger.info("🔍MOUNT loadSession Phase4 done in \(String(format: "%.1f", mountElapsed))ms")
 
@@ -1214,6 +1228,7 @@ extension AIChatViewModel {
         if placeholder { UserDefaults.standard.set(true, forKey: "chat.placeholderTitle." + session.id) }
         sessionId = session.id
         DevelopmentWorkspaceStore.shared.adoptDraft(draftId, sessionID: session.id)
+        if isProcessing { LaunchResumeCoordinator.shared.begin(self) }
         // [T-minisurl-wrong-active-session] No Self.activeSessionId write:
         // drafts are also created by non-UI flows (chat.prompt RPC, share
         // extension, App Intents), and stealing the frontmost pointer from
@@ -2501,6 +2516,7 @@ extension AIChatViewModel {
     /// so compact logic can later resolve boundaries by id.
     @discardableResult
     func persistAgentMessage(_ msg: AgentMessage, tokenUsage: TokenUsage? = nil, snapshots: [String: (toolName: String, snapshot: ToolSnapshot)] = [:], thoughtSignatures: [String: String] = [:], reasoningContent: String? = nil, streamInterruptCount: Int = 0, modelEntryId: String? = nil, pastedParts: [String: [ContentPart]] = [:]) async -> String? {
+        let launchGeneration = launchOwner
         let sid = self.sessionId ?? "nil"
         logger.info("[Persist] enter sid=\(sid.prefix(8)) role=\(msg.role.rawValue) parts=\(msg.parts.count)")
         guard let raw = await buildRawMessage(msg, tokenUsage: tokenUsage, snapshots: snapshots, thoughtSignatures: thoughtSignatures, reasoningContent: reasoningContent, streamInterruptCount: streamInterruptCount, modelEntryId: modelEntryId, pastedParts: pastedParts) else {
@@ -2508,6 +2524,10 @@ extension AIChatViewModel {
             return nil
         }
         logger.info("[Persist] built raw.sid=\(raw.sessionId.prefix(8)) raw.id=\(raw.id.prefix(8)) role=\(raw.role.rawValue)")
+        if raw.role == .user, !Task.isCancelled, launchGeneration?.session == raw.sessionId,
+           agentHistory.last?.anchorId == msg.anchorId {
+            LaunchResumeCoordinator.shared.checkpoint(launchGeneration, id: raw.id)
+        }
         await ChatStore.shared.appendMessage(raw)
         // Post-write DB sanity check: query count + max(sort_order) for this session
         let stats = await ChatStore.shared.sessionWriteStats(sessionId: raw.sessionId)

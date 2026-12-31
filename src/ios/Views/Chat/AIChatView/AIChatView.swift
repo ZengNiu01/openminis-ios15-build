@@ -461,6 +461,7 @@ struct AIChatView: View {
     @State var showSessionSkills = false
     @State var showSessionMCPs = false
     @State var showSessionMemory = false
+    @State var showSpendSummary = false
     @State var showInstructions = false
     @State var instructionDraft = UUID().uuidString
     @State var showEnhancedCacheAlert = false
@@ -1024,6 +1025,7 @@ struct AIChatView: View {
 
     private var bodyStage3: AnyView {
         AnyView(bodyStage2
+        .sheet(isPresented: $showSpendSummary) { SpendSummarySheet() }
         .sheet(isPresented: $showInstructions) {
             InstructionSummary(sid: vm.sessionId ?? vm.draftId ?? instructionDraft)
                 .onAppear { if vm.sessionId == nil { vm.instructionDraftID = vm.draftId ?? instructionDraft } }
@@ -1694,19 +1696,8 @@ struct AIChatView: View {
             // (sessionId=nil) won't match the workflow's target and
             // are correctly skipped.
             tryMarkWorkflowChatReady(reason: "onAppear")
-            // Cold-launch auto-continue: only for the exact session that was
-            // running when the app last left the foreground, and only when the
-            // loaded history still says it is resumable. Consumed once; a
-            // session that ended normally left no marker.
-            if let sid = vm.sessionId, LaunchResumeCoordinator.shared.consume(sessionID: sid) {
-                Task { @MainActor in
-                    // Let the first load/reload settle before deciding.
-                    try? await Task.sleep(nanoseconds: 800_000_000)
-                    guard vm.sessionId == sid, vm.canResume, !vm.isProcessing, !vm.isCompacting else { return }
-                    vm.resume()
-                    vm.forceScrollToBottom.send()
-                }
-            }
+            // Cold launch is driven centrally, after the shared history load.
+            // This view can mount repeatedly and must never consume a live run.
         }
         )
     }

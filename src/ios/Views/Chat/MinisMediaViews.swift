@@ -1169,8 +1169,7 @@ struct MinisHTMLPreviewView: View {
 
     var body: some View {
         NavigationView {
-            ReusableWebView(webView: holder.webView)
-                .onAppear { holder.startIfNeeded() }
+            WebPreviewSurface(holder: holder)
                 .ignoresSafeArea()
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {

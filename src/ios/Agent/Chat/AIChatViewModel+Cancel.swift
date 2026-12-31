@@ -261,7 +261,7 @@ extension AIChatViewModel {
         // If there are queued prompts remaining, spawn a new task to continue
         // processing them. The old task is cancelled (stops the current agent
         // loop) but the queue should keep draining.
-        if !promptQueue.isEmpty && !isCompacting {
+        if !promptQueue.isEmpty && !compactionBlocksMainTurn && !drainAfterSeamless {
             logger.info("⏹️ cancel() — \(promptQueue.count) queued prompt(s) remain, restarting drain")
             resumeQueueAfterCancel()
         }

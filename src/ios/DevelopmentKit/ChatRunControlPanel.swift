@@ -25,6 +25,7 @@ import SwiftUI
     /// is what made scrolling drop frames. Durations no longer tick live; the
     /// refresh button re-reads them.
     @State private var panelNow = Date()
+    @State private var limitRevision = 0
     @State private var cachedTools: [AssistantBlock] = []
     /// The same defaults key MinisCue reads, so a flip here takes effect on the
     /// very next banner without a restart.
@@ -53,6 +54,11 @@ import SwiftUI
             }
             .background(panelBackground.ignoresSafeArea())
             .onAppear { panelNow = Date(); cachedTools = currentTools }
+            .onReceive(NotificationCenter.default.publisher(for: ToolCountAutomationMode.settingsChanged)) { note in
+                if note.userInfo?["contextLimit"] as? Bool == true, note.object as? String == vm.projectSettingsScope {
+                    limitRevision += 1
+                }
+            }
             .navigationTitle("任务详情")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -219,13 +225,14 @@ import SwiftUI
 
     // MARK: - Context progress limit
 
-    private var nativeContextLimit: Int { vm.currentModelContextWindow ?? 0 }
+    private var nativeContextLimit: Int { vm.resolveCurrentEntry()?.model.contextWindowTokens ?? 0 }
 
     /// The single row that replaces the inline preset grid: its title carries
     /// the limit that is actually in effect, so the number is readable without
     /// opening anything, and the full controls live one tap deeper.
     private var contextProgressLimitEntry: some View {
-        let effective = ChatSurfacePreferences.effectiveContextProgressLimit(native: nativeContextLimit)
+        _ = limitRevision
+        let effective = ChatSurfacePreferences.effectiveContextProgressLimit(native: nativeContextLimit, scope: vm.projectSettingsScope)
         // iOS 15 target: the trailing-closure NavigationLink(destination:) form is
         // iOS 16+; keep the explicit destination initialiser.
         return NavigationLink(destination: ContextLimitSettingsView(vm: vm)) {
@@ -633,11 +640,11 @@ private struct ChatRunPanelGlass: ViewModifier {
     /// what makes the rows re-read the value they just changed.
     @State private var revision = 0
 
-    private var nativeLimit: Int { vm.currentModelContextWindow ?? 0 }
-    private var storedValue: Int { _ = revision; return ChatSurfacePreferences.contextProgressLimit }
+    private var nativeLimit: Int { vm.resolveCurrentEntry()?.model.contextWindowTokens ?? 0 }
+    private var storedValue: Int { _ = revision; return ChatSurfacePreferences.contextProgressLimit(scope: vm.projectSettingsScope) }
     private var effective: (limit: Int, isUserCap: Bool) {
         _ = revision
-        return ChatSurfacePreferences.effectiveContextProgressLimit(native: nativeLimit)
+        return ChatSurfacePreferences.effectiveContextProgressLimit(native: nativeLimit, scope: vm.projectSettingsScope)
     }
 
     var body: some View {
@@ -671,7 +678,7 @@ private struct ChatRunPanelGlass: ViewModifier {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } header: {
-                Text("上限")
+                Text(vm.projectSettingsScope == "unassigned" ? "未归属项目的会话共享上限" : "同项目会话共享上限")
             }
 
             Section {
@@ -761,9 +768,9 @@ private struct ChatRunPanelGlass: ViewModifier {
         // at that ceiling — but silently rewriting the user's number to "default"
         // made the setting look broken. Say what will happen instead.
         let clamped = max(tokens, floor)
-        ChatSurfacePreferences.setContextProgressLimit(clamped)
+        ChatSurfacePreferences.setContextProgressLimit(clamped, scope: vm.projectSettingsScope)
         revision += 1
-        vm.publishContextUsage()
+        if vm.contextUsage == nil { vm.publishContextUsage() }
         text = ""
         if nativeLimit > 0 && clamped > nativeLimit {
             message = "已保存 \(ChatRunControlPanel.limitText(clamped))，高于该模型原生上限 \(ChatRunControlPanel.limitText(nativeLimit))；压缩会按模型上限提前触发。"
@@ -785,9 +792,9 @@ private struct ChatRunPanelGlass: ViewModifier {
     }
 
     private func reset() {
-        ChatSurfacePreferences.setContextProgressLimit(nil)
+        ChatSurfacePreferences.setContextProgressLimit(nil, scope: vm.projectSettingsScope)
         revision += 1
-        vm.publishContextUsage()
+        if vm.contextUsage == nil { vm.publishContextUsage() }
         text = ""
         message = "已恢复跟随模型原生上限。"
     }

@@ -423,6 +423,7 @@ extension ContentView {
             return
         }
         searchFocused = false
+        stowState.cancelExitForNavigation()
         if compactChatRouteID == id {
             // Already the chat on screen. Full screen: nothing changes. Docked:
             // the strip is a collapsed chat, so tapping its row opens that chat
@@ -518,6 +519,24 @@ extension ContentView {
         guard let projectID = developmentWorkspace.projectID(for: id),
               projectID != developmentWorkspace.selectedProjectID else { return }
         selectProjectKeepingRoute(projectID)
+    }
+
+    func openNoticeTarget(_ id: String) {
+        guard !id.isEmpty else { return }
+        runningReturn = nil
+        pendingNewChatAfterPop = false
+        pendingNewChatTargetId = nil
+        pendingBackgroundNavigation = nil
+        // nil is a real destination (general chats), not "stay in project".
+        selectProjectKeepingRoute(developmentWorkspace.projectID(for: id))
+        if isWideLayout, isSessionHighlighted(id) { return }
+        if !isWideLayout, let draft = compactChatRouteID, Self.isNewSessionId(draft),
+           SessionActivityTracker.shared.draftAliases[draft] == id {
+            switchToSession(draft)
+            return
+        }
+        // A matching stack ID can still be docked; let the router expand it.
+        switchToSession(id)
     }
 
     private func selectProjectKeepingRoute(_ projectID: String?) {

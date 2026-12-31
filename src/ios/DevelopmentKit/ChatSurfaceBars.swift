@@ -54,7 +54,8 @@ struct ChatContextProgressBar: View {
                 // Same predicate the lightning panel uses, so a yellow label here
                 // always matches a yellow value there.
                 let customCapActive = ChatSurfacePreferences
-                    .effectiveContextProgressLimit(native: vm.currentModelContextWindow ?? 0).isUserCap
+                    .effectiveContextProgressLimit(native: vm.resolveCurrentEntry()?.model.contextWindowTokens ?? 0,
+                                                   scope: vm.projectSettingsScope).isUserCap
                 Button { showControlPanel = true } label: {
                     HStack(spacing: 8) {
                         Text("上下文")

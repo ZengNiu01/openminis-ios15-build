@@ -226,6 +226,12 @@ extension AIChatView {
                 InputBarGeometrySample(frame: proxy.frame(in: .global),
                                        generation: inputBarGeometryGeneration)
             } action: { sample in
+                // This is a GLOBAL frame: a pure horizontal exit produces a
+                // stream of samples with exactly the same composer height.
+                // Skip window lookups, liveness writes and debounce churn only
+                // for the route already committed to leave. The local height
+                // and health probes stay live during a cancellable drag.
+                if let route = stowRoute, stowState?.motion.exit?.route == route { return }
                 guard sample.generation == inputBarGeometryGeneration else {
                     AppLogger(category: "InputBarLayout").info(
                         "inputBarHeight discarded stale sample generation=\(sample.generation) current=\(inputBarGeometryGeneration)")
@@ -235,6 +241,11 @@ extension AIChatView {
                 let newH = frame.size.height
                 // [voice-inputbar-padding-zero] Guard against transient 0.
                 guard newH > 0 else { return }
+                // A live drag can still cancel. Keep the initial seed and
+                // height changes, but an X-only sample cannot change the inset.
+                if didSeedInputBarHeight, newH == latestInputBarFrameH,
+                   let route = stowRoute, let motion = stowState?.motion,
+                   motion.routeID == route, motion.drag?.horizontal == true { return }
 
                 // [T-voice-inputbar-cross-session-bleed] During session
                 // transition animations, SwiftUI fires onGeometryChange for

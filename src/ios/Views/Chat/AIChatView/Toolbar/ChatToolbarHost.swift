@@ -655,6 +655,7 @@ struct ChatTrailingMenuButton: UIViewRepresentable {
             UIAction(title: "项目重命名", image: UIImage(systemName: "pencil")) { _ in coordinator.parent.onDevelopmentAction("rename") },
             UIAction(title: "构建分发", image: UIImage(systemName: "shippingbox")) { _ in coordinator.parent.onDevelopmentAction("distribution") },
             UIAction(title: "Git 仓库", image: UIImage(systemName: "point.3.connected.trianglepath.dotted")) { _ in coordinator.parent.onDevelopmentAction("git") },
+            UIAction(title: "今日余额用量汇总", image: UIImage(systemName: "chart.bar.fill")) { _ in coordinator.parent.onDevelopmentAction("spend") },
             UIAction(title: "用户发送指令汇总", image: UIImage(systemName: "list.bullet.rectangle")) { _ in coordinator.parent.onDevelopmentAction("instructions") },
             UIAction(title: "用 Fila 打开", image: UIImage(systemName: "folder")) { _ in coordinator.parent.onDevelopmentAction("fila") },
             UIAction(title: "项目文件", image: UIImage(systemName: "doc.text")) { _ in coordinator.parent.onDevelopmentAction("files") },

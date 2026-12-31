@@ -627,6 +627,19 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                 }
             }
 
+        // 只通知本项目；阈值改动不重置轮数、待处理动作或任何会话的降级标记。
+        projectSettingsCancellable = NotificationCenter.default
+            .publisher(for: ToolCountAutomationMode.settingsChanged)
+            .sink { [weak self] note in
+                guard let self, let scope = note.object as? String,
+                      ToolCountAutomationMode.projectScope(DevelopmentWorkspaceStore.shared.projectID(
+                        for: self.sessionId ?? self.draftId)) == scope else { return }
+                self.objectWillChange.send()
+                if note.userInfo?["contextLimit"] as? Bool == true, let usage = self.contextUsage {
+                    self.publishContextUsage(liveContextTokens: usage.usedTokens)
+                }
+            }
+
         // When the mic starts capturing, immediately silence any in-progress
         // reply TTS (capture and playback are mutually exclusive — no echo). New
         // speech is already suppressed by `canSpeakNow`; this stops the current
@@ -920,20 +933,18 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
         chatRunMetrics.record(run: run, tokens: receivedOutputTokens, estimated: receivedOutputEstimated)
         if ended { chatRunMetrics.observeTools(toolPreviewBlocks) }
     }
+    var launchOwner: ColdLaunchRuns.Owner?
+    var launchLoadWaiters: [CheckedContinuation<Void, Never>] = []
     @Published var isProcessing = false {
         didSet {
             StreamFadeGate.shared.suppressed = isProcessing
             _deinitSnapshot = "isProcessing=\(isProcessing) session=\(sessionId ?? "nil") draft=\(draftId ?? "nil")"
-            // A cold launch may continue this exact session once, but only if
-            // the run was really under way when the app left the foreground.
-            // A compaction pause keeps isProcessing true, so it is not erased.
-            if isProcessing {
-                LaunchResumeCoordinator.shared.note(sessionID: sessionId, running: true)
-            } else if !isCompacting {
-                LaunchResumeCoordinator.shared.note(sessionID: sessionId, running: false)
+            if isProcessing != oldValue {
+                if isProcessing { LaunchResumeCoordinator.shared.begin(self) }
+                else { LaunchResumeCoordinator.shared.end(self) }
             }
             if isProcessing && !oldValue {
-                if !isCompacting { taskAttentionRunID = UUID() }
+                if !compactionBlocksMainTurn { taskAttentionRunID = UUID() }
                 SessionAttentionCenter.shared.resolve(sessionID: sessionId, kind: "outcome")
                 SessionAttentionCenter.shared.resolve(sessionID: sessionId, kind: "paused")
                 // Agent loop starting — defer iCloud sync sends until completion.
@@ -964,7 +975,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                 applyPendingSeamlessDivider()
                 // A stopped or failed run must not replay its toolbar action on the next turn.
                 clearQueuedToolCompactionRequests()
-                if !isCompacting, let sid = sessionId { DevelopmentApprovalGate.shared.finishInstruction(sid) }
+                if !compactionBlocksMainTurn, let sid = sessionId { DevelopmentApprovalGate.shared.finishInstruction(sid) }
                 // Keep the last figure visible at rest. Only the NEXT real
                 // run resets it; continuous tools/queued prompts keep growing.
                 chatRunMetrics.finish(at: Date(), tools: messages
@@ -1028,11 +1039,7 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
                 // cancel() owns its own resume (resumeQueueAfterCancel) and
                 // sets userDidCancel first, so it is excluded here.
                 if !promptQueue.isEmpty && !userDidCancel {
-                    if seamlessCompactionScheduled && isCompacting {
-                        drainAfterSeamless = true
-                    } else {
-                        startDrainIfIdle(reason: "loop-ended-with-queued-prompts")
-                    }
+                    startDrainIfIdle(reason: "loop-ended-with-queued-prompts")
                 }
                 // [T-ios-ui-frozen-on-tool-while-loop-runs] Force one snapshot
                 // re-apply from the CURRENT in-memory messages at loop end.
@@ -1387,6 +1394,9 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     @Published var isCompacting = false
     /// [T-compact-seamless] 后台压缩已排队但尚未开始/结束，阻止同批次重复排。
     var seamlessCompactionScheduled = false
+    /// Progress, storage and undo still see isCompacting for either kind.
+    /// Only a foreground compaction owns the turn and excludes new input.
+    var compactionBlocksMainTurn: Bool { isCompacting && !seamlessCompactionScheduled }
     // A marker may commit in the middle of an SSE callback. Never shift
     // messages[msgIdx] until the loop can rebind by ID, or has gone idle.
     var pendingSeamlessDivider: (session: String, marker: String, anchor: UUID, count: Int)?
@@ -1428,7 +1438,29 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
         didSet { UserDefaults.standard.set(toolCountAutoCompactEnabled, forKey: "autoCompactEvery90Tools") }
     }
     @Published var toolCountManualCompactPending = false
-    @Published var toolAutomationMode = ToolCountAutomationMode.stored(sessionID: nil)
+    /// 已有会话用持久绑定，草稿用 freezeDraft 的冻结绑定。未归属区与有项目的会话隔离。
+    var projectSettingsScope: String {
+        let workspace = DevelopmentWorkspaceStore.shared
+        let id = sessionId ?? draftId
+        let project = workspace.projectID(for: id)
+        let scope = ToolCountAutomationMode.projectScope(project)
+        ToolCountAutomationMode.migrateIfNeeded(scope: scope, currentID: id) {
+            guard let project else { return [] }
+            return workspace.sessionProjects.compactMap { $0.value == project ? $0.key : nil }.sorted()
+        }
+        return scope
+    }
+
+    /// 每次按绑定读取，缓存的聊天和正在进行的循环也能看到同项目的改动。
+    var toolAutomationMode: ToolCountAutomationMode {
+        get { ToolCountAutomationMode.stored(scope: projectSettingsScope) }
+        set {
+            let scope = projectSettingsScope
+            UserDefaults.standard.set(newValue.rawValue, forKey: ToolCountAutomationMode.modeKey(scope: scope))
+            NotificationCenter.default.post(name: ToolCountAutomationMode.settingsChanged, object: scope)
+        }
+    }
+    private var projectSettingsCancellable: AnyCancellable?
     @Published var toolContinuationPending = false
     @Published var toolContinuationBusy = false
     var toolContinuationTargetID: String?
@@ -1667,35 +1699,14 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
             // to remember to do it.
             openCodeSessionBox.value = sessionId
             if sessionId != oldValue {
+                if oldValue != nil { LaunchResumeCoordinator.shared.end(self) }
                 pendingSeamlessDivider = nil
                 toolPreviewGeneration = UUID()
                 // Keep draft promotion, but never move a queued action between chats.
                 if oldValue != nil { clearQueuedToolCompactionRequests() }
                 if oldValue == nil, let sid = sessionId {
                     ChatExecutionControl.shared.migrate(from: "execution-draft-\(vmInstanceId)", to: sid)
-                    // [T-compact-per-session] 草稿期（draftId / unsaved）设置的档位要带到
-                    // 真正落库的会话，否则第一次发送后设置就丢了。只在"从无到有"时搬，
-                    // 不把别的会话的设定复制过来。
-                    let previousScope = draftId ?? "unsaved"
-                    if UserDefaults.standard.string(forKey: ToolCountAutomationMode.modeKey(scope: sid)) == nil,
-                       let previousRaw = UserDefaults.standard.string(forKey: ToolCountAutomationMode.modeKey(scope: previousScope)),
-                       let previous = ToolCountAutomationMode(rawValue: previousRaw) {
-                        UserDefaults.standard.set(previousRaw, forKey: ToolCountAutomationMode.modeKey(scope: sid))
-                        if previous == .custom {
-                            ToolCountAutomationMode.setCustomThreshold(
-                                ToolCountAutomationMode.customThreshold(scope: previousScope), scope: sid)
-                        }
-                    }
-                    // [T-compact-seamless] 无感开关同样是按 scope 存的，草稿期打开后
-                    // 不搬过来就等于白点：设置面板写在 draftId/"unsaved" 上，而阈值
-                    // 判定读的是真实 sessionId。只搬"从无到有"的那一次，且不覆盖已有值。
-                    if UserDefaults.standard.object(forKey: ToolCountAutomationMode.seamlessKey(scope: sid)) == nil,
-                       UserDefaults.standard.object(forKey: ToolCountAutomationMode.seamlessKey(scope: previousScope)) != nil {
-                        ToolCountAutomationMode.setSeamless(
-                            ToolCountAutomationMode.seamless(scope: previousScope), scope: sid)
-                    }
                 }
-                toolAutomationMode = ToolCountAutomationMode.stored(sessionID: sessionId)
                 toolAutomationCountBase = 0
                 toolCountCompactionSkipNotice = nil
                 compactSummaryCharacters = 0
@@ -1898,7 +1909,10 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     /// Internal-access so concurrent tool extensions can read it. [T-concurrent-tools]
     var userDidCancel = false {
         didSet {
-            if userDidCancel { ChatExecutionControl.shared.cancelPending(for: executionControlSessionID) }
+            if userDidCancel {
+                LaunchResumeCoordinator.shared.end(self)
+                ChatExecutionControl.shared.cancelPending(for: executionControlSessionID)
+            }
         }
     }
     /// [T-stop-queued-cancel-error] Whether a turn's error epilogue is looking

@@ -419,7 +419,7 @@ extension ContentView {
     private var runningShortcuts: [SidebarRunningItem] {
         guard !showSearchBar, !isSelecting else { return [] }
         let workspace = developmentWorkspace
-        let ids = sidebarActivityTracker.snapshot.running
+        let ids = sidebarActivityTracker.runningOrder
         guard !ids.isEmpty else { return [] }
         var result: [SidebarRunningItem] = []
         for id in ids {
@@ -430,10 +430,10 @@ extension ContentView {
             let project = workspace.project(for: id)?.title ?? (projectID == nil ? "通用聊天" : "项目未加载")
             let title = chat.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let item = SidebarRunningItem(id: id, title: title.isEmpty ? "新会话" : title,
-                project: project, current: projectID == workspace.selectedProjectID, created: chat.createdAt)
+                project: project, current: projectID == workspace.selectedProjectID)
             result.append(item)
         }
-        return result.sorted(by: SidebarRunningItem.ordered)
+        return result
     }
 }
 
@@ -491,7 +491,7 @@ private struct SidebarRunningCard: View {
                     }
                 }
                 Spacer(minLength: 4)
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                SidebarSessionSignals(sessionID: item.id).id(item.id)
             }
             .padding(.vertical, 7).frame(minHeight: 44).contentShape(Rectangle())
         }

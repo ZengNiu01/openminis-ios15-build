@@ -191,7 +191,56 @@ do {
     checkEq("still settled", m.position, .fullScreen)
 }
 
-print("\n▶️  12. source guard: the chat page owns no offset/gesture machinery")
+// A notification can reselect the chat while its old exit is in flight.
+for docked in [false, true] {
+    var m = ChatStowMotion()
+    m.activate("notice")
+    if docked { m.toggle(for: "notice") }
+    let stale = ChatStowMotion.Exit(route: "notice")
+    m.beginExit(stale)
+    m.cancelExitForNavigation()
+    m.finishExit(stale)
+    check("reselection keeps route and presentation",
+          m.exit == nil && m.routeID == "notice" && m.isDocked == docked)
+    check("stale completion leaves no outgoing offset",
+          m.reveal(for: "notice") == (docked ? ChatStowMotion.dockFraction : 0))
+    let fresh = ChatStowMotion.Exit(route: "notice")
+    m.beginExit(fresh)
+    m.finishExit(stale)
+    check("new exit survives the interrupted completion", m.exit == fresh)
+}
+
+print("\n▶️  12. committed exits are not dock toggles")
+do {
+    var m = ChatStowMotion() // dock preference off, route not yet attached
+    let first = ChatStowMotion.Exit(route: "A")
+    let second = ChatStowMotion.Exit(route: "A")
+    m.beginExit(first)
+    check("whole page leaves from detached state", m.reveal(for: "A") == 1 && !m.isDocked)
+    check("new chat cannot inherit the exit offset", m.reveal(for: "B") == 0)
+    m.beginExit(second)
+    m.changeDrag(for: "A", x: 200, y: 0, width: W)
+    check("duplicate exit and drag ignored", m.exit == first && m.drag == nil)
+    m.activate("B")
+    m.beginExit(first)
+    check("foreign exit rejected", m.exit == nil && m.routeID == "B")
+    m.activate("A")
+    m.toggle(for: "A")
+    m.beginExit(second)
+    check("docked slide keeps its real mode", m.isDocked && m.reveal(for: "A") == 1)
+    m.finishExit(first)
+    check("old completion rejected even on A again", m.exit == second)
+    m.finishExit(second)
+    check("settle once without an offset leak", m.exit == nil && !m.isDocked && m.revealFraction == 0)
+    m.activate("B")
+    m.finishExit(second)
+    check("watchdog cannot pop the next route", m.routeID == "B")
+    m.beginExit(ChatStowMotion.Exit(route: "B"))
+    m.activateKeepingPosition("C")
+    check("a project swap supersedes the exit", m.exit == nil && m.routeID == "C")
+}
+
+print("\n▶️  13. source guard: the chat page owns no offset/gesture machinery")
 do {
     let here = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()

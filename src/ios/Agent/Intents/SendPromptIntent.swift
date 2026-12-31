@@ -497,37 +497,18 @@ final class ShortcutNotificationDelegate: NSObject, UNUserNotificationCenterDele
             }
             return
         }
-        Self.openSession(from: userInfo)
+        if response.actionIdentifier != UNNotificationDismissActionIdentifier {
+            Self.openSession(from: userInfo)
+        }
         completionHandler()
     }
 
     private static func openSession(from userInfo: [AnyHashable: Any]) {
-        if let sessionId = userInfo["sessionId"] as? String, !sessionId.isEmpty {
-            DispatchQueue.main.async {
-                // Buffer first (cold-launch consumer), then post (warm-path
-                // consumer). Whichever runs marks the other's copy dead.
-                if let eventID = userInfo["minisAttentionId"] as? String { SessionAttentionCenter.shared.dismiss(eventID) }
-                SessionAttentionCenter.shared.navigatingSessionID = sessionId
-                DevelopmentWorkspaceStore.shared.select(DevelopmentWorkspaceStore.shared.projectID(for: sessionId))
-                NotificationNavigationStore.shared.setPending(sessionId)
-                NotificationCenter.default.post(
-                    name: .openSessionFromIntent,
-                    object: nil,
-                    userInfo: ["sessionId": sessionId]
-                )
-                // [T-p2-background-helper] A helper insurance notification
-                // also names the child: once the parent chat is up, open its
-                // read-only mirror so the user lands on what the notice was
-                // about. The delay covers the push animation; the chat view
-                // ignores the event if the parent does not match.
-                if let childId = userInfo["childSessionId"] as? String, !childId.isEmpty {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                        NotificationCenter.default.post(
-                            name: .openHelperSheet, object: nil,
-                            userInfo: ["childSessionId": childId, "title": "", "parentSessionId": sessionId])
-                    }
-                }
-            }
+        guard let sessionId = userInfo["sessionId"] as? String, !sessionId.isEmpty else { return }
+        let eventID = userInfo["minisAttentionId"] as? String
+        let childID = userInfo["childSessionId"] as? String
+        DispatchQueue.main.async {
+            SessionAttentionCenter.shared.openNotice(sessionID: sessionId, eventID: eventID, childID: childID)
         }
     }
 

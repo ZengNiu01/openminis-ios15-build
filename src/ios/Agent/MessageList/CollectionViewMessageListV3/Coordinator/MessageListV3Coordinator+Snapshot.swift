@@ -145,7 +145,14 @@ extension CollectionViewMessageListV3.Coordinator {
                     guard let edge = offsets[parent.id]?[previous] else { continue }
                     position = edge
                 } else { position = 0 }
-                guard position < parent.blocks.count else { continue }
+                // Do not move a report across a real turn, including after
+                // the next block appears. Adjacent reports retain FIFO order.
+                guard position <= parent.blocks.count else { continue }
+                if p + 1 < index {
+                    let previous = messages[index - 1]
+                    guard moved.contains(previous.id),
+                          previous.liveCallbackAnchor?.message == parent.id else { continue }
+                }
                 rows[parent.id, default: [:]][position, default: []].append(report.id)
                 moved.insert(report.id)
             }
@@ -467,6 +474,11 @@ extension CollectionViewMessageListV3.Coordinator {
                         }
                         newItems.append(.assistantBlock(message.id, blocks[bi].id))
                         bi += 1
+                    }
+                    // With no later block yet, keep the report ahead of the
+                    // waiting indicator. Subsequent blocks use the same edge.
+                    if let cards = reports?[blocks.count] {
+                        for id in cards { newItems.append(.wholeMessage(id)) }
                     }
                     // Only emit a footer cell when it will actually render
                     // content. A footer with zero visible content (no typing
@@ -980,11 +992,22 @@ extension CollectionViewMessageListV3.Coordinator {
                     guard let start = newItems.firstIndex(where: {
                         $0 == .assistantHeader(id) || Self.item($0, belongsTo: id)
                     }) else { continue }
+                    // Each inline report interrupts the run of assistant rows,
+                    // not the stream. Keep the card itself out of self-sizing.
+                    var segment = start
                     var end = start + 1
-                    while end < newItems.count, Self.item(newItems[end], belongsTo: id) {
+                    while end < newItems.count {
+                        if Self.item(newItems[end], belongsTo: id) {
+                            end += 1
+                            continue
+                        }
+                        guard case .wholeMessage(let card) = newItems[end],
+                              inlineReports.moved.contains(card) else { break }
+                        if segment < end { ranges.append(segment..<end) }
                         end += 1
+                        segment = end
                     }
-                    ranges.append(start..<end)
+                    if segment < end { ranges.append(segment..<end) }
                 }
 
                 // [T-ios-compacting-row-vanishes-on-scroll] The live

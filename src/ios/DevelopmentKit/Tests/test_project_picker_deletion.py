@@ -166,8 +166,40 @@ class RunningSidebarContracts(unittest.TestCase):
             self.assertIn(token, card)
         for token in ['.tag(', 'filteredSessions', 'listSessions()', 'sessionForRow(']:
             self.assertNotIn(token, card)
-        self.assertIn('if a.current != b.current { return a.current }', self.state)
+        self.assertNotIn('a.current != b.current', self.state)
+        self.assertIn('let ids = sidebarActivityTracker.runningOrder', card)
+        self.assertNotIn('result.sorted', card)
+        self.assertIn('retained + live.subtracting(retained).sorted()', self.state)
+        self.assertIn('stableOrder(previous: runningOrder, live: displayed)', self.state)
         self.assertNotIn('updatedAt', self.state)
+
+    def test_notice_routes_and_launch(self):
+        agent = R / 'src/ios/Agent'
+        center = (agent / 'Background/BackgroundKeepAliveManager.swift').read_text()
+        intent = (agent / 'Intents/SendPromptIntent.swift').read_text()
+        nav = (R / 'src/ios/Views/ContentView/ContentView+Navigation.swift').read_text()
+        self.assertIn('openNotice(sessionID: sid, eventID: event.id)', center)
+        self.assertIn('openNotice(sessionID: sessionId, eventID: eventID, childID: childID)', intent)
+        self.assertNotIn('navigatingSessionID', center + intent + self.view)
+        notice = center.split('func openNotice(', 1)[1].split('private func pruneStale', 1)[0]
+        self.assertNotIn('.select(', notice)
+        self.assertLess(notice.index('setPending(sid)'), notice.index('.openSessionFromIntent'))
+        self.assertIn('guard ticket == latestTap', notice)
+        self.assertIn('openNoticeTarget(notificationTarget)', self.view)
+        self.assertIn('openNoticeTarget(sessionId)', self.view)
+        route = nav.split('func openNoticeTarget(', 1)[1].split('private func selectProjectKeepingRoute', 1)[0]
+        self.assertLess(route.index('selectProjectKeepingRoute('), route.index('switchToSession(id)'))
+
+    def test_signals_and_group_slots(self):
+        compact = (R / 'src/ios/Agent/Chat/AIChatViewModel+Compaction.swift').read_text()
+        grouping = (R / 'src/ios/Views/ContentView/ContentView+SidebarGrouping.swift').read_text()
+        self.assertIn('defer { SidebarCompactions.shared.end(sessionId) }', compact)
+        self.assertEqual(compact.count('SidebarCompactions.shared.begin(sessionId)'), 1)
+        self.assertIn('SidebarSessionSignals(sessionID: item.id)', self.listing)
+        self.assertEqual(self.row.count('SidebarSessionSignals(sessionID: session.id)'), 2)
+        self.assertIn('Signal($0[sessionID]) }.removeDuplicates()', self.row)
+        self.assertIn('stableRows(ids, order: key.runningOrder)', grouping)
+        self.assertIn('zip(slots, order.filter', self.state)
 
     def test_covered_preview_and_idle_workspace(self):
         self.assertIn('activeToolSheet != nil || showTerminal', self.refresh)

@@ -10,6 +10,68 @@
 //
 
 import SwiftUI
+import Combine
+
+// Transient work, not a notification: dismissing an alert must not clear it.
+@MainActor final class SidebarCompactions: ObservableObject {
+    static let shared = SidebarCompactions()
+    @Published private(set) var counts: [String: Int] = [:]
+    func begin(_ id: String) { counts[id, default: 0] += 1 }
+    func end(_ id: String) {
+        guard let n = counts[id] else { return }
+        if n == 1 { counts.removeValue(forKey: id) } else { counts[id] = n - 1 }
+    }
+}
+
+// Only publish visible deltas to each leaf, never observe the whole health
+// dictionary on ContentView or SessionRow (including offscreen tool activity).
+@MainActor struct SidebarSessionSignals: View {
+    let sessionID: String
+    private struct Signal: Equatable {
+        let connected: Bool
+        let recovery: Bool
+        let native: Bool
+        init(_ value: SessionConnectionHealth.State?) {
+            connected = value?.connected == true
+            recovery = value?.recovery == true
+            native = value?.lane == .native
+        }
+        var color: Color { connected ? .green : (recovery ? .orange : .secondary) }
+        var label: String {
+            (native ? "原生连接，" : "模型连接，") +
+                (connected ? "已验证连接" : (recovery ? "正在恢复连接" : "等待验证连接"))
+        }
+    }
+    @State private var signal: Signal
+    @State private var compacting: Bool
+
+    init(sessionID: String) {
+        self.sessionID = sessionID
+        _signal = State(initialValue: Signal(SessionConnectionHealth.shared.status(sessionID)))
+        _compacting = State(initialValue: SidebarCompactions.shared.counts[sessionID] != nil)
+    }
+
+    var body: some View {
+        HStack(spacing: 4) {
+            if compacting {
+                Text("压缩中").font(.system(size: 10, weight: .semibold)).lineLimit(1)
+                    .foregroundStyle(Color.accentColor).padding(.horizontal, 4).padding(.vertical, 2)
+                    .background(Color.accentColor.opacity(0.12), in: Capsule())
+            }
+            Image(systemName: "globe").font(.system(size: 13, weight: .medium))
+                .foregroundColor(signal.color).frame(width: 18, height: 20)
+                .accessibilityLabel(Text(signal.label))
+        }
+        .fixedSize()
+        .transaction { $0.animation = nil }
+        .onReceive(SessionConnectionHealth.shared.$states.map { [sessionID] in Signal($0[sessionID]) }.removeDuplicates()) {
+            if signal != $0 { signal = $0 }
+        }
+        .onReceive(SidebarCompactions.shared.$counts.map { [sessionID] in $0[sessionID] != nil }.removeDuplicates()) {
+            if compacting != $0 { compacting = $0 }
+        }
+    }
+}
 
 // MARK: - Session Row
 
@@ -319,6 +381,7 @@ struct SessionRow: View, Equatable {
                         .foregroundStyle(Color(UIColor.tertiaryLabel))
                 }
             }
+            SidebarSessionSignals(sessionID: session.id).id(session.id)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -567,6 +630,7 @@ struct RemoteSessionRow: View {
             }
 
             Spacer(minLength: 1)
+            SidebarSessionSignals(sessionID: session.id).id(session.id)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)

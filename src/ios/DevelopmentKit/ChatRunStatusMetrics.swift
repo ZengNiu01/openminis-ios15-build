@@ -81,12 +81,13 @@ struct ChatRunStatusMetrics {
         !clearedPreviewIDs.contains(id) && (!inHistory || carriedPreviewIDs.contains(id))
     }
 
-    /// Take the cutoff at commit, not at summary start. Keep the real block
-    /// references so a pending tool can finish and increment the new count.
-    mutating func commitSeamlessToolCutoff(_ preview: [AssistantBlock]) {
+    /// Snapshot membership is fixed at launch; evaluate completion at commit.
+    /// Keep pending tools and tools started after that snapshot live.
+    mutating func commitSeamlessToolCutoff(_ preview: [AssistantBlock], allowedIDs: Set<UUID>? = nil) {
         var candidates = knownTools
         for block in preview { candidates[block.id] = block }
         for (id, block) in candidates {
+            if let allowedIDs, !allowedIDs.contains(id) { continue }
             switch block.toolStatus {
             case .success?, .failed?, .cancelled?:
                 clearedPreviewIDs.insert(id)

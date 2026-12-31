@@ -3053,7 +3053,7 @@ enum AttentionDelivery {
         lastCompletedTask = nil
     }
     var bannerFrames: [String: CGRect] = [:]
-    var navigatingSessionID: String?
+    private var latestTap = UUID()
     // Never restore banner eligibility from disk. Showing the session,
     // leaving the app, expiry and overflow can only take it away.
     @Published private var bannerIDs = Set<String>()
@@ -3226,21 +3226,36 @@ enum AttentionDelivery {
     func open(_ event: Event) {
         guard !SessionLockStore.shared.appIsLocked else { return }
         guard let sid = event.sessionID else { dismiss(event.id); return }
+        openNotice(sessionID: sid, eventID: event.id)
+    }
+
+    // Only the receiving view changes project scope. A normal project picker
+    // selection also posts a deferred return-to-list, undoing the chat push.
+    func openNotice(sessionID sid: String, eventID: String?, childID: String? = nil) {
+        guard !sid.isEmpty else { return }
+        let ticket = UUID()
+        latestTap = ticket
+        if let eventID { dismiss(eventID) }
         Task { @MainActor in
-            guard await ChatStore.shared.getSession(sid) != nil else {
-                publish(sessionID: nil, kind: "missing", title: "原会话已移除", message: "通知对应的会话已删除。", key: "missing-" + event.id, system: false)
-                dismiss(event.id)
+            let exists = await ChatStore.shared.getSession(sid) != nil
+            guard ticket == latestTap else { return }
+            guard exists else {
+                publish(sessionID: nil, kind: "missing", title: "原会话已移除", message: "通知对应的会话已删除。",
+                        key: "missing-" + (eventID ?? sid), system: false)
                 return
             }
-            // The live binding is authoritative if a project has been renamed
-            // or a session deliberately reassigned after this event.
-            let project = DevelopmentWorkspaceStore.shared.projectID(for: sid)
+            if let project = DevelopmentWorkspaceStore.shared.projectID(for: sid),
+               DevelopmentWorkspaceStore.shared.deletingProjectIDs.contains(project) { return }
             NotificationCenter.default.post(name: .dismissAllImmersivePresentations, object: nil)
-            navigatingSessionID = sid
-            DevelopmentWorkspaceStore.shared.select(project)
             NotificationNavigationStore.shared.setPending(sid)
             NotificationCenter.default.post(name: .openSessionFromIntent, object: nil, userInfo: ["sessionId": sid])
-            dismiss(event.id)
+            if let childID, !childID.isEmpty {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                    guard self?.latestTap == ticket else { return }
+                    NotificationCenter.default.post(name: .openHelperSheet, object: nil,
+                        userInfo: ["childSessionId": childID, "title": "", "parentSessionId": sid])
+                }
+            }
         }
     }
     /// Drops "in progress" events that cannot still be true in a new process.

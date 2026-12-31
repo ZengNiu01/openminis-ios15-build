@@ -680,11 +680,12 @@ extension UserAskCenter {
             logger.info("[UserAsk] DEFERRED req=\(requestId.prefix(8)) state=\(ask.state.rawValue) — result filled in, no message sent")
             return
         }
-        // [T-user-ask-deferred-delivery] A compaction refuses programmatic
+        // [T-user-ask-deferred-delivery] Foreground compaction refuses programmatic
         // prompts; wait for it instead of losing the answer (the ask is already
         // consumed, nothing would retry).
         var waitedTicks = 0
         while vm.isCompacting, waitedTicks < UserAskDeferred.compactionWaitTicks {
+            if !vm.compactionBlocksMainTurn { break }
             try? await Task.sleep(nanoseconds: 500_000_000)
             waitedTicks += 1
         }

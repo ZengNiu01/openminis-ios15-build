@@ -2,25 +2,21 @@
 //  WebPreviewSheet.swift
 //  MinisApp
 //
-//  Safari-style full-screen web preview + half-sheet link preview,
-//  plus the shared WKWebView holder that is re-parented between the
-//  sheet and fullscreen presentations so the page isn't reloaded.
-//  Extracted from AIChatView.swift.
+//  Chat previews share the same admission and teardown logic, not a tab.
 //
 
 import SwiftUI
 import UIKit
 import WebKit
 
-// MARK: - Shared WebView Holder (reused across sheet ↔ fullscreen)
-
-/// Owns a single WKWebView and publishes its navigation state.
-/// Both the sheet preview and the fullscreen Safari-style view share this instance
-/// so the webview is re-parented rather than re-created on mode switch.
+@MainActor
 final class WebViewHolder: NSObject, ObservableObject {
-    private(set) var webView: WKWebView
-    /// Bumped when WebKit reports the WebContent process dead. The hosting
-    /// representable is re-created on this value, so Retry loads a live view.
+    // A native stopped/error screen must not own a replacement WKWebView.
+    @Published private(set) var webView: WKWebView?
+    let originalURL: URL
+    let localFile: Bool
+    @Published private(set) var isChecking = false
+    private let traceID = String(UUID().uuidString.prefix(8))
     @Published private(set) var generation = 0
     @Published var pageTitle: String = ""
     @Published var currentURL: String = ""
@@ -37,33 +33,69 @@ final class WebViewHolder: NSObject, ObservableObject {
     /// called by the hosting SwiftUI view in `.onAppear`. See the comment
     /// inside `startIfNeeded()` for why we can't load at init-time.
     private var pendingURL: URL?
-    private var pendingLocalFile: Bool = false
-    private var didStart: Bool = false
-    private var windowWaitRetries: Int = 0
+    private var didStart = false
+    private var windowWaitRetries = 0
     private var startGeneration = UUID()
     private var attachmentCheckScheduled = false
 
     init(url: URL, localFile: Bool) {
-        let config = Self.makeConfiguration(localFile: localFile)
+        originalURL = url
+        self.localFile = localFile
+        super.init()
+        pendingURL = url
+    }
 
-        // [T-webkit-real-home] 见 WebKitContainerEnvironment：WebKit 会把本进程的
-        // HOME / CFFIXED_USER_HOME / TMPDIR 转发给 WebContent，jbroot 下这些路径
-        // 在真实容器里不可达，WebContent 秒退。创建时换成真实路径。
-        webView = WebKitContainerEnvironment.withRealContainerEnvironment {
+    private func trace(_ event: String) {
+        let kind = localFile ? "local" : "web"
+        BrowserResourceMonitor.shared.recordLifecycleEvent(
+            "manager=preview-\(traceID) webViewGeneration=\(generation) event=preview-\(kind)-\(event)")
+    }
+
+    func prepare() {
+        guard webView == nil, loadError == nil, !isChecking,
+              UIApplication.shared.applicationState == .active else { return }
+        let fallback = BrowserSafariFallback.shared
+        if localFile && fallback.previewReadiness == .unknown {
+            fallback.probeIfNeeded()
+        }
+        if localFile && fallback.previewReadiness == .probing {
+            isChecking = true
+            return
+        }
+        admit()
+    }
+
+    func probeChanged() {
+        guard isChecking, BrowserSafariFallback.shared.previewReadiness != .probing else { return }
+        isChecking = false
+        if UIApplication.shared.applicationState == .active { admit() }
+    }
+
+    func blockPreview() {
+        releasePreview()
+        trace("blocked")
+        let message = localFile ? "内置浏览器未通过检测，已暂停本地网页加载。" : BrowserSafariFallback.shared.status
+        loadError = WebLoadError(title: "未启动网页预览", message: message,
+                                 systemImage: "exclamationmark.triangle", failedURL: originalURL)
+    }
+
+    private func admit() {
+        guard webView == nil, loadError == nil else { return }
+        let fallback = BrowserSafariFallback.shared
+        guard !fallback.isActive, !localFile || (originalURL.isFileURL && fallback.previewReadiness == .ready) else {
+            blockPreview()
+            return
+        }
+        WebKitEnvironmentSanitizer.apply()
+        let config = Self.makeConfiguration(localFile: localFile)
+        let view = WebKitContainerEnvironment.withRealContainerEnvironment {
             WKWebView(frame: .zero, configuration: config)
         }
-
-        super.init()
-
-        wire(webView, localFile: localFile)
-
-
-        // Stash the URL. Deliberately do NOT call webView.load here — see
-        // startIfNeeded() for the rationale. Publish loading immediately so
-        // SwiftUI never presents a blank transparent web view during attach.
-        pendingURL = url
-        pendingLocalFile = localFile
+        wire(view, localFile: localFile)
+        generation &+= 1
         isLoading = true
+        webView = view
+        trace("created")
     }
 
     /// Same configuration as the first view: shared process pool and default
@@ -154,45 +186,44 @@ final class WebViewHolder: NSObject, ObservableObject {
 
         observations = [
             view.observe(\.title) { [weak self] wv, _ in
-                DispatchQueue.main.async {
-                    if let t = wv.title, !t.isEmpty { self?.pageTitle = t }
+                DispatchQueue.main.async { [weak self, weak wv] in
+                    guard let self, let wv, self.webView === wv else { return }
+                    if let title = wv.title, !title.isEmpty { self.pageTitle = title }
                 }
             },
             view.observe(\.url) { [weak self] wv, _ in
-                DispatchQueue.main.async {
-                    self?.currentURL = wv.url?.absoluteString ?? ""
+                DispatchQueue.main.async { [weak self, weak wv] in
+                    guard let self, let wv, self.webView === wv else { return }
+                    self.currentURL = wv.url?.absoluteString ?? ""
                 }
             },
             view.observe(\.isLoading) { [weak self] wv, _ in
-                DispatchQueue.main.async { self?.isLoading = wv.isLoading }
+                DispatchQueue.main.async { [weak self, weak wv] in
+                    guard let self, let wv, self.webView === wv else { return }
+                    self.isLoading = wv.isLoading
+                }
             }
         ]
     }
 
-    /// WebKit reported the WebContent process dead: that WKWebView object can
-    /// never load again, so a retry on it shows the same failure forever.
-    /// Replace it, keep the tab's data store, and let Retry load the last URL.
-    func replaceTerminatedWebView(lastURL: URL?) {
-        if let lastURL = lastURL { pendingURL = lastURL }
-        let config = Self.makeConfiguration(localFile: pendingLocalFile)
-        // [T-webkit-real-home] 重建时同样要换成真实容器路径，否则重启的 WebContent
-        // 又会在 19ms 退出。
-        let view = WebKitContainerEnvironment.withRealContainerEnvironment {
-            WKWebView(frame: .zero, configuration: config)
-        }
-        view.scrollView.contentInsetAdjustmentBehavior = webView.scrollView.contentInsetAdjustmentBehavior
-        webView.stopLoading()
-        webView.navigationDelegate = nil
-        webView.uiDelegate = nil
-        observations.forEach { $0.invalidate() }
-        observations = []
-        webView = view
-        wire(view, localFile: pendingLocalFile)
-        didStart = false
-        windowWaitRetries = 0
+    func releasePreview() {
+        isChecking = false
         startGeneration = UUID()
         attachmentCheckScheduled = false
-        generation &+= 1
+        windowWaitRetries = 0
+        didStart = false
+        isLoading = false
+        hasCommittedContent = false
+        guard let view = webView else { return }
+        // Revoke callback ownership before stopping a pending load.
+        view.navigationDelegate = nil
+        view.uiDelegate = nil
+        observations.forEach { $0.invalidate() }
+        observations.removeAll()
+        view.configuration.userContentController.removeScriptMessageHandler(forName: BrowserUseManager.printMessageHandlerName)
+        webView = nil
+        view.stopLoading()
+        trace("released")
     }
 
     /// Start the deferred navigation. Must be called from the hosting
@@ -210,7 +241,11 @@ final class WebViewHolder: NSObject, ObservableObject {
     /// attachment avoids that branch and works identically on regular
     /// sheets (where `window` is already non-nil at `onAppear` time).
     func startIfNeeded() {
-        guard !didStart, let url = pendingURL else { return }
+        guard !didStart, loadError == nil, let webView, let url = pendingURL else { return }
+        guard !BrowserSafariFallback.shared.isActive else {
+            blockPreview()
+            return
+        }
         // A WKWebView must be attached to a live window before its first load.
         // If SwiftUI has not completed sheet attachment, keep waiting and leave
         // the visible loading state intact. The old timeout forced a detached
@@ -240,15 +275,17 @@ final class WebViewHolder: NSObject, ObservableObject {
         }
         didStart = true
         isLoading = true
-        performLoad(url: url)
+        trace("load")
+        WebKitContainerEnvironment.withRealContainerEnvironment { performLoad(url: url) }
     }
 
     private func performLoad(url: URL) {
+        guard let webView else { return }
         isLoading = true
         loadError = nil  // [T-ios-webview-error-ui] clear stale error on (re)load
         let requestURL = ChatLinkURLNormalizer.normalize(url) ?? url
-        if pendingLocalFile {
-            loadLocalFileBypassingCache(requestURL)
+        if localFile {
+            loadLocalFileBypassingCache(originalURL)
         } else {
             var request = URLRequest(url: requestURL)
             request.cachePolicy = .useProtocolCachePolicy
@@ -260,19 +297,19 @@ final class WebViewHolder: NSObject, ObservableObject {
     /// [T-ios-webview-error-ui] Retry the URL that failed (or reload current).
     /// Used by the error overlay's "Try Again".
     func retryFailedLoad() {
-        let failed = loadError?.failedURL ?? pendingURL
+        guard !isChecking else { return }
+        if BrowserSafariFallback.shared.isActive { blockPreview(); return }
+        if !localFile, let failed = loadError?.failedURL { pendingURL = failed }
         loadError = nil
-        isLoading = true
+        if webView == nil {
+            prepare()
+            return
+        }
         didStart = false
         windowWaitRetries = 0
         startGeneration = UUID()
         attachmentCheckScheduled = false
-        if let failed {
-            pendingURL = failed
-            startIfNeeded()
-        } else if webView.window != nil {
-            webView.reload()
-        }
+        startIfNeeded()
     }
 
     /// Load a local file while bypassing WebKit's cache.
@@ -287,7 +324,8 @@ final class WebViewHolder: NSObject, ObservableObject {
     /// `.reloadIgnoringLocalCacheData` to force WebKit to re-read the file from
     /// disk every time the preview is presented. Available iOS 15+.
     private func loadLocalFileBypassingCache(_ url: URL) {
-        let readAccess = url.deletingLastPathComponent()
+        guard let webView, url.isFileURL else { return }
+        let readAccess = originalURL.deletingLastPathComponent()
         if #available(iOS 15.0, *) {
             var req = URLRequest(url: url)
             req.cachePolicy = .reloadIgnoringLocalCacheData
@@ -298,16 +336,18 @@ final class WebViewHolder: NSObject, ObservableObject {
     }
 
     func reload() {
-        if !didStart || webView.url == nil || webView.window == nil { retryFailedLoad(); return }
-        loadError = nil
-        if pendingLocalFile, let url = webView.url, url.isFileURL { loadLocalFileBypassingCache(url) }
-        else { webView.reload() }
+        guard let webView, didStart, webView.window != nil, let url = webView.url,
+              loadError == nil else { retryFailedLoad(); return }
+        WebKitContainerEnvironment.withRealContainerEnvironment {
+            if localFile && url.isFileURL { loadLocalFileBypassingCache(url) }
+            else { _ = webView.reload() }
+        }
     }
     func stopLoading() {
         startGeneration = UUID()
         attachmentCheckScheduled = false
         isLoading = false
-        webView.stopLoading()
+        webView?.stopLoading()
     }
 
     /// Toggle desktop-mode UA for this preview session only. Does not touch
@@ -315,6 +355,7 @@ final class WebViewHolder: NSObject, ObservableObject {
     /// user's configured Browser Settings profile. Reloads the page so the
     /// server-side UA sniffing actually re-runs.
     func setDesktopMode(_ enabled: Bool) {
+        guard let webView else { return }
         if enabled {
             webView.customUserAgent = UserAgentProfile.desktopSafari.userAgentString
         } else {
@@ -341,6 +382,7 @@ extension WebViewHolder {
     /// Present the system print dialog for the current page. Called both by
     /// the JS `window.print()` bridge and the preview "More" menu's Print item.
     func printPage() {
+        guard let webView else { return }
         PrintHelper.printWebView(webView, jobName: pageTitle)
     }
 }
@@ -348,7 +390,8 @@ extension WebViewHolder {
 extension WebViewHolder: WKScriptMessageHandler {
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
-        guard message.name == BrowserUseManager.printMessageHandlerName else { return }
+        guard let webView, message.webView === webView,
+              message.name == BrowserUseManager.printMessageHandlerName else { return }
         printPage()
     }
 }
@@ -458,7 +501,11 @@ extension WebViewHolder: WKNavigationDelegate {
     func webView(_ webView: WKWebView,
                  decidePolicyFor navigationAction: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        guard let url = navigationAction.request.url, let scheme = url.scheme?.lowercased() else {
+        guard webView === self.webView, let url = navigationAction.request.url,
+              let scheme = url.scheme?.lowercased() else {
+            decisionHandler(.cancel); return
+        }
+        if scheme == "file" && !localFile {
             decisionHandler(.cancel); return
         }
         if scheme == "minis" {
@@ -480,14 +527,21 @@ extension WebViewHolder: WKNavigationDelegate {
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         guard webView === self.webView else { return }
-        isLoading = false
-        replaceTerminatedWebView(lastURL: webView.url ?? pendingURL)
-        loadError = WebLoadError(
-            title: AppLocalized("页面已停止"),
-            message: AppLocalized("网页内容进程已退出。请重试以重新加载页面。"),
-            systemImage: "arrow.clockwise.circle",
-            failedURL: pendingURL
-        )
+        if !localFile, let last = webView.url, let scheme = last.scheme?.lowercased(),
+           ["http", "https"].contains(scheme), last.host?.isEmpty == false { pendingURL = last }
+        trace(hasCommittedContent ? "terminated-after-commit" : "terminated-before-commit")
+        releasePreview()
+        if localFile { BrowserSafariFallback.shared.invalidateLocalReadiness() }
+        loadError = WebLoadError(title: AppLocalized("页面已停止"),
+                                 message: "网页内容进程已退出，已停止自动重载。",
+                                 systemImage: "exclamationmark.triangle", failedURL: pendingURL)
+    }
+
+    private func handleTermination(_ error: Error, in view: WKWebView) -> Bool {
+        let e = error as NSError
+        guard e.domain == WKError.errorDomain, e.code == WKError.Code.webContentProcessTerminated.rawValue else { return false }
+        webViewWebContentProcessDidTerminate(view)
+        return true
     }
 
     // [T-ios-webview-error-ui] Surface load failures as a Safari-style error overlay
@@ -496,16 +550,19 @@ extension WebViewHolder: WKNavigationDelegate {
     // timeout — the server response never arrives); `didFail` covers failures
     // after a response started. A real load starting/finishing clears it.
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        guard webView === self.webView else { return }
         isLoading = true
         hasCommittedContent = false
         if loadError != nil { loadError = nil }
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        guard webView === self.webView else { return }
         hasCommittedContent = true
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard webView === self.webView else { return }
         isLoading = false
         loadError = nil
     }
@@ -513,12 +570,14 @@ extension WebViewHolder: WKNavigationDelegate {
     func webView(_ webView: WKWebView,
                  didFailProvisionalNavigation navigation: WKNavigation!,
                  withError error: Error) {
+        guard webView === self.webView, !handleTermination(error, in: webView) else { return }
         guard let failure = WebLoadError(error: error, failedURL: webView.url ?? pendingURL) else { return }
         isLoading = false
         loadError = failure
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        guard webView === self.webView, !handleTermination(error, in: webView) else { return }
         guard let failure = WebLoadError(error: error, failedURL: webView.url ?? pendingURL) else { return }
         isLoading = false
         loadError = failure
@@ -585,7 +644,7 @@ extension WebViewHolder: WKUIDelegate {
     /// what Safari shows, and tells the user which page is asking.
     private var dialogTitle: String {
         if !pageTitle.isEmpty { return pageTitle }
-        if let host = webView.url?.host, !host.isEmpty { return host }
+        if let host = webView?.url?.host, !host.isEmpty { return host }
         return ""
     }
 
@@ -626,7 +685,7 @@ extension WebViewHolder: WKUIDelegate {
                  createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction,
                  windowFeatures: WKWindowFeatures) -> WKWebView? {
-        guard navigationAction.targetFrame == nil,
+        guard webView === self.webView, navigationAction.targetFrame == nil,
               let url = navigationAction.request.url,
               let scheme = url.scheme?.lowercased(),
               ["http", "https", "about", "minis"].contains(scheme) else {
@@ -639,7 +698,7 @@ extension WebViewHolder: WKUIDelegate {
         guard webView.window != nil else { return nil }
         var request = navigationAction.request
         request.url = ChatLinkURLNormalizer.normalize(url) ?? url
-        webView.load(request)
+        WebKitContainerEnvironment.withRealContainerEnvironment { _ = webView.load(request) }
         return nil
     }
 
@@ -665,6 +724,87 @@ extension WebViewHolder: WKUIDelegate {
             reply.send(alert?.textFields?.first?.text ?? "")
         })
         presenter.present(alert, animated: true)
+    }
+}
+
+/// Stable admission boundary outside the WK view identity. Neither publication of
+/// a failure nor a later foreground event counts as a request to retry it.
+struct WebPreviewSurface: View {
+    @ObservedObject var holder: WebViewHolder
+    let immersive: Bool
+    let arbitrateDismissal: Bool
+
+    init(holder: WebViewHolder, immersive: Bool = false, arbitrateDismissal: Bool = false) {
+        self.holder = holder
+        self.immersive = immersive
+        self.arbitrateDismissal = arbitrateDismissal
+    }
+
+    @ObservedObject private var fallback = BrowserSafariFallback.shared
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var showSource = false
+    @State private var safari: SafariBrowserView.Request?
+
+    var body: some View {
+        ZStack {
+            if let view = holder.webView {
+                ReusableWebView(webView: view).id(holder.generation)
+                    .background {
+                        if arbitrateDismissal {
+                            WebViewDismissArbiterGate(webView: view).id(holder.generation)
+                                .frame(width: 0, height: 0)
+                        }
+                    }
+                    .onAppear {
+                        guard view === holder.webView else { return }
+                        if immersive {
+                            view.scrollView.contentInsetAdjustmentBehavior = .never
+                            view.scrollView.automaticallyAdjustsScrollIndicatorInsets = false
+                        }
+                        holder.startIfNeeded()
+                    }
+            }
+            if let error = holder.loadError {
+                if holder.webView == nil {
+                    stopped(error)
+                } else {
+                    WebLoadErrorOverlay(error: error) { holder.retryFailedLoad() }
+                }
+            } else if holder.webView == nil || (holder.isLoading && !holder.hasCommittedContent) {
+                WebLoadingOverlay()
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear { holder.prepare() }
+        .onChange(of: fallback.probeRevision) { _ in holder.probeChanged() }
+        .onChange(of: fallback.isActive) { active in
+            if active && holder.webView != nil { holder.blockPreview() }
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { holder.prepare() }
+            else if holder.isChecking { fallback.backgrounded() }
+        }
+        .onDisappear { holder.releasePreview() }
+        .sheet(isPresented: $showSource) { MinisTextPreviewView(fileURL: holder.originalURL) }
+        .fullScreenCover(item: $safari) { request in
+            SafariBrowserView(request: request).ignoresSafeArea()
+        }
+    }
+
+    private func stopped(_ error: WebLoadError) -> some View {
+        VStack(spacing: 14) {
+            Text(error.title).font(.headline)
+            Text(error.message).foregroundStyle(.secondary)
+            if holder.localFile && holder.originalURL.isFileURL {
+                Button("查看 HTML 源码（不运行脚本）") { showSource = true }
+            } else if !holder.localFile, let request = SafariBrowserView.Request(holder.originalURL) {
+                Button("在应用内 Safari 打开") { safari = request }
+            }
+            if !fallback.isActive {
+                Button("重试") { holder.retryFailedLoad() }
+            }
+        }
+        .multilineTextAlignment(.center).padding(28)
     }
 }
 
@@ -862,32 +1002,8 @@ struct MinisSafariView: View {
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            ReusableWebView(webView: holder.webView).id(holder.generation)
-                .overlay {
-                    if holder.loadError == nil && holder.isLoading && !holder.hasCommittedContent {
-                        WebLoadingOverlay()
-                    }
-                }
-                .onAppear {
-                    holder.startIfNeeded()
-                    // Immersive mode: take over the full screen, no
-                    // status-bar / home-indicator insets. The chat sheet
-                    // preview path shares the same WKWebView instance,
-                    // so flip the inset behavior back when we leave.
-                    holder.webView.scrollView.contentInsetAdjustmentBehavior = .never
-                    holder.webView.scrollView.automaticallyAdjustsScrollIndicatorInsets = false
-                }
-                .onDisappear {
-                    holder.webView.scrollView.contentInsetAdjustmentBehavior = .automatic
-                    holder.webView.scrollView.automaticallyAdjustsScrollIndicatorInsets = true
-                }
+            WebPreviewSurface(holder: holder, immersive: true)
                 .ignoresSafeArea()
-
-            // [T-ios-webview-error-ui] Error overlay over the blank web view.
-            if let err = holder.loadError {
-                WebLoadErrorOverlay(error: err) { holder.retryFailedLoad() }
-                    .ignoresSafeArea()
-            }
 
             // Always-on floating "…" menu button in the bottom-right
             // corner. Doesn't toggle on accidental taps — the user has
@@ -958,30 +1074,7 @@ struct MinisSafariView: View {
         .accessibilityLabel("More")
     }
 
-    private func reload() {
-        guard holder.webView.window != nil, holder.webView.url != nil, holder.loadError == nil else {
-            holder.retryFailedLoad(); return
-        }
-        if let url = holder.webView.url ?? URL(string: shareURL.absoluteString) {
-            // For local files reload() can race when the resource was
-            // re-bundled out from under us; loadFileURL is the safer
-            // fallback that re-grants read-access too.
-            if isLocalFile && url.isFileURL {
-                // [T-ios-file-preview-stale-cache] Bypass WebKit's cache so a
-                // manual Reload of an in-place-rewritten local file shows the
-                // current disk bytes, not the cached body.
-                if #available(iOS 15.0, *) {
-                    var req = URLRequest(url: url)
-                    req.cachePolicy = .reloadIgnoringLocalCacheData
-                    holder.webView.loadFileRequest(req, allowingReadAccessTo: url.deletingLastPathComponent())
-                } else {
-                    holder.webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
-                }
-            } else {
-                holder.webView.reload()
-            }
-        }
-    }
+    private func reload() { holder.reload() }
 
     private func exitFullscreen(returnToSheet: Bool) {
         if returnToSheet, let onCollapse {
@@ -1013,27 +1106,7 @@ struct MinisLinkPreviewView: View {
 
     var body: some View {
         MinisNavigationStack {
-            ReusableWebView(webView: holder.webView).id(holder.generation)
-                // [T-webview-preview-swipe-dismiss] Arbitrate the sheet's
-                // interactive-dismiss pan against page content at the gesture
-                // layer (synchronous, no SwiftUI round-trip) so a fast flick
-                // inside the content can't be hijacked into a dismiss.
-                .background(
-                    WebViewDismissArbiterGate(webView: holder.webView).id(holder.generation)
-                        .frame(width: 0, height: 0)
-                )
-                .overlay {
-                    if holder.loadError == nil && holder.isLoading && !holder.hasCommittedContent {
-                        WebLoadingOverlay()
-                    }
-                }
-                // [T-ios-webview-error-ui] Safari-style error overlay + Retry.
-                .overlay {
-                    if let err = holder.loadError {
-                        WebLoadErrorOverlay(error: err) { holder.retryFailedLoad() }
-                    }
-                }
-                .onAppear { holder.startIfNeeded() }
+            WebPreviewSurface(holder: holder, arbitrateDismissal: true)
                 // Only ignore the keyboard inset — keeping the top safe area
                 // so the MinisNavigationStack's navigation bar reliably pushes
                 // page content down instead of floating over it. Used to be

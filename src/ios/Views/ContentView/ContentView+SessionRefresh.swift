@@ -53,6 +53,12 @@ extension ContentView {
     /// in-flight + one queued run. The ChatStore cache makes a clean run cheap.
     @MainActor
     func refreshSessionList() {
+        // An exit is local to this window. Merge requests into the existing
+        // trailing preview refresh, even if a new route interrupts the slide.
+        if stowState.motion.exit != nil {
+            scheduleOutgoingPreviewRefresh()
+            return
+        }
         // [T-scroll-sync-defer] Publishing a new `sessions` re-diffs the whole
         // home list (50-90 ms with ~2000 rows) even while a chat sits on top of
         // it; never start one under a fling. Every trigger funnels through here.
@@ -89,7 +95,17 @@ extension ContentView {
         Task(priority: .utility) { @MainActor in
             // [T-p1-delegate-task] Hidden child sessions never reach the
             // sidebar; they are entered from their parent's helper block.
-            sessions = await ChatStore.shared.listSessions().filter { !$0.isChild }
+            let loaded = await ChatStore.shared.listSessions()
+            // A read started before the swipe can finish in its first frame.
+            // Drop that result and re-read once, rather than publish stale
+            // rows over a deletion/project change after the slide.
+            if stowState.motion.exit != nil {
+                sessionRefreshInFlight = false
+                sessionRefreshPending = false
+                scheduleOutgoingPreviewRefresh()
+                return
+            }
+            sessions = loaded.filter { !$0.isChild }
             // [T-ios-moveto-seed] Keep the picker's seed current: this refresh
             // runs on every list-affecting change, so the snapshot tracks the
             // sidebar rather than going stale after the first load.

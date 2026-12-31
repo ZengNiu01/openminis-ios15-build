@@ -17,7 +17,7 @@ class SeamlessBackgroundTests(unittest.TestCase):
 
     def test_background_no_longer_forces_blocking_compaction(self):
         self.assertNotIn('UIApplication.shared.applicationState == .active', self.gate)
-        self.assertIn('ToolCountAutomationMode.seamless(scope: automationScope),', self.gate)
+        self.assertIn('ToolCountAutomationMode.seamless(scope: projectSettingsScope),', self.gate)
         self.assertIn('!ToolCountAutomationMode.seamlessFallback(scope: automationScope)', self.gate)
 
     def test_failure_switches_to_default_instead_of_pausing(self):
@@ -42,12 +42,12 @@ class SeamlessBackgroundTests(unittest.TestCase):
         self.assertIn('static func seamlessFallback(scope: String) -> Bool', MODE)
         self.assertIn('static func setSeamlessFallback(_ value: Bool, scope: String)', MODE)
         body = MODE[MODE.index('static func setSeamless('):]
-        self.assertIn('if value { setSeamlessFallback(false, scope: scope) }', body[:400])
+        self.assertIn('if value { setSeamlessFallback(false, scope: sessionScope) }', body[:400])
 
     def test_manual_compaction_also_uses_seamless(self):
         body = COMPACT_ALL[COMPACT_ALL.index('func compactAll()'):]
         body = body[:body.index('static let syntheticUserTextPrefixes')]
-        self.assertIn('ToolCountAutomationMode.seamless(scope: automationScope)', body)
+        self.assertIn('ToolCountAutomationMode.seamless(scope: projectSettingsScope)', body)
         self.assertIn('!ToolCountAutomationMode.seamlessFallback(scope: automationScope)', body)
         self.assertIn('startSeamlessCompaction(anchor: lastActive.id, batch: batch)', body)
         # 无感分支必须在阻塞分支之前 return

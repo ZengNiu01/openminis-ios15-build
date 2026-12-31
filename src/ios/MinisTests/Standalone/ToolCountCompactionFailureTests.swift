@@ -7,11 +7,13 @@ import Foundation
 enum Role { case assistant, user, compactDivider, systemInfo }
 struct Block { let id = UUID(); var toolStatus: Int? = 1 }
 struct FixtureRunMetrics {
+    func showsPreview(_ id: UUID, inHistory: Bool) -> Bool { !inHistory && !baseline.contains(id) }
     var baseline = Set<UUID>()
     mutating func resetToolCounts(baseline: Set<UUID>) { self.baseline = baseline }
 }
 typealias AssistantBlock = Block
 final class Message {
+    var content = ""
     var id = UUID(); var role: Role; var blocks: [Block]
     var isQueued = false, isInternalBridge = false
     var isCompactedHistory = false; var error: String?
@@ -61,7 +63,7 @@ func rows(_ turns: Int, offset: Int = 0) -> [AgentMessage] {
 @MainActor final class AIChatViewModel {
     var chatRunMetrics = FixtureRunMetrics()
     var draftId: String?, dismissedToolCountDiagnostic: String?
-    var agentHistory = rows(85)
+    var agentHistory = rows(65)
     var compactTask: Task<Void, Never>?
     var lastCompactAttemptWasNoOp = false, compactProgressCommitted = false
     var compactEntryLocked = false, seamlessCompactionScheduled = false
@@ -72,7 +74,8 @@ func rows(_ turns: Int, offset: Int = 0) -> [AgentMessage] {
     func measureOutboundContextTokens() -> Int { contextTokens }
     var messages = [Message(.user), Message(.assistant, tools: 30)]
     var sessionId: String? = UUID().uuidString
-    var toolAutomationMode = ToolCountAutomationMode.compact85
+    var projectSettingsScope: String { ToolCountAutomationMode.projectScope(sessionId) }
+    var toolAutomationMode = ToolCountAutomationMode.compact65
     var toolCountCompactionSkipNotice: String?
     var lastCompactAttemptDiagnostic: String? = "fixture: provider HTTP 503 with complete reason"
     var lastCompactAttemptWasCancelled = false
@@ -93,7 +96,8 @@ func rows(_ turns: Int, offset: Int = 0) -> [AgentMessage] {
     var queuedPrompts = ["queued prompt"]
     enum Origin { case slashCommand }
     func compactBefore(_ id: UUID, allowDuringProcessing: Bool,
-                       seamless: Bool = false, batch: CompactBatchBoundary? = nil) async {
+                       seamless: Bool = false, batch: CompactBatchBoundary? = nil,
+                       seamlessToolPreviewIDs: Set<UUID>? = nil) async {
         compactCalls += 1
         if seamless { seamlessCalls += 1; await Task.yield() }
         if noOp { lastCompactAttemptWasNoOp = true; return }
@@ -121,6 +125,7 @@ func verify(_ value: Bool, _ message: String = "fixture assertion failed") {
 
 @main struct Tests {
     @MainActor static func main() async throws {
+        verifyProjectPreferences()
         try await verifyReplyWindows()
         let vm = AIChatViewModel()
         let originalHistory = vm.history, queued = vm.queuedPrompts
@@ -128,7 +133,7 @@ func verify(_ value: Bool, _ message: String = "fixture assertion failed") {
         verify(try await !vm.compactToolCountBoundaryIfNeeded())
         verify(vm.compactCalls == 1 && vm.continuationCalls == 0)
         verify(vm.toolCountAutomaticCompactionSuppressed)
-        verify(vm.toolAutomationMode == .compact85)
+        verify(vm.toolAutomationMode == .compact65)
         verify(vm.toolCountCompactionSkipNotice?.contains("HTTP 503 with complete reason") == true)
         for _ in 0..<100 { verify(try await !vm.compactToolCountBoundaryIfNeeded()) }
         verify(vm.compactCalls == 1, "Failure must not loop on every boundary")
@@ -144,7 +149,7 @@ func verify(_ value: Bool, _ message: String = "fixture assertion failed") {
         let fresh = AIChatViewModel()
         verify(!fresh.toolCountAutomaticCompactionSuppressed)
 
-        vm.setToolAutomationMode(.compact85)
+        vm.setToolAutomationMode(.compact65)
         vm.succeed = true
         verify(try await vm.compactToolCountBoundaryIfNeeded())
         verify(!vm.toolCountAutomaticCompactionSuppressed && vm.toolCountCompactionSkipNotice == nil)
@@ -169,7 +174,7 @@ func verify(_ value: Bool, _ message: String = "fixture assertion failed") {
         // A manual request queued while processing must still use seamless mode.
         let manualSeamless = AIChatViewModel()
         manualSeamless.toolAutomationMode = .off
-        ToolCountAutomationMode.setSeamless(true, scope: manualSeamless.automationScope)
+        ToolCountAutomationMode.setSeamless(true, scope: manualSeamless.projectSettingsScope, sessionScope: manualSeamless.automationScope)
         manualSeamless.succeed = true
         manualSeamless.appendDuringSummary = 1
         manualSeamless.requestToolbarCompaction()
@@ -194,7 +199,7 @@ func verify(_ value: Bool, _ message: String = "fixture assertion failed") {
 
         let manualFallback = AIChatViewModel()
         manualFallback.toolAutomationMode = .off
-        ToolCountAutomationMode.setSeamless(true, scope: manualFallback.automationScope)
+        ToolCountAutomationMode.setSeamless(true, scope: manualFallback.projectSettingsScope, sessionScope: manualFallback.automationScope)
         ToolCountAutomationMode.setSeamlessFallback(true, scope: manualFallback.automationScope)
         manualFallback.succeed = true
         manualFallback.requestToolbarCompaction()
@@ -213,7 +218,7 @@ func verify(_ value: Bool, _ message: String = "fixture assertion failed") {
         let handoff = AIChatViewModel()
         handoff.toolAutomationMode = .off
         handoff.succeed = true
-        ToolCountAutomationMode.setSeamless(true, scope: handoff.automationScope)
+        ToolCountAutomationMode.setSeamless(true, scope: handoff.projectSettingsScope, sessionScope: handoff.automationScope)
         handoff.requestToolContinuation()
         handoff.requestToolbarCompaction()
         verify(handoff.toolContinuationPending && !handoff.toolCountManualCompactPending)
@@ -223,7 +228,7 @@ func verify(_ value: Bool, _ message: String = "fixture assertion failed") {
         let retry = AIChatViewModel()
         retry.toolAutomationMode = .continue300
         retry.succeed = true
-        ToolCountAutomationMode.setSeamless(true, scope: retry.automationScope)
+        ToolCountAutomationMode.setSeamless(true, scope: retry.projectSettingsScope, sessionScope: retry.automationScope)
         retry.requestToolbarCompaction()
         retry.clearQueuedToolCompactionRequests()
         verify(try await !retry.compactToolCountBoundaryIfNeeded())
@@ -242,7 +247,7 @@ func verify(_ value: Bool, _ message: String = "fixture assertion failed") {
 
         let late = AIChatViewModel()
         late.succeed = true
-        ToolCountAutomationMode.setSeamless(true, scope: late.automationScope)
+        ToolCountAutomationMode.setSeamless(true, scope: late.projectSettingsScope, sessionScope: late.automationScope)
         late.requestToolbarCompaction()
         verify(try await !late.compactToolCountBoundaryIfNeeded())
         late.isProcessing = false
@@ -284,34 +289,76 @@ func verify(_ value: Bool, _ message: String = "fixture assertion failed") {
     }
 }
 
+@MainActor func verifyProjectPreferences() {
+    typealias M = ToolCountAutomationMode
+    typealias P = ChatSurfacePreferences
+    let d = UserDefaults.standard, tag = UUID().uuidString
+    let a = M.projectScope(tag), anotherA = M.projectScope(tag), b = M.projectScope(tag + "-other")
+    let sid = tag + "-session", sibling = tag + "-sibling"
+    defer {
+        for key in d.dictionaryRepresentation().keys where key.contains(tag) { d.removeObject(forKey: key) }
+    }
+    verify(a == anotherA && a != b && a != M.projectScope(nil))
+    verify(M.allCases == [.off, .custom, .compact65, .compact300, .continue300, .continue500, .continue700])
+    for turns in [85, 90, 200] {
+        d.set("compact\(turns)", forKey: M.modeKey(scope: sid))
+        let scope = M.projectScope(tag + "-\(turns)")
+        M.migrateIfNeeded(scope: scope, currentID: sid) { [] }
+        verify(M.stored(scope: scope) == .compact65 && d.string(forKey: M.modeKey(scope: scope)) == "compact65")
+        M.setCustomThreshold(turns, scope: scope)
+        verify(M.custom.threshold(scope: scope) == turns)
+    }
+    d.set("custom", forKey: M.modeKey(scope: sid))
+    d.set(90, forKey: M.customThresholdKey(scope: sid))
+    d.set(true, forKey: M.seamlessKey(scope: sid))
+    M.migrateIfNeeded(scope: a, currentID: tag + "-draft") { [sid] }
+    verify(M.stored(scope: anotherA) == .custom && M.customThreshold(scope: anotherA) == 90)
+    verify(M.seamless(scope: anotherA) && !M.seamless(scope: b))
+    M.setCustomThreshold(200, scope: a)
+    M.migrateIfNeeded(scope: anotherA, currentID: sid) { [sibling] }
+    verify(M.customThreshold(scope: anotherA) == 200 && M.stored(scope: b) == .off)
+    M.setSeamlessFallback(true, scope: sid)
+    M.setSeamlessFallback(true, scope: sibling)
+    M.setSeamless(true, scope: a, sessionScope: sid)
+    verify(!M.seamlessFallback(scope: sid) && M.seamlessFallback(scope: sibling))
+    P.setContextProgressLimit(150_000, scope: a)
+    P.setContextProgressLimit(200_000, scope: b)
+    verify(P.contextProgressLimit(scope: anotherA) == 150_000)
+    verify(P.effectiveContextProgressLimit(native: 128_000, scope: a).limit == 128_000)
+    verify(P.effectiveContextProgressLimit(native: 150_000, scope: a).isUserCap)
+    P.setContextProgressLimit(nil, scope: a)
+    verify(P.contextProgressLimit(scope: a) == 0 && P.contextProgressLimit(scope: b) == 200_000)
+    print("PASS: project migration, preset/custom separation, shared caps, local fallback")
+}
+
 @MainActor func verifyReplyWindows() async throws {
     let vm = AIChatViewModel()
     vm.messages = [Message(.user), Message(.assistant, tools: 100)]
     vm.agentHistory = rows(50)
     verify(vm.modelReplyTurnCount == 50 && vm.totalToolCount == 100)
     verify(try await !vm.compactToolCountBoundaryIfNeeded())
-    vm.agentHistory = rows(84)
+    vm.agentHistory = rows(64)
     vm.agentHistory += [AgentMessage(role: .assistant, dbMessageId: "b", parts: ["bridge"]),
                         AgentMessage(role: .assistant, dbMessageId: "empty", parts: []),
                         AgentMessage(role: .assistant, dbMessageId: "interrupted", isInterrupted: true)]
-    verify(vm.modelReplyTurnCount == 84)
+    verify(vm.modelReplyTurnCount == 64)
     verify(vm.skippedModelReplyTurns == 3)
-    verify(vm.cumulativeReplyTurnCount == 84)
+    verify(vm.cumulativeReplyTurnCount == 64)
     verify(try await !vm.compactToolCountBoundaryIfNeeded())
     verify(vm.compactCalls == 0)
-    vm.agentHistory = rows(85)
+    vm.agentHistory = rows(65)
     vm.agentHistory.append(AgentMessage(role: .user, dbMessageId: "prompt", parts: ["new prompt"]))
     verify(try await !vm.compactToolCountBoundaryIfNeeded(), "never compact a fresh unanswered prompt")
     vm.agentHistory.removeLast()
     vm.agentHistory[vm.agentHistory.count - 1].dbMessageId = nil
     verify(try await !vm.compactToolCountBoundaryIfNeeded(), "do not split a tool from its pending result")
     verify(vm.compactCalls == 0)
-    vm.agentHistory = rows(85)
+    vm.agentHistory = rows(65)
     vm.succeed = true
     vm.appendDuringSummary = 3
-    ToolCountAutomationMode.setSeamless(true, scope: vm.automationScope)
+    ToolCountAutomationMode.setSeamless(true, scope: vm.projectSettingsScope, sessionScope: vm.automationScope)
     for pass in 1...3 {
-        verify(vm.modelReplyTurnCount == 85)
+        verify(vm.modelReplyTurnCount == 65)
         let expected = vm.agentHistory.last!.dbMessageId
         verify(try await !vm.compactToolCountBoundaryIfNeeded(), "must not block the loop")
         guard let task = vm.compactTask else { preconditionFailure("not scheduled") }
@@ -320,39 +367,39 @@ func verify(_ value: Bool, _ message: String = "fixture assertion failed") {
         verify(vm.modelReplyTurnCount == 3, "post-snapshot replies belong to the next batch")
         verify(!vm.seamlessCompactionScheduled && vm.compactTask == nil)
         verify(try await !vm.compactToolCountBoundaryIfNeeded())
-        vm.agentHistory += rows(82, offset: vm.agentHistory.count / 2)
+        vm.agentHistory += rows(62, offset: vm.agentHistory.count / 2)
     }
     let reload = AIChatViewModel()
     reload.agentHistory = vm.agentHistory
     reload.cachedLatestMarker = vm.cachedLatestMarker
-    verify(reload.modelReplyTurnCount == 85)
+    verify(reload.modelReplyTurnCount == 65)
     reload.cachedLatestMarker = nil
-    verify(reload.modelReplyTurnCount == 340)
-    reload.cachedLatestMarker = CompactMarker(version: 1, firstKeptMessageId: "a338")
+    verify(reload.modelReplyTurnCount == 260)
+    reload.cachedLatestMarker = CompactMarker(version: 1, firstKeptMessageId: "a258")
     verify(reload.modelReplyTurnCount == 2)
     reload.cachedLatestMarker = CompactMarker(lastCompactedMessageId: "missing")
     verify(reload.modelReplyTurnCount == nil)
     verify(try await !reload.compactToolCountBoundaryIfNeeded())
     let fail = AIChatViewModel()
-    ToolCountAutomationMode.setSeamless(true, scope: fail.automationScope)
+    ToolCountAutomationMode.setSeamless(true, scope: fail.projectSettingsScope, sessionScope: fail.automationScope)
     verify(try await !fail.compactToolCountBoundaryIfNeeded())
     await fail.compactTask?.value
-    verify(!fail.toolCountAutomaticCompactionSuppressed && fail.modelReplyTurnCount == 85)
+    verify(!fail.toolCountAutomaticCompactionSuppressed && fail.modelReplyTurnCount == 65)
     verify(ToolCountAutomationMode.seamlessFallback(scope: fail.automationScope),
            "failed seamless attempt falls back to blocking; it must not suppress automatic compression")
     fail.dismissToolCountCompactionNotice()
     verify(fail.toolCountCompactionStatusNotice == nil)
     verify(fail.compactionSettingsDiagnostic?.contains("503") == true)
-    fail.setToolAutomationMode(.compact85)
+    fail.setToolAutomationMode(.compact65)
     fail.noOp = true
     verify(try await !fail.compactToolCountBoundaryIfNeeded())
     await fail.compactTask?.value
-    verify(!fail.toolCountAutomaticCompactionSuppressed && fail.modelReplyTurnCount == 85)
+    verify(!fail.toolCountAutomaticCompactionSuppressed && fail.modelReplyTurnCount == 65)
     let capacity = AIChatViewModel()
     capacity.toolAutomationMode = .off; capacity.agentHistory = rows(3)
     capacity.contextTokens = 100; capacity.succeed = true
     verify(try await capacity.compactToolCountBoundaryIfNeeded())
     verify(capacity.modelReplyTurnCount == 0)
     verify(try await !capacity.compactToolCountBoundaryIfNeeded())
-    print("PASS: real trigger at 85, three seamless passes, 3 new turns, reload, legacy, undo, diagnostics, no-op and context")
+    print("PASS: real trigger at 65, three seamless passes, 3 new turns, reload, legacy, undo, diagnostics, no-op and context")
 }

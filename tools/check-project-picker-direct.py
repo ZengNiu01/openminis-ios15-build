@@ -44,7 +44,7 @@ report={'scope':'Portable source/schema/model/native-C fixture tests and Swift g
         'results':results,'failed':sum(not x['passed'] for x in results),'testsExecuted':sum(x['tests'] or 0 for x in results),
         'fullIOSBuildExecuted':False,'deviceTested':False,'userDeviceDeletionExecuted':False,
         'menuFixedOrderAvailableFromIOS':'16.0','ios15MenuOrderDeviceVerified':False,
-        'compact30Migration':'stored compact30/50/70 -> compact90; compact100 -> compact200, written back to actual setting key',
+        'compact30Migration':'stored compact30/50/70/85/90/100/200 -> compact65, written back to the project mode key',
         'automaticMenu':'name + description; keep 300/500 round labels; add 700 round continuation',
         'incrementalProgress':'new history entry counts + separate persistence step; no token/time percentage',
         'handoff':'persisted merged summary + bounded uncompacted tail, mode inheritance, zero count and duplicate guards'}
