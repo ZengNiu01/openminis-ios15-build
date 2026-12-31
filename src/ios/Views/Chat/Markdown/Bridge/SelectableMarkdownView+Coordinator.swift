@@ -111,13 +111,23 @@ extension SelectableMarkdownView {
         }
         var lastFontSize: CGFloat = FontSettings.shared.scaledMessage(16.5)
         var openURL: OpenURLAction?
-        /// Cached sizeThatFits results keyed by integer width bucket.
-        /// Multi-bucket cache is required because SwiftUI layout protocol
-        /// may probe the same view at several nearby widths within one
-        /// CollectionView self-sizing pass. A single-width cache was being
-        /// bypassed on every probe, triggering full TextKit1 relayouts.
-        var cachedSizes: [Int: CGFloat] = [:]
-        var cachedSizeMarkdownCount: Int = 0
+        // Multiple probes are normal. Widths even a fraction of a point apart
+        // can wrap differently, and the last streamed token may not change
+        // the UTF-16 count when it becomes a finalized Markdown block.
+        var cachedSizes: [CGFloat: CGFloat] = [:]
+        var lastFinalized = false
+        private var cachedSizeMarkdown = ""
+        private var cachedSizeFinalized = false
+        private var cachedSizeFont: CGFloat = 0
+
+        func prepareSizeCache(for markdown: String, finalized: Bool, fontSize: CGFloat) {
+            guard cachedSizeFinalized != finalized || cachedSizeFont != fontSize
+                    || cachedSizeMarkdown != markdown else { return }
+            cachedSizeMarkdown = markdown
+            cachedSizeFinalized = finalized
+            cachedSizeFont = fontSize
+            cachedSizes.removeAll(keepingCapacity: true)
+        }
         /// Last textContainer width at which `updateUIView` ran. Used so that
         /// a rotation that arrives as `(markdown unchanged, width changed)`
         /// still invalidates TableAttachment cached layouts so the table
@@ -147,7 +157,7 @@ extension SelectableMarkdownView {
         /// streaming a single message accumulates main-thread work
         /// faster than it drains -> background watchdog 0x8BADF00D.
         var lastFullMeasureBindingLen: Int = 0
-        var lastFullMeasureHeight: [Int: CGFloat] = [:]
+        var lastFullMeasureHeight: [CGFloat: CGFloat] = [:]
         var lastFullMeasureAt: CFAbsoluteTime = 0
         var renderer = MarkdownNSRenderer(baseFontSize: FontSettings.shared.scaledMessage(16.5))
 

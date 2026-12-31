@@ -340,7 +340,11 @@ struct SelectableMarkdownView: UIViewRepresentable {
         if _curW > 1 {
             context.coordinator.lastRenderedWidth = _curW
         }
-        guard markdown != context.coordinator.lastMarkdown || fontChanged else {
+        // A stream can finish without a final character delta. Its plain tail can
+        // now render as rich text, so neither the view nor the height may be reused.
+        let finalized = cachedAttributedString != nil || cachedContent != nil
+        guard markdown != context.coordinator.lastMarkdown || fontChanged
+                || finalized != context.coordinator.lastFinalized else {
             let shouldRecover = textView.window != nil
                 && textView.needsAttachmentRecovery
                 && !textView.hasScheduledRecoveryForCurrentContent
@@ -407,6 +411,7 @@ struct SelectableMarkdownView: UIViewRepresentable {
         }
         let oldMarkdown = context.coordinator.lastMarkdown
         context.coordinator.lastMarkdown = markdown
+        context.coordinator.lastFinalized = finalized
 
         if fontChanged {
             context.coordinator.renderer.updateFontSize(currentFontSize)
@@ -532,8 +537,7 @@ struct SelectableMarkdownView: UIViewRepresentable {
         // point cmark must see the full markdown so a trailing
         // un-terminated `|...|` final row (no trailing `\n`) is still
         // rendered as a real table row.
-        let _isFinalised = cachedAttributedString != nil || cachedContent != nil
-        let _splitForUpdate = _isFinalised ? (prefix: markdown, plainSuffix: "") : splitStreamingTableTail(markdown)
+        let _splitForUpdate = finalized ? (prefix: markdown, plainSuffix: "") : splitStreamingTableTail(markdown)
         let _hasPlainSuffix = !_splitForUpdate.plainSuffix.isEmpty
         let prepared = prepareMarkdownForRender(_splitForUpdate.prefix)
         // If we split off a suffix, the prebuilt cache (which was rendered
@@ -564,6 +568,7 @@ struct SelectableMarkdownView: UIViewRepresentable {
         var hasher = Hasher()
         hasher.combine(cachedContent != nil ? cachedContent!.blocks.hashValue : markdown.hashValue)
         hasher.combine(FontSettings.shared.scaledMessage(16.5))
+        hasher.combine(finalized)
         let contentHash: Int = hasher.finalize()
         if contentHash == context.coordinator.lastRenderedContentHash {
             // [DIAG-RENDER-3] Content hash matches — skip re-render.
@@ -755,6 +760,10 @@ struct SelectableMarkdownView: UIViewRepresentable {
             }
         }
         if !fastPathTaken {
+            // Equal rendered lengths do not imply equal line breaks or fonts.
+            if textView.textStorage.length == attributed.length {
+                textView.lastSizedStorageLen = -1
+            }
             textView.attributedText = attributed
         }
 

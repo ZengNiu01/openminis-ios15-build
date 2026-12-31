@@ -318,7 +318,7 @@ extension CollectionViewMessageListV3.Coordinator {
                 .dropFirst()
                 .filter { !$0 }
                 .receive(on: DispatchQueue.main)
-                .sink { [weak self] _ in
+                .sink { [weak self, weak vm] _ in
                     // [T-stream-end-scroll-overlap] Once per turn: was the
                     // user scrolling when the reply finished? That is the
                     // window where held-back text lands in one go while
@@ -329,9 +329,14 @@ extension CollectionViewMessageListV3.Coordinator {
                        cv.isTracking || cv.isDecelerating || layout.deferSelfSizing {
                         AppLogger(category: "CellSize").info("[DeferGrowth] TURN-END mid-scroll — tracking=\(cv.isTracking) decel=\(cv.isDecelerating) deferSelfSizing=\(layout.deferSelfSizing) deferredHeights=\(layout.deferredHeightCount) offset=\(String(format: "%.0f", cv.contentOffset.y)) suspended=\(self?.vm?.streamingUIUpdatesSuspended == true)")
                     }
-                    DispatchQueue.main.async { [weak self] in
-                        self?.resnapshotIfToolFoldsChanged(caller: "toolFold-turnEnd")
+                DispatchQueue.main.async { [weak self, weak vm] in
+                    guard let self, let vm, self.vm === vm, !vm.isProcessing, !vm.isLoadingSession else { return }
+                    if vm.streamingUIUpdatesSuspended {
+                        self.hasPendingSnapshot = true
+                        return
                     }
+                    self.applySnapshot(messages: vm.messages, caller: "stream-finished")
+                }
                 }
                 .store(in: &subscriptions)
 
@@ -581,7 +586,7 @@ extension CollectionViewMessageListV3.Coordinator {
                         } else if let vm = self.vm {
                             let width = self.viewController?.collectionView.bounds.width ?? 390
                             layout.setEstimatedHeight(
-                                Self.estimateItemHeight(item, messages: vm.messages, width: width), at: idx)
+                                self.estimateColumnHeight(item, messages: vm.messages, width: width), at: idx)
                         }
                     }
 

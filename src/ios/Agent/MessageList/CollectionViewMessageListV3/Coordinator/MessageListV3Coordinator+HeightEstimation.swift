@@ -153,6 +153,9 @@ extension CollectionViewMessageListV3.Coordinator {
                 let block = msg(mid)?.blocks.first(where: { $0.id == bid })
                 // Reuse the same grapheme count as the thinking header, even
                 // when this key is regenerated for a folded historical block.
+            if let block, block.kind == .text {
+                return "b:\(mid.uuidString):\(bid.uuidString):t:\(block.content.hashValue)"
+            }
                 let n = block.map { $0.kind == .thinking ? $0.thinkingCharacterCount : $0.content.count } ?? 0
                 return "b:\(mid.uuidString):\(bid.uuidString):\(n)"
             case .toolGroup(let mid, let first):
@@ -169,7 +172,8 @@ extension CollectionViewMessageListV3.Coordinator {
         /// hazard behind [T-thinking-collapse-blank].
         func itemContentKey(for item: MessageListItem, messages: [ChatMessage]) -> String {
             guard case .toolGroup(let mid, let first) = item else {
-                return Self.contentKey(for: item, messages: messages, messageIndex: messageIndex)
+                let key = Self.contentKey(for: item, messages: messages, messageIndex: messageIndex)
+                return maxContentWidth > 0 ? key + "|limit:\(maxContentWidth)" : key
             }
             let run = toolFoldRunByFirstBlock[first]
             let expanded = run.map { expandedToolGroups.contains($0.key) } ?? false
@@ -202,7 +206,7 @@ extension CollectionViewMessageListV3.Coordinator {
                 default: return nil
                 }
                 let content = b.content, kind = b.kind == .text ? "t" : "k"
-                signature = content.utf8.count &* 2 &+ (expanded ? 1 : 0)
+                signature = content.hashValue &* 2 &+ (expanded ? 1 : 0)
                 build = { "b|\(kind)|\(expanded ? 1 : 0)|\(content.utf8.count)|\(content.hashValue)" }
             default:
                 return nil
@@ -213,6 +217,13 @@ extension CollectionViewMessageListV3.Coordinator {
             return key
         }
 
+        func estimateColumnHeight(_ item: MessageListItem, messages: [ChatMessage], width: CGFloat) -> CGFloat {
+            var available = width
+            if maxContentWidth > 0, case .assistantBlock = item {
+                available = min(width, maxContentWidth + 32)
+            }
+            return Self.estimateItemHeight(item, messages: messages, width: available)
+        }
         static func estimateItemHeight(_ item: MessageListItem, messages: [ChatMessage], width: CGFloat) -> CGFloat {
             let scale = FontSettings.shared.scaledMessage(16)
             let lineHeight = scale * 1.4
@@ -285,11 +296,11 @@ extension CollectionViewMessageListV3.Coordinator {
                         // block's cachedAttributedString is attachment-free markdown
                         // text (attachments render as separate blocks), so it's safe.
                         let textH = SelectableMarkdownView.ctFramesetterHeight(for: attrStr, width: textWidth)
-                        // +12 = text view insets (8) + SwiftUI wrapper vertical
+                        // Text view insets (8) plus the clock and wrapper vertical
                         // padding (4). This CT path is the coarse prefetch
                         // fallback; the seed loop's precalc uses the exact
                         // render-engine measure (measureAttributedStringHeight).
-                        return textH + 12
+                        return textH + 8 + BridgedAssistantBlockV3.textChromeHeight
                     }
                     return Self.estimateTextBlockHeight(block.content, width: width, scale: scale, lineHeight: lineHeight)
                 case .thinking:
@@ -371,7 +382,7 @@ extension CollectionViewMessageListV3.Coordinator {
             guard !content.isEmpty else { return 0 }
             // [T-scroll-estimate-fidelity] Follow the renderer's own layout
             // (base 16.5 × the user's message scale, text width = width − 32,
-            // +12 — the same basis as the cachedAttributedString path) instead
+            // +12 and the reply clock — the same basis as the cachedAttributedString path) instead
             // of the old half-em-per-character line model, which under-sized
             // CJK replies by 25–46% and made them jump mid-fling as they were
             // measured. See MarkdownHeightEstimate. `scale` / `lineHeight` are
@@ -383,7 +394,7 @@ extension CollectionViewMessageListV3.Coordinator {
                 textWidth: textWidth, baseFontSize: base,
                 latinLineHeight: metrics.latin, wideLineHeight: metrics.wide,
                 imageHeight: { Self.estimateMarkdownImageHeight(line: $0, containerWidth: textWidth) })
-            return estimate.height(of: content)
+            return estimate.height(of: content) + BridgedAssistantBlockV3.replyClockHeight
         }
 
         /// Line heights at the renderer's base size: the system font, and the

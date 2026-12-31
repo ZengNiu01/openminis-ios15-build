@@ -423,6 +423,8 @@ final class MessageListLayout: UICollectionViewLayout {
         let index = preferredAttributes.indexPath.item
         let preferred = preferredAttributes.size.height
         let original = originalAttributes.size.height
+        if let cv = collectionView, originalAttributes.size.width != cv.bounds.width { return false }
+        guard preferred.isFinite, preferred >= 0 else { return false }
 
         // While the user is browsing (scrollMode == .userBrowsing), defer
         // self-sizing for cells that already have a cached height — prevents
@@ -430,6 +432,7 @@ final class MessageListLayout: UICollectionViewLayout {
         // BUT allow first-time measurement (no cached height) so newly
         // scrolled-into-view cells render at correct size immediately
         // instead of being truncated to the estimated height.
+        deferredHeights.removeValue(forKey: index)
         if deferSelfSizing {
             let hasCached = heightCache[index] != nil
             if hasCached {
@@ -531,6 +534,7 @@ final class MessageListLayout: UICollectionViewLayout {
             : (estimatedHeights[index] != nil ? "est" : "def"))
 
         // Cache the new height. prepare() will use this to compute correct totalHeight.
+        deferredHeights.removeValue(forKey: index)
         heightCache[index] = newHeight
         heightDeltaSincePrepare += delta
 
@@ -665,10 +669,16 @@ final class MessageListLayout: UICollectionViewLayout {
         // do. What remains at that point is exactly this: a self-size
         // correction during scroll with no full re-flow behind it.
         //
-        // The guards that made this safe during first-settle carry over
-        // unchanged — real delta, not a streaming cell (its position is owned
-        // by the pin logic), and coalesced to at most one `prepare()` per
-        // runloop tick so a burst of N corrections cannot go O(N²).
+        // UIKit only invalidates the preferred item by default. The pin
+        // changes scroll position, not downstream frames. Include visible
+        // followers in this context while streaming, without a full refresh.
+        if abs(delta) > 0.5, isStreamingCell(index), let cv = collectionView {
+            let following = itemAttributes.dropFirst(index + 1)
+                .prefix { $0.frame.minY <= cv.bounds.maxY }
+                .filter { $0.frame.maxY >= cv.bounds.minY }
+                .map { $0.indexPath }
+            if !following.isEmpty { ctx.invalidateItems(at: following) }
+        }
         if abs(delta) > 0.5, !isStreamingCell(index), !pendingFooterReflow {
             pendingFooterReflow = true
             // [T-ios-steadystate-reflow-gap] Rate evidence: a full prepare() is
@@ -733,9 +743,16 @@ final class MessageListLayout: UICollectionViewLayout {
 
     // MARK: - Width-change cache purge (debounced)
 
-    /// The width at which the height caches are currently valid. Updated only
-    /// when a width change has *settled* (see `scheduleWidthPurge`).
+    /// Observe real collection bounds independently of UIKit's speculative bounds callbacks.
+    private var lastObservedWidth: CGFloat = 0
     private var lastSettledWidth: CGFloat = 0
+    var needsColumnReconfigure = false
+
+    func noteInitialSeedWidth(_ width: CGFloat) {
+        guard lastObservedWidth == 0, !needsColumnReconfigure, width > 1 else { return }
+        lastObservedWidth = width
+        lastSettledWidth = width
+    }
 
     /// Monotonic token so a newer width change cancels an older pending purge
     /// without needing a cancellable handle (we just ignore stale fires).
@@ -772,7 +789,7 @@ final class MessageListLayout: UICollectionViewLayout {
             // is what keeps scroll-to-bottom able to reach the true end (the
             // original correctness constraint that motivated clearing the
             // width-dependent precalc/estimated caches).
-            scheduleWidthPurge(for: newBounds.width)
+            // Observe committed bounds in layoutSubviews, not speculative bounds here.
             return true
         }
         return false
@@ -782,21 +799,30 @@ final class MessageListLayout: UICollectionViewLayout {
     /// pending purge (via token) and reschedules; only when the width has been
     /// stable for `widthSettleDelay` do we clear the width-dependent caches and
     /// trigger a single precise re-measure at the settled width.
-    private func scheduleWidthPurge(for targetWidth: CGFloat) {
-        // Already valid at this width (e.g. width animated back to where it
-        // started) — nothing to purge.
-        if abs(targetWidth - lastSettledWidth) < 0.5 { return }
+    func observeContainerWidth(_ targetWidth: CGFloat, limitChanged: Bool = false) {
+        if limitChanged {
+            needsColumnReconfigure = true
+            lastObservedWidth = 0
+        }
+        guard targetWidth > 1, targetWidth.isFinite, targetWidth != lastObservedWidth else { return }
+        lastObservedWidth = targetWidth
+        // A cancelled transition can return to the settled width after UIKit has
+        // already written intermediate measurements. Do not skip that final pass.
         widthPurgeToken &+= 1
         let token = widthPurgeToken
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.widthSettleDelay) { [weak self] in
             guard let self else { return }
             // A newer width change superseded this one — let the latest one win.
             guard token == self.widthPurgeToken else { return }
-            guard let cv = self.collectionView, cv.bounds.width > 0 else { return }
-            // Width must have actually settled at the value we scheduled for.
-            guard abs(cv.bounds.width - targetWidth) < 0.5 else { return }
-            // Nothing to do if it ended up back at the validated width.
-            guard abs(cv.bounds.width - self.lastSettledWidth) >= 0.5 else { return }
+            guard let cv = self.collectionView else { return }
+            guard cv.bounds.width == targetWidth else {
+                self.observeContainerWidth(cv.bounds.width)
+                return
+            }
+            if UIApplication.shared.applicationState == .background {
+                self.lastObservedWidth = 0
+                return
+            }
 
             // Clear ALL height caches so cells re-measure at the final width.
             // precalcHeights and estimatedHeights are width-dependent (text
@@ -813,6 +839,8 @@ final class MessageListLayout: UICollectionViewLayout {
             self.precalcHeights.removeAll()
             self.estimatedHeights.removeAll()
             self.geometryReaderConfirmed.removeAll()
+            self.deferredHeights.removeAll()
+            (cv as? NoAnimationCollectionView)?.owningViewController?.prewarmVisibleCellsAfterWidthChange()
             self.lastSettledWidth = cv.bounds.width
             // [T-rotate-scroll-jank] Re-seed before re-laying out. The clear
             // above used to be the end of it: with cell prefetch disabled,
@@ -853,14 +881,20 @@ final class MessageListLayout: UICollectionViewLayout {
         var newEstimated: [Int: CGFloat] = [:]
         var newPrecalc: [Int: CGFloat] = [:]
         var newConfirmed: Set<Int> = []
+        var newDeferred: [Int: CGFloat] = [:]
+        var newKeys: [Int: String] = [:]
         for (newIndex, item) in newIds.enumerated() {
             if let oldIndex = oldIndexByItem[item] {
+                newDeferred[newIndex] = deferredHeights[oldIndex]
+                newKeys[newIndex] = contentKeyByIndex[oldIndex]
                 if let h = heightCache[oldIndex] { newCache[newIndex] = h }
                 if let h = precalcHeights[oldIndex] { newPrecalc[newIndex] = h }
                 if let h = estimatedHeights[oldIndex] { newEstimated[newIndex] = h }
                 if geometryReaderConfirmed.contains(oldIndex) { newConfirmed.insert(newIndex) }
             }
         }
+        deferredHeights = newDeferred
+        contentKeyByIndex = newKeys
         heightCache = newCache
         precalcHeights = newPrecalc
         estimatedHeights = newEstimated
@@ -870,6 +904,7 @@ final class MessageListLayout: UICollectionViewLayout {
     /// Invalidate the cached height for a specific item index, forcing re-measurement.
     /// Use this for the actively streaming message whose height is changing.
     func invalidateHeight(at index: Int) {
+        deferredHeights.removeValue(forKey: index)
         heightCache.removeValue(forKey: index)
         geometryReaderConfirmed.remove(index)
         // [T-ios-scroll-decel-height-drift] Belt-and-suspenders: also drop the
@@ -888,14 +923,45 @@ final class MessageListLayout: UICollectionViewLayout {
     /// the old height to the new one in a single (animated) layout pass,
     /// instead of `invalidateHeight` dropping the cell to its estimate first.
     func setMeasuredHeight(_ height: CGFloat, at index: Int) {
+        deferredHeights.removeValue(forKey: index)
         heightCache[index] = height
     }
 
+    /// An observed text row has a new ideal size. A shrink may wait for
+    /// scroll settle; growth must make room for the content right away.
+    func acceptTextHeight(_ height: CGFloat, at path: IndexPath) {
+        let index = path.item
+        guard let cv = collectionView, index < itemAttributes.count,
+              itemAttributes[index].size.width == cv.bounds.width else { return }
+        let old = itemAttributes[index].frame.height
+        deferredHeights.removeValue(forKey: index)
+        if deferSelfSizing && height < old - 0.5 {
+            deferredHeights[index] = height
+            return
+        }
+        setMeasuredHeight(height, at: index)
+        let delta = height - old
+        guard abs(delta) > 0.5 else { return }
+        let context = UICollectionViewLayoutInvalidationContext()
+        if delta > 0, isAutoScrollPinning, !deferSelfSizing, !suppressContentOffsetAdjustment,
+           !cv.isTracking, !cv.isDragging, !cv.isDecelerating, isStreamingCell(index) {
+            let pin = cv.contentOffset.y + cv.bounds.height - cv.adjustedContentInset.bottom
+            let adjustment = StreamGrowthPin.offsetAdjustment(
+                delta: delta, contentBottomAfter: totalHeight + heightDeltaSincePrepare + delta, pinLine: pin)
+            context.contentOffsetAdjustment = CGPoint(x: 0, y: adjustment)
+        }
+        // prepare() recomputes offsets; notify UIKit of the affected onscreen
+        // suffix (not just the growing item) even inside a streaming range.
+        let following = cv.indexPathsForVisibleItems.filter { $0.item > index }
+        context.invalidateItems(at: [path] + following)
+        invalidateLayout(with: context)
+    }
     /// Directly set the cached height for a specific item index.
     /// Used when the SwiftUI GeometryReader reports a height that differs
     /// from what `preferredLayoutAttributesFitting` returned, bypassing
     /// the unreliable self-sizing cycle.
     func setCachedHeight(_ height: CGFloat, at index: Int) {
+        deferredHeights.removeValue(forKey: index)
         heightCache[index] = height
         geometryReaderConfirmed.insert(index)
     }
@@ -920,6 +986,12 @@ final class MessageListLayout: UICollectionViewLayout {
     /// snapshot. Called by the Coordinator while building estimates so a later
     /// `invalidationContext` can record the measured height under this key.
     func setContentKey(_ key: String, at index: Int) {
+        if let old = contentKeyByIndex[index], old != key {
+            heightCache.removeValue(forKey: index)
+            geometryReaderConfirmed.remove(index)
+            precalcHeights.removeValue(forKey: index)
+            deferredHeights.removeValue(forKey: index)
+        }
         contentKeyByIndex[index] = key
     }
 
@@ -957,7 +1029,7 @@ final class MessageListLayout: UICollectionViewLayout {
     /// height measured in portrait is wrong after rotation / sidebar resize.
     func measuredHeight(forKey key: String, width: CGFloat) -> CGFloat? {
         guard let entry = measuredHeightByContentKey[key],
-              abs(entry.width - width) < 1 else { return nil }
+              entry.width == width else { return nil }
         return entry.height
     }
 
@@ -1044,6 +1116,7 @@ final class MessageListLayout: UICollectionViewLayout {
 
     /// Clear all cached heights (e.g., on session change).
     func clearHeightCache() {
+        deferredHeights.removeAll()
         heightCache.removeAll()
         precalcHeights.removeAll()
         estimatedHeights.removeAll()
@@ -1103,7 +1176,7 @@ final class CrossLoadHeightMemo {
     }
 
     private static func key(_ stable: String, width: CGFloat) -> String {
-        "\(stable)|w\(Int(width.rounded()))|f\(Int((FontSettings.shared.scaledMessage(16.5) * 10).rounded()))"
+        "\(stable)|w\(width)|f\(Int((FontSettings.shared.scaledMessage(16.5) * 10).rounded()))"
     }
 
     func height(for stable: String, width: CGFloat) -> CGFloat? {

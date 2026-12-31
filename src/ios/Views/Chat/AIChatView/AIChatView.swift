@@ -486,41 +486,53 @@ struct AIChatView: View {
 
     // MARK: - [T-ipad-composer-resize] Draggable composer height (iPad only)
 
-    /// Persisted composer height as a FRACTION of screen height (e.g. 0.5).
-    /// 0 = never resized, so the composer keeps its natural content-driven
-    /// height. Stored as a fraction rather than points so the preference
-    /// survives rotation, Split View resizes and a move to another iPad.
+    /// Fraction of the usable chat pane, never of the device screen. Keep
+    /// the same preference key; zero still selects content-driven sizing.
     @AppStorage("chat.composer.heightFraction") var composerHeightFraction: Double = 0
-    /// Live delta while a drag is in flight, in POINTS. Kept separate from the
-    /// persisted fraction so an in-progress drag never writes to defaults and a
-    /// cancelled gesture leaves no trace.
-    @State var composerDragOffset: CGFloat = 0
+    @GestureState var composerDragOffset: CGFloat = 0
+    @State private var composerPaneHeight: CGFloat = 0
 
-    /// The drag handle is iPad-only: on iPhone the composer is already close to
-    /// the keyboard and a 50%-height composer would leave no readable
-    /// transcript, so the affordance is not offered there.
     var composerResizeEnabled: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
-    /// Upper bound for the composer: half the screen. Beyond this the chat
-    /// transcript stops being usable, which is the point of the feature's cap.
-    var composerMaxHeight: CGFloat { UIScreen.main.bounds.height * 0.5 }
+    // A distinct value type keeps the legacy geometry preference separate
+    // from measurements for the input row, floating tools and top banners.
+    private struct ComposerViewport: Equatable { let height: CGFloat }
 
-    /// The resolved text-view height, or nil to let the composer size itself.
-    ///
-    /// nil is the untouched default — the composer grows with its content up to
-    /// the built-in ~120pt cap, exactly as before this feature. Once the user
-    /// drags, the stored fraction becomes a FLOOR that the text view is pinned
-    /// to, clamped to [default, 50% of screen].
+    @ViewBuilder
+    private var measuredMessagesArea: some View {
+        if composerResizeEnabled {
+            // Observe BEFORE the overlay, never the composer itself. Keyboard
+            // avoidance is already reflected in the pane's proposed height.
+            messagesArea.minisOnGeometryChange(for: ComposerViewport.self) { proxy in
+                ComposerViewport(height: proxy.size.height)
+            } action: { sample in
+                guard sample.height.isFinite, sample.height > 0,
+                      abs(composerPaneHeight - sample.height) > 0.5 else { return }
+                composerPaneHeight = sample.height
+            }
+        } else {
+            messagesArea
+        }
+    }
+
+    var composerReferenceHeight: CGFloat {
+        max(Self.composerDefaultHeight * 2, composerPaneHeight - max(0, floatingBarHeight))
+    }
+
+    var composerMaxHeight: CGFloat { composerReferenceHeight * 0.5 }
+
+    // Start from the *visible* height, even when a saved fraction was clamped
+    // after a resize. Preview, release and double-tap use the same bounds.
+    var currentComposerHeight: CGFloat {
+        let scaled = composerReferenceHeight * CGFloat(composerHeightFraction)
+        return min(max(scaled, Self.composerDefaultHeight), composerMaxHeight)
+    }
+
     var composerTextHeight: CGFloat? {
-        guard composerResizeEnabled else { return nil }
-        let base = composerHeightFraction > 0
-            ? UIScreen.main.bounds.height * composerHeightFraction
-            : 0
-        // A drag in flight applies even before anything is persisted, so the
-        // very first drag has something to move away from.
-        guard base > 0 || composerDragOffset != 0 else { return nil }
-        let start = base > 0 ? base : Self.composerDefaultHeight
-        return min(max(start + composerDragOffset, Self.composerDefaultHeight), composerMaxHeight)
+        guard composerResizeEnabled,
+              composerHeightFraction > 0 || composerDragOffset != 0 else { return nil }
+        return min(max(currentComposerHeight + composerDragOffset, Self.composerDefaultHeight),
+                   composerMaxHeight)
     }
 
     /// The composer's natural cap when it has never been resized. Also the
@@ -605,7 +617,7 @@ struct AIChatView: View {
             // iOS 26 runs up behind the navigation bar — so they were drawn at
             // y = 0, under the status bar's clock and battery. They now live in
             // `topBanners`, below the bar, with the scheduled-task banner.
-            messagesArea
+            measuredMessagesArea
                 .overlay(alignment: .bottom) {
                     // Tool preview + input bar stacked at the bottom.
                     // Both overlay on top of the message list for immersive scrolling.

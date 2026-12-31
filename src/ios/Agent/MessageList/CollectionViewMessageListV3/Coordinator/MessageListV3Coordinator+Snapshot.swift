@@ -623,6 +623,7 @@ extension CollectionViewMessageListV3.Coordinator {
                 streamGeneration &+= 1
 
                 let cvWidth = viewController?.collectionView.bounds.width ?? 390
+                layout.noteInitialSeedWidth(cvWidth)
                 // [T-ios-listsessions-perf] Reset the height-cache tally for
                 // this pass; the summary is logged once the loop finishes.
                 heightCacheHits = 0
@@ -648,7 +649,7 @@ extension CollectionViewMessageListV3.Coordinator {
                     layout.setContentKey(contentKey, at: i)
                     // [T-scroll-estimate-fidelity] Link the row to its content
                     // hash, so its measurement also feeds the cross-load memo.
-                    let stableKey = stableHeightKey(for: item, messages: messages)
+                    let stableKey = stableHeightKey(for: item, messages: messages).map { $0 + "|limit:\(maxContentWidth)" }
                     if let stableKey { layout.setStableHeightKey(stableKey, forContentKey: contentKey) }
 
                     // [T-ios-footer-hug] Content-aware spacing policy — must run
@@ -808,7 +809,7 @@ extension CollectionViewMessageListV3.Coordinator {
                                 // that the historical "+8" never accounted for
                                 // (the constant +5 first-measure growth in the
                                 // debug.scrollMetrics traces = this 4pt + ceil).
-                                layout.setPrecalcHeight(height + 4 + 18, at: i)
+                                layout.setPrecalcHeight(height + BridgedAssistantBlockV3.textChromeHeight, at: i)
                                 #if DEBUG
                                 // [T-ios-scroll-metrics-ring] Record content
                                 // features at the seed site (the only place the
@@ -819,7 +820,7 @@ extension CollectionViewMessageListV3.Coordinator {
                                     let c = block.content
                                     let feats = "code=\(c.contains("```") ? 1 : 0)|tbl=\(c.contains("|") ? 1 : 0)|list=\(c.range(of: #"(?m)^\s*[-*+] "#, options: .regularExpression) != nil ? 1 : 0)|head=\(c.range(of: #"(?m)^#{1,6} "#, options: .regularExpression) != nil ? 1 : 0)|icode=\(c.contains("`") ? 1 : 0)|bold=\(c.contains("**") ? 1 : 0)|nl=\(c.filter { $0 == "\n" }.count)|n=\(c.count)"
                                     ScrollMetricsRecorder.shared.record(
-                                        kind: "seed", idx: i, a: height + 4 + 18,
+                                        kind: "seed", idx: i, a: height + BridgedAssistantBlockV3.textChromeHeight,
                                         key: contentKey, src: "tv", note: feats,
                                         tag: Self.stableCellTag(for: item, messages: messages, messageIndex: messageIndex))
                                 }
@@ -852,7 +853,7 @@ extension CollectionViewMessageListV3.Coordinator {
                                 // The +4 padding compensation now lives inside
                                 // estimateTextBlockHeight, so all estimate paths
                                 // agree — no per-call-site fudge here.
-                                let est = Self.estimateItemHeight(item, messages: messages, width: cvWidth)
+                                let est = estimateColumnHeight(item, messages: messages, width: cvWidth)
                                 layout.setEstimatedHeight(est, at: i)
                             }
                         case .thinking:
@@ -977,6 +978,7 @@ extension CollectionViewMessageListV3.Coordinator {
             // such message's item span must be excluded from the visible-cell
             // offset adjustment, or browse-mode hovering over it gets dragged
             // down by each flush's growth delta.
+            let finishingRanges: [Range<Int>] = vm.isProcessing ? [] : (viewController?.messageListLayout?.streamingCellRanges ?? [])
             if vm.isProcessing {
                 // [T-ios-earlier-stream-seed-freeze] Shared with the seed/memo
                 // exclusion in configureCell — these two had drifted (that one
@@ -1060,16 +1062,41 @@ extension CollectionViewMessageListV3.Coordinator {
             snapshotMessages = messages
             // Skip diffable-data-source apply when items haven't changed —
             // avoids expensive UIKit cell creation/layout on redundant snapshots.
+            // A column limit is captured in the hosting configuration. A stream can
+            // finish with identical item IDs. Rebind only affected visible rows in the
+            // same diff, keeping the existing selection and scroll policy.
+            var refreshRows = Set(changedToolGroupItems)
+            let limitChanged = viewController?.messageListLayout?.needsColumnReconfigure == true
+            let finishing = caller == "stream-finished" || !finishingRanges.isEmpty
+            if limitChanged || finishing, let cv = viewController?.collectionView,
+               let layout = viewController?.messageListLayout, let ds = dataSource {
+                layout.needsColumnReconfigure = false
+                let tailId = messages.last(where: { $0.role == .assistant })?.id
+                for path in cv.indexPathsForVisibleItems {
+                    guard let item = ds.itemIdentifier(for: path), let index = itemToIndex[item] else { continue }
+                    if !limitChanged {
+                        guard item.messageId == tailId || finishingRanges.contains(where: { $0.contains(path.item) }) else { continue }
+                        switch item {
+                        case .assistantBlock, .assistantFooter: break
+                        default: continue
+                        }
+                    }
+                    (cv.cellForItem(at: path) as? SelfSizingCell)?.clearCachedHeight()
+                    layout.invalidateHeight(at: index)
+                    refreshRows.insert(item)
+                }
+            }
             if newItems == previousSnapshotIds {
                 // [T-fold-tool-notes] Same items, but a run's count or time may
                 // have changed under its row. Group rows have a fixed height,
                 // so a plain reconfigure is enough — no height invalidation.
-                if !changedToolGroupItems.isEmpty, let ds = dataSource {
+                if !refreshRows.isEmpty, let ds = dataSource {
                     var snap = ds.snapshot()
-                    snap.reconfigureItems(changedToolGroupItems.filter { snap.indexOfItem($0) != nil })
+                    snap.reconfigureItems(Array(refreshRows).filter { snap.indexOfItem($0) != nil })
                     changedToolGroupItems = []
                     ds.apply(snap, animatingDifferences: false)
                 }
+                if finishing || limitChanged { viewController?.messageListLayout?.invalidateLayout() }
                 AppLogger(category: "SnapshotDiag").info("[SnapshotDiag] SKIP caller=\(caller) items unchanged (count=\(newItems.count)) — no re-apply")
                 // [T-ios-bg-resume-collapse] …but a SKIP is exactly wrong for a
                 // flush that was DEFERRED across a suspend window. While
@@ -1156,7 +1183,7 @@ extension CollectionViewMessageListV3.Coordinator {
             snapshot.appendSections([.main])
             snapshot.appendItems(newItems, toSection: .main)
             // [T-fold-tool-notes] Rows kept across this apply whose run changed.
-            let regroupedRows = changedToolGroupItems.filter { oldSet.contains($0) && snapshot.indexOfItem($0) != nil }
+            let regroupedRows = Array(refreshRows).filter { oldSet.contains($0) && snapshot.indexOfItem($0) != nil }
             if !regroupedRows.isEmpty { snapshot.reconfigureItems(regroupedRows) }
             changedToolGroupItems = []
             // Suppress contentOffsetAdjustment during snapshot application so that

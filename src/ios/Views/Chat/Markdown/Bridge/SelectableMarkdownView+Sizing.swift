@@ -60,25 +60,18 @@ extension SelectableMarkdownView {
             }
         }
         #endif
-        let width = proposal.width ?? UIScreen.main.bounds.width
-        // [T-table-layout-true-width] With no proposed width this measures at the
-        // screen width, and once the view is laid out a proposal that differs
-        // from its bounds is SwiftUI's outer-width probe ([JitterFix]). Neither
-        // is the width the text renders at, so tables laid out during this call
-        // must not persist a layout for it — that 402pt layout used to be reused
-        // at the 369pt text column and pin the cell ~50pt short.
+        // A nil proposal asks for the ideal size, not the device width. Before
+        // first layout defer to UIKit; never seed a two-column chat at full screen.
         let renderWidthNow = uiView.bounds.width
+        let width = proposal.width ?? renderWidthNow
+        guard width.isFinite, width < CGFloat(Int.max) else { return nil }
+        guard width > 1 else { return proposal.width == nil ? nil : .zero }
+        // Keep speculative measurements out of the table's persisted layout.
         let isNonRenderWidth = proposal.width == nil
             || (renderWidthNow > 0 && abs(width - renderWidthNow) >= 0.5)
         if isNonRenderWidth { TableAttachment.nonRenderWidthMeasureDepth += 1 }
         defer { if isNonRenderWidth { TableAttachment.nonRenderWidthMeasureDepth -= 1 } }
-        // Key the size cache on the SwiftUI binding length, not
-        // uiView.textStorage.length. Within a single render pass SwiftUI calls
-        // sizeThatFits BEFORE updateUIView, so textStorage still reflects the
-        // previous commit. Streaming providers that push tokens in bursts with
-        // pauses (DeepSeek V4 especially) would otherwise hit cached heights
-        // keyed on the stale length, locking the cell at the old size and
-        // clipping the newly arrived characters until the cell was recycled.
+        // SwiftUI can ask for a size before updateUIView commits this binding.
         let bindingLen = (markdown as NSString).length
         let storageLen = uiView.textStorage.length
 
@@ -87,60 +80,21 @@ extension SelectableMarkdownView {
         let callIdx = coord.sizeThatFitsCallCount
         let t0 = CFAbsoluteTimeGetCurrent()
 
-        // Cache key includes the width bucket (1pt precision) AND the binding
-        // length. Multi-width cache survives SwiftUI's recursive sizeThatFits
-        // probing where the same view is measured at 2–3 nearby widths during
-        // a single preferredLayoutAttributesFitting pass.
-        let widthKey = Int(width.rounded())
-        if bindingLen == coord.cachedSizeMarkdownCount,
-           let cachedHeight = coord.cachedSizes[widthKey] {
+        let finalized = cachedAttributedString != nil || cachedContent != nil
+        let fontSize = FontSettings.shared.scaledMessage(16.5)
+        coord.prepareSizeCache(for: markdown, finalized: finalized, fontSize: fontSize)
+        let widthKey = width
+        if let cachedHeight = coord.cachedSizes[widthKey] {
             coord.sizeThatFitsCacheHitCount &+= 1
-            if callIdx % 50 == 0 {
-            }
             return CGSize(width: width, height: cachedHeight)
         }
 
-        // [T-ios-markdown-table-double-render] Near-width cache hit for FULLY
-        // COMMITTED (non-streaming) content. During a deceleration glide UIKit
-        // probes a cell's sizeThatFits several times at WIDTHS that differ by
-        // 1–2pt of rounding (preferredLayoutAttributesFitting passes), so the
-        // exact-`widthKey` hit above misses each time and we fall through to the
-        // off-screen measure path — which renders the markdown again (the [RND]
-        // burst). For a message whose binding is fully laid into storage
-        // (`bindingLen == storageLen`, i.e. NOT mid-stream), a height measured
-        // 1–2pt away is correct to the pixel for our purposes; reuse it and skip
-        // the re-render entirely. This was the table-message "rendered 6×/decel"
-        // cost (measure renderer ×3 + display renderer ×3). Gated to non-streaming so token growth
-        // (bindingLen != storageLen) is unaffected, and to a tight ±2pt window so
-        // a genuine width change (rotation / sidebar) still re-measures. No new
-        // measurement happens — we return a height the SAME content already
-        // produced — so this cannot reintroduce the historical
-        // sizeThatFits→fillLayoutHole typesetter loop.
-        if bindingLen == coord.cachedSizeMarkdownCount,
-           bindingLen == storageLen,
-           !coord.cachedSizes.isEmpty {
-            var nearestHeight: CGFloat?
-            var nearestDelta = Int.max
-            for (bucket, h) in coord.cachedSizes {
-                let delta = abs(bucket - widthKey)
-                if delta <= 2, delta < nearestDelta {
-                    nearestDelta = delta
-                    nearestHeight = h
-                }
-            }
-            if let nearestHeight {
-                coord.sizeThatFitsCacheHitCount &+= 1
-                // Memoize at the exact requested width so the next identical
-                // probe takes the exact-hit fast path above (and a flapping
-                // width sequence still respects the 4-bucket cap below).
-                coord.cachedSizes[widthKey] = nearestHeight
-                if coord.cachedSizes.count > 4, let firstKey = coord.cachedSizes.keys.first {
-                    coord.cachedSizes.removeValue(forKey: firstKey)
-                }
-                return CGSize(width: width, height: nearestHeight)
-            }
-        }
-
+        // Only seed an unmeasured live view. Do not overwrite the last committed
+        // TextKit height with a proposal (the detached measure view has zero bounds).
+        let bindingPending = uiView.rawMarkdown != markdown || coord.lastFinalized != finalized
+            || coord.lastFontSize != fontSize
+        let canSeedHeight = !isNonRenderWidth && renderWidthNow == width
+            && !bindingPending && uiView.lastComputedHeight <= 0
         // HangFix(2026-05-14) — streaming-aware approximate cache hit.
         // If we have a recent full-measurement anchor at this width, and the
         // binding has only grown by a small amount (typical streaming
@@ -156,7 +110,7 @@ extension SelectableMarkdownView {
         // estimate is bounded by an absolute cap, and the estimate is NOT
         // written back to cachedSizes so a later sizeThatFits at the same
         // length doesn't reuse it.
-        let useMeasureTextView = bindingLen != storageLen
+        let useMeasureTextView = bindingLen != storageLen || bindingPending
         // [T-ios-streaming-est-attachment-clip] STREAM-EST disabled again.
         // It was restored in de4d3df6 to kill visible-streaming hangs, but the
         // linear pxPerChar extrapolation under-measures cells that contain
@@ -191,13 +145,6 @@ extension SelectableMarkdownView {
             // re-enter and either compute a real value (storage catches
             // up) or extrapolate again (delta still in range).
             return CGSize(width: width, height: estimated)
-        }
-
-        // If the binding length changed, the old cache is invalid — flush all
-        // width buckets. Otherwise we're just adding a new width bucket.
-        if bindingLen != coord.cachedSizeMarkdownCount {
-            coord.cachedSizes.removeAll(keepingCapacity: true)
-            coord.cachedSizeMarkdownCount = bindingLen
         }
 
         // If textStorage hasn't caught up to the binding yet (SwiftUI's
@@ -327,16 +274,18 @@ extension SelectableMarkdownView {
                     h = textHeight + inset
                 }
                 coord.cachedSizes[widthKey] = h
-                coord.cachedSizeMarkdownCount = bindingLen
+                if coord.cachedSizes.count > 4, let key = coord.cachedSizes.keys.first {
+                    coord.cachedSizes.removeValue(forKey: key)
+                }
                 if bindingLen > 0 {
                     coord.lastFullMeasureBindingLen = bindingLen
                     coord.lastFullMeasureHeight[widthKey] = h
                     coord.lastFullMeasureAt = CFAbsoluteTimeGetCurrent()
                 }
-                let _renderW = uiView.bounds.width
-                if _renderW <= 0 || abs(width - _renderW) < 0.5 {
-                    uiView.lastComputedHeight = h
+                if coord.lastFullMeasureHeight.count > 4, let key = coord.lastFullMeasureHeight.keys.first {
+                    coord.lastFullMeasureHeight.removeValue(forKey: key)
                 }
+                if canSeedHeight { uiView.lastComputedHeight = h }
                 return CGSize(width: width, height: h)
             }
             // Fallback: pending has attachments — use mtv path so
@@ -403,7 +352,6 @@ extension SelectableMarkdownView {
                     if coord.cachedSizes.count > 4, let firstKey = coord.cachedSizes.keys.first {
                         coord.cachedSizes.removeValue(forKey: firstKey)
                     }
-                    coord.cachedSizeMarkdownCount = bindingLen
                     if bindingLen > 0 {
                         coord.lastFullMeasureBindingLen = bindingLen
                         coord.lastFullMeasureHeight[widthKey] = h
@@ -412,10 +360,7 @@ extension SelectableMarkdownView {
                             coord.lastFullMeasureHeight.removeValue(forKey: firstKey)
                         }
                     }
-                    let renderW = uiView.bounds.width
-                    if renderW <= 0 || abs(width - renderW) < 0.5 {
-                        uiView.lastComputedHeight = h
-                    }
+                    if canSeedHeight { uiView.lastComputedHeight = h }
                     let totalMs = (CFAbsoluteTimeGetCurrent() - t0) * 1000
                     coord.sizeThatFitsTotalMs += totalMs
                     #if DEBUG
@@ -443,12 +388,9 @@ extension SelectableMarkdownView {
         // correctly via UITextView.sizeThatFits, but don't mutate state.
         let tc = measuringTextView.textContainer
         let oldWidth = tc.size.width
-        let renderW = measuringTextView.bounds.width
-        let isRenderWidth = renderW > 0 && abs(width - renderW) < 0.5
-        let widthChanged = abs(width - oldWidth) > 0.5
-        // For the off-screen measureTextView (renderW == 0), always sync
-        // the width so it measures at the requested fitting width.
-        if widthChanged && (isRenderWidth || renderW <= 0 || useMeasureTextView) {
+        let isRenderWidth = !isNonRenderWidth && renderWidthNow == width
+        let widthChanged = abs(width - oldWidth) >= 0.5
+        if widthChanged && (isRenderWidth || useMeasureTextView) {
             tc.size = CGSize(width: width, height: .greatestFiniteMagnitude)
         }
 
@@ -467,18 +409,7 @@ extension SelectableMarkdownView {
             tc.size.height = CGFloat.greatestFiniteMagnitude
         }
 
-        // Keep lastComputedHeight in sync so invalidateCellSizeIfNeeded()
-        // can detect real deltas. Without this, lastComputedHeight stays 0
-        // after the initial sizeThatFits, causing the guard to skip layout
-        // invalidation when images load asynchronously and change the height.
-        //
-        // [JitterFix] Only commit when probe width matches render width;
-        // otherwise the outer-width probe (402) clobbers the correct
-        // inner-width measurement (370 → ~611) with a 23pt-smaller value.
-        // Per-width caching still works via coord.cachedSizes below.
-        if isRenderWidth || renderW <= 0 {
-            uiView.lastComputedHeight = size.height
-        }
+        if canSeedHeight { uiView.lastComputedHeight = size.height }
 
         // Cache the new result by width bucket. Cap at 4 buckets to bound
         // memory; evict the first inserted entry when overflowing.
@@ -515,7 +446,7 @@ extension SelectableMarkdownView {
         // Only log MISS on slow paths or periodically — every-token MISS during
         // streaming was a primary noise source.
         if totalMs >= 50 || callIdx % 100 == 0 {
-            let widthDelta = Int((width - oldWidth).rounded())
+            let widthDelta = (width - oldWidth).rounded()
             let level: String
             if totalMs >= 200 { level = "🔥🔥" }
             else if totalMs >= 50 { level = "🔥" }

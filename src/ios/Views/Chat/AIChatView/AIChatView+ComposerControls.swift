@@ -544,14 +544,16 @@ extension AIChatView {
             // first and the second tap never forms.
             .onTapGesture(count: 2) { toggleComposerHeight() }
             .gesture(
-                DragGesture(minimumDistance: 2)
-                    .onChanged { value in composerDragOffset = -value.translation.height }
+                DragGesture(minimumDistance: 2, coordinateSpace: .global)
+                    .updating($composerDragOffset) { value, offset, _ in
+                        // GestureState also resets on cancellation (no onEnded).
+                        offset = -value.translation.height
+                    }
                     .onEnded { value in
                         let resolved = min(
                             max(currentComposerHeight - value.translation.height,
                                 Self.composerDefaultHeight),
                             composerMaxHeight)
-                        composerDragOffset = 0
                         persistComposerHeight(resolved)
                     }
             )
@@ -569,20 +571,12 @@ extension AIChatView {
         }
     }
 
-    /// Store a resolved composer height as a screen fraction. Collapsing to the
+    /// Store a resolved composer height as a pane fraction. Collapsing to the
     /// default clears the preference entirely, so the composer returns to
     /// content-driven sizing rather than being pinned at the default.
     private func persistComposerHeight(_ height: CGFloat) {
         composerHeightFraction = height <= Self.composerDefaultHeight + 0.5
             ? 0
-            : height / UIScreen.main.bounds.height
-    }
-
-    /// The composer's height right now, used as the drag's starting point.
-    private var currentComposerHeight: CGFloat {
-        composerHeightFraction > 0
-            ? min(max(UIScreen.main.bounds.height * composerHeightFraction,
-                      Self.composerDefaultHeight), composerMaxHeight)
-            : Self.composerDefaultHeight
+            : Double(height / composerReferenceHeight)
     }
 }

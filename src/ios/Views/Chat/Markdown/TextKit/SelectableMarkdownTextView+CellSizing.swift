@@ -133,12 +133,10 @@ extension SelectableMarkdownTextView {
         // attributed strings) before discovering NOOP. Skipping here saves
         // that cost on every repeated call (SwiftUI reuse / didMoveToWindow
         // bursts each trigger an UAV chain that includes this).
-        // [JitterFix] Measure at the actual render width (bounds.width) when
-        // available. textContainer.size.width can be transiently set to the
-        // outer-cell probe width (~402) by SwiftUI's preferredLayoutAttributes
-        // pass — measuring at that wrong width would write a 23pt-too-small
-        // height into lastComputedHeight, producing the streaming spike.
-        let measureWidth: CGFloat = bounds.width > 1 ? bounds.width : textContainer.size.width
+        // A detached or pre-layout text container may still carry an outer probe.
+        // layoutSubviews will remeasure once there are real bounds to fit.
+        let measureWidth = bounds.width
+        guard measureWidth.isFinite, measureWidth > 1 else { return }
         // [TableGenDedup] Compute the sum of every TableAttachment's generation
         // counter. Streaming tables mutate rows in place without changing
         // textStorage.length, so the (storageLen, width) fingerprint alone
@@ -155,7 +153,7 @@ extension SelectableMarkdownTextView {
         if lastSizedStorageLen >= 0,
            !deferredCorrectionPending,
            textStorage.length == lastSizedStorageLen,
-           abs(measureWidth - lastSizedWidth) < 0.5,
+           measureWidth == lastSizedWidth,
            tableGenSum == lastSizedTableGenSum,
            lastComputedHeight > 0 {
             cellSizeLogger.info("[invalidateCell][SKIP-DEDUPE] storageLen=\(textStorage.length) measureW=\(String(format: "%.0f", measureWidth)) tcW=\(String(format: "%.0f", textContainer.size.width)) lastH=\(String(format: "%.1f", lastComputedHeight)) tableGen=\(tableGenSum) — fingerprint match, skipping sizeThatFits")
@@ -170,7 +168,10 @@ extension SelectableMarkdownTextView {
             textContainer.size.height = CGFloat.greatestFiniteMagnitude
         }
         let previousHeight = lastComputedHeight
-        if abs(newHeight - previousHeight) <= 1 {
+        // Reflow can end at the previous height even though the intervening
+        // SwiftUI probe left a shorter frame. It still needs a correction.
+        let frameIsShort = bounds.height > 1 && bounds.height + 1 < newHeight
+        if abs(newHeight - previousHeight) <= 1 && !frameIsShort {
             // Unchanged — refresh the fingerprint so subsequent calls can
             // SKIP-DEDUPE, exactly as before.
             lastSizedStorageLen = textStorage.length
@@ -344,31 +345,12 @@ extension SelectableMarkdownTextView {
             cellSizeLogger.info("[invalidateCell] DEFERRED CORRECTION CONSUMED newH=\(String(format: "%.1f", newHeight)) delta=\(String(format: "%+.1f", delta))")
         }
         if let coord = self.delegate as? SelectableMarkdownView.Coordinator {
-            // [JitterFix] Key by render width (measureWidth), matching the
-            // SwiftUI sizeThatFits cache key. Using textContainer.size.width
-            // here would insert under whichever stale probe width was last
-            // committed, missing future render-width cache lookups.
-            // [T-ios-lastcell-clip-defer-lost] REPLACE the whole bucket dict
-            // instead of upserting one key: stale near-width buckets (±2pt
-            // probe rounding) written by the CTFramesetter fast path would
-            // otherwise be copied back over this authoritative TextKit height
-            // by sizeThatFits' near-width reuse, re-pinning the cell short.
-            let widthKey = Int(measureWidth.rounded())
+            // Share the exact layout key with SwiftUI, not the length of rendered
+            // text (which can omit markup or replace a table with one glyph).
+            coord.prepareSizeCache(for: rawMarkdown, finalized: coord.lastFinalized,
+                                   fontSize: coord.lastFontSize)
             coord.cachedSizes.removeAll(keepingCapacity: true)
-            coord.cachedSizes[widthKey] = newHeight
-            // [T-ios-lastcell-clip-defer-lost] Key the cache generation by the
-            // RAW MARKDOWN length — sizeThatFits gates hits on
-            // `bindingLen == cachedSizeMarkdownCount`, and bindingLen is the
-            // raw `markdown` binding's NSString length. The old write used
-            // textStorage.length (the RENDERED length), which never equals
-            // bindingLen once markdown syntax is stripped — so this
-            // authoritative TextKit height was permanently unreachable and the
-            // correction re-measure fell back to the CTFramesetter path (the
-            // short height), re-pinning the cell.
-            let bindingLenForKey = rawMarkdown.isEmpty
-                ? textStorage.length
-                : (rawMarkdown as NSString).length
-            coord.cachedSizeMarkdownCount = bindingLenForKey
+            coord.cachedSizes[measureWidth] = newHeight
         }
 
         // First measurement (previousHeight == 0): normally the layout queries
@@ -383,7 +365,10 @@ extension SelectableMarkdownTextView {
         if previousHeight <= 0 {
             guard let cell = findCell() as? SelfSizingCell,
                   cell.bounds.height > 4,
-                  abs(cell.bounds.height - newHeight) > 8 else { return }
+                  frameIsShort || abs(cell.bounds.height - newHeight) > 8 else { return }
+            // The cell also contains a clock and padding; a correctly fitted
+            // text view by itself need not equal the entire cell height.
+            if abs(bounds.height - newHeight) <= 1 && cell.bounds.height >= newHeight { return }
             cellSizeLogger.info("[invalidateCell] FIRST-MEASURE CORRECTION cellH=\(String(format: "%.1f", cell.bounds.height)) newH=\(String(format: "%.1f", newHeight)) — cell committed a conflicting height, invalidating")
         }
 

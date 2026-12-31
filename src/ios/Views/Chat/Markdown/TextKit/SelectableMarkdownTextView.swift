@@ -258,6 +258,17 @@ final class SelectableMarkdownTextView: UITextView, UIGestureRecognizerDelegate 
     var isCoalescingRefresh = false
     var coalescedRefreshPending = false
 
+    // iOS 15 has no UIViewRepresentable.sizeThatFits. A non-scrolling
+    // UITextView must not supply a long, unwrapped ideal width to its parent.
+    // Keep UIKit's multiline height; layoutSubviews invalidates it on reflow.
+    override var intrinsicContentSize: CGSize {
+        var size = super.intrinsicContentSize
+        if delegate is SelectableMarkdownView.Coordinator {
+            size.width = UIView.noIntrinsicMetric
+        }
+        return size
+    }
+
     init() {
         // Use TextKit 1 for reliable NSLayoutManager overrides
         let textStorage = NSTextStorage()

@@ -428,7 +428,10 @@ extension ContentView {
             // Already the chat on screen. Full screen: nothing changes. Docked:
             // the strip is a collapsed chat, so tapping its row opens that chat
             // full screen — expanding the strip is what "select this chat" means.
-            if stowState.motion.isDocked { expandDockedChat(id) }
+            if stowState.motion.isDocked {
+                if stowState.motion.routeID == id { expandDockedChat(id) }
+                else { autoExpandAfterDockedSwap(id) }
+            }
             return
         }
         // [T-stow-docked-swap] 停靠态点另一个会话 = 先在窄条里换台，再自动展开。
@@ -466,13 +469,18 @@ extension ContentView {
     /// 了哪个会话，但不会被人为停顿拖住 —— 一气呵成比两段式更不突兀。
     /// 期间若已经切到别的会话、或已经离开停靠态，这次展开作废。
     private func autoExpandAfterDockedSwap(_ id: String) {
-        // 只让出一个主线程轮次，保证换台路径先落到宿主，再起动画。
+        // The route observer itself defers its activation. Our turn may
+        // arrive first; only complete a swap the live path has committed.
+        let epoch = stowState.exitEpoch
         DispatchQueue.main.async {
-            guard stowState.motion.isDocked,
-                  stowState.motion.routeID == id else { return }
-            withAnimation(.stowDamped) {
-                stowState.showChat(for: id)
+            guard !isWideLayout, compactChatRouteID == id, stowState.exitEpoch == epoch,
+                  stowState.motion.isDocked, stowState.motion.exit == nil else { return }
+            if stowState.motion.routeID == id {
+                guard stowState.motion.drag == nil else { return }
+            } else {
+                stowState.activateKeepingPosition(id)
             }
+            expandDockedChat(id)
         }
     }
 

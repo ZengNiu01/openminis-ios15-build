@@ -108,7 +108,14 @@ extension SelectableMarkdownTextView {
         // Minis-2026-05-13-084827.ips: every layout pass re-triggers a full
         // fillLayoutHole on tables, which calls back into attachmentBounds,
         // which re-enters typesetting.
-        if textContainer.size.height < CGFloat.greatestFiniteMagnitude {
+        // The view bounds include neither the sidebar nor SwiftUI's chat padding.
+        // Repair a stale probe width only on the live view, never during offscreen
+        // measurement. Avoid redundant TextKit geometry mutations (see above).
+        let column = bounds.width - textContainerInset.left - textContainerInset.right
+        if delegate is SelectableMarkdownView.Coordinator, column.isFinite, column > 1,
+           abs(textContainer.size.width - column) >= 0.5 {
+            textContainer.size = CGSize(width: column, height: .greatestFiniteMagnitude)
+        } else if textContainer.size.height < CGFloat.greatestFiniteMagnitude {
             textContainer.size.height = CGFloat.greatestFiniteMagnitude
         }
         // [T-in-chat-search] Code block / table outlines follow the layout.
@@ -126,7 +133,7 @@ extension SelectableMarkdownTextView {
         // `SelectableMarkdownView.sizeThatFits` — so sub-pt float jitter from
         // cell self-sizing doesn't repeatedly kick `refreshAttachmentViews`.
         let widthDelta = abs(currentWidth - lastLayoutWidth)
-        if currentWidth > 0 && widthDelta > 0.5 {
+        if currentWidth > 1 && widthDelta >= 0.5 {
             lastLayoutWidth = currentWidth
             // [RotationFix] On a real width change (rotation / size class), the
             // Coordinator's per-width size cache may hold a stale entry for

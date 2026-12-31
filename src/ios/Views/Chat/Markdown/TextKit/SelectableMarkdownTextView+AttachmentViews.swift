@@ -728,21 +728,12 @@ extension SelectableMarkdownTextView {
         // [T-ios-math-height-measured-from-placeholders] Drop the SwiftUI
         // representable's own size cache too.
         //
-        // `sizeThatFits` memoises into `coord.cachedSizes[widthKey]`, keyed on
-        // (markdown character count, width bucket) — and until now that cache
-        // was only ever cleared on a WIDTH CHANGE. An async math render changes
-        // the height while leaving both key components identical, so a height
-        // computed from 44pt/20pt placeholders stayed servable forever and was
-        // handed back on the next reuse.
-        //
-        // This is the same class of bug as the layout memo fixed in 22df168cf,
-        // one level up: character count cannot see a formula rendering. It is
-        // the route that survived that fix — measured on device as a cell still
-        // reading 1462 against a 2089 canvas (+627) after scrolling, even
-        // though the first display had been corrected to −4.5.
+        // Async math and media can outgrow their placeholders while the raw
+        // Markdown, font, width and table generation are all unchanged. Drop
+        // both the proposed heights and TextKit's dedupe fingerprint.
         if let coord = self.delegate as? SelectableMarkdownView.Coordinator {
             coord.cachedSizes.removeAll(keepingCapacity: true)
-            coord.cachedSizeMarkdownCount = -1
+            lastSizedStorageLen = -1
         }
         // invalidateIntrinsicContentSize() alone is NOT enough for
         // UICollectionView self-sizing — it marks the intrinsic size dirty

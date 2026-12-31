@@ -122,6 +122,31 @@ struct CompactChatLeadingButton: View {
     }
 }
 
+/// Convert the fixed dragSpace's start point in this window only. The
+/// moving chat and its 16% strip are not stable reference frames.
+private struct CompactSwipeAnchor: UIViewRepresentable {
+    final class Origin {
+        weak var anchor: UIView?
+        private(set) var allowed = true
+
+        @MainActor func begin(at point: CGPoint) {
+            guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+            guard let anchor, let window = anchor.window else { allowed = false; return }
+            let hit = window.hitTest(anchor.convert(point, to: window), with: nil)
+            allowed = allowsChatSidebarSwipe(from: hit)
+        }
+    }
+
+    let origin: Origin
+    func makeUIView(context: Context) -> UIView {
+        let anchor = UIView()
+        anchor.isUserInteractionEnabled = false
+        origin.anchor = anchor
+        return anchor
+    }
+    func updateUIView(_ uiView: UIView, context: Context) {}
+}
+
 /// The two WHOLE navigation hosts are siblings. The chat's navigation bar and
 /// opaque UIKit backing therefore move with the chat, never over the list.
 /// The list's host is genuinely sized to 84%, so its title, toolbar, search,
@@ -137,6 +162,7 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
     let chat: (String, Bool, CompactChatLeadingButton) -> ChatContent
     @Environment(\.scenePhase) private var scenePhase
     @Namespace private var dragSpace
+    @State private var swipeOrigin = CompactSwipeAnchor.Origin()
     @GestureState private var gestureActive = false
     @State private var suppressCurrentDrag = false
     /// [T-stow-dock-toggle] 外观设置里的开关。关掉时容器只做"整页会话 + 列表"
@@ -185,6 +211,9 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
             .frame(width: width, height: height, alignment: .leading)
             .coordinateSpace(name: dragSpace)
             .background {
+                if UIDevice.current.userInterfaceIdiom == .pad {
+                    CompactSwipeAnchor(origin: swipeOrigin).allowsHitTesting(false)
+                }
                 // Animate a separate scalar, not a modifier enclosing either
                 // navigation tree. Only the terminal sample posts to the queue.
                 if #unavailable(iOS 17.0) {
@@ -213,6 +242,9 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
                 guard currentRoute() == route else { return }
                 if let ticket = state.motion.exit, ticket.route == route { return }
                 if isSwap {
+                    // A row's deferred expansion can win this turn. Don't
+                    // clear a fresh drag on the already activated chat.
+                    guard state.motion.routeID != route else { return }
                     // Docked "channel change": same mode, different chat in the strip.
                     withAnimation(.stowDamped) {
                         state.activateKeepingPosition(route)
@@ -307,9 +339,13 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
     /// （2026-12-24 的 ZengniuMinis crash 报告就是这条栈）。
     private func backToListGesture(route: String) -> some Gesture {
         DragGesture(minimumDistance: 24, coordinateSpace: .named(dragSpace))
-            .updating($gestureActive) { _, active, _ in active = true }
+            .updating($gestureActive) { value, active, _ in
+                if !active { swipeOrigin.begin(at: value.startLocation) }
+                active = true
+            }
             .onEnded { value in
-                guard !dockEnabled, !suppressCurrentDrag else { return }
+                guard !dockEnabled, !suppressCurrentDrag, swipeOrigin.allowed,
+                      currentRoute() == route else { return }
                 let dx = value.translation.width
                 let dy = value.translation.height
                 guard dx > 90, abs(dy) < abs(dx) * 0.75 else { return }
@@ -322,10 +358,13 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
 
     private func dragGesture(route: String, width: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 12, coordinateSpace: .named(dragSpace))
-            .updating($gestureActive) { _, active, _ in active = true }
+            .updating($gestureActive) { value, active, _ in
+                if !active { swipeOrigin.begin(at: value.startLocation) }
+                active = true
+            }
             .onChanged { value in
                 guard dockEnabled else { return }
-                guard !suppressCurrentDrag else { return }
+                guard !suppressCurrentDrag, swipeOrigin.allowed, currentRoute() == route else { return }
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
@@ -334,7 +373,7 @@ struct CompactChatStowContainer<ListContent: View, ChatContent: View>: View {
                 }
             }
             .onEnded { value in
-                guard dockEnabled else {
+                guard dockEnabled, swipeOrigin.allowed, currentRoute() == route else {
                     state.cancelDrag(for: route)
                     return
                 }

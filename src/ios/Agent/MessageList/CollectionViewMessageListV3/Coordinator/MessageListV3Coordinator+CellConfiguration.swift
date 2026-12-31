@@ -131,12 +131,33 @@ extension CollectionViewMessageListV3.Coordinator {
                 }
                 let bridge = getOrCreateBridge(for: message, in: messages)
                 cell.backgroundColor = .clear
+                let generation = cell.configGeneration &+ 1
+                let reportTextSize: (CGSize) -> Void = { [weak self, weak cell] size in
+                    // Leave the SwiftUI layout pass before touching UIKit. The diffable
+                    // item may since have moved (tool folding), or the cell been reused.
+                    DispatchQueue.main.async { [weak self, weak cell] in
+                        guard let self, let cell, cell.configGeneration == generation,
+                              self.maxContentWidth == width, self.vm?.streamingUIUpdatesSuspended != true,
+                              let cv = self.viewController?.collectionView, cv.window != nil,
+                              UIApplication.shared.applicationState != .background,
+                              let path = cv.indexPath(for: cell), self.itemToIndex[item] == path.item,
+                              self.dataSource?.itemIdentifier(for: path) == item,
+                              let layout = cv.collectionViewLayout as? MessageListLayout,
+                              size.width > 1, abs(size.width - cv.bounds.width) < 0.5,
+                              size.height.isFinite, size.height > BridgedAssistantBlockV3.textChromeHeight
+                        else { return }
+                        cell.clearCachedHeight()
+                        cell.seedMeasuredHeight(size.height, width: cv.bounds.width)
+                        layout.acceptTextHeight(size.height, at: path)
+                    }
+                }
                 let config = MinisHostingConfiguration {
                     BridgedAssistantBlockV3(
                         block: block,
                         message: message,
                         bridge: bridge,
-                        maxWidth: width
+                        maxWidth: width,
+                        onTextSize: reportTextSize
                     )
                     .transaction { $0.disablesAnimations = true }
                     .environmentObject(vm)
@@ -328,7 +349,7 @@ extension CollectionViewMessageListV3.Coordinator {
             if let layout = viewController?.messageListLayout,
                layout.cachedHeight(at: indexPath.item) == nil,
                !layout.hasPrecalcHeight(at: indexPath.item) {
-                let est = Self.estimateItemHeight(item, messages: messages,
+                let est = estimateColumnHeight(item, messages: messages,
                                                   width: viewController?.collectionView.bounds.width ?? 390)
                 layout.setEstimatedHeight(est, at: indexPath.item)
             }
@@ -339,7 +360,7 @@ extension CollectionViewMessageListV3.Coordinator {
         /// Text below `firstSeedMinChars` is cheap to build twice and keeps
         /// the measured path. The text column is the block's frame inside
         /// BridgedAssistantBlockV3 (16 pt padding each side, capped at
-        /// `maxWidth`), and AssistantBlockView adds 2 pt above and below.
+        /// `maxWidth`), and AssistantBlockView adds 2 pt above and below, plus the 18 pt reply clock.
         private func firstDisplaySeed(for item: MessageListItem, messages: [ChatMessage],
                                       collectionWidth: CGFloat, maxWidth: CGFloat) -> CGFloat? {
             guard case .assistantBlock(let msgId, let blockId) = item,
@@ -365,7 +386,7 @@ extension CollectionViewMessageListV3.Coordinator {
                     b: Double(height), note: "blk=\(blockId.uuidString.prefix(8)) len=\(block.content.count) w=\(Int(textWidth))")
             }
             #endif
-            return height + 4
+            return height + BridgedAssistantBlockV3.textChromeHeight
         }
 
         private static let firstSeedMinChars = 200

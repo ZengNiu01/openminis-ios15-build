@@ -22,6 +22,11 @@ struct BridgedAssistantBlockV3: View {
     @ObservedObject var message: ChatMessage
     @ObservedObject var bridge: CellStateBridgeV2
     var maxWidth: CGFloat
+    var onTextSize: (CGSize) -> Void = { _ in }
+
+    // AssistantBlockView: 2 pt padding on both edges and the reply clock.
+    static let replyClockHeight: CGFloat = 18
+    static let textChromeHeight: CGFloat = 2 * 2 + replyClockHeight
     /// [T-in-chat-search] The "Search in Chat" opener (nil: no search bar).
     @Environment(\.chatSearchHighlights) private var searchHighlights
 
@@ -73,6 +78,18 @@ struct BridgedAssistantBlockV3: View {
         .frame(maxWidth: maxWidth > 0 ? maxWidth : nil, alignment: .leading)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
+        // Observe the entire row, not the fixed-height host or only the markdown.
+        .fixedSize(horizontal: false, vertical: block.kind == .text)
+        .background {
+            if block.kind == .text, !block.content.isEmpty {
+                GeometryReader { proxy in
+                    Color.clear
+                        .onAppear { onTextSize(proxy.size) }
+                        .onChange(of: proxy.size) { onTextSize($0) }
+                }
+                .allowsHitTesting(false)
+            }
+        }
         // [T-in-chat-search] The tool capsule / cards key their highlights by
         // this message; compacted rows use stronger highlight colours.
         .environment(\.chatSearchMessageId, message.id)

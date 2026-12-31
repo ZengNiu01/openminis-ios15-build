@@ -65,7 +65,7 @@ class SelfSizingCell: UICollectionViewCell {
     /// `preferredLayoutAttributesFitting` to detect that the hosting
     /// configuration changed between the moment UIKit scheduled the
     /// self-sizing pass and the moment it actually runs.
-    private var configGeneration: UInt = 0
+    private(set) var configGeneration: UInt = 0
 
     /// Last successfully computed height — used as fallback when self-sizing
     /// is skipped (e.g. during bounds-change passes) to avoid re-entering
@@ -141,7 +141,7 @@ class SelfSizingCell: UICollectionViewCell {
     /// (UICollectionViewCell.contentConfiguration is declared in an extension
     /// on newer SDKs and cannot be overridden).
     func applyContentConfiguration(_ config: any UIContentConfiguration) {
-        contentConfiguration = config
+        contentKey = nil
         configGeneration &+= 1
         lastComputedHeight = nil
         lastComputedWidth = nil
@@ -151,6 +151,7 @@ class SelfSizingCell: UICollectionViewCell {
         // re-seeds (from the memo, keyed by the NEW content) right after this.
         seededHeight = nil
         seededWidth = nil
+        contentConfiguration = config
     }
 
     private static let sizingLogger = AppLogger(category: "CellSizing")
@@ -200,7 +201,7 @@ class SelfSizingCell: UICollectionViewCell {
         // if a height-staleness case this reasoning missed ever shows up.
         if let cached = lastComputedHeight,
            let cachedW = lastComputedWidth,
-           abs(layoutAttributes.size.width - cachedW) < 1 {
+           layoutAttributes.size.width == cachedW {
             let copy = layoutAttributes.copy() as! UICollectionViewLayoutAttributes
             copy.size.width = cachedW
             copy.size.height = cached
@@ -292,7 +293,7 @@ class SelfSizingCell: UICollectionViewCell {
             if layout.deferSelfSizing || streamingActive,
                !isStreamingItem,
                let cached = lastComputedHeight, let cachedW = lastComputedWidth,
-               abs(layoutAttributes.size.width - cachedW) < 1 {
+               layoutAttributes.size.width == cachedW {
                 let copy = layoutAttributes.copy() as! UICollectionViewLayoutAttributes
                 copy.size.width = cachedW
                 copy.size.height = cached
@@ -319,7 +320,7 @@ class SelfSizingCell: UICollectionViewCell {
         // override the height.
         if let sh = seededHeight, let sw = seededWidth,
            let cv = superview as? UICollectionView,
-           abs(cv.bounds.width - sw) < 1 {
+           cv.bounds.width == sw, layoutAttributes.size.width == sw {
             seededHeight = nil
             seededWidth = nil
             lastComputedHeight = sh
@@ -369,7 +370,7 @@ class SelfSizingCell: UICollectionViewCell {
             // back to the best height we have (cached, else the proposed one)
             // rather than crashing.
             Self.sizingLogger.info("[CellSizing] ⚠️ super.preferredLayoutAttributesFitting threw — using fallback height")
-            if let cached = lastComputedHeight {
+            if let cached = lastComputedHeight, lastComputedWidth == layoutAttributes.size.width {
                 let copy = layoutAttributes.copy() as! UICollectionViewLayoutAttributes
                 copy.size.height = cached
                 return copy
@@ -382,7 +383,7 @@ class SelfSizingCell: UICollectionViewCell {
         // dedup-window above but covers the broader "width never changed"
         // case across longer scroll runs.
         if let cached = lastComputedHeight,
-           abs(layoutAttributes.size.width - attrs.size.width) < 1 {
+           lastComputedWidth == layoutAttributes.size.width, attrs.size.width == layoutAttributes.size.width {
             attrs.size.height = cached
             // [ScrollStall] Count broad cache hits; flush summary 1Hz.
             Self.broadHits &+= 1
@@ -590,6 +591,7 @@ class SelfSizingCell: UICollectionViewCell {
             // is -1 during the reuse window when most measures actually happen.
             if let key = contentKey,
                let cv = superview as? UICollectionView,
+               cv.bounds.width == targetSize.width,
                let layout = cv.collectionViewLayout as? MessageListLayout {
                 // [T-ios-memo-key-ignores-render-state] Qualify the key with the
                 // block's CURRENT async-attachment render state. `contentKey` is
@@ -657,6 +659,8 @@ class SelfSizingCell: UICollectionViewCell {
     /// Clear the cached computed height so the next preferredLayoutAttributesFitting
     /// call re-measures via systemLayoutSizeFitting instead of returning stale data.
     func clearCachedHeight() {
+        seededHeight = nil
+        seededWidth = nil
         lastComputedHeight = nil
         lastComputedWidth = nil
         lastMeasureMediaTime = nil
@@ -665,9 +669,9 @@ class SelfSizingCell: UICollectionViewCell {
     override func prepareForReuse() {
         super.prepareForReuse()
         rendersNonEmptyText = false
-        lastComputedHeight = nil
-        lastComputedWidth = nil
-        lastMeasureMediaTime = nil
+        configGeneration &+= 1
+        contentKey = nil
+        clearCachedHeight()
         // [T-ios-contextmenu-liquidmorph-reuse] Cancel any context-menu
         // presentation still in flight for THIS cell before UIKit hands it to a
         // different message.
@@ -738,15 +742,6 @@ final class NoAnimationCollectionView: UICollectionView {
     /// does. Weak to avoid a retain cycle (the VC owns this collection view).
     weak var owningViewController: MessageListViewController?
 
-    /// Last bounds width we prewarmed for. A MinisNavigationSplitView sidebar
-    /// collapse/expand changes the detail column width without a UIKit
-    /// transition coordinator, so — unlike rotation — there's no completion
-    /// callback to re-measure visible cells. We detect the width change here
-    /// and schedule the prewarm. Tracked separately from the DEBUG-only
-    /// `lastBoundsSize` so the prewarm path compiles in every configuration.
-    /// [T-ios-ipad-rotate-collapse-scroll-jank]
-    private var lastPrewarmedWidth: CGFloat = 0
-
     #if DEBUG
     /// [WatchdogProbe] previous bounds size — when this differs from the new
     /// bounds, UIKit goes down `_updateLayoutAttributesForExistingVisibleViewsFadingForBoundsChange`,
@@ -779,6 +774,7 @@ final class NoAnimationCollectionView: UICollectionView {
         // above. The SelfSizingCell off-collection guard is the inner backstop.
         guard window != nil else { return }
 
+        (collectionViewLayout as? MessageListLayout)?.observeContainerWidth(bounds.width)
         #if DEBUG
         let newSize = bounds.size
         let widthChanged = abs(newSize.width - lastBoundsSize.width) > 0.5
@@ -877,23 +873,6 @@ final class NoAnimationCollectionView: UICollectionView {
             }
         }
 
-        // [T-ios-ipad-rotate-collapse-scroll-jank] Front-load the visible-cell
-        // re-measure when the bounds WIDTH changes outside of an active scroll
-        // (sidebar collapse/expand, detail-column resize). Rotation already
-        // gets this via viewWillTransition's completion; collapse has no such
-        // coordinator, so without this the height caches stay stale/empty and
-        // the user pays a synchronous TextKit self-size per cell as they scroll
-        // each one in. Guarded so it never fires on the scroll path (width is
-        // unchanged during scroll) and only once per distinct width. Deferred
-        // to the next runloop so it runs after this layout pass settles, the
-        // same ordering rotation's completion gives.
-        let w = bounds.width
-        if w > 0, abs(w - lastPrewarmedWidth) > 0.5, !isTracking, !isDecelerating, !isApplyingSnapshot {
-            lastPrewarmedWidth = w
-            DispatchQueue.main.async { [weak self] in
-                self?.owningViewController?.prewarmVisibleCellsAfterWidthChange()
-            }
-        }
 
         #if DEBUG
         let elapsed = (CFAbsoluteTimeGetCurrent() - t0) * 1000

@@ -132,6 +132,7 @@ struct CollectionViewMessageListV3: UIViewControllerRepresentable {
 
     func makeUIViewController(context: Context) -> MessageListViewController {
         let vc = MessageListViewController()
+        context.coordinator.maxContentWidth = maxContentWidth
         context.coordinator.attach(to: vc, vm: vm)
         // Drops are handled exclusively by the SwiftUI `.onDrop` on the chat
         // root view. Previously a UIDropInteraction here intercepted drops on
@@ -169,7 +170,10 @@ struct CollectionViewMessageListV3: UIViewControllerRepresentable {
         coord.onRevertCompact = onRevertCompact
         coord.onForceSync = onForceSync
         coord.onShareMessages = onShareMessages
-        coord.maxContentWidth = maxContentWidth
+        if coord.maxContentWidth != maxContentWidth {
+            coord.maxContentWidth = maxContentWidth
+            vc.messageListLayout.observeContainerWidth(vc.collectionView.bounds.width, limitChanged: true)
+        }
 
         // Bottom inset base = input bar + tool bar overlay height + breathing room.
         // applySubViewportCompensation is the only writer of cv.contentInset.bottom;
