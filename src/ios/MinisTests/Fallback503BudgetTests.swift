@@ -1,20 +1,8 @@
 import XCTest
 @testable import Minis
 
-/// [T-fallback-503-budget] A provider that answers HTTP 503 (`no_available_workers`,
-/// circuit breaker open) means THIS deployment has no capacity — another member of
-/// the group probably does. The old `limited` path spent the full network ladder
-/// (3/5/10/15/30s = 63s) on the same model before falling back, which read as
-/// "fallback never happened". These tests pin the new split:
-///
-///   - a transient the SERVER produced with a 5xx, inside a group → short budget;
-///   - every other transient (no HTTP status: dropped link, DNS, TTFB stall, empty
-///     response, compaction breach) → unchanged full ladder;
-///   - no group → unchanged full ladder, since there is nothing to fall back to.
-///
-/// The classification is structural (`statusCode` captured where the mapping site
-/// saw the real HTTP response), never a substring match on a body that may itself
-/// contain "503".
+/// The server status remains distinct from transport or numeric text, but the
+/// chat recovery clock now belongs to a fault, not to each wrapper or member.
 final class Fallback503BudgetTests: XCTestCase {
 
     // MARK: - Classification
@@ -72,42 +60,75 @@ final class Fallback503BudgetTests: XCTestCase {
 
     /// Scenario 1: limited + HTTP 503 → short budget, then the caller falls back.
     /// Two attempts at 2s and 5s = 7s, versus 63s before.
-    @MainActor
-    func testHTTP503InAGroupGetsTheShortBudget() {
-        let e = Minis.LLMError.transientError(message: "HTTP 503: no_available_workers", statusCode: 503)
-        let delays = AIChatViewModel.retryDelaysFor(error: e, hasGroup: true)
-        XCTAssertEqual(delays, [2, 5])
-        XCTAssertEqual(delays.count, 2, "503 retries twice, then the group falls back")
-        XCTAssertEqual(delays.reduce(0, +), 7)
-        XCTAssertLessThan(delays.reduce(0, +), AIChatViewModel.retryDelays.reduce(0, +))
+    func testGraceIsSharedAcrossHandshakeAndStream() {
+        for (cause, seconds) in [(ChatFailure.unknown, 5), (.network, 10), (.server, 15), (.throttled, 20)] {
+            for combination in [true, false] {
+                var budget = ChatRecoveryBudget()
+                let first = budget.reserve(cause, combination: combination)
+                XCTAssertEqual(first?.seconds, seconds)
+                XCTAssertEqual(first?.attempt, 0)
+                let delays = combination ? [5, 5, 10] : [5, 5, 10, 5, 10, 20, 10]
+                for (index, delay) in delays.enumerated() {
+                    let wait = budget.reserve(index % 2 == 0 ? .network : .unknown, combination: combination)
+                    XCTAssertEqual(wait?.attempt, index + 1)
+                    XCTAssertEqual(wait?.limit, delays.count)
+                    XCTAssertEqual(wait?.seconds, delay)
+                }
+                XCTAssertNil(budget.reserve(.server, combination: combination))
+            }
+        }
     }
 
-    /// Scenario 3: a statusless transient in the same group keeps the full ladder —
-    /// this change must not add fallback for local/link problems.
-    @MainActor
-    func testStatuslessTransientKeepsTheFullLadder() {
-        let e = Minis.LLMError.transientError(message: "No response from the server for 120s")
-        XCTAssertEqual(AIChatViewModel.retryDelaysFor(error: e, hasGroup: true),
-                       AIChatViewModel.retryDelays)
+    func testFastSwitchStillGivesOneProbe() {
+        var budget = ChatRecoveryBudget()
+        XCTAssertEqual(budget.reserve(.unknown, combination: false, allowRetries: false)?.seconds, 5)
+        XCTAssertNil(budget.reserve(.network, combination: false, allowRetries: false))
     }
 
-    @MainActor
-    func testNetworkErrorKeepsTheFullLadder() {
-        let e = Minis.LLMError.networkError(underlying: URLError(.timedOut))
-        XCTAssertEqual(AIChatViewModel.retryDelaysFor(error: e, hasGroup: true),
-                       AIChatViewModel.retryDelays)
+    func testPermanentFailuresNeverStartAClock() {
+        var budget = ChatRecoveryBudget()
+        let cases: [ChatFailure] = [.model, .credential, .account, .endpoint, .unsupportedTools,
+                                    .parameter, .thinking, .payload, .context, .refusal, .cancelled]
+        for item in cases { XCTAssertNil(budget.reserve(item, combination: false)) }
+        XCTAssertEqual(budget.reserve(.unknown, combination: false)?.attempt, 0)
     }
 
-    /// No group: the short budget would just fail sooner with nowhere to go.
-    @MainActor
-    func testHTTP503WithoutAGroupKeepsTheFullLadder() {
-        let e = Minis.LLMError.transientError(message: "HTTP 503", statusCode: 503)
-        XCTAssertEqual(AIChatViewModel.retryDelaysFor(error: e, hasGroup: false),
-                       AIChatViewModel.retryDelays)
+    func testStatusEvidenceAndCancellation() throws {
+        XCTAssertEqual(ChatFailure.classify(Minis.LLMError.transientError(message: "busy", statusCode: 503)), .server)
+        XCTAssertEqual(ChatFailure.evidence("request number 503"), .unknown)
+        XCTAssertEqual(ChatFailure.classify(Minis.LLMError.networkError(underlying: URLError(.cancelled))), .cancelled)
+        XCTAssertEqual(ChatFailure.classify(URLError(.networkConnectionLost)), .network)
+        XCTAssertEqual(ChatFailure.classify(CancellationError()), .cancelled)
+        XCTAssertEqual(ChatFailure.evidence("[429] too many tokens per minute"), .throttled)
+        let rejection = try XCTUnwrap(Minis.LLMError.chatRejection(statusCode: 429,
+            body: #"{"error":{"code":"insufficient_quota","message":"billing"}}"#))
+        XCTAssertEqual(ChatFailure.classify(rejection), .account)
+        XCTAssertEqual(ChatFailure.evidence("[403] model_not_found"), .model)
+        XCTAssertEqual(ChatFailure.evidence("[413] maximum allowed number of bytes"), .payload)
+        XCTAssertEqual(ChatFailure.evidence("[400] maximum context length"), .context)
+        XCTAssertEqual(ChatFailure.evidence("[401] invalid_api_key"), .credential)
+        XCTAssertEqual(ChatFailure.evidence("[403] content_filter"), .refusal)
     }
 
-    /// Scenario 4: 429 does not regress. It is `rateLimited` → `isFallbackable`,
-    /// so it falls back immediately and never consults a retry budget at all.
+    func testOnlyExcludeKnownPeersWithinThisEpisode() {
+        typealias T = ChatRecoveryRoute.Target
+        let a = T(entry: "1", instance: "A", model: "GPT", endpoint: "E", credential: 5, account: "q")
+        let sibling = T(entry: "2", instance: "A", model: "Claude", endpoint: "E", credential: 5, account: "q")
+        let sameAccount = T(entry: "3", instance: "B", model: "GPT", endpoint: "F", credential: 6, account: "q")
+        let sameKey = T(entry: "4", instance: "C", model: "GPT", endpoint: "F", credential: 5)
+        let sameURL = T(entry: "5", instance: "D", model: "GPT", endpoint: "E")
+        for cause in [ChatFailure.credential, .account, .model, .endpoint] {
+            var route = ChatRecoveryRoute()
+            route.exclude(cause, target: a)
+            XCTAssertFalse(route.allows(a))
+            XCTAssertEqual(route.allows(sibling), cause == .model)
+            XCTAssertEqual(route.allows(sameAccount), cause != .account)
+            XCTAssertEqual(route.allows(sameKey), cause != .credential && cause != .account)
+            XCTAssertEqual(route.allows(sameURL), cause != .endpoint)
+            XCTAssertTrue(ChatRecoveryRoute().allows(a))
+        }
+    }
+
     func testRateLimitedStillFallsBackImmediately() {
         let e = Minis.LLMError.rateLimited
         XCTAssertTrue(e.isFallbackable, "429 keeps its immediate-fallback path")

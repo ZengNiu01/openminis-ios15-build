@@ -232,7 +232,7 @@ struct BridgedAssistantFooterV3: View {
             HStack(alignment: .top, spacing: 6) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.caption).foregroundStyle(.red)
-                SearchHighlightText("会话异常暂停：请查看完整错误详情后重试。\n" + error, key: ChatSearchUnitKey(messageId: message.id, blockId: nil, field: .footerError))
+                SearchHighlightText(bridge.isActiveMessage && vm.isProcessing ? error : "会话异常暂停：请查看完整错误详情后重试。\n" + error, key: ChatSearchUnitKey(messageId: message.id, blockId: nil, field: .footerError))
                     .font(.caption).foregroundStyle(.red).lineLimit(8)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -247,11 +247,8 @@ struct BridgedAssistantFooterV3: View {
             HStack(spacing: 8) {
                 ChatErrorDetailsButton(error: error)
                 Spacer()
-                if bridge.autoRetryAttempt > 0 {
-                    Text("\(bridge.autoRetryCountdown)秒后重试（\(bridge.autoRetryAttempt)/\(AIChatViewModel.retryDelays.count)）")
-                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        .padding(.horizontal, 12).padding(.vertical, 6)
-                        .background(Color.secondary.opacity(0.12)).clipShape(Capsule())
+                if bridge.isActiveMessage && (vm.isProcessing || bridge.autoRetryCountdown > 0) {
+                    ProgressView().controlSize(.small)
                 } else if let onRetry = bridge.onRetry {
                     Button(action: onRetry) {
                         HStack(spacing: 4) {

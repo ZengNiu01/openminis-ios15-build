@@ -90,7 +90,7 @@ extension AIChatViewModel {
         toolFoldSeparatorSignal.send(messageId)
     }
 
-    private func discardFailedRequestTail(_ row: ChatMessage) {
+    func discardFailedRequestTail(_ row: ChatMessage) {
         let discarded = Self.clearUncommittedStreamTail(row, committedBlockCount: self.committedBlockCount)
         self.chatRunMetrics.forgetDiscardedTools(discarded)
     }
@@ -167,39 +167,29 @@ extension AIChatViewModel {
         ChatExecutionControl.shared.beginRun(for: executionSID)
         defer { ChatExecutionControl.shared.finishRun(for: executionSID) }
         beginReceivedOutputRun()
-        automaticRecoveryActive = true
-        pauseRecoveryAttempt = 0
-        pauseRecoveryExhausted = false
+        let owner = ChatRecoveryEpisode(run: receivedOutputRunID, session: sessionId, combination: isCombinationContext)
+        chatRecovery = owner
+        didInjectEmptyToolReminderThisRun = false
         automaticCapacityCompactionFailed = false
         defer {
-            automaticRecoveryActive = false
-            autoRetryAttempt = 0
-            autoRetryCountdown = 0
-            if let sid = sessionId { SessionConnectionHealth.shared.stopped(sid) }
+            if chatRecovery === owner {
+                chatRecovery = nil
+                autoRetryAttempt = 0
+                autoRetryCountdown = 0
+                if let sid = owner.session { SessionConnectionHealth.shared.stopped(sid) }
+            }
         }
         var resumeIndex = existingMsgIdx
         var resumeBlocks = committedBlocks
         var recoveredThrough: Int?
         while true {
-            try Task.checkCancellation()
+            try requireRecoveryOwner(owner)
             do {
-                if automaticCapacityCompactionFailed {
-                    // Re-evaluate current live configuration; model/window or
-                    // pending history may have changed during the countdown.
-                    trimReplanPending = true
-                    replanTrim(site: "pause-recovery", allowCollapse: true)
-                    guard checkContextBeforeSend(site: "pause-recovery") == .ok else {
-                        throw NSError(domain: "Minis.CapacityCompaction", code: 4,
-                                      userInfo: [NSLocalizedDescriptionKey: "压缩未释放足够上下文，等待后重新检查仍未满足；当前进度保留。"])
-                    }
-                    automaticCapacityCompactionFailed = false
-                    agentTurnLimitReached = false
-                    agentContextCapacityReached = false
-                }
                 try await runAgentLoopAttempt(resumingAt: resumeIndex, committedBlocks: resumeBlocks)
-                guard !userDidCancel, !Task.isCancelled else { throw CancellationError() }
+                try requireRecoveryOwner(owner)
                 if toolContinuationTargetID != nil { return }
                 if agentTurnLimitReached || agentContextCapacityReached, helperConfig == nil, !automaticCapacityCompactionFailed {
+                    owner.checkingReplay = true
                     let identity = sessionId
                     let previousMarker = cachedLatestMarker?.id
                     let capacityBefore = measureOutboundContextTokens()
@@ -211,7 +201,8 @@ extension AIChatViewModel {
                     }
                     await compactBefore(anchor, allowDuringProcessing: true)
                     try Task.checkCancellation()
-                    guard sessionId == identity else { throw CancellationError() }
+                    try requireRecoveryOwner(owner)
+                    guard sessionId == identity, !lastCompactAttemptWasCancelled else { throw CancellationError() }
                     guard compactProgressCommitted, cachedLatestMarker?.id != previousMarker else {
                         automaticCapacityCompactionFailed = true
                         throw NSError(domain: "Minis.CapacityCompaction", code: 2,
@@ -240,13 +231,17 @@ extension AIChatViewModel {
             } catch is CancellationError {
                 throw CancellationError()
             } catch {
-                guard !Task.isCancelled, !userDidCancel else { throw CancellationError() }
+                try requireRecoveryOwner(owner)
+                let failure = ChatFailure.classify(error)
+                if failure == .cancelled { throw CancellationError() }
+                guard !owner.stopped, !automaticCapacityCompactionFailed else { throw error }
                 if helperConfig == nil, Self.isProviderHundredTurnLimit(error) {
                     // No second pass until a new substantive reply has been committed.
                     if let cutoff = recoveredThrough,
                        !agentHistory.dropFirst(cutoff).contains(where: { CompactTurnWindow.counts($0) }) {
                         throw error
                     }
+                    owner.checkingReplay = true
                     let owner = receivedOutputRunID
                     let sid = sessionId
                     try await recoverProviderHundredTurnLimit(error)
@@ -257,46 +252,15 @@ extension AIChatViewModel {
                     resumeBlocks = nil
                     continue
                 }
-                // Rate-limit and outer failures spend the SAME consecutive
-                // recovery budget; an exhausted request cannot get seven more.
-                let connectionLost = ChatConnectionLost.matches(error)
-                if connectionLost, let sid = sessionId {
-                    // Health remains observational. Record the real transport
-                    // failure, then send the original error through the same
-                    // shared seven-step pause-recovery budget as outer errors.
-                    // In particular, do not let recover() replace this error
-                    // or short-circuit the retry ladder.
-                    SessionConnectionHealth.shared.disconnected(sid, detail: "连接已断开")
-                }
-                guard helperConfig == nil, let recoveryAttempt = reservePauseRecoveryAttempt() else { throw error }
-                let delay = ChatPauseRecoveryPolicy.delays[recoveryAttempt - 1]
-                let identity = sessionId
-                let runID = receivedOutputRunID
+                // Only failures outside the model transaction arrive here.
+                // Do not replay an assistant tool batch with unknown effects.
+                if let last = agentHistory.last, last.role == .assistant,
+                   last.parts.contains(where: { if case .toolUse = $0 { return true }; return false }) { throw error }
                 let row = currentTurnAssistantMessage()
-                let reason = (error as? LocalizedError)?.errorDescription ?? String(describing: error)
-                MinisCue.exception(run: taskAttentionRunID)
-                autoRetryAttempt = recoveryAttempt
-                SessionAttentionCenter.shared.publish(sessionID: sessionId, kind: "paused",
-                    title: "会话异常，正在自动重试", message: reason,
-                    key: "paused-" + receivedOutputRunID.uuidString)
-                RetryLogStore.shared.record(RetryLogEvent(
-                    kind: .autoRetry, attempt: recoveryAttempt,
-                    maxAttempts: ChatPauseRecoveryPolicy.delays.count, delaySeconds: delay,
-                    reason: reason, model: retryLogModelLabel(entryId: resolveCurrentEntry()?.id)
-                ), key: retryLogKey)
-                for remaining in stride(from: delay, through: 1, by: -1) {
-                    try Task.checkCancellation()
-                    guard sessionId == identity, receivedOutputRunID == runID, !userDidCancel else { throw CancellationError() }
-                    autoRetryCountdown = remaining
-                    let notice = "会话异常暂停，\(remaining)秒后自动重试（\(recoveryAttempt)/\(ChatPauseRecoveryPolicy.delays.count)）\n" + reason
-                    if let row { row.error = notice } else { errorMessage = notice }
-                    try await Task.sleep(nanoseconds: 1_000_000_000)
-                }
-                // Stop/scope changes during the final sleep must win before
-                // touching history or preparing another provider request.
-                try Task.checkCancellation()
-                guard sessionId == identity, receivedOutputRunID == runID, !userDidCancel else { throw CancellationError() }
-                autoRetryCountdown = 0
+                guard helperConfig == nil, try await waitForChatRecovery(owner, cause: failure,
+                    row: row, entryId: resolveCurrentEntry()?.id) else { throw error }
+                owner.checkingReplay = true
+                try requireRecoveryOwner(owner, row: row)
                 let finalRow = currentTurnAssistantMessage()
                 // Use committed history; completed tool calls are never replayed.
                 // A partial assistant message needs a continuation, not another
@@ -309,6 +273,7 @@ extension AIChatViewModel {
                         agentHistory[idx].dbMessageId = id
                     }
                 }
+                try requireRecoveryOwner(owner, row: row)
                 if let finalRow, let index = messages.firstIndex(where: { $0.id == finalRow.id }) {
                     discardFailedRequestTail(finalRow)
                     clearSupersededErrors(reason: "automatic-recovery", keeping: finalRow)
@@ -338,18 +303,31 @@ extension AIChatViewModel {
             // compacts instead of being rejected again, then surface the error
             // exactly as before.
             let text = (error as? LocalizedError)?.errorDescription ?? String(describing: error)
-            guard !Task.isCancelled, !isCompacting, ContextSizeMeter.isContextOverflow(text),
+            guard let episode = chatRecovery else { throw error }
+            try requireRecoveryOwner(episode)
+            let cause = ChatFailure.classify(error)
+            guard !episode.stopped, !episode.compacted, !isCompacting, !compactEntryLocked,
+                  !seamlessCompactionScheduled, cause != .payload, cause != .cancelled,
+                  cause == .context || ContextSizeMeter.isContextOverflow(text),
                   let anchor = messages.last(where: { $0.role != .compactDivider && $0.role != .systemInfo && !$0.isCompactedHistory })?.id else { throw error }
+            episode.compacted = true
+            episode.checkingReplay = true
+            let row = currentTurnAssistantMessage()
+            let notice = "上下文超出限制，正在自动压缩"
+            row?.error = notice
+            defer { if row?.error == notice { row?.error = nil } }
             noteContextOverflow(errorText: text, modelId: nil)
             let previous = cachedLatestMarker?.id
             await compactBefore(anchor, allowDuringProcessing: true)
-            try Task.checkCancellation()
-            guard cachedLatestMarker?.id != previous else {
+            try requireRecoveryOwner(episode)
+            if lastCompactAttemptWasCancelled { throw CancellationError() }
+            guard compactProgressCommitted, cachedLatestMarker?.id != previous else {
                 automaticCapacityCompactionFailed = true
                 throw error
             }
             // Do not call runAgentLoop recursively: a second overflow escapes to UI,
             // preserving completed tools and preventing an endless compact/retry loop.
+            if row?.error == notice { row?.error = nil }
             try await runAgentLoopCore()
             if toolContinuationTargetID == nil { _ = try await compactToolCountBoundaryIfNeeded() }
         }
@@ -398,9 +376,6 @@ extension AIChatViewModel {
         clearSupersededErrors(reason: "agent-loop-start",
                               keeping: existingMsgIdx.flatMap { messages.indices.contains($0) ? messages[$0] : nil })
 
-        // [T-ios-empty-after-toolresult-reminder] Fresh turn → allow one reminder retry.
-        didInjectEmptyToolReminderThisRun = false
-
         // [T-ios-switch-model-next-request] A switch flagged during an earlier
         // turn is reflected in the entry resolved just below; don't re-apply
         // it. This reset must come BEFORE that resolve: a switch landing
@@ -411,6 +386,7 @@ extension AIChatViewModel {
 
         // Resolve provider from ProviderConfigStore
         guard let entry = resolveCurrentEntry() else {
+            chatRecovery?.stopped = true
             let errMsg = ChatMessage(role: .assistant, content: "", blocks: [])
             errMsg.error = AppLocalized("No model configured. Add a provider in Settings.")
             messages.append(errMsg)
@@ -1230,9 +1206,11 @@ extension AIChatViewModel {
             AgentRequestTrace.shared.step("streamAgentMessage.call", detail: "maxTokens=\(provider.defaultMaxTokens)")
             #endif
             let iterationStreamStart = Date()
-            let prevEntryId = activeEntryId
+            guard let episode = chatRecovery else { throw CancellationError() }
+            try requireRecoveryOwner(episode)
+            episode.combination = isCombinationContext
+            var prevEntryId = activeEntryId
             fallbackReasons.removeAll()
-            fallbackRound = 0
             // Phase B: route through effectiveAgentHistory() so compact summary is
             // synthesized at inference time instead of baked into agentHistory.
             var contextHistory = effectiveAgentHistory()
@@ -1317,52 +1295,9 @@ extension AIChatViewModel {
             // an older one).
             let foldRequestStartBlockIds = Set(messages[msgIdx].blocks.map(\.id))
             noteToolFoldRequestStarting(messageId: runMsgId)
-            // [T-scheduled-preset-tool] A scheduled fire with a preset first
-            // step answers its own envelope with a local stream carrying that
-            // tool call instead of a model request; everything downstream
-            // (card, tool_use commit, execution, tool_result) is the normal
-            // path, and the next iteration is the only model request.
-            let rateLimitState = ChatRateLimitRetryState()
-            let stream: AsyncThrowingStream<AgentStreamEvent, Error>
-            if let preset = takePresetToolStream(tools: tools) {
-                stream = preset
-            } else {
-                stream = try await streamWithGroupFallback(
-                    provider: provider,
-                    messages: contextHistory,
-                    baseSystemPrompt: baseSystemPrompt,
-                    systemPrompt: userSystemPrompt,
-                    tools: toolsForExecutionMode(tools),
-                    model: activeModel,
-                    lastContextTokens: dispatchInputTokens,
-                    chatMessage: messages[msgIdx],
-                    activeGroupId: &activeGroupId,
-                    activeEntryId: &activeEntryId,
-                    rateLimitState: rateLimitState
-                )
-                // [T-queued-callback-reminder] Dispatched: these jobs have
-                // now been mentioned once and are not listed again.
-                if !queuedCallbackReminderIds.isEmpty {
-                    markQueuedCallbacksReminded(queuedCallbackReminderIds)
-                    logger.info("[CallbackReminder] marked \(queuedCallbackReminderIds.count) queued callback(s) reminded")
-                }
-            }
-            // [T-agent-model-identity] activeEntryId is now the entry this
-            // turn is served on (group fallback inside the call above may
-            // have moved it) — record it before any event is consumed.
-            noteEffectiveEntry(activeEntryId)
-            // [StreamDiag] (#181) The stream object now exists. Note this is
-            // "request accepted / stream handle obtained", NOT first byte — the
-            // first actual SSE event is logged by [StreamDiag] event #1 in
-            // processStreamEvents. If a stall is logged with a DISPATCH and this
-            // line but no event #1, the connection produced no first byte; if
-            // event #1 appeared and it stalled later, the stream died mid-flight.
-            logger.info("[StreamDiag] req#\(diagReqSeq) STREAM-OPEN elapsed=\(String(format: "%.2f", Date().timeIntervalSince(iterationStreamStart)))s at=\(Self.diagTimestamp(Date()))")
-
-            // Helper: update provider & system prompt when fallback switched entries.
             // Returns true if a switch occurred.
             @discardableResult
-            func applyFallbackSwitch() async -> Bool {
+            func applyFallbackSwitch() async throws -> Bool {
                 noteEffectiveEntry(activeEntryId)
                 guard activeEntryId != prevEntryId, let newEntryId = activeEntryId,
                       let newEntry = ProviderConfigStore.shared.entry(for: newEntryId) else {
@@ -1370,6 +1305,7 @@ extension AIChatViewModel {
                 }
                 logger.info("🔀AGENT_LOOP provider updated after fallback: \(prevEntryId ?? "nil") → \(newEntryId)")
                 provider = await makeAgentProvider(for: newEntry)
+                try requireRecoveryOwner(episode)
                 // [T-provider-live-check] The limits follow the member now in
                 // use. This stayed on the model the run started with, which
                 // may since have been removed with its provider.
@@ -1408,50 +1344,13 @@ extension AIChatViewModel {
                     }
                 }
                 userSystemPrompt += memoryStatusFragment
-                fallbackTrigger += 1
-                if !fallbackReasons.isEmpty {
-                    // Resync the assistant message index by its stable id before
-                    // mutating `messages`. applyFallbackSwitch performs several
-                    // awaits above (makeAgentProvider, fragment loads), during
-                    // which a concurrent path (user delete, reloadMessagesFromDB,
-                    // compactBefore, session switch) may have shrunk the array —
-                    // the captured `msgIdx` then points past the end and the raw
-                    // `messages[msgIdx]` subscript traps with "Index out of range"
-                    // (crash on AsyncRenderer-adjacent path, AIChatViewModel.swift
-                    // 2855). Every other messages[msgIdx] write in this loop already
-                    // resyncs-or-guards; this site was the lone unguarded one
-                    // (T-ios-fallback-switch-msgidx-oob). If the message is gone,
-                    // skip the notice — it's a non-critical UI hint.
-                    if let resynced = messages.firstIndex(where: { $0.id == runMsgId }) {
-                        msgIdx = resynced
-                        let trailLines = fallbackReasons.map { "⚠️ \($0.model) (\($0.instance)): \($0.reason)" }
-                        let instanceLabel = ProviderConfigStore.shared.instance(for: newEntry.providerInstanceId)?.label ?? newEntry.model.provider
-                        let noticeText = trailLines.joined(separator: "\n") + "\n" + AppLocalized("Switched to \(newEntry.model.displayName) (\(instanceLabel))")
-                        let infoBlock = AssistantBlock(kind: .info, content: noticeText)
-                        messages[msgIdx].blocks.insert(infoBlock, at: 0)
-                        // [T-retry-log-sheet] The switch already has an open
-                        // stream on the new model, so it is a success; earlier
-                        // pending rows settle when that reply completes.
-                        if let first = fallbackReasons.first {
-                            RetryLogStore.shared.record(RetryLogEvent(
-                                kind: .modelSwitch,
-                                reason: fallbackReasons.map(\.reason).joined(separator: "; "),
-                                model: "\(first.model) (\(first.instance))",
-                                switchedTo: "\(newEntry.model.displayName) (\(instanceLabel))",
-                                outcome: .succeeded
-                            ), key: retryLogKey)
-                        }
-                        fallbackReasons.removeAll()
-                    } else {
-                        logger.error("🔀AGENT_LOOP applyFallbackSwitch: assistant message id=\(runMsgId) no longer in messages (count=\(self.messages.count)) — skipping fallback notice")
-                        fallbackReasons.removeAll()
-                    }
+                try requireRecoveryOwner(episode)
+                if let first = fallbackReasons.last {
+                    RetryLogStore.shared.record(RetryLogEvent(kind: .modelSwitch, reason: first.reason,
+                        model: "\(first.model) (\(first.instance))", switchedTo: newEntry.model.displayName), key: retryLogKey)
                 }
                 return true
             }
-
-            await applyFallbackSwitch()
-            scrollToBottomSignal.send()
 
             // Helper: check if a StreamResult is empty (no content produced).
             // Catches both the nil-stopReason path (Anthropic SSE error inside
@@ -1503,314 +1402,184 @@ extension AIChatViewModel {
                     && r.stopReason != .refusal
             }
 
-            // Process SSE stream events on a background thread to keep
-            // CFNetwork HTTP/2 HPACK decoding off the main RunLoop.
-            // If a retryable error (transient 5xx / network) occurs mid-stream,
-            // retry the entire request via streamWithAutoRetry before giving up.
-            // If auto-retry is also exhausted, re-enter streamWithGroupFallback
-            // to try the next model in the group.
+            // Only the model transaction is retryable. A preset, tool dispatch,
+            // history commit and compaction are NEVER enclosed by this loop.
+            try requireRecoveryOwner(episode)
+            var state = ChatModelRequestCache()
+            let preset = takePresetToolStream(tools: tools)
             let streamResult: StreamResult
-            do {
-                let result = try await processStreamWithRateLimitRetry(
-                    stream: stream, msgIdx: msgIdx, provider: provider,
-                    messages: contextHistory, systemPrompt: userSystemPrompt, tools: toolsForExecutionMode(tools),
-                    maxTokens: dynamicMaxTokens(provider: provider, model: activeModel, lastContextTokens: dispatchInputTokens),
-                    chatMessage: messages.first(where: { $0.id == runMsgId }),
-                    entryId: activeEntryId, state: rateLimitState
-                )
-                // Detect empty responses — the stream completed without producing any
-                // content blocks or a stop reason.  This happens when the Anthropic API
-                // returns an SSE `event: error` (e.g. overloaded_error) inside an HTTP 200
-                // response: the SDK silently terminates the stream instead of throwing.
-                // Treat as a transient error so it enters the auto-retry path below.
-                if isEmptyResponse(result) {
-                    // [T-ios-empty-after-toolresult-reminder] Special case: the
-                    // server returned nothing right after we handed it a tool
-                    // result. The model owes a follow-up (next tool call or a
-                    // final answer) but stalled — from the user's side the chat
-                    // "stops" with no explanation. Inject a one-shot
-                    // <system-reminder> into the last tool result and retry a
-                    // SINGLE round. The per-run flag ensures this fires at most
-                    // once, so it can never loop; if the reminder round is also
-                    // empty we report an error (below) instead of a silent stall.
-                    //
-                    // [T-ios-callback-tail-empty-turn] The same "the model owes
-                    // us a reply" situation arises with a second tail shape the
-                    // tool-result predicate never matched: a bare
-                    // `<agent_callback kind="finished">` user message, which
-                    // `AgentJobRegistry.runThen` auto-delivers with no
-                    // instruction after it. GPT-5.6 Terra over Codex OAuth
-                    // answers that with one round of empty reasoning and a stop
-                    // ~70% of the time, and Retry re-sends the identical
-                    // history, so it usually stalls again. Both shapes now earn
-                    // the one-shot reminder, each with its own wording.
-                    let tailIsToolResult = lastEffectiveMessageIsToolResult()
-                    let tailIsBareCallback = !tailIsToolResult && lastEffectiveMessageIsBareAgentCallback()
-                    guard !didInjectEmptyToolReminderThisRun, tailIsToolResult || tailIsBareCallback else {
-                        logger.error("🔁STREAM empty response (no content, no stop reason) — treating as transient error")
-                        throw LLMError.transientError(message: "Server returned an empty response (overloaded or upstream error)")
-                    }
-                    didInjectEmptyToolReminderThisRun = true
-                    RetryLogStore.shared.record(RetryLogEvent(
-                        kind: .emptyResponse,
-                        reason: AppLocalized("Empty response"),
-                        model: retryLogModelLabel(entryId: activeEntryId)
-                    ), key: retryLogKey)
-                    logger.error("🔁STREAM empty after \(tailIsToolResult ? "tool result" : "agent callback") — injecting <system-reminder> and retrying one round")
-                    // [T-msgidx-oob] Re-resync before subscripting: the stream
-                    // we just consumed is a suspension point, so `messages` may
-                    // have been mutated meanwhile (iCloud inbound rebuild,
-                    // compaction sweep, user delete) and `msgIdx` gone stale.
-                    // Reproduced deterministically on device (mock provider
-                    // stalls, chat.debugRemoveMessages drops a row, provider
-                    // then returns empty): this exact subscript trapped, and the
-                    // reminder request below was never sent — matching the
-                    // field crash 1.11(15) .ips 2026-08-15 14:02, symbolicated
-                    // to this line. Same guard shape as the fallback paths below.
-                    if msgIdx < 0 || msgIdx >= messages.count || messages[msgIdx].id != runMsgId {
-                        guard let resynced = messages.firstIndex(where: { $0.id == runMsgId }) else {
-                            logger.error("🔁STREAM empty-reminder: assistant message id=\(runMsgId) vanished (count=\(messages.count)) — aborting round")
-                            throw LLMError.transientError(message: "Server returned an empty response (overloaded or upstream error)")
-                        }
-                        logger.warning("🔁STREAM empty-reminder: msgIdx resynced → \(resynced) (count=\(messages.count))")
-                        msgIdx = resynced
-                    }
-                    let reminderHistory = applyRequestImageBudget(tailIsToolResult ? historyWithEmptyToolResultReminder() : historyWithEmptyCallbackReminder())
-                    let reminderStream: AsyncThrowingStream<AgentStreamEvent, Error>
-                    if providerProblem(forEntryId: activeEntryId) != nil {
-                        // [T-provider-live-check] The provider went away since
-                        // the request above: the reminder goes through the
-                        // group path, which moves to the next member (or fails
-                        // with the reason).
-                        reminderStream = try await streamWithGroupFallback(
-                            provider: provider,
-                            messages: reminderHistory,
-                            baseSystemPrompt: baseSystemPrompt,
-                            systemPrompt: userSystemPrompt,
-                            tools: toolsForExecutionMode(tools),
-                            model: activeModel,
-                            lastContextTokens: dispatchInputTokens,
-                            chatMessage: messages[msgIdx],
-                            activeGroupId: &activeGroupId,
-                            activeEntryId: &activeEntryId,
-                            rateLimitState: rateLimitState
-                        )
-                        await applyFallbackSwitch()
+            var notice: String?
+            var replaceTail = false
+            requestLoop: while true {
+                guard let live = messages.firstIndex(where: { $0.id == runMsgId }) else { throw CancellationError() }
+                msgIdx = live
+                let row = messages[live]
+                try requireRecoveryOwner(episode, row: row)
+                var opened = false
+                do {
+                    let stream: AsyncThrowingStream<AgentStreamEvent, Error>
+                    if let preset {
+                        stream = preset
                     } else {
-                        reminderStream = try await streamWithAutoRetry(
-                            provider: provider,
-                            messages: reminderHistory,
-                            systemPrompt: userSystemPrompt,
-                            tools: toolsForExecutionMode(tools),
-                            maxTokens: dynamicMaxTokens(provider: provider, model: activeModel, lastContextTokens: dispatchInputTokens),
-                            chatMessage: messages[msgIdx],
-                            entryId: activeEntryId,
-                            rateLimitState: rateLimitState
-                        )
+                        stream = try await openChatAttempt(provider: provider, entryID: activeEntryId,
+                            history: contextHistory, prompt: userSystemPrompt, tools: tools, model: activeModel,
+                            input: dispatchInputTokens, row: row, episode: episode, state: state)
+                        if !queuedCallbackReminderIds.isEmpty {
+                            markQueuedCallbacksReminded(queuedCallbackReminderIds)
+                            queuedCallbackReminderIds.removeAll()
+                        }
                     }
-                    let reminderResult = try await processStreamWithRateLimitRetry(
-                        stream: reminderStream, msgIdx: msgIdx, provider: provider,
-                        messages: reminderHistory, systemPrompt: userSystemPrompt, tools: toolsForExecutionMode(tools),
-                        maxTokens: dynamicMaxTokens(provider: provider, model: activeModel, lastContextTokens: dispatchInputTokens),
-                        chatMessage: messages.first(where: { $0.id == runMsgId }),
-                        entryId: activeEntryId, state: rateLimitState
-                    )
-                    if isEmptyResponse(reminderResult) {
-                        // Still empty after the nudge — a genuine failure, not a
-                        // transient blip. Surface it clearly instead of silently
-                        // looping so the user knows why the chat stopped.
-                        logger.error("🔁STREAM still empty after <system-reminder> retry — reporting error")
-                        throw LLMError.providerError(message: "The model returned no response after a tool result, even after a reminder. It may be overloaded — please retry or switch models.")
+                    opened = true
+                    try requireRecoveryOwner(episode, row: row)
+                    if let notice, row.error == notice { row.error = nil }
+                    noteEffectiveEntry(activeEntryId)
+                    guard let index = messages.firstIndex(where: { $0.id == runMsgId }) else { throw CancellationError() }
+                    msgIdx = index
+                    let result = try await processStreamEvents(stream: stream, msgIdx: msgIdx, provider: provider,
+                        replacingTailOf: replaceTail ? runMsgId : nil)
+                    try requireRecoveryOwner(episode, row: row)
+                    guard let finalIndex = messages.firstIndex(where: { $0.id == runMsgId }) else { throw CancellationError() }
+                    msgIdx = finalIndex
+                    guard result.stopReason != nil, !result.isStreamInterrupted else {
+                        throw ChatConnectionLost(message: "响应流未返回结束标记，连接已中断。")
                     }
-                    // Recovered — proceed with the reminder round's content.
-                    streamResult = reminderResult
-                } else {
+                    if result.stopReason == .refusal {
+                        episode.stopped = true
+                        if !result.toolEntries.isEmpty { throw LLMError.providerError(message: "content_filter · 模型拒绝执行") }
+                    }
+                    if isEmptyResponse(result) {
+                        let tailIsToolResult = lastEffectiveMessageIsToolResult()
+                        let tailIsBareCallback = !tailIsToolResult && lastEffectiveMessageIsBareAgentCallback()
+                        if preset == nil, !pendingModelSwitch, !didInjectEmptyToolReminderThisRun, tailIsToolResult || tailIsBareCallback {
+                            didInjectEmptyToolReminderThisRun = true
+                            RetryLogStore.shared.record(RetryLogEvent(kind: .emptyResponse,
+                                reason: AppLocalized("Empty response"), model: retryLogModelLabel(entryId: activeEntryId)), key: retryLogKey)
+                            discardFailedRequestTail(row)
+                            contextHistory = applyRequestImageBudget(tailIsToolResult ? historyWithEmptyToolResultReminder() : historyWithEmptyCallbackReminder())
+                            state = ChatModelRequestCache()
+                            episode.checkingReplay = true
+                            continue requestLoop
+                        }
+                        throw LLMError.transientError(message: "Server returned an empty response")
+                    }
+                    // Do not replay a completed call id, even if a re-opened
+                    // stream echoes it with a different Responses item suffix.
+                    if !result.toolEntries.isEmpty {
+                        var prior = episode.completedTools
+                        for message in agentHistory where episode.checkingReplay {
+                            for part in message.parts {
+                                if case .toolResult(let id, _, _, _, _, _, _, _, _) = part { prior.insert(Self.pairingKey(id)) }
+                            }
+                        }
+                        for tool in result.toolEntries where !prior.insert(Self.pairingKey(tool.id)).inserted {
+                            episode.stopped = true
+                            throw LLMError.providerError(message: "恢复响应含已处理的工具调用，已阻止重复执行。")
+                        }
+                    }
+                    if result.stopReason != .maxTokens, result.stopReason != .refusal,
+                       !result.assistantText.isEmpty || !result.toolEntries.isEmpty {
+                        episode.succeeded()
+                        SessionAttentionCenter.shared.resolve(sessionID: sessionId, kind: "paused")
+                    }
                     streamResult = result
-                }
-            } catch let streamError as LLMError where streamError.isRetryable || streamError.isFallbackable || streamError.isRateLimitForChatRetry {
-                try Task.checkCancellation()
-                if automaticRecoveryActive { throw streamError }
-                // [T-fallback-midstream-fallbackable] `isRetryable` and
-                // `isFallbackable` are DISJOINT sets (see LLMError's two
-                // switches): retryable = networkError/transientError,
-                // fallbackable = providerError/rateLimited/invalidAPIKey.
-                // Matching only the first meant a 400/429/401 raised AFTER the
-                // stream opened matched no catch at all and propagated straight
-                // out of the loop — the group never got a chance to fall back,
-                // even though the same error before the stream opened does fall
-                // back immediately. The inner catch below already uses this
-                // wider condition; this aligns the outer one with it.
-                logger.error("🔁STREAM mid-stream error (retryable=\(streamError.isRetryable) fallbackable=\(streamError.isFallbackable)): \(streamError.localizedDescription)")
-                // Resync msgIdx by stable id before touching messages — the
-                // array may have been shrunk by a concurrent path (user
-                // delete, reloadMessagesFromDB, compactBefore) during the
-                // failed stream. If the assistant message is gone, bail.
-                if let resynced = messages.firstIndex(where: { $0.id == runMsgId }) {
-                    msgIdx = resynced
-                } else {
-                    logger.error("🔁STREAM mid-stream catch: assistant message id=\(runMsgId) no longer in messages (count=\(messages.count)) — aborting retry")
-                    throw streamError
-                }
-                // Clear text blocks AND incomplete tool blocks from the interrupted stream
-                // before retrying. Tool blocks stuck in .streaming or .running would otherwise
-                // remain orphaned in the UI forever (never transition to a terminal state).
-                //
-                // [T-ios-stream-retry-text-disappear] ONLY clear the UNCOMMITTED tail
-                // (blocks at index >= committedBlockCount). Earlier rounds of this same
-                // resumed loop already committed+persisted their text/tool blocks to the
-                // DB (committedBlockCount marks that boundary). The old unbounded
-                // `removeAll { kind == .text }` wiped those committed text blocks from the
-                // UI too, so a mid-stream retry made all prior post-tool text vanish on
-                // screen even though it was still in the DB (reappearing only on reload).
-                // Mirror resume()/Stop's `removeSubrange(committedBlockCount...)` boundary.
-                await MainActor.run {
-                    guard msgIdx < messages.count else { return }
-                    let discarded = Self.clearUncommittedStreamTail(messages[msgIdx], committedBlockCount: committedBlockCount)
-                    self.chatRunMetrics.forgetDiscardedTools(discarded)
-                    messages[msgIdx].streamInterruptCount += 1
-                    // [T-retry-log-sheet] Waiting on the model again: bring the
-                    // typing row (and the retry marker in it) back, as Rerun does.
-                    messages[msgIdx].isAwaitingModelResponse = true
-                }
-                RetryLogStore.shared.record(RetryLogEvent(
-                    kind: .streamInterrupted,
-                    reason: Self.retryLogReason(streamError),
-                    model: retryLogModelLabel(entryId: activeEntryId)
-                ), key: retryLogKey)
-                // Throttling has already used the shared budget in the stream
-                // consumer. Apply the existing group strategy to the final error.
-                let midStreamFbStrategy = activeGroupId
-                    .flatMap { ProviderConfigStore.shared.group(for: $0) }?.fallbackStrategy ?? .limited
-                // [T-fallback-midstream-fallbackable] A fallbackable error takes
-                // the same direct-fallback path regardless of strategy, exactly
-                // as it does before the stream opens. 400/401 keep the existing
-                // immediate routing behavior. Explicit 429 / rate_limit_exceeded
-                // only escape the consumer after the shared retry budget ends.
-                // Explicit throttling reaches here only AFTER the shared 5 x 5s budget.
-                if midStreamFbStrategy == .always || streamError.isFallbackable || streamError.isRateLimitForChatRetry {
-                    logger.error("🔀STREAM \(midStreamFbStrategy == .always ? "always-strategy" : "fallbackable error"), skipping autoRetry — direct group fallback: \(streamError.localizedDescription)")
-                    if let eid = activeEntryId, let entry = ProviderConfigStore.shared.entry(for: eid) {
-                        let inst = ProviderConfigStore.shared.instance(for: entry.providerInstanceId)?.label ?? entry.model.provider
-                        fallbackReasons.append((model: entry.model.displayName, instance: inst, reason: streamError.fallbackReason))
+                    break requestLoop
+                } catch {
+                    try requireRecoveryOwner(episode, row: row)
+                    let failure = ChatFailure.classify(error)
+                    if failure == .cancelled { throw CancellationError() }
+                    if let notice, row.error == notice { row.error = nil }
+                    guard preset == nil, !episode.stopped else { episode.stopped = true; throw error }
+                    if Self.isProviderHundredTurnLimit(error) { throw error }
+                    let overflow = failure == .context || ((failure == .unknown || failure == .parameter) &&
+                        ContextSizeMeter.isContextOverflow(error.localizedDescription))
+                    if failure == .refusal || (failure == .parameter && !overflow) {
+                        episode.stopped = true
+                        throw error
                     }
-                    // Re-resync after the await above — another task may have
-                    // mutated `messages` during the MainActor.run suspension.
-                    guard let resynced = messages.firstIndex(where: { $0.id == runMsgId }) else {
-                        logger.error("🔀STREAM always-strategy: assistant message id=\(runMsgId) vanished post-await (count=\(messages.count)) — aborting fallback")
-                        throw streamError
+                    if opened {
+                        // Keep partial text visible on Stop/exhaustion and until the replacement emits content.
+                        replaceTail = true
+                        row.streamInterruptCount += 1
                     }
-                    msgIdx = resynced
-                    streamResult = try await streamWithGroupFallbackUntilContent(
-                        provider: provider,
-                        messages: applyRequestImageBudget(effectiveAgentHistory()),
-                        baseSystemPrompt: baseSystemPrompt,
-                        systemPrompt: userSystemPrompt,
-                        tools: toolsForExecutionMode(tools),
-                        model: activeModel,
-                        lastContextTokens: dispatchInputTokens,
-                        chatMessage: messages[msgIdx],
-                        msgIdx: msgIdx,
-                        activeGroupId: &activeGroupId,
-                        activeEntryId: &activeEntryId,
-                        rateLimitState: rateLimitState
-                    )
-                    await applyFallbackSwitch()
-                } else {
-                    // Re-resync after the MainActor.run above before the next
-                    // messages[msgIdx] read in the retry call.
-                    guard let resynced = messages.firstIndex(where: { $0.id == runMsgId }) else {
-                        logger.error("🔁STREAM autoRetry path: assistant message id=\(runMsgId) vanished post-await (count=\(messages.count)) — aborting retry")
-                        throw streamError
+                    row.isAwaitingModelResponse = true
+                    episode.checkingReplay = true
+                    if overflow, !episode.compacted, !pendingModelSwitch { throw error }
+                    if !pendingModelSwitch, failure == .payload, !episode.shrunk {
+                        episode.shrunk = true
+                        if let smaller = Self.budgetedRequestImages(contextHistory, sessionId: sessionId,
+                            maxBytes: 2 * 1024 * 1024), smaller.plan.elidedBytes > 0 {
+                            notice = "请求体过大，正在缩减图片后继续"
+                            row.error = notice
+                            contextHistory = smaller.messages
+                            state = ChatModelRequestCache()
+                            continue requestLoop
+                        }
                     }
-                    msgIdx = resynced
-                    do {
-                        let retryHistory = applyRequestImageBudget(effectiveAgentHistory())
-                        let retryStream = try await streamWithAutoRetry(
-                            provider: provider,
-                            messages: retryHistory,
-                            systemPrompt: userSystemPrompt,
-                            tools: toolsForExecutionMode(tools),
-                            maxTokens: dynamicMaxTokens(provider: provider, model: activeModel, lastContextTokens: dispatchInputTokens),
-                            chatMessage: messages[msgIdx],
-                            entryId: activeEntryId,
-                            rateLimitState: rateLimitState
-                        )
-                        let retryResult = try await processStreamWithRateLimitRetry(
-                            stream: retryStream, msgIdx: msgIdx, provider: provider,
-                            messages: retryHistory, systemPrompt: userSystemPrompt, tools: toolsForExecutionMode(tools),
-                            maxTokens: dynamicMaxTokens(provider: provider, model: activeModel, lastContextTokens: dispatchInputTokens),
-                            chatMessage: messages.first(where: { $0.id == runMsgId }),
-                            entryId: activeEntryId, state: rateLimitState
-                        )
-                        // If the retried stream is also empty, the provider is persistently
-                        // failing (e.g. Anthropic overloaded).  Trigger group fallback.
-                        if isEmptyResponse(retryResult) {
-                            logger.error("🔁STREAM autoRetry also returned empty — triggering group fallback")
-                            throw LLMError.providerError(message: "Server is overloaded")
-                        }
-                        streamResult = retryResult
-                    } catch let retryError as LLMError where retryError.isFallbackable || retryError.isRetryable || retryError.isRateLimitForChatRetry {
-                        try Task.checkCancellation()
-                        // Auto-retry exhausted or still empty — attempt group fallback.
-                        logger.error("🔀STREAM retries exhausted, attempting group fallback: \(retryError.localizedDescription)")
-                        if let eid = activeEntryId, let entry = ProviderConfigStore.shared.entry(for: eid) {
-                            let inst = ProviderConfigStore.shared.instance(for: entry.providerInstanceId)?.label ?? entry.model.provider
-                            fallbackReasons.append((model: entry.model.displayName, instance: inst, reason: retryError.fallbackReason))
-                        }
-                        // Resync before mutating — same rationale as outer catch.
-                        if let resynced = messages.firstIndex(where: { $0.id == runMsgId }) {
-                            msgIdx = resynced
-                        } else {
-                            logger.error("🔀STREAM retry-exhausted catch: assistant message id=\(runMsgId) gone (count=\(messages.count)) — aborting fallback")
-                            throw retryError
-                        }
-                        await MainActor.run {
-                            guard msgIdx < messages.count else { return }
-                            // [T-ios-stream-retry-text-disappear] Same committed-tail
-                            // guard as the outer catch — preserve persisted prior-round
-                            // blocks, clear only the failed in-flight tail.
-                            let discarded = Self.clearUncommittedStreamTail(messages[msgIdx], committedBlockCount: committedBlockCount)
-                            self.chatRunMetrics.forgetDiscardedTools(discarded)
-                            messages[msgIdx].streamInterruptCount += 1
-                            messages[msgIdx].isAwaitingModelResponse = true
-                        }
-                        RetryLogStore.shared.record(RetryLogEvent(
-                            kind: .streamInterrupted,
-                            reason: Self.retryLogReason(retryError),
-                            model: retryLogModelLabel(entryId: activeEntryId)
-                        ), key: retryLogKey)
-                        // Re-resync after MainActor.run before the messages[msgIdx]
-                        // read below — see outer catch for rationale.
-                        guard let resynced2 = messages.firstIndex(where: { $0.id == runMsgId }) else {
-                            logger.error("🔀STREAM retry-exhausted fallback: assistant message id=\(runMsgId) vanished post-await (count=\(messages.count)) — aborting")
-                            throw retryError
-                        }
-                        msgIdx = resynced2
-                        // Use streamWithGroupFallbackUntilContent to keep cycling through
-                        // group entries until one returns non-empty content.
-                        streamResult = try await streamWithGroupFallbackUntilContent(
-                            provider: provider,
-                            messages: applyRequestImageBudget(effectiveAgentHistory()),
-                            baseSystemPrompt: baseSystemPrompt,
-                            systemPrompt: userSystemPrompt,
-                            tools: toolsForExecutionMode(tools),
-                            model: activeModel,
-                            lastContextTokens: dispatchInputTokens,
-                            chatMessage: messages[msgIdx],
-                            msgIdx: msgIdx,
-                            activeGroupId: &activeGroupId,
-                            activeEntryId: &activeEntryId,
-                            rateLimitState: rateLimitState
-                        )
-                        await applyFallbackSwitch()
+                    if !pendingModelSwitch, failure == .thinking, let id = activeEntryId, let sent = state.request(for: id),
+                       sent.thinkingLevel != .off, episode.triedWithoutThinking.insert(id).inserted {
+                        notice = "模型不支持当前思考参数，正在调整后继续"
+                        row.error = notice
+                        state = ChatModelRequestCache()
+                        continue requestLoop
                     }
+                    let unavailable = providerProblem(forEntryId: activeEntryId)
+                    let switchImmediately = !episode.combination && activeGroupId.flatMap {
+                        ProviderConfigStore.shared.group(for: $0)
+                    }?.fallbackStrategy == .always
+                    if unavailable == nil, !pendingModelSwitch, failure.grace != nil,
+                       try await waitForChatRecovery(episode, cause: failure, row: row, entryId: activeEntryId, allowRetries: !switchImmediately),
+                       !pendingModelSwitch {
+                        continue requestLoop
+                    }
+                    try requireRecoveryOwner(episode, row: row)
+                    RetryLogStore.shared.resolvePending(key: retryLogKey, outcome: .failed)
+                    let reason = unavailable.map { ProviderAvailabilityRules.reason($0.problem) } ?? failure.summary
+                    let store = ProviderConfigStore.shared
+                    let label = activeEntryId.flatMap { store.entry(for: $0) }.flatMap { store.instance(for: $0.providerInstanceId)?.label }
+                    let line = (model: activeModel.displayName, instance: label ?? activeModel.provider, reason: reason)
+                    let nextID: String?
+                    if pendingModelSwitch, let userEntry = resolveCurrentEntry(), userEntry.id != activeEntryId {
+                        // Explicit selection takes priority; do not write the previous group back.
+                        nextID = userEntry.id
+                        pendingModelSwitch = false
+                        activeGroupId = nil
+                        episode.combination = isCombinationContext
+                        episode.route = ChatRecoveryRoute()
+                        episode.trail.removeAll()
+                        if let sid = sessionId, let binding = store.binding(for: sid), case .group(let id, _) = binding.primarySource {
+                            activeGroupId = id
+                        }
+                    } else if let current = activeEntryId {
+                        nextID = nextChatCandidate(episode, after: current, groupID: activeGroupId, failure: failure)
+                    } else { nextID = nil }
+                    guard let nextID, store.entry(for: nextID) != nil else {
+                        episode.stopped = true
+                        throw groupExhaustedError(fallbackTrail: episode.trail, finalError: error)
+                    }
+                    episode.trail.append(line)
+                    fallbackReasons.append(line)
+                    notice = "\(reason)，正在切换备用模型"
+                    row.error = notice
+                    prevEntryId = activeEntryId
+                    activeEntryId = nextID
+                    guard try await applyFallbackSwitch() else { throw CancellationError() }
+                    try requireRecoveryOwner(episode, row: row)
+                    state = ChatModelRequestCache()
+                    continue requestLoop
                 }
             }
+            try requireRecoveryOwner(episode)
+            if !fallbackReasons.isEmpty, streamResult.stopReason != .refusal, streamResult.stopReason != .maxTokens {
+                fallbackTrigger += 1
+            }
+            fallbackReasons.removeAll()
+            scrollToBottomSignal.send()
 
             let streamEnd = Date()
             // [T-retry-log-sheet] A reply came back: every retry still pending
             // in this run (interruption, empty-response re-ask) recovered.
-            RetryLogStore.shared.resolvePending(key: retryLogKey, outcome: .succeeded)
+            RetryLogStore.shared.resolvePending(key: retryLogKey,
+                outcome: streamResult.stopReason == .refusal || streamResult.stopReason == .maxTokens ? .failed : .succeeded)
             // [T-bridge-echo-drop] A model that saw the old assistant bridge
             // rows in history may write one itself (sid AA40533E: a 262-char
             // copy closed a 12-block reply, rendered, and was persisted as one
@@ -2376,7 +2145,7 @@ extension AIChatViewModel {
             // Before any tool can run, invalidate the prior user checkpoint.
             // Until this exact assistant + result pair reaches SQLite, a kill
             // must never cause implicit resubmission of a side effect.
-            if !Task.isCancelled {
+            if ownsRecovery(episode) {
                 LaunchResumeCoordinator.shared.checkpoint(launchRunOwner, id: deferredAssistantRaw?.id, toolBatch: true)
             }
             var outcomesByIndex: [Int: ToolExecOutcome] = [:]
@@ -2414,9 +2183,11 @@ extension AIChatViewModel {
                         }
                         logger.info("[BatchOrder] \(tu.name) [\(idx)] waited \(String(format: "%.2f", Date().timeIntervalSince(waitStart)))s for writer(s) \(earlierWriters) in the same batch")
                     }
+                    guard ownsRecovery(episode) else { group.cancelAll(); break }
+                    let dispatchIndex = msgIdx
                     logger.info("[ToolLifecycle] DISPATCHED toolId=\(tu.id.prefix(20)) tool=\(tu.name) sid=\(self.sessionId?.prefix(8) ?? "nil") appState=\(UIApplication.shared.applicationState == .active ? "fg" : "bg") suspended=\(self.streamingUIUpdatesSuspended) isProcessing=\(self.isProcessing)")
-                    group.addTask { [weak self] in
-                        guard let self else {
+                    let scheduled = group.addTaskUnlessCancelled { [weak self] in
+                        guard let self, await self.ownsRecovery(episode) else {
                             // Self torn down mid-batch: synthesize a cancelled outcome
                             let cancelMsg = "<system-reminder>The session was torn down before this tool could execute.</system-reminder>"
                             return (idx, ToolExecOutcome(
@@ -2426,10 +2197,11 @@ extension AIChatViewModel {
                             ))
                         }
                         let outcome = await self.executeSingleToolUse(
-                            tu: tu, msgIdx: msgIdx, tools: toolsSnapshot, batchBudget: imageBudgetActor
+                            tu: tu, msgIdx: dispatchIndex, tools: toolsSnapshot, batchBudget: imageBudgetActor
                         )
                         return (idx, outcome)
                     }
+                    guard scheduled else { group.cancelAll(); break }
                     added += 1
                 }
                 // Drain the remainder.
@@ -2443,7 +2215,12 @@ extension AIChatViewModel {
             // tool_result blocks pair correctly with the assistant
             // message's tool_use blocks for the next API call.
             for idx in 0..<toolEntries.count {
-                guard let outcome = outcomesByIndex[idx] else { continue }
+                guard let outcome = outcomesByIndex[idx] else {
+                    let tu = toolEntries[idx]
+                    cancelledDuringToolExecution = true
+                    toolResultParts.append(.toolResult(id: tu.id, name: tu.name, content: "调用已取消，未派发。", isError: true))
+                    continue
+                }
                 toolResultParts.append(outcome.resultPart)
                 if let se = outcome.snapshotEntry {
                     pendingSnapshots[outcome.toolId] = se
@@ -2472,6 +2249,11 @@ extension AIChatViewModel {
             logger.info("Appending tool result message with \(toolResultParts.count) part(s) to agentHistory (now \(self.agentHistory.count + 1) messages)")
             let toolResultAgentIdx = agentHistory.count
             agentHistory.append(toolResultMessage)
+            for part in toolResultParts {
+                if case .toolResult(let id, _, _, _, _, _, _, _, _) = part {
+                    episode.completedTools.insert(Self.pairingKey(id))
+                }
+            }
 
             // Collect terminal tool statuses from the assistant blocks so persistence can
             // distinguish failed vs cancelled (both have success == false).

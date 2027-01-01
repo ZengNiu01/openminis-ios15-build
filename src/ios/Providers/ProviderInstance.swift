@@ -306,20 +306,40 @@ struct ProviderInstance: Identifiable, Codable, Hashable {
     /// The uncached credential probe. Kept separate so the cache wraps it and
     /// tests / diagnostics can force a fresh read.
     func computeHasAnyCredential() -> Bool {
+        probeChatAvailability(scope: nil)
+    }
+
+    /// Only populated when an auth/quota failure requires comparing candidates.
+    /// Opaque, process-local identifiers; never persisted or sent to a provider.
+    struct ChatScope {
+        var credential: Int?
+        var account: Int?
+    }
+
+    func chatScope() -> ChatScope {
+        var result = ChatScope()
+        _ = probeChatAvailability { result = $0 }
+        return result
+    }
+
+    private func probeChatAvailability(scope: ((ChatScope) -> Void)?) -> Bool {
         // [T-empty-key-compat-endpoints] Third-party compatible endpoint in
         // API-key mode: configured-by-definition, no Keychain probe needed
         // (also the cheapest possible path — zero XPC round-trips).
-        if allowsEmptyAPIKey { return true }
+        if allowsEmptyAPIKey && scope == nil { return true }
         // API-key path is identical across providers — query first.
-        if ProviderKeychainHelper.loadAPIKey(instanceId: id, caller: "hasAnyCredential")?.isEmpty == false {
+        if let value = ProviderKeychainHelper.loadAPIKey(instanceId: id, caller: "hasAnyCredential"), !value.isEmpty {
+            scope?(ChatScope(credential: value.hashValue))
             return true
         }
         // Manual OAuth token (user-pasted, used by Anthropic/Gemini/OpenAI to
         // override the OAuth flow with a bearer string they obtained out of
         // band) — counts as credential for routing.
-        if ProviderKeychainHelper.loadOAuthString(
+        if allowsEmptyAPIKey { return true }
+        if let value = ProviderKeychainHelper.loadOAuthString(
             instanceId: id, account: "manual-oauth-token", caller: "hasAnyCredential"
-        )?.isEmpty == false {
+        ), !value.isEmpty {
+            scope?(ChatScope(credential: value.hashValue))
             return true
         }
         // [T-oauth-keep-credentials] A credential whose refresh was rejected is
@@ -338,13 +358,21 @@ struct ProviderInstance: Identifiable, Codable, Hashable {
                 instanceId: id, as: GeminiTokenStorage.self, caller: "hasAnyCredential"
             ) != nil
         case .openAI, .openAIResponses:
-            return ProviderKeychainHelper.loadOAuthToken(
+            guard let identity = ProviderKeychainHelper.loadOAuthToken(
                 instanceId: id, as: CodexTokenStorage.self, caller: "hasAnyCredential"
-            ) != nil
+            ) else { return false }
+            if let account = identity.accountId, !account.isEmpty {
+                scope?(ChatScope(account: account.hashValue))
+            }
+            return true
         case .xAI:
-            return ProviderKeychainHelper.loadOAuthToken(
+            guard let identity = ProviderKeychainHelper.loadOAuthToken(
                 instanceId: id, as: XAITokenStorage.self, caller: "hasAnyCredential"
-            ) != nil
+            ) else { return false }
+            if let account = identity.accountId, !account.isEmpty {
+                scope?(ChatScope(account: account.hashValue))
+            }
+            return true
         case .kimiCode:
             return ProviderKeychainHelper.loadOAuthToken(
                 instanceId: id, as: KimiTokenStorage.self, caller: "hasAnyCredential"

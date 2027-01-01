@@ -12,9 +12,9 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 120
     env:
-      CLOUD_BOOTSTRAP: roothide
+      CLOUD_BOOTSTRAP: both
       CLOUD_MINIMUM_IOS: "15.0"
-      CLOUD_PACKAGE_VERSION: "1.15.102"
+      CLOUD_PACKAGE_VERSION: "1.15.103"
       MINIS_ENGINE_CACHE: cloud-output/engine-cache
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
@@ -189,23 +189,43 @@ jobs:
           CI_NATIVE_KEY: ${{ steps.inputs.outputs.native }}
         run: bash scripts/cloud-build.sh
 
-      - name: Verify single roothide DEB
+      - name: Verify roothide and rootless DEBs
         run: |
           set -euo pipefail
           cd cloud-output/packages
-          set -- ./*.deb
-          test "$#" -eq 1 && test -s "$1" || exit 1
-          test "$(dpkg-deb -f "$1" Version)" = "$CLOUD_PACKAGE_VERSION"
-          test "$(dpkg-deb -f "$1" Architecture)" = iphoneos-arm64e
-          test "$(dpkg-deb -f "$1" Package)" = com.zengniu.minis.app
-          dpkg-deb --fsys-tarfile "$1" | tar -tf - > "$RUNNER_TEMP/roothide-files"
-          python3 - "$RUNNER_TEMP/roothide-files" <<'PY'
+          shasum -a 256 -c SHA256SUMS
+          python3 - <<'PY'
           from pathlib import Path
-          import sys
-          names = {n.removeprefix('./') for n in Path(sys.argv[1]).read_text().splitlines()}
-          assert 'Applications/ZengniuMinis.app/Info.plist' in names
-          assert any(n.startswith('Library/LaunchDaemons/') and n.endswith('.plist') for n in names)
-          assert all(not n.startswith(('var/jb/', '/')) and '..' not in n.split('/') for n in names)
+          import hashlib, json, os, subprocess, tarfile
+          report = json.loads(Path('cloud-package-report.json').read_text())
+          layouts = {'roothide': ('iphoneos-arm64e', ''), 'rootless': ('iphoneos-arm64', 'var/jb/')}
+          parts = {part['bootstrap']: part for part in report['packages']}
+          assert report['bootstrap'] == 'both' and len(report['packages']) == 2 and parts.keys() == layouts.keys()
+          assert parts['rootless']['inputSHA256'] == parts['roothide']['inputSHA256']
+          assert len(list(Path('.').glob('*.deb'))) == 2
+          app_id, version = 'com.zengniu.minis.app', os.environ['CLOUD_PACKAGE_VERSION']
+          dependencies = set()
+          for kind, (arch, prefix) in layouts.items():
+              row = parts[kind]
+              deb = Path(f'{app_id}_{version}_{arch}.deb')
+              assert deb.is_file() and deb.name == row['artifact'] and row['signedEntitlementsReadBack'] and row['signedImages']
+              def field(key):
+                  return subprocess.check_output(['dpkg-deb', '-f', deb, key], text=True).strip()
+              assert (field('Package'), field('Version'), field('Architecture')) == (app_id, version, arch)
+              dependencies.add(field('Depends'))
+              with subprocess.Popen(['dpkg-deb', '--fsys-tarfile', deb], stdout=subprocess.PIPE) as proc:
+                  with tarfile.open(fileobj=proc.stdout, mode='r|') as stream:
+                      names = {m.name.removeprefix('./') for m in stream if not m.isdir()}
+                  proc.stdout.read()
+                  assert proc.wait() == 0
+              assert all(not n.startswith('/') and '..' not in n.split('/') and n.startswith('var/jb/') == bool(prefix) for n in names)
+              assert prefix + 'Applications/ZengniuMinis.app/Info.plist' in names
+              assert any(n.startswith(prefix + 'Library/LaunchDaemons/') and n.endswith('.plist') for n in names)
+              digest = hashlib.sha256(deb.read_bytes()).hexdigest()
+              assert digest == row['sha256']
+              print(f'::notice title=Verified {kind} DEB::{digest}  {deb.name}')
+          assert len(dependencies) == 1 and '' not in dependencies
+          print('::notice title=DEB dependencies::' + dependencies.pop())
           PY
           echo "::notice title=Engine cache key hit::${{ steps.engine_cache.outputs.cache-hit || 'false' }}"
           python3 - <<'PY'
@@ -216,8 +236,6 @@ jobs:
           reused = 'Engine cache restored intact' in text or 'Reusing verified engine build' in text
           print('::notice title=Engine products::' + ('rebuilt' if rebuilt else 'reused' if reused else 'unconfirmed'))
           PY
-          shasum -a 256 -c SHA256SUMS
-          echo "::notice title=Verified DEB::$(shasum -a 256 "$1")"
 
       - name: Check app compilation cache budget
         id: budget
@@ -277,13 +295,26 @@ jobs:
                   print('::error title=Swift::' + message[:600].replace('%', '%25'))
           PY
 
-      - name: Upload artifacts
+      - name: Upload roothide DEB
+        uses: actions/upload-artifact@v4
+        with:
+          name: minis-deb-roothide
+          if-no-files-found: error
+          path: cloud-output/packages/com.zengniu.minis.app_${{ env.CLOUD_PACKAGE_VERSION }}_iphoneos-arm64e.deb
+
+      - name: Upload rootless DEB
+        uses: actions/upload-artifact@v4
+        with:
+          name: minis-deb-rootless
+          if-no-files-found: error
+          path: cloud-output/packages/com.zengniu.minis.app_${{ env.CLOUD_PACKAGE_VERSION }}_iphoneos-arm64.deb
+
+      - name: Upload build diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: minis-deb
+          name: minis-diagnostics
           path: |
-            cloud-output/packages/*.deb
             cloud-output/packages/SHA256SUMS
             cloud-output/logs/**
             cloud-output/evidence/**

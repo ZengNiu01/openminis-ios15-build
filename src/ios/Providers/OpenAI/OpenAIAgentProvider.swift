@@ -343,8 +343,14 @@ final class OpenAIAgentProvider: AgentProvider {
                         if let error = event["error"] as? [String: Any] {
                             let message = error["message"] as? String ?? "Unknown streaming error"
                             let code = error["code"] as? Int
+                            let tag = error["code"] as? String ?? error["type"] as? String ?? ""
+                            let status = code ?? Int(tag)
+                            if let status, let rejection = LLMError.chatRejection(statusCode: status, body: payload) { throw rejection }
+                            if !tag.isEmpty, status == nil {
+                                throw LLMError.providerError(message: "[\(tag)] \(message)")
+                            }
                             logger.error("SSE stream error: \(message)")
-                            throw LLMError.providerError(message: "[\(code ?? -1)] \(message)")
+                            throw LLMError.providerError(message: "[\(status ?? -1)] \(message)")
                         }
 
                         // [T-agent-model-identity] Every chunk carries the served

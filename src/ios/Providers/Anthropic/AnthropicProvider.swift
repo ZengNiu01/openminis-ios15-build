@@ -564,6 +564,7 @@ final class AnthropicProvider: LLMProvider {
 
         // Preferred path: a real status code. Classify purely from it.
         if let status = captured.statusCode {
+            if let rejection = LLMError.chatRejection(statusCode: status, body: capturedBody ?? detail()) { return rejection }
             switch status {
             case 401, 403:
                 return .invalidAPIKey(detail: detail())
@@ -575,7 +576,7 @@ final class AnthropicProvider: LLMProvider {
                 // Every other 4xx (400 included) is a request the provider
                 // rejected outright — `providerError` is `isFallbackable`, so
                 // the group advances instead of retrying a doomed request.
-                return .providerError(message: detail())
+                return .providerError(message: "[\(status)] \(detail())")
             }
         }
 
@@ -586,6 +587,7 @@ final class AnthropicProvider: LLMProvider {
         // explicit "status code: 503" phrase, never a bare digit run, so a body
         // mentioning `max_tokens: 8500` can no longer masquerade as a 5xx.
         if let status = Self.extractStatusCode(from: description) {
+            if let rejection = LLMError.chatRejection(statusCode: status, body: capturedBody ?? detail()) { return rejection }
             switch status {
             case 401, 403:
                 return .invalidAPIKey(detail: detail())
@@ -594,7 +596,7 @@ final class AnthropicProvider: LLMProvider {
             case 500, 502, 503, 504, 529:
                 return .transientError(message: detail(), statusCode: status)
             default:
-                return .providerError(message: detail())
+                return .providerError(message: "[\(status)] \(detail())")
             }
         }
 
@@ -605,6 +607,7 @@ final class AnthropicProvider: LLMProvider {
             return .invalidAPIKey(detail: detail())
         }
         if description.lowercased().contains("rate limit") {
+            if let rejection = LLMError.chatRejection(statusCode: 429, body: capturedBody ?? detail()) { return rejection }
             return .rateLimited
         }
 

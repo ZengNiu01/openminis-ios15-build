@@ -284,8 +284,10 @@ extension AIChatViewModel {
     nonisolated func processStreamEvents(
         stream: AsyncThrowingStream<AgentStreamEvent, Error>,
         msgIdx: Int,
-        provider: any AgentProvider
+        provider: any AgentProvider,
+        replacingTailOf rowID: UUID? = nil
     ) async throws -> StreamResult {
+        var pendingReplacement = rowID
         var result = StreamResult()
         let receivedStreamID = UUID()
         let receivedRunID = await MainActor.run {
@@ -417,6 +419,20 @@ extension AIChatViewModel {
             waitObservation.endWait()
             guard let event = maybeEvent else { break }
             try Task.checkCancellation()
+            if let rowID = pendingReplacement {
+                // Headers, heartbeats and usage are not replacement content.
+                switch event {
+                case .contentBlockStart, .thinkingDelta, .textDelta, .toolInputDelta, .toolCallComplete:
+                    try await MainActor.run {
+                        guard let episode = self.chatRecovery, episode.run == receivedRunID,
+                              self.ownsRecovery(episode), self.messages.indices.contains(msgIdx),
+                              self.messages[msgIdx].id == rowID else { throw CancellationError() }
+                        self.discardFailedRequestTail(self.messages[msgIdx])
+                    }
+                    pendingReplacement = nil
+                default: break
+                }
+            }
             waitObservation.noteEvent()
             if Date().timeIntervalSince(lastConnectionHealthUpdate) >= 0.5, let sid = connectionSession {
                 await SessionConnectionHealth.shared.received(sid, token: connectionProbe?.token)

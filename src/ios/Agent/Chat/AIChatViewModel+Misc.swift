@@ -59,32 +59,46 @@ extension AIChatViewModel {
     /// Keep this wait in currentTask so Stop cancels it, and never resend the
     /// already-stored user prompt or run a tool during a boot retry.
     func awaitKernelWithPauseRecovery() async throws {
-        defer { autoRetryAttempt = 0; autoRetryCountdown = 0 }
         let identity = sessionId
-        var attempt = 0
+        let run = receivedOutputRunID
+        var budget = ChatRecoveryBudget()
+        var notice = ""
+        defer {
+            if identity == sessionId, run == receivedOutputRunID {
+                autoRetryAttempt = 0
+                autoRetryCountdown = 0
+                if errorMessage == notice { errorMessage = nil }
+            }
+        }
         while true {
             try Task.checkCancellation()
-            guard sessionId == identity, !userDidCancel else { throw CancellationError() }
+            guard sessionId == identity, receivedOutputRunID == run, !userDidCancel else { throw CancellationError() }
             ensureKernelBooted()
             while kernelStatus == .booting {
                 try await Task.sleep(nanoseconds: 100_000_000)
                 try Task.checkCancellation()
             }
+            try Task.checkCancellation()
+            guard sessionId == identity, receivedOutputRunID == run, !userDidCancel else { throw CancellationError() }
             guard case .failed(let reason) = kernelStatus else { errorMessage = nil; return }
-            guard attempt < ChatPauseRecoveryPolicy.delays.count else {
+            guard let wait = budget.reserve(ChatFailure.evidence(reason), combination: isCombinationContext) else {
                 throw NSError(domain: "Minis.KernelRecovery", code: 1,
                               userInfo: [NSLocalizedDescriptionKey: reason])
             }
-            let delay = ChatPauseRecoveryPolicy.delays[attempt]
-            attempt += 1
-            autoRetryAttempt = attempt
-            for remaining in stride(from: delay, through: 1, by: -1) {
+            autoRetryAttempt = wait.attempt
+            let action = wait.attempt == 0 ? "正在自动恢复" : "自动重试（\(wait.attempt)/\(wait.limit)）"
+            for remaining in stride(from: wait.seconds, through: 1, by: -1) {
                 try Task.checkCancellation()
-                guard sessionId == identity, !userDidCancel else { throw CancellationError() }
+                guard sessionId == identity, receivedOutputRunID == run, !userDidCancel else { throw CancellationError() }
                 autoRetryCountdown = remaining
-                errorMessage = "内核启动异常，\(remaining)秒后自动重试（\(attempt)/\(ChatPauseRecoveryPolicy.delays.count)）\n" + reason
+                notice = "内核启动异常，\(action) · \(remaining) 秒\n" + reason
+                errorMessage = notice
                 try await Task.sleep(nanoseconds: 1_000_000_000)
             }
+            try Task.checkCancellation()
+            guard sessionId == identity, receivedOutputRunID == run, !userDidCancel else { throw CancellationError() }
+            autoRetryCountdown = 0
+            if errorMessage == notice { errorMessage = nil }
             if case .failed = kernelStatus { kernelStatus = .notBooted }
         }
     }

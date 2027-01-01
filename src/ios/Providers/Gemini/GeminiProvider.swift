@@ -676,6 +676,7 @@ final class GeminiProvider: LLMProvider {
         logger.error("Gemini streaming API error \(http.statusCode)")
         #endif
 
+        if let rejection = LLMError.chatRejection(statusCode: http.statusCode, body: body) { throw rejection }
         if http.statusCode == 401 || http.statusCode == 403 {
             throw LLMError.invalidAPIKey(detail: "Gemini HTTP \(http.statusCode): \(String(body.prefix(200)))")
         }
@@ -692,6 +693,10 @@ final class GeminiProvider: LLMProvider {
     private func checkHTTPResponse(_ response: URLResponse, data: Data?) throws {
         guard let http = response as? HTTPURLResponse else { return }
 
+        if (400...499).contains(http.statusCode), let data,
+           let rejection = LLMError.chatRejection(statusCode: http.statusCode, body: String(decoding: data, as: UTF8.self)) {
+            throw rejection
+        }
         if http.statusCode == 401 || http.statusCode == 403 {
             let bodyStr = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
             throw LLMError.invalidAPIKey(detail: "Gemini HTTP \(http.statusCode): \(String(bodyStr.prefix(200)))")

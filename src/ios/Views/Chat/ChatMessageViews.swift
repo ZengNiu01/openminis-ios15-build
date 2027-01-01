@@ -933,14 +933,8 @@ struct ChatMessageRow: View {
                 ChatErrorDetailsButton(error: error)
                 Spacer()
 
-                if autoRetryAttempt > 0 {
-                    Text("Retry in \(autoRetryCountdown)s (\(autoRetryAttempt)/\(AIChatViewModel.retryDelays.count))")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(Color.secondary.opacity(0.12))
-                        .clipShape(Capsule())
+                if isActiveMessage || autoRetryCountdown > 0 {
+                    ProgressView().controlSize(.small)
                 } else if let onRetry {
                     Button(action: onRetry) {
                         HStack(spacing: 4) {

@@ -876,17 +876,8 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
     var receivedOutputEstimated: Bool { outputMeter.receivedOutputEstimated }
     var taskAttentionRunID = UUID()
     var modelConnectionProbe: ModelConnectionProbe?
-    var automaticRecoveryActive = false
-    var pauseRecoveryAttempt = 0
-    var pauseRecoveryExhausted = false
-    func reservePauseRecoveryAttempt() -> Int? {
-        guard pauseRecoveryAttempt < ChatPauseRecoveryPolicy.delays.count else {
-            pauseRecoveryExhausted = true
-            return nil
-        }
-        pauseRecoveryAttempt += 1
-        return pauseRecoveryAttempt
-    }
+    /// A run-local owner; permissions/filters are never written to user configuration.
+    var chatRecovery: ChatRecoveryEpisode?
     var agentTurnLimitReached = false
     var agentContextCapacityReached = false
     var automaticCapacityCompactionFailed = false
@@ -1643,10 +1634,6 @@ final class AIChatViewModel: ObservableObject, SpeechControlling {
 
     /// Accumulates reasons for provider fallbacks within a single attempt, consumed by runAgentLoop to insert info blocks.
     var fallbackReasons: [(model: String, instance: String, reason: String)] = []
-    /// How many complete passes over the model group have failed. Each member is
-    /// tried once per round (after its own rate-limit retries), and the group gets
-    /// three rounds before the request is reported as exhausted.
-    var fallbackRound = 0
 
     /// [T-provider-live-check] Model and provider each agent provider object
     /// of this conversation was built for, by entry id. Read before every
