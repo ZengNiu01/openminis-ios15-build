@@ -81,10 +81,10 @@ final class ExtensionAndProjectTests: XCTestCase {
                 ], catalog: catalog, registry: sampleRegistry(), projectID: projectID)
                 XCTAssertEqual(created.root.lastPathComponent, name)
                 XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: store.projectsDirectory.path), [name], "staging left behind")
-                // a package manager shows the extension's own icon, from Pages
+                // All new package templates share the Minis icon.
                 XCTAssertEqual(
                     try store.locate(projectID).project.package.icon,
-                    "https://owngoal-dev.github.io/Apelin/icons/\(manifest.id).png",
+                    "https://gcore.jsdelivr.net/gh/ZengNiu01/openminis-ios15-build@318484bc6b6c22d3da28928396ceec6dc9f0c210/assets/branding/minis-cow-package-icon.png",
                     template.id,
                 )
 

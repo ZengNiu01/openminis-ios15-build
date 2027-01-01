@@ -362,7 +362,7 @@ def package(args):
             (launch_dir / (p['launchLabel'] + '.plist')).write_bytes(plistlib.dumps(launch))
             debian = root / 'DEBIAN'
             debian.mkdir()
-            (debian / 'control').write_text('Package: %s\nName: Minis-曾牛牛\nVersion: %s\nArchitecture: %s\nMaintainer: Minis cloud build\nSection: Development\nPriority: optional\nIcon: https://ys8smjzty4-dot.github.io/ZengNiupackages/depictions/com.zengniu.minis.app/icon.png\nDepends: %s\nDescription: Minis and isolated development engine\n' % (p['packageID'], args.version, flavor['architecture'], DEPENDENCIES))
+            (debian / 'control').write_text('Package: %s\nName: Minis-曾牛牛\nVersion: %s\nArchitecture: %s\nMaintainer: Minis cloud build\nSection: Development\nPriority: optional\nIcon: https://gcore.jsdelivr.net/gh/ZengNiu01/openminis-ios15-build@318484bc6b6c22d3da28928396ceec6dc9f0c210/assets/branding/minis-cow-package-icon.png\nDepends: %s\nDescription: Minis and isolated development engine\n' % (p['packageID'], args.version, flavor['architecture'], DEPENDENCIES))
             for name in ('postinst', 'prerm', 'postrm'):
                 text = (ROOT / 'Packaging/MinisDevKit' / name).read_text().replace('@PREFIX@', prefix)
                 require(re.search(r'@[A-Z_]+@', text) is None, 'Unresolved maintainer placeholder')

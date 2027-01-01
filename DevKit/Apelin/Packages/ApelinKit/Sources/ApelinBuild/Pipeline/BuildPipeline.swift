@@ -415,6 +415,9 @@ public final class BuildPipeline: @unchecked Sendable {
                     .write(to: URL(fileURLWithPath: target))
             } else {
                 try FileManager.default.copyItem(atPath: resource.path, toPath: target)
+                if product.type == .bundle {
+                    try MinisPreferenceIcons.migrateCopy(at: target, named: name)
+                }
             }
         }
         log("bundled \(product.name)\(suffix) with \(names.count - 2) resource(s)")

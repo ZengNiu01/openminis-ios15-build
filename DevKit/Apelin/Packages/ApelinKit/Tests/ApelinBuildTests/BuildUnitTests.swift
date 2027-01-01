@@ -118,7 +118,7 @@ final class PackagerControlTests: XCTestCase {
             home: home.path,
         )
         let products = try JSONDecoder().decode(BuildProducts.self, from: Data(#"{"products": [], "dsyms": [], "log": ""}"#.utf8))
-        let icon = "https://owngoal-dev.github.io/Apelin/icons/wiki.qaq.apelin.dev.tweak.png"
+        let icon = "https://gcore.jsdelivr.net/gh/ZengNiu01/openminis-ios15-build@318484bc6b6c22d3da28928396ceec6dc9f0c210/assets/branding/minis-cow-package-icon.png"
 
         let control = try Packager(inputs: inputs, products: products, shell: "/bin/sh").control()
         XCTAssertEqual(control["Icon"], icon, "the template's icon")

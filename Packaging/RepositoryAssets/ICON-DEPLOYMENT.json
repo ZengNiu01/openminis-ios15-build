@@ -1,6 +1,6 @@
 {
   "packageID": "com.zengniu.minis.app",
-  "packageIconURL": "https://ys8smjzty4-dot.github.io/ZengNiupackages/depictions/com.zengniu.minis.app/icon.png",
+  "packageIconURL": "https://gcore.jsdelivr.net/gh/ZengNiu01/openminis-ios15-build@318484bc6b6c22d3da28928396ceec6dc9f0c210/assets/branding/minis-cow-package-icon.png",
   "repositoryOverlay": "Packaging/RepositoryAssets/",
   "installedAppIcon": "src/ios/Assets.xcassets/AppIcon.appiconset",
   "alternateIcons": "src/ios/Resources/AlternateIcons",

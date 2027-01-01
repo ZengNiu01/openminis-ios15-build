@@ -169,7 +169,7 @@ def stage(args):
         launch_dir=installed/'Library/LaunchDaemons';launch_dir.mkdir(parents=True)
         (launch_dir/(profile['launchLabel']+'.plist')).write_bytes(plistlib.dumps(launch))
         debian=root/'DEBIAN';debian.mkdir()
-        control='Package: '+profile['packageID']+'\nName: Minis-曾牛牛\nVersion: '+args.version+'\nArchitecture: '+flavor['architecture']+'\nMaintainer: Minis DevKit local build\nSection: Development\nPriority: optional\nIcon: https://ys8smjzty4-dot.github.io/ZengNiupackages/depictions/com.zengniu.minis.app/icon.png\nDepends: firmware (>= '+minimum_ios+'), uikittools, launchctl, wiki.qaq.irisin (>= 4.7.3), wiki.qaq.fila, wiki.qaq.ighostvt (>= 1.6.19), com.icli.icli (>= 0.11.0)\nDescription: Minis with isolated on-device development engine\n'
+        control='Package: '+profile['packageID']+'\nName: Minis-曾牛牛\nVersion: '+args.version+'\nArchitecture: '+flavor['architecture']+'\nMaintainer: Minis DevKit local build\nSection: Development\nPriority: optional\nIcon: https://gcore.jsdelivr.net/gh/ZengNiu01/openminis-ios15-build@318484bc6b6c22d3da28928396ceec6dc9f0c210/assets/branding/minis-cow-package-icon.png\nDepends: firmware (>= '+minimum_ios+'), uikittools, launchctl, wiki.qaq.irisin (>= 4.7.3), wiki.qaq.fila, wiki.qaq.ighostvt (>= 1.6.19), com.icli.icli (>= 0.11.0)\nDescription: Minis with isolated on-device development engine\n'
         (debian/'control').write_text(control)
         for name in ('postinst','prerm','postrm'):
             template=ROOT/('Packaging/MinisDevKit/'+name)

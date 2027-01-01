@@ -149,7 +149,7 @@ public struct Packager: Sendable {
             description: description,
         )
         control["Name"] = package.name
-        control["Icon"] = package.icon
+        control["Icon"] = MinisBranding.packageIcon(package.icon)
         control["Depiction"] = package.depiction
         control["SileoDepiction"] = package.sileoDepiction
         control["Author"] = package.author

@@ -13,7 +13,7 @@ enum DistributionTemplate {
     static let workflowPath = ".github/workflows/update-repository.yml"
 
     /// The files Apelin keeps up to date and Update Repository… replaces;
-    /// every other template file is the user's once it exists.
+    /// CydiaIcon.png is refreshed only for the known stock image.
     static let maintained: Set<String> = [
         workflowPath, "scripts/update-repository.sh", "index.html", "README.md", "CydiaIcon.png",
     ]
@@ -220,6 +220,7 @@ enum DistributionTemplate {
     <!doctype html>
     <html lang="en">
     <head>
+      <link rel="icon" type="image/png" href="CydiaIcon.png">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>__REPOSITORY__</title>

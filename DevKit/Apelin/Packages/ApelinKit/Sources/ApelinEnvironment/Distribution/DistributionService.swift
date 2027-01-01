@@ -373,8 +373,14 @@ public struct DistributionService: Sendable {
                 guard metadata.st_mode & S_IFMT == S_IFREG else {
                     throw ApelinError(.conflict, "\(file.path) is not a regular file, so it was not replaced.")
                 }
-                if FileManager.default.contents(atPath: path) == file.contents {
-                    continue
+                // A refresh may upgrade the stock leaf only. Keep custom or
+                // unreadable source icons even when overwrite was requested.
+                let current = FileManager.default.contents(atPath: path)
+                if current == file.contents { continue }
+                if file.path == "CydiaIcon.png" {
+                    guard let current,
+                          MinisBranding.isLegacySourceIcon(sha256: CanonicalJSON.sha256Hex(current))
+                    else { continue }
                 }
                 let temporary = folder.appendingPathComponent(".\(parts.last ?? "file").apelin-\(UUID().uuidString)").path
                 try writeNewFile(file.contents, to: temporary, mode: mode, name: file.path)

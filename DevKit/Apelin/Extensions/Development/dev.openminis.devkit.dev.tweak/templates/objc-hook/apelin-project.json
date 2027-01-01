@@ -47,7 +47,7 @@
     "name": "{{displayName}}",
     "version": "0.0.1",
     "description": "{{summary}}",
-    "icon": "https://owngoal-dev.github.io/Apelin/icons/wiki.qaq.apelin.dev.tweak.png",
+    "icon": "https://gcore.jsdelivr.net/gh/ZengNiu01/openminis-ios15-build@318484bc6b6c22d3da28928396ceec6dc9f0c210/assets/branding/minis-cow-package-icon.png",
     "author": "{{author}}",
     "section": "Tweaks",
     "depends": ["mobilesubstrate"],

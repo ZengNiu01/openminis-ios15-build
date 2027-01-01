@@ -44,7 +44,7 @@
         { "path": "Sources/main.c", "format": "c" },
         { "path": "Packaging/Tool.entitlements", "format": "plist-xml" }
       ],
-      "digest": "sha256:ba1812f5d18b75f193dde0277db553e147c1f01e2f0e7f14fe1eb43907dc59ff"
+      "digest": "sha256:83f0777471686d7fb105be7b6314166b265a0a9f5a80250403a404ca884d5993"
     },
     {
       "id": "objc",
@@ -65,7 +65,7 @@
         { "path": "Sources/main.m", "format": "objc" },
         { "path": "Packaging/Tool.entitlements", "format": "plist-xml" }
       ],
-      "digest": "sha256:6f3ee8abb74d536f41721a33ed94fe83a973acb92a3d2b287ae203f023c20b24"
+      "digest": "sha256:a927803ab3301069b6d3cd31b95da9c4384f0426cf635bcb27fe0153e07b2b3c"
     }
   ],
   "provenance": [

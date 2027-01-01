@@ -4,7 +4,7 @@ Version: @VERSION@
 Architecture: @ARCHITECTURE@
 Description: An assembler tool for Apelin's agent, built on Keystone (GPLv2), for @FLAVOR@ jailbreaks
  An agent tool extension for Apelin. It gives the agent one tool, assemble, which turns ARM64, ARM, Thumb or x86 assembly into machine code with Keystone. Keystone is licensed under the GNU GPL version 2, so this package ships separately from Apelin. The license, and where to get the corresponding source, are installed in usr/share/minis-devkit/agent-tools/dev.openminis.devkit.agent-tools.assembler/licenses under the jailbreak root.
-Icon: https://owngoal-dev.github.io/Apelin/icons/wiki.qaq.apelin.agent-tools.assembler.png
+Icon: https://gcore.jsdelivr.net/gh/ZengNiu01/openminis-ios15-build@318484bc6b6c22d3da28928396ceec6dc9f0c210/assets/branding/minis-cow-package-icon.png
 Maintainer: OwnGoal Studio <not-gonna-reply@owngoal.dev>
 Author: OwnGoal Studio <not-gonna-reply@owngoal.dev>
 Section: Development

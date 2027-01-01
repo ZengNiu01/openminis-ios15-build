@@ -38,8 +38,8 @@ sys.path.insert(0, str(REPOSITORY / "Documents" / "Schemas" / "Tools"))
 import apelin_schema as schema  # noqa: E402
 
 PREFIX = {"rootless": "/var/jb", "roothide": ""}
-PAGES = "https://owngoal-dev.github.io/Apelin/"
-SITE = REPOSITORY / "Documents" / "Site"
+BRANDING = REPOSITORY.parents[1] / "assets" / "branding" / "minis-cow-package-icon.png"
+PACKAGE_ICON = "https://gcore.jsdelivr.net/gh/ZengNiu01/openminis-ios15-build@318484bc6b6c22d3da28928396ceec6dc9f0c210/assets/branding/minis-cow-package-icon.png"
 
 
 def extension_directories() -> list[Path]:
@@ -320,11 +320,10 @@ def main() -> int:
                 schema.instantiate(extension, manifest, template, sample_values(manifest, template), destination)
                 digests = schema.project_digests(destination)
                 project = schema.load_json(destination / "apelin-project.json")
-                # A package manager shows the extension's own icon, one Pages serves.
-                icon = f"icons/{manifest['id']}.png"
-                if project["package"].get("icon") != PAGES + icon.replace("dev.openminis.devkit", "wiki.qaq.apelin") or not (SITE / icon).is_file():
+                # Generated packages use the pinned Minis image, not the AppIcon catalog.
+                if project["package"].get("icon") != PACKAGE_ICON or not BRANDING.is_file():
                     failures += 1
-                    print(f"FAIL {manifest['id']}/{template['id']}: package.icon is not {PAGES}{icon}, a file in Documents/Site")
+                    print(f"FAIL {manifest['id']}/{template['id']}: package.icon or Minis branding asset mismatch")
                     continue
                 print(f"ok   {manifest['id']}/{template['id']}: generated project valid")
                 print(f"       build      {digests['build']['digest']}")

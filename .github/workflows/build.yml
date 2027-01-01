@@ -14,7 +14,7 @@ jobs:
     env:
       CLOUD_BOOTSTRAP: both
       CLOUD_MINIMUM_IOS: "15.0"
-      CLOUD_PACKAGE_VERSION: "1.15.103"
+      CLOUD_PACKAGE_VERSION: "1.15.104"
       MINIS_ENGINE_CACHE: cloud-output/engine-cache
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
@@ -74,6 +74,12 @@ jobs:
           PY
             exit 1
           fi
+
+      - name: Check Minis icon defaults and custom overrides
+        run: |
+          set -euo pipefail
+          cat DevKit/Apelin/Packages/ApelinKit/Sources/ApelinProject/Project/MinisBranding.swift tools/test_minis_icons.swift > "$RUNNER_TEMP/icon-test.swift"
+          xcrun swift "$RUNNER_TEMP/icon-test.swift"
 
       - name: Check Swift syntax before installing build tools
         run: |
@@ -205,6 +211,15 @@ jobs:
           assert len(list(Path('.').glob('*.deb'))) == 2
           app_id, version = 'com.zengniu.minis.app', os.environ['CLOUD_PACKAGE_VERSION']
           dependencies = set()
+          root = Path(os.environ['GITHUB_WORKSPACE'])
+          icon = json.loads((root / 'Packaging/RepositoryAssets/ICON-DEPLOYMENT.json').read_bytes())['packageIconURL']
+          development = root / 'DevKit/Apelin/Extensions/Development'
+          templates = list(development.glob('dev.*/templates/*/apelin-project.json'))
+          images = list(development.glob('dev.*.preferences/templates/*/Resources/icon*.png'))
+          manifests = list(development.glob('dev.*/manifest.json'))
+          assert (len(templates), len(images), len(manifests)) == (6, 3, 4)
+          assert all(icon in p.read_text() for p in templates)
+          expected = {p.relative_to(development).as_posix(): p.read_bytes() for p in templates + images + manifests}
           for kind, (arch, prefix) in layouts.items():
               row = parts[kind]
               deb = Path(f'{app_id}_{version}_{arch}.deb')
@@ -212,15 +227,27 @@ jobs:
               def field(key):
                   return subprocess.check_output(['dpkg-deb', '-f', deb, key], text=True).strip()
               assert (field('Package'), field('Version'), field('Architecture')) == (app_id, version, arch)
+              assert field('Icon') == icon
+              base = prefix + 'usr/share/zengniu-minis-devkit/development/'
+              pending = {base + name: data for name, data in expected.items()}
               dependencies.add(field('Depends'))
               with subprocess.Popen(['dpkg-deb', '--fsys-tarfile', deb], stdout=subprocess.PIPE) as proc:
                   with tarfile.open(fileobj=proc.stdout, mode='r|') as stream:
-                      names = {m.name.removeprefix('./') for m in stream if not m.isdir()}
+                      names = set()
+                      for member in stream:
+                          if member.isdir():
+                              continue
+                          name = member.name.removeprefix('./')
+                          names.add(name)
+                          if name in pending:
+                              assert member.isfile() and stream.extractfile(member).read() == pending.pop(name), name
+                      assert not pending, list(pending)
                   proc.stdout.read()
                   assert proc.wait() == 0
               assert all(not n.startswith('/') and '..' not in n.split('/') and n.startswith('var/jb/') == bool(prefix) for n in names)
               assert prefix + 'Applications/ZengniuMinis.app/Info.plist' in names
               assert any(n.startswith(prefix + 'Library/LaunchDaemons/') and n.endswith('.plist') for n in names)
+              print(f'::notice title=Verified {kind} icons::Icon field, 6 templates, 3 PNGs, 4 manifests')
               digest = hashlib.sha256(deb.read_bytes()).hexdigest()
               assert digest == row['sha256']
               print(f'::notice title=Verified {kind} DEB::{digest}  {deb.name}')

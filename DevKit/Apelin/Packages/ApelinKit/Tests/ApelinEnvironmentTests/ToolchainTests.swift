@@ -919,7 +919,7 @@ final class ToolchainPackagerTests: XCTestCase {
             XCTAssertEqual(control.package, "dev.openminis.devkit.toolchain." + FakeBackend.id)
             XCTAssertEqual(control.architecture, architecture)
             XCTAssertNil(control["Depends"])
-            XCTAssertEqual(control["Icon"], "https://owngoal-dev.github.io/Apelin/icons/wiki.qaq.apelin.toolchain.png")
+            XCTAssertEqual(control["Icon"], "https://gcore.jsdelivr.net/gh/ZengNiu01/openminis-ios15-build@318484bc6b6c22d3da28928396ceec6dc9f0c210/assets/branding/minis-cow-package-icon.png")
             XCTAssertEqual(control["Name"]?.hasPrefix("Command Line Tools "), true)
             XCTAssertEqual(control["Name"]?.hasSuffix(" (Apelin)"), true)
             XCTAssertEqual(Set(contents.controlFiles.keys), ["control"], "no maintainer scripts")

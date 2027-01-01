@@ -1,6 +1,7 @@
 import ApelinCore
 import ApelinDebArchive
 import ApelinDebian
+import ApelinProject
 import ApelinProtocol
 import CryptoKit
 import Foundation
@@ -121,9 +122,8 @@ public struct ToolchainPackager: Sendable {
         return "Command Line Tools \(prepared.product.version)\(swift) (Apelin)"
     }
 
-    /// Every toolchain's package manager icon: one for all of them, drawn
-    /// by Scripts/render-package-icons.py and served by the project's Pages.
-    static let icon = "https://owngoal-dev.github.io/Apelin/icons/wiki.qaq.apelin.toolchain.png"
+    /// Shared with new projects and the Minis package itself.
+    static let icon = MinisBranding.packageIconURL
 
     public func package(_ prepared: PreparedToolchain) throws -> LocalArtifact {
         let packageLayout: PackageLayout = layout.isRoothide ? .roothide : .rootless

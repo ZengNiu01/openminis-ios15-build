@@ -336,6 +336,8 @@ final class DistributionTests: XCTestCase {
         XCTAssertFalse(page.contains("Sileo"))
         XCTAssertNotEqual(try String(contentsOf: root.appendingPathComponent("README.md"), encoding: .utf8), "old readme\n")
         XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("CydiaIcon.png")), DistributionTemplate.icon)
+        XCTAssertFalse(DistributionTemplate.icon.isEmpty)
+        XCTAssertTrue(page.contains("src=\"CydiaIcon.png\""))
         XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("sileo-featured.json"), encoding: .utf8), "{\"banners\": []}\n",
                        "the user's banners stay")
         XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("debs/a_1_iphoneos-arm64.deb"), encoding: .utf8), "deb\n")

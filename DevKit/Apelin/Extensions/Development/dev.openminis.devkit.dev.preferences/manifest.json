@@ -76,7 +76,7 @@
         { "path": "Resources/icon@3x.png", "format": "copy" },
         { "path": "Packaging/entry.plist", "format": "plist-xml" }
       ],
-      "digest": "sha256:f8b6beea8b60ea5ee00155b986ac34dfde8c2ec8ff0e46f737fde1e851de4986"
+      "digest": "sha256:bb540737561f5a821ee2c00eb31c3f37ec5a7d772b309a1453e9a9c8e0a952d1"
     }
   ],
   "provenance": [

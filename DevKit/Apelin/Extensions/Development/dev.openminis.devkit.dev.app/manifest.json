@@ -51,7 +51,7 @@
         { "path": "Resources/Info.plist", "format": "plist-xml" },
         { "path": "Packaging/App.entitlements", "format": "plist-xml" }
       ],
-      "digest": "sha256:e9addbec114a1e796527c0d5734b42100a5ea286af32be617ee8da406e718c1b"
+      "digest": "sha256:72ada0d6066d29187c53393ed4ad7ebb3936cc28dba940f4cd9af87e1abc2a47"
     },
     {
       "id": "uikit-swift",
@@ -75,7 +75,7 @@
         { "path": "Resources/Info.plist", "format": "plist-xml" },
         { "path": "Packaging/App.entitlements", "format": "plist-xml" }
       ],
-      "digest": "sha256:4a6ab18a6b50d9454b760db8fd82631b11b6eef2761b881517378d5b9d00cb6f"
+      "digest": "sha256:5c5d08774df049011da525224bd9a439f377add7ffd284ac4cc80982b3f9fd64"
     }
   ],
   "provenance": [
