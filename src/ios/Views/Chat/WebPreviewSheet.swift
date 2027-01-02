@@ -744,6 +744,7 @@ struct WebPreviewSurface: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var showSource = false
     @State private var safari: SafariBrowserView.Request?
+    @State private var showLocalHTML = false
 
     var body: some View {
         ZStack {
@@ -789,6 +790,9 @@ struct WebPreviewSurface: View {
         .fullScreenCover(item: $safari) { request in
             SafariBrowserView(request: request).ignoresSafeArea()
         }
+        .fullScreenCover(isPresented: $showLocalHTML) {
+            LocalHTMLSafariPreview(fileURL: holder.originalURL)
+        }
     }
 
     private func stopped(_ error: WebLoadError) -> some View {
@@ -796,6 +800,11 @@ struct WebPreviewSurface: View {
             Text(error.title).font(.headline)
             Text(error.message).foregroundStyle(.secondary)
             if holder.localFile && holder.originalURL.isFileURL {
+                if ["html", "htm"].contains(holder.originalURL.pathExtension.lowercased()) {
+                    Button("兼容模式打开 HTML") { showLocalHTML = true }
+                    Text("兼容预览会执行脚本，并临时只读提供此文件目录内的网页资源。请仅打开可信 HTML。")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
                 Button("查看 HTML 源码（不运行脚本）") { showSource = true }
             } else if !holder.localFile, let request = SafariBrowserView.Request(holder.originalURL) {
                 Button("在应用内 Safari 打开") { safari = request }

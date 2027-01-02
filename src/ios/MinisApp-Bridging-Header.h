@@ -29,6 +29,7 @@
 #import "FFmpegOffload.h"
 #import "NativeOffloadUtils.h"
 #import "DevelopmentKit/DevOffload.h"
+#import "DevelopmentKit/MinisLocalHTMLServer.h"
 #import "CalendarOffload.h"
 #import "LocationOffload.h"
 #import "WeatherOffload.h"

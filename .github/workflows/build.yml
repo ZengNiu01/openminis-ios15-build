@@ -14,7 +14,7 @@ jobs:
     env:
       CLOUD_BOOTSTRAP: both
       CLOUD_MINIMUM_IOS: "15.0"
-      CLOUD_PACKAGE_VERSION: "1.15.104"
+      CLOUD_PACKAGE_VERSION: "1.15.105"
       MINIS_ENGINE_CACHE: cloud-output/engine-cache
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
@@ -31,6 +31,9 @@ jobs:
           done
           xcodebuild -version
           xcrun swiftc --version
+
+      - name: Check local HTML compatibility preview
+        run: python3 src/ios/DevelopmentKit/Tests/test_local_html_safari.py
 
       - name: Check browser recovery and Safari input
         run: |
